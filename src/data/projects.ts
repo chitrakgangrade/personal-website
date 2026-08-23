@@ -94,4 +94,23 @@ export const projects: Project[] = [
     status: "idea",
     tags: ["notion-api", "ai", "automation"],
   },
+  {
+    name: "Chore Tracker",
+    tagline: "A Notion tracker for deep-clean chores that I never open directly -- I just tell it what got done.",
+    description:
+      "Tracks recurring deep-clean chores by frequency and always knows what's overdue, without ever touching a form -- logging and lookup both happen in plain language.",
+    mechanism: [
+      "A Notion database holds each chore with a frequency -- from weekly-ish up to yearly -- and the date it was last done, so it always knows what's coming up and what's overdue.",
+      "Logging and lookup are conversational: telling it what got done (or adding a new recurring chore) updates the tracker directly, and asking \"what should I do today\" returns a short, easy-first list scoped to how much time or energy I mention -- no manual data entry, no backlog dump.",
+      "A cron job on a home server reads the tracker every morning and sends a WhatsApp nudge framed as a running chore-tally scoreboard between me and my wife, rather than a flat checklist -- a score you might be losing is harder to ignore than guilt.",
+    ],
+    status: "active",
+    tags: ["notion-api", "ai", "automation"],
+    links: [
+      {
+        label: "Post",
+        url: "https://chitrakgangrade.github.io/personal-website/blog/the-chore-tracker-i-never-open/",
+      },
+    ],
+  },
 ];
