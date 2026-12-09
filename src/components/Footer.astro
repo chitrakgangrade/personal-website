@@ -9,27 +9,29 @@ const links = [
 ];
 ---
 
-<footer class="shell">
-  <p class="note" style="margin-top:72px">
-    This page weighs <span data-live="weight">very little</span> and sets <span data-live="cookies">no cookies</span>.
+<footer class="shell bottom small">
+  <ul class="links">
+    {
+      links.map(({ href, label }) => (
+        <li>
+          <a href={href}>{label}</a>
+        </li>
+      ))
+    }
+  </ul>
+  <button type="button" class="more js-only" id="light" aria-pressed="false">Hold this page up to the light</button>
+  <p class="note">
+    Loading this page took <span data-live="weight">very little</span> and set <span data-live="cookies">no cookies</span>.
     Your browser is remembering <span data-live="memory">nothing</span> for me. I can’t see any of it.
   </p>
-  <div class="bottom small">
-    <ul class="links">
-      {
-        links.map(({ href, label }) => (
-          <li>
-            <a href={href}>{label}</a>
-          </li>
-        ))
-      }
-    </ul>
-    <button type="button" class="more js-only" data-light>Hold this page up to the light</button>
-  </div>
 </footer>
+<button type="button" class="held">Put it down</button>
 
 <script>
+  import { getReceipts } from "../utils/received";
+
   const root = document.documentElement;
+  const light = document.getElementById("light")!;
 
   // Every number in the notes is measured when you look, never typed in.
   const measure = () => {
@@ -37,16 +39,15 @@ const links = [
       ...performance.getEntriesByType("navigation"),
       ...performance.getEntriesByType("resource"),
     ] as PerformanceResourceTiming[];
-    const bytes = entries.reduce((sum, e) => sum + (e.encodedBodySize || 0), 0);
+    const bytes = entries.reduce((sum, e) => sum + (e.transferSize || 0), 0);
     const cookies = document.cookie ? document.cookie.split(";").length : 0;
 
     const kept: string[] = [];
     try {
-      if (localStorage.getItem("theme")) kept.push("which theme you like");
-      const read = JSON.parse(localStorage.getItem("received") ?? "{}");
-      const n = Object.keys(read).length;
-      if (n) kept.push(`${n} ${n === 1 ? "post" : "posts"} you stamped`);
+      if (localStorage.getItem("theme")) kept.push("whether you prefer day or night");
     } catch {}
+    const read = Object.keys(getReceipts()).length;
+    if (read) kept.push(`${read} ${read === 1 ? "post" : "posts"} you stamped`);
 
     const luminance = (variable: string) => {
       const hex = getComputedStyle(root).getPropertyValue(variable).trim();
@@ -58,7 +59,7 @@ const links = [
     const [a, b] = [luminance("--ground"), luminance("--ink")].sort((x, y) => y - x);
 
     const values: Record<string, string> = {
-      weight: `${Math.round(bytes / 1024)} kB`,
+      weight: bytes < 1024 ? "nothing, you already had it," : `${Math.round(bytes / 1024)} kB`,
       cookies: cookies ? `${cookies} cookies` : "no cookies",
       memory: kept.join(" and ") || "nothing",
       contrast: `${((a + 0.05) / (b + 0.05)).toFixed(1)} to 1`,
@@ -69,15 +70,19 @@ const links = [
     }
   };
 
-  const toggle = () => {
-    if (root.classList.toggle("lit")) measure();
+  const hold = (up: boolean) => {
+    if (up) measure();
+    root.classList.toggle("lit", up);
+    light.setAttribute("aria-pressed", String(up));
+  };
+  const putDown = () => {
+    hold(false);
+    light.focus({ preventScroll: true });
   };
 
-  document.querySelectorAll("[data-light]").forEach((b) => b.addEventListener("click", toggle));
-  addEventListener("keydown", (e) => {
-    const typing = (e.target as HTMLElement).closest?.("input, textarea, [contenteditable]");
-    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === "l" || e.key === "L") toggle();
-    if (e.key === "Escape" && root.classList.contains("lit")) toggle();
+  light.addEventListener("click", () => hold(!root.classList.contains("lit")));
+  document.querySelector(".held")!.addEventListener("click", putDown);
+  addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && root.classList.contains("lit")) putDown();
   });
 </script>

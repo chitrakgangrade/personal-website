@@ -8,7 +8,7 @@ export async function GET(context: APIContext) {
 
   return rss({
     title: "Chitrak Gangrade",
-    description: "Product manager at Booking.com. Writing on product, investing, and AI experiments.",
+    description: "Notes on investing, automation and how to live, from a product manager in Amsterdam.",
     // @astrojs/rss emits `site` as-is for the channel <link> -- it doesn't
     // know about astro.config.mjs's `base`, so join them here or the feed's
     // top-level link points at the domain root instead of /personal-website.

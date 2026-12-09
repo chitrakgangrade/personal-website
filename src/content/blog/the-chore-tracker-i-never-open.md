@@ -2,7 +2,7 @@
 title: "The Chore Tracker I Never Open"
 date: 2026-08-20
 description: "A Notion-based deep-cleaning tracker, a chat instead of a form for logging what got done, and a daily WhatsApp nudge turned into a friendly competition instead of a guilt trip."
-line: "My most successful app is the one I refuse to look at."
+line: "When did we last clean the extractor fan? No idea. Something else knows now."
 tags: ["automation", "notion-api"]
 draft: false
 ---

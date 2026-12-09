@@ -1,16 +1,21 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Envelope from "../components/Envelope.astro";
 import { withBase } from "../utils/url";
 ---
 
-<BaseLayout title="Nil return" description="This page doesn't exist.">
-  <div class="window lede returned">
-    <h1>Nil return.</h1>
-    <p>Nothing to declare at <span id="path">this address</span>.</p>
-    <p><a href={withBase("/")}>Return to sender</a></p>
-  </div>
+<BaseLayout title="Nothing to declare" description="This page doesn't exist.">
+  <Envelope class="title returned">
+    <h1>Nothing to declare.</h1>
+    <p>There is no page at <span id="path">this address</span>.</p>
+    <p><a href={withBase("/")}>Back to the front</a></p>
+    <div slot="stamp" class="unstamped"></div>
+  </Envelope>
 </BaseLayout>
 
 <script>
-  document.getElementById("path")!.textContent = decodeURI(location.pathname);
+  try {
+    const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+    document.getElementById("path")!.textContent = decodeURI(location.pathname).replace(base, "");
+  } catch {} // some addresses are too broken even to repeat
 </script>

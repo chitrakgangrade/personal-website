@@ -2,7 +2,7 @@
 title: "Can MMT Be India's Booking.com?"
 date: 2024-10-02
 description: "An investment thesis on MakeMyTrip from October 2024 -- reopened eighteen months later against what actually happened, including the parts I got wrong."
-line: "Mostly right about the business, wrong about the price. Only one of those pays."
+line: "My 2024 case for MakeMyTrip, marked by me in 2026. I was not generous."
 amended: 2026-08-01
 tags: ["investing"]
 draft: false

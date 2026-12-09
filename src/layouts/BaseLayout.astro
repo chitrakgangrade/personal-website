@@ -13,16 +13,14 @@ interface Props {
   // Set on blog posts so the social preview knows it's an article.
   isArticle?: boolean;
   publishDate?: Date;
-  // Per-post social image. Falls back to the site-wide one.
-  ogImage?: string;
 }
 
-const { title, description, isArticle = false, publishDate, ogImage } = Astro.props;
+const { title, description, isArticle = false, publishDate } = Astro.props;
 
 const SITE_NAME = "Chitrak Gangrade";
 const pageTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const ogImageURL = new URL(withBase(ogImage ?? "/og-image.png"), Astro.site);
+const canonicalURL = new URL(Astro.url.pathname.replace(/\/?$/, "/"), Astro.site);
+const ogImageURL = new URL(withBase("/og-image.png"), Astro.site);
 ---
 
 <!doctype html>
@@ -62,7 +60,7 @@ const ogImageURL = new URL(withBase(ogImage ?? "/og-image.png"), Astro.site);
         const night = saved ? saved === "night" || saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
         root.dataset.theme = night ? "night" : "day";
         root.classList.add("js");
-        if (night) document.querySelector('meta[name="theme-color"]').content = "#0a1c2b";
+        if (night) document.querySelector('meta[name="theme-color"]').content = "#1b4060";
       })();
     </script>
   </head>

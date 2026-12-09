@@ -12,7 +12,7 @@ export interface Project {
 export const projects: Project[] = [
   {
     name: "Chore tracker",
-    line: "Knows when the extractor fan was last cleaned. I have never opened it. I just tell it what got done.",
+    line: "Keeps every deep-clean chore and its due date. I just tell it what got done.",
     works: [
       "A Notion database holds every deep-clean chore, how often it should happen, and when it last did.",
       "I log chores by saying so in plain language. Asking what to do today gets a short list, easy ones first, sized to the time I admit to having.",
@@ -23,7 +23,7 @@ export const projects: Project[] = [
   },
   {
     name: "Investment intelligence",
-    line: "Runs every stock I own through the same sell rules, so the decision doesn't depend on how I slept.",
+    line: "Runs every position it tracks through the same sell rules, however the market felt that morning.",
     works: [
       "A rules engine checks each position for stop-losses, early jumps, gain milestones, distance from its all-time high, and how long I have been patient. Whichever rule matters most goes to the top.",
       "A parser turns trading tips shared in chat into dated records with a conviction score, instead of letting them sink in the scrollback.",
@@ -33,7 +33,7 @@ export const projects: Project[] = [
   },
   {
     name: "Fitness dashboard",
-    line: "Reads my week back to me every morning: meals, training, sleep. It is polite about it.",
+    line: "Reads my week back to me every morning: meals, workouts and whatever my watch noticed.",
     works: [
       "A Python script pulls four Notion databases, including what my watch sends over, and writes one self-contained HTML page. No framework and no build step.",
       "A small Claude call turns the numbers into one sentence, which is waiting on WhatsApp before I am properly awake.",
@@ -46,7 +46,7 @@ export const projects: Project[] = [
     line: "Reads a noisy investing group chat so I don't have to, and writes down the parts worth checking later.",
     works: [
       "Turns informal messages into a list of active ideas, closed trades, how often each name comes up, and how sure people sounded.",
-      "Flags urgent language, anything described as confidential, and stocks that get mentioned constantly with no word on when to sell.",
+      "Flags urgent language, and stocks that get mentioned constantly with no word on when to sell.",
       "Feeds the investment rules above. Runs once a day.",
     ],
     status: "running",
