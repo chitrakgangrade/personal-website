@@ -1,6 +1,5 @@
 // @ts-check
 import { defineConfig } from "astro/config";
-import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 
 // Deployed via GitHub Pages as a project site (github.com/chitrakgangrade/personal-website
@@ -16,7 +15,4 @@ export default defineConfig({
   site: SITE_URL,
   base: BASE_PATH,
   integrations: [sitemap()],
-  vite: {
-    plugins: [tailwindcss()],
-  },
 });

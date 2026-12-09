@@ -1,0 +1,52 @@
+---
+// A postage stamp for a post. The front ridge is the post's own sentences
+// (see utils/ridge.ts), the ranges behind it are the same sentences averaged
+// out, and the sun sits further right the later in the year it was written.
+import { ridge, type PostShape } from "../utils/ridge";
+
+interface Props {
+  shape: PostShape;
+  date: Date;
+  label?: string; // set when the stamp stands alone and needs describing
+  class?: string;
+}
+
+const { shape, date, label, class: className } = Astro.props;
+const W = 100;
+const H = 112;
+
+const far = ridge(shape.sentences, { width: W, height: H, bins: 6, top: 48, base: 66, pick: "mean" });
+const middle = ridge(shape.sentences, { width: W, height: H, bins: 11, top: 52, base: 84, pick: "mean" });
+const near = ridge(shape.sentences, { width: W, height: H, bins: 19, top: 58, base: 102 });
+
+const sunX = 16 + (date.getUTCMonth() / 11) * 68;
+const sunY = 30 + Math.abs(date.getUTCMonth() - 6) * 2.2;
+
+// Perforations: half-circles bitten out of all four edges.
+const R = 2.6;
+const GAP = 8;
+const bite = (n: number, dx: number, dy: number, sweepX: number, sweepY: number) =>
+  Array.from({ length: n }, () => `l${dx} ${dy}a${R} ${R} 0 0 0 ${sweepX} ${sweepY}l${dx} ${dy}`).join("");
+const half = (GAP - R * 2) / 2;
+const cols = 14;
+const rows = 16;
+const outline = `M0 0${bite(cols, half, 0, R * 2, 0)}${bite(rows, 0, half, 0, R * 2)}${bite(cols, -half, 0, -R * 2, 0)}${bite(rows, 0, -half, 0, -R * 2)}Z`;
+---
+
+<svg
+  class:list={["stamp", className]}
+  viewBox={`0 0 ${cols * GAP} ${rows * GAP}`}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+>
+  <path d={outline} class="stamp-paper"></path>
+  <svg x="6" y="8" width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+    <rect width={W} height={H} class="stamp-sky"></rect>
+    <circle cx={sunX} cy={sunY} r="9" class="stamp-sun"></circle>
+    <polygon points={far} class="stamp-far"></polygon>
+    <polygon points={middle} class="stamp-middle"></polygon>
+    <polygon points={near} class="stamp-near"></polygon>
+    <text x="7" y="21" class="stamp-value">{shape.minutes}</text>
+  </svg>
+</svg>
