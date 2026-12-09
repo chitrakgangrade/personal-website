@@ -29,6 +29,9 @@ const { posts } = Astro.props;
               <p class="line">{typo(post.data.line ?? post.data.description)}</p>
               <p class="when small soft">
                 {metaLine(post, shape)}
+                <span class="sr-only" data-read hidden>
+                  You stamped this one.
+                </span>
               </p>
             </div>
           </a>
@@ -39,11 +42,16 @@ const { posts } = Astro.props;
 </ul>
 
 <script>
+  import { getReceipts, onShow } from "../utils/received";
+
   // Posts you stamped at the end come back with the seal on them.
-  try {
-    const received = JSON.parse(localStorage.getItem("received") ?? "{}");
+  onShow((returning) => {
+    const receipts = getReceipts(returning);
     for (const row of document.querySelectorAll<HTMLElement>("[data-post]")) {
-      if (received[row.dataset.post!]) row.classList.add("is-read");
+      const receipt = receipts[row.dataset.post!];
+      row.classList.toggle("is-read", Boolean(receipt));
+      row.style.setProperty("--tilt", `${receipt?.tilt ?? 0}deg`);
+      row.querySelector<HTMLElement>("[data-read]")!.hidden = !receipt;
     }
-  } catch {}
+  });
 </script>

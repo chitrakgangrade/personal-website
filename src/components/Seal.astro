@@ -1,16 +1,10 @@
 ---
 // The hanko: a seal you press on a document to say it was received.
 // Pure geometry, no script inside it on purpose. Draws in currentColor, and
-// the slight tilt is what makes it look stamped instead of drawn.
-interface Props {
-  class?: string;
-}
-const { class: className } = Astro.props;
+// the tilt (--tilt, remembered per post) makes it look pressed, not drawn.
 ---
 
-<svg viewBox="0 0 40 40" class:list={["seal", className]} aria-hidden="true">
-  <g transform="rotate(-4 20 20)">
-    <rect x="3" y="3" width="34" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="3"></rect>
-    <rect x="10.5" y="10.5" width="19" height="19" rx="1" fill="currentColor"></rect>
-  </g>
+<svg viewBox="0 0 40 40" class="seal" aria-hidden="true">
+  <rect x="3" y="3" width="34" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="3"></rect>
+  <rect x="10.5" y="10.5" width="19" height="19" rx="1" fill="currentColor"></rect>
 </svg>
