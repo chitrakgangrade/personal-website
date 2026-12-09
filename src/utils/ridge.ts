@@ -14,16 +14,17 @@ const WORDS_PER_MINUTE = 230;
 /** Markdown in, plain sentences out. Good enough for drawing, not for parsing. */
 export function readShape(markdown: string): PostShape {
   const text = markdown
-    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/```[\s\S]*?```/g, "\n\n")
+    .replace(/^\s*\|.*$/gm, "") // tables are not sentences
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
     .replace(/\[\^[^\]]+\]:?/g, " ")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/^\s*(#{1,6}|[-*>]|\d+\.)\s+/gm, "")
+    .replace(/^\s*(#{1,6}|[-*>]|\d+\.)\s+/gm, "\n\n") // each item starts afresh
     .replace(/[*_`\\]/g, "");
 
   const sentences = text
-    .split(/\n{1,}|(?<=[.!?]["')]?)\s+(?=["'(]?[A-Z0-9])/)
+    .split(/\n\s*\n|(?<=[.!?]["')]?)\s+(?=["'(]?[A-Z0-9])/)
     .map((s) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length)
     .filter((n) => n > 1);
 
@@ -36,8 +37,19 @@ export function readShape(markdown: string): PostShape {
   };
 }
 
+/** Several pieces of writing treated as one long one. */
+export function joinShapes(shapes: PostShape[]): PostShape {
+  return {
+    sentences: shapes.flatMap((s) => s.sentences),
+    words: shapes.reduce((sum, s) => sum + s.words, 0),
+    minutes: shapes.reduce((sum, s) => sum + s.minutes, 0),
+    longest: Math.max(0, ...shapes.map((s) => s.longest)),
+  };
+}
+
 /** Squeeze (or stretch) the sentence list to `bins` points, keeping the peaks. */
 function resample(values: number[], bins: number, pick: "max" | "mean"): number[] {
+  if (!values.length) return Array(bins).fill(0); // nothing written, nothing to climb
   return Array.from({ length: bins }, (_, i) => {
     const from = Math.floor((i * values.length) / bins);
     const to = Math.max(from + 1, Math.floor(((i + 1) * values.length) / bins));
