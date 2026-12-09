@@ -1,26 +1,16 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Hanko from "../components/Hanko.astro";
 import { withBase } from "../utils/url";
 ---
 
-<BaseLayout title="Page not found" description="This page doesn't exist.">
-  <section class="flex min-h-[50vh] flex-col items-start justify-center pt-8 sm:pt-16">
-    <Hanko class="h-8 w-8 text-accent dark:text-accent-dark" />
-    <p class="mt-3 font-sans text-sm font-bold tracking-[0.15em] text-stone-400 uppercase dark:text-stone-500">
-      404
-    </p>
-    <h1 class="mt-2 font-serif text-3xl font-bold text-stone-900 sm:text-4xl dark:text-stone-100">
-      Nothing here.
-    </h1>
-    <p class="mt-4 max-w-[50ch] text-stone-600 dark:text-stone-400">
-      The page you're looking for doesn't exist, or moved.
-    </p>
-    <a
-      href={withBase("/")}
-      class="link-underline mt-6 font-sans text-sm text-accent dark:text-accent-dark"
-    >
-      &larr; Back home
-    </a>
-  </section>
+<BaseLayout title="Nil return" description="This page doesn't exist.">
+  <div class="window lede returned">
+    <h1>Nil return.</h1>
+    <p>Nothing to declare at <span id="path">this address</span>.</p>
+    <p><a href={withBase("/")}>Return to sender</a></p>
+  </div>
 </BaseLayout>
+
+<script>
+  document.getElementById("path")!.textContent = decodeURI(location.pathname);
+</script>

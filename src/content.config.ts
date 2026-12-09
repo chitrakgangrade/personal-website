@@ -9,8 +9,13 @@ const blog = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
+    // Plain summary for search results, RSS and link previews.
     description: z.string(),
-    // e.g. ["ai", "notes"] -- freeform, rendered as pills on the post card
+    // The dry one-liner shown on the site itself. Falls back to description.
+    line: z.string().optional(),
+    // Set when a post is reopened later, e.g. 2026-08-19. Shown as "amended".
+    amended: z.coerce.date().optional(),
+    // Freeform. Only used by the RSS feed.
     tags: z.array(z.string()).default([]),
     // draft posts are excluded from the blog index, RSS feed, and sitemap,
     // and don't get a page built for them at all (see blog/[slug].astro)

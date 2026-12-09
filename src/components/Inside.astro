@@ -1,0 +1,26 @@
+---
+// What you see when you hold the envelope up to the light: its seams and the
+// security pattern printed on the inside, made of the seal. Hidden until the
+// footer button (or the L key) sets `.lit` on <html>.
+---
+
+<div class="inside" aria-hidden="true">
+  <svg>
+    <defs>
+      <pattern id="tint" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-4)">
+        <g fill="none" stroke="var(--ink)" stroke-opacity=".2">
+          <rect x="3" y="3" width="10" height="10" rx="1.5"></rect>
+          <rect x="6.5" y="6.5" width="3" height="3" fill="var(--ink)" fill-opacity=".2" stroke="none"></rect>
+        </g>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#tint)"></rect>
+    <g stroke="var(--ink)" stroke-opacity=".4" stroke-width="1.5">
+      <line x1="0" y1="0" x2="50%" y2="58%"></line>
+      <line x1="100%" y1="0" x2="50%" y2="58%"></line>
+      <line x1="0" y1="100%" x2="43%" y2="50%"></line>
+      <line x1="100%" y1="100%" x2="57%" y2="50%"></line>
+    </g>
+  </svg>
+</div>
+<button type="button" class="held" data-light>Put it down</button>

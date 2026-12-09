@@ -1,0 +1,49 @@
+---
+import type { Post } from "../utils/posts";
+import Stamp from "./Stamp.astro";
+import Seal from "./Seal.astro";
+import { readShape } from "../utils/ridge";
+import { metaLine } from "../utils/meta";
+import { typo } from "../utils/typo";
+import { withBase } from "../utils/url";
+
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+---
+
+<ul class="posts">
+  {
+    posts.map((post) => {
+      const shape = readShape(post.body ?? "");
+      return (
+        <li data-post={post.id}>
+          <a href={withBase(`/blog/${post.id}/`)}>
+            <span class="cover">
+              <Stamp shape={shape} date={post.data.date} />
+              <Seal />
+            </span>
+            <div>
+              <h3>{typo(post.data.title)}</h3>
+              <p class="line">{typo(post.data.line ?? post.data.description)}</p>
+              <p class="when small soft">
+                {metaLine(post, shape)}
+              </p>
+            </div>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<script>
+  // Posts you stamped at the end come back with the seal on them.
+  try {
+    const received = JSON.parse(localStorage.getItem("received") ?? "{}");
+    for (const row of document.querySelectorAll<HTMLElement>("[data-post]")) {
+      if (received[row.dataset.post!]) row.classList.add("is-read");
+    }
+  } catch {}
+</script>

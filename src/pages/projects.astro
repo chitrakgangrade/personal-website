@@ -1,25 +1,49 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ProjectCard from "../components/ProjectCard.astro";
 import { projects } from "../data/projects";
+import { typo } from "../utils/typo";
+import { withBase } from "../utils/url";
 ---
 
-<BaseLayout
-  title="Projects"
-  description="Things I've automated so I don't have to think about them -- with the mechanics behind each one."
->
-  <div class="flex gap-4 pt-8 sm:pt-16">
-    <span aria-hidden="true" class="mt-2.5 h-8 w-1.5 shrink-0 bg-accent dark:bg-accent-dark" />
-    <div>
-      <h1 class="font-serif text-4xl font-bold text-stone-900 sm:text-5xl dark:text-stone-100">Projects</h1>
-      <p class="mt-3 max-w-xl text-stone-600 dark:text-stone-400">
-        Not a portfolio -- a working log of things I've built to handle something so I don't have to keep
-        doing it by hand. Each one opens up into how it actually works.
-      </p>
-    </div>
+<BaseLayout title="Projects" description="Things Chitrak Gangrade automated so he could stop thinking about them, and how each one works.">
+  <div class="window lede">
+    <h1>Projects</h1>
+    <p>Small systems that do a boring thing so I don’t have to. Simple from the outside. The inside is under each one.</p>
   </div>
-
-  <div class="mt-8 mb-16">
-    {projects.map((project, index) => <ProjectCard project={project} index={index} />)}
-  </div>
+  <section class="section">
+    <header>
+      <p class="small soft">I am not an engineer. Most of these were built by describing what I wanted to Claude until it existed.</p>
+    </header>
+    <ul class="things full">
+      {
+        projects.map(({ name, line, works, links, status }) => (
+          <li>
+            <h2>{name}</h2>
+            <p>
+              {typo(line)}
+              {status === "unfinished" && " Not finished."}
+            </p>
+            <details>
+              <summary>How it works</summary>
+              <ul>
+                {works.map((point) => (
+                  <li>{typo(point)}</li>
+                ))}
+              </ul>
+            </details>
+            {links && (
+              <p class="small">
+                {links.map(({ label, url }, i) => (
+                  <>
+                    {i > 0 && ", "}
+                    <a href={url.startsWith("/") ? withBase(url) : url}>{label}</a>
+                  </>
+                ))}
+              </p>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </BaseLayout>
