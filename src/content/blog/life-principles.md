@@ -2,6 +2,7 @@
 title: "Life Principles"
 date: 2024-09-10
 description: "A short list of what I want to optimize for -- excitement, money that doesn't run my choices, fitness, staying curious. Written down on one particular day, not a permanent contract."
+line: "Five rules for living. Future me has veto power."
 tags: ["notes"]
 draft: false
 ---

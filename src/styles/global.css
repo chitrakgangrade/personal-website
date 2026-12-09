@@ -1,105 +1,899 @@
-@import "tailwindcss";
-@plugin "@tailwindcss/typography";
-
 /*
-  Manual (class-based) dark mode instead of Tailwind v4's default
-  prefers-color-scheme-only behavior. `dark:` utilities now respond to a
-  `.dark` class on <html>, which ThemeToggle.astro toggles + persists to
-  localStorage. The inline script in BaseLayout.astro sets this class
-  before first paint so there's no flash of the wrong theme.
-*/
-@custom-variant dark (&:where(.dark, .dark *));
+  The site is a window envelope: one flat blue, one white window holding the
+  thing you came to read, and everything else printed straight on the blue.
 
-/*
-  ---- Design tokens ----
-  Two-voice type system: serif for anything you're meant to *read* (body
-  copy, blog posts, project descriptions), sans for UI chrome you're meant
-  to *scan* (nav, tags, dates, status labels). `font-serif`/`font-sans`
-  utilities and the `text-accent`/`bg-accent` family propagate from here.
+  Colour rules
+  - --ground is the envelope, --paper is whatever is inside it. At night the
+    envelope stays blue and the window goes dark, like every other window.
+  - --ink does all the talking.
+  - --seal (vermillion) is only for the seal and the suns on the stamps.
+    If it turns up on a link or a button, something has gone wrong.
 */
-@theme {
-  --font-serif: "Source Serif 4", ui-serif, Georgia, "Times New Roman", serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  /* Vermillion ink -- the color of the hanko stamp mark, and the one loud
-     accent in an otherwise black/white/stone palette. Used for links,
-     the seal mark, and small accents, never large surfaces. */
-  --color-accent: #c1272d;
-  --color-accent-dark: #ff6b52;
+:root {
+  color-scheme: light;
+  --ground: #b4d2e7;
+  --paper: #ffffff;
+  --ink: #0c2438;
+  --ink-soft: #2d4a60;
+  --seal: #d5331f;
+  --stamp-paper: #ffffff;
+  --sky: #e6f0f6;
+  --far: #9fc0d6;
+  --middle: #4c7c9b;
+  --near: #12344d;
+
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --inset: clamp(1.625rem, 6vw, 4.5rem);
+  --gap: clamp(4rem, 7vw, 5.5rem);
+  --out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-  }
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --ground: #1b4060;
+  --paper: #0b1d2c;
+  --ink: #e2eef6;
+  --ink-soft: #b3cbdb;
+  --seal: #ff6a4d;
+  --stamp-paper: #d5e4ee;
+  --sky: #2a5a7d;
+  --far: #3d7396;
+  --middle: #1f4c6b;
+  --near: #0b1d2c;
+}
 
-  body {
-    font-family: var(--font-serif);
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-  /* Only animate the theme switch itself, not the initial load -- the
-     blocking inline script in BaseLayout.astro sets .dark before first
-     paint, so there's nothing to transition on that first render. */
-  body,
-  header,
-  footer {
-    transition:
-      background-color 200ms ease,
-      color 200ms ease,
-      border-color 200ms ease;
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--ground);
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  color: var(--ink);
+  font: 400 1.125rem/1.6 "Public Sans Variable", system-ui, sans-serif;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+
+ul[class] {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition: text-decoration-color 120ms;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.shell {
+  width: 100%;
+  max-width: calc(70rem + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+main {
+  flex: 1;
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.small {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html:not(.js) .js-only {
+  display: none;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 0.75rem;
+  z-index: 10;
+  padding: 0.5rem 0.875rem;
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.skip:focus {
+  left: var(--gutter);
+}
+
+/* ---- header and footer ---- */
+
+.top {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  padding-block: 1.25rem;
+}
+
+.top nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.top a,
+.top button {
+  text-decoration: none;
+  padding-block: 0.5rem;
+}
+
+.top .name {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.top nav :is(a, button):hover,
+.top nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+#hut-rules {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 0;
+}
+
+.bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 2rem;
+  padding-block: var(--gap) 2rem;
+}
+
+.bottom ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.bottom :is(a, button) {
+  display: inline-block;
+  padding-block: 0.625rem;
+}
+
+.bottom .note {
+  grid-column: 1 / -1;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 40rem) {
+  .top {
+    font-size: 1rem;
+    padding-block: 0.875rem;
+  }
+  .top nav {
+    gap: 1rem;
+  }
+  .bottom {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
   }
 }
 
-/* Typography-plugin overrides so prose content picks up the same fonts/accent
-   as the rest of the site instead of the plugin's own defaults. */
-@layer components {
-  .prose {
-    --tw-prose-body: var(--color-stone-700);
-    --tw-prose-headings: var(--color-stone-900);
-    --tw-prose-links: var(--color-accent);
-    --tw-prose-bold: var(--color-stone-900);
-    --tw-prose-quotes: var(--color-stone-600);
-    --tw-prose-invert-body: var(--color-stone-300);
-    --tw-prose-invert-headings: var(--color-stone-100);
-    --tw-prose-invert-links: var(--color-accent-dark);
-    --tw-prose-invert-bold: var(--color-stone-100);
-    --tw-prose-invert-quotes: var(--color-stone-400);
-  }
+/* ---- the envelope: a window, and a stamp ----
+   Narrow screens stick the stamp on the window's corner, and the window
+   floats an empty box under it so the words run around it. */
 
-  .prose :where(h1, h2, h3, h4) {
-    font-family: var(--font-serif);
-  }
+.envelope {
+  position: relative;
+}
 
-  .prose :where(code, pre) {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
+.window {
+  background: var(--paper);
+  border-radius: 1rem;
+  padding: var(--inset);
+  view-transition-name: window;
+}
 
-  /* Wide tables (financial data, comparisons) shouldn't force the whole page
-     to scroll horizontally on mobile -- scroll just the table instead. */
-  .prose table {
+.window::before {
+  content: "";
+  float: right;
+  width: calc(var(--stamp) - var(--inset) + 1.25rem);
+  height: calc(var(--stamp) * 1.143 - var(--inset) - 1.375rem);
+}
+
+.envelope {
+  --stamp: clamp(4rem, 14vw, 7rem);
+}
+
+.postage {
+  position: absolute;
+  top: -0.875rem;
+  right: -0.5rem;
+  width: var(--stamp);
+  rotate: 3deg;
+}
+
+.postage a {
+  display: block;
+}
+
+.side .note {
+  margin-top: 1.25rem;
+}
+
+.caption {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .envelope {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 11rem;
+    gap: 3.5rem;
+    align-items: start;
+  }
+  .window::before {
+    display: none;
+  }
+  .side {
+    position: sticky;
+    top: 1.75rem;
+  }
+  .postage {
+    position: static;
+    width: auto;
+    rotate: none;
+  }
+  .caption {
     display: block;
-    overflow-x: auto;
-    white-space: nowrap;
+    margin-top: 0.75rem;
   }
+}
 
-  .prose a {
-    text-decoration: none;
+/* ---- what goes in the window ---- */
+
+.intro .window {
+  font-size: clamp(1.4375rem, 1rem + 1.75vw, 2.375rem);
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+@media (min-width: 60rem) {
+  .intro .window p:not(:has(.open)) {
+    text-wrap: balance;
   }
+}
 
-  /* Animated-underline link, used for prose links and a few standalone
-     "next/back" links -- an intentional, restrained micro-interaction
-     instead of a static text-decoration. */
-  .link-underline,
-  .prose a {
-    background-image: linear-gradient(currentColor, currentColor);
-    background-size: 0% 1px;
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    transition: background-size 0.25s ease;
+.intro .window p + p {
+  margin-top: 0.75em;
+}
+
+.title h1,
+.letter h1 {
+  font-size: clamp(2.125rem, 1.4rem + 2.8vw, 3.25rem);
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+}
+
+.title .window p {
+  margin-top: 1rem;
+  font-size: 1.3125rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  max-width: 36ch;
+  overflow-wrap: anywhere;
+}
+
+.returned .window {
+  min-height: min(52vh, 28rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.unstamped {
+  aspect-ratio: 112 / 128;
+  border: 2px dashed var(--ink-soft);
+  border-radius: 4px;
+}
+
+/* The dotted words unfold into the long version. */
+
+.more {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.more:hover {
+  text-decoration-color: currentColor;
+}
+
+.more[aria-expanded="true"] {
+  text-decoration: none;
+}
+
+/* Without JavaScript everything is already unfolded, so nothing to press. */
+html:not(.js) .more {
+  text-decoration: none;
+  cursor: text;
+}
+
+.glue {
+  white-space: nowrap;
+}
+
+.glue .extra {
+  white-space: normal;
+}
+
+.js .extra:not(.open) {
+  display: none;
+}
+
+.extra.open {
+  animation: unfold 420ms var(--out);
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
   }
+}
 
-  .link-underline:hover,
-  .prose a:hover {
-    background-size: 100% 1px;
+/* ---- sections on the blue ---- */
+
+.section {
+  display: grid;
+  gap: 1.75rem 3.5rem;
+  margin-top: var(--gap);
+}
+
+.section > header h2 {
+  font-size: 1.5rem;
+}
+
+.section > header p {
+  max-width: 34ch;
+}
+
+.section > header * + p {
+  margin-top: 0.625rem;
+}
+
+@media (min-width: 60rem) {
+  .section {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+}
+
+/* ---- post list ---- */
+
+.posts {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.posts a {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+  align-items: start;
+  text-decoration: none;
+}
+
+.posts .stamp {
+  transition: transform 220ms var(--out);
+}
+
+.posts h3 {
+  font-size: 1.375rem;
+}
+
+.posts .line {
+  margin-top: 0.375rem;
+  line-height: 1.45;
+}
+
+.posts .when {
+  margin-top: 0.25rem;
+}
+
+@media (hover: hover) {
+  .posts a:hover .stamp {
+    transform: rotate(-4deg);
+  }
+  .posts a:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+}
+
+@media (max-width: 40rem) {
+  .posts a {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    column-gap: 1.125rem;
+  }
+  .posts h3 {
+    font-size: 1.25rem;
+  }
+}
+
+.cover {
+  position: relative;
+}
+
+.seal {
+  display: block;
+  rotate: var(--tilt, -6deg);
+}
+
+.cover .seal {
+  position: absolute;
+  right: -0.875rem;
+  bottom: -0.625rem;
+  width: 1.75rem;
+  color: var(--seal);
+  display: none;
+}
+
+.is-read .cover .seal {
+  display: block;
+}
+
+/* ---- stamps ---- */
+
+.stamp {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.stamp-paper {
+  fill: var(--stamp-paper);
+}
+.stamp-sky {
+  fill: var(--sky);
+}
+.stamp-sun {
+  fill: var(--seal);
+}
+.stamp-far {
+  fill: var(--far);
+}
+.stamp-middle {
+  fill: var(--middle);
+}
+.stamp-near {
+  fill: var(--near);
+}
+.stamp-value {
+  fill: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* ---- projects ---- */
+
+.things {
+  display: grid;
+  gap: 1.375rem;
+}
+
+.things h3 {
+  font-size: 1.1875rem;
+  letter-spacing: -0.012em;
+}
+
+.things p {
+  margin-top: 0.125rem;
+  line-height: 1.5;
+  max-width: 60ch;
+}
+
+.things.full {
+  gap: 3rem;
+}
+
+.things.full h2 {
+  font-size: 1.5rem;
+}
+
+.things.full p {
+  margin-top: 0.5rem;
+}
+
+details {
+  margin-top: 0.625rem;
+}
+
+summary {
+  width: fit-content;
+  padding-block: 0.25rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+details ul {
+  margin-block: 0.75rem 1rem;
+  padding-left: 1.1em;
+  display: grid;
+  gap: 0.625rem;
+  max-width: 62ch;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+/* ---- a letter ---- */
+
+.letter header .line {
+  margin-top: 1.125rem;
+  font-size: 1.3125rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  max-width: 40ch;
+}
+
+.letter header .when {
+  margin-top: 1.125rem;
+}
+
+.prose {
+  clear: both;
+  margin-top: 3rem;
+  max-width: 54ch;
+  font-size: 1.1875rem;
+  line-height: 1.62;
+  overflow-wrap: break-word;
+}
+
+.prose > * + * {
+  margin-top: 1.15em;
+}
+
+.prose h2 {
+  margin-top: 2.1em;
+  font-size: 1.625rem;
+}
+
+.prose h3 {
+  margin-top: 1.8em;
+  font-size: 1.25rem;
+  letter-spacing: -0.012em;
+}
+
+.prose :is(h2, h3) + * {
+  margin-top: 0.7em;
+}
+
+.prose :is(ul, ol) {
+  padding-left: 1.2em;
+}
+
+.prose li + li {
+  margin-top: 0.6em;
+}
+
+.prose li::marker {
+  color: var(--ink-soft);
+}
+
+.prose strong {
+  font-weight: 650;
+}
+
+.prose sup {
+  line-height: 0;
+}
+
+.prose blockquote {
+  margin: 1.4em 0;
+  padding-left: 1.2em;
+  border-left: 2px solid var(--ink);
+}
+
+.prose :is(code, pre) {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.prose pre {
+  overflow-x: auto;
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+.prose .footnotes {
+  margin-top: 3em;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+/* ---- the seal at the end of a letter ---- */
+
+.receive {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 3.5rem;
+}
+
+.receive button {
+  flex: none;
+  padding: 0.5rem;
+  margin-left: -0.5rem;
+}
+
+.receive .seal {
+  width: 5rem;
+  opacity: 0.18;
+  rotate: none;
+  transition: opacity 160ms;
+}
+
+.receive button:hover .seal {
+  opacity: 0.32;
+}
+
+.receive button[aria-pressed="true"] .seal {
+  color: var(--seal);
+  opacity: 1;
+  rotate: var(--tilt, -6deg);
+}
+
+.receive button.thump .seal {
+  animation: thump 240ms cubic-bezier(0.3, 0, 0.6, 1);
+}
+
+@keyframes thump {
+  from {
+    scale: 1.7;
+    opacity: 0;
+  }
+  70% {
+    scale: 0.94;
+    opacity: 1;
+  }
+}
+
+.receive p {
+  max-width: 44ch;
+  line-height: 1.45;
+}
+
+.next {
+  margin-top: 2.5rem;
+}
+
+/* ---- held up to the light ----
+   The envelope goes translucent: you see its seams, the pattern printed on
+   the inside so nobody can read your post, and the notes I left in there.
+   The notes sit in empty space, so the page itself doesn't move. */
+
+.inside {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, #fff 62%, transparent), transparent 72%);
+  transition: opacity 500ms var(--out);
+}
+
+[data-theme="night"] .inside {
+  background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, #fff 16%, transparent), transparent 72%);
+}
+
+.inside svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lit .inside {
+  opacity: 1;
+}
+
+.lit .window {
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  outline: 1px dashed var(--ink-soft);
+  outline-offset: -1px;
+}
+
+.note {
+  display: none;
+  width: fit-content;
+  max-width: 44ch;
+  padding: 0.625rem 0.75rem;
+  border: 1px dashed var(--ink-soft);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.lit .note {
+  display: block;
+  animation: unfold 500ms var(--out);
+}
+
+.held {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 5;
+  display: none;
+  padding: 0.75rem 1.125rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--ground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.held:focus-visible {
+  border-radius: 999px;
+}
+
+.lit .held {
+  display: block;
+}
+
+/* ---- motion ---- */
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(window) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---- paper, the other kind ---- */
+
+.retain {
+  display: none;
+}
+
+@media print {
+  :root,
+  :root[data-theme="night"] {
+    --ground: #fff;
+    --paper: #fff;
+    --ink: #000;
+    --ink-soft: #333;
+  }
+  .top nav,
+  .bottom,
+  .side,
+  .next,
+  .inside,
+  .receive,
+  .lit .note,
+  .lit .held {
+    display: none;
+  }
+  .envelope {
+    display: block;
+  }
+  .window,
+  .lit .window {
+    padding: 0;
+    outline: 0;
+  }
+  .window::before {
+    display: none;
+  }
+  .retain {
+    display: block;
+    margin-top: 2.5rem;
   }
 }

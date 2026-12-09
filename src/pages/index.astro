@@ -1,90 +1,107 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PostCard from "../components/PostCard.astro";
-import Hanko from "../components/Hanko.astro";
+import Envelope from "../components/Envelope.astro";
+import PostList from "../components/PostList.astro";
+import Stamp from "../components/Stamp.astro";
+import { projects } from "../data/projects";
+import { getPosts } from "../utils/posts";
+import { joinShapes, readShape } from "../utils/ridge";
+import { formatDate } from "../utils/formatDate";
+import { typo } from "../utils/typo";
 import { withBase } from "../utils/url";
 
-const interests = [
-  "product strategy",
-  "systems design",
-  "investing",
-  "alpine hiking",
-  "japanese history",
-  "automation",
-  "writing",
-];
-
-const recentPosts = (await getCollection("blog", ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
+const posts = await getPosts();
+const latest = posts[0].data.date;
+// Oldest first, so the big stamp reads left to right like the rest of time.
+const everything = joinShapes(posts.map((p) => readShape(p.body ?? "")).reverse());
 ---
 
 <BaseLayout
   title="Chitrak Gangrade"
-  description="Product manager at Booking.com. Writing on product, investing, and AI experiments."
+  description="Product manager in Amsterdam. I work on tax, so that nobody else has to think about it, and write down the rest."
 >
-  <section class="pt-8 sm:pt-16">
-    <Hanko class="h-8 w-8 text-accent dark:text-accent-dark" />
-    <h1 class="mt-4 font-serif text-4xl leading-[1.05] font-bold text-stone-900 sm:text-5xl dark:text-stone-100">
-      Hi, I'm Chitrak Gangrade.
-    </h1>
-    <p class="mt-5 max-w-[60ch] text-xl leading-snug text-stone-800 dark:text-stone-200">
-      A product manager who keeps ending up on tax and compliance -- currently at Booking.com, previously
-      Stripe Tax. I like systems that quietly handle bureaucracy so nobody has to think about it.
+  <h1 class="sr-only">Chitrak Gangrade</h1>
+  <Envelope class="intro">
+    <p>
+      I’m Chitrak, a product manager in Amsterdam. I&nbsp;work on <span class="glue"
+        ><button type="button" class="more">tax at Booking.com</button><span class="extra">
+          (Stripe Tax before that, and Flipkart further back, where I&nbsp;led Flipkart Lite, one of the first big
+          Progressive Web Apps and not about tax at all)</span>,</span> so that nobody else has to think about it.
     </p>
-    <p class="mt-5 max-w-[60ch] border border-accent/25 bg-accent/[0.06] px-4 py-2.5 font-sans text-sm text-stone-700 dark:border-accent-dark/25 dark:bg-accent-dark/[0.08] dark:text-stone-300">
-      <span class="font-bold tracking-wide text-accent uppercase dark:text-accent-dark">Currently</span>
-      -- based in Amsterdam, training for a high-altitude trek in Nepal by walking uphill a lot, and slowly
-      turning my own life into a stack of small automations.
+    <p>
+      At home I&nbsp;<button type="button" class="more">automate things</button><span class="extra">
+        (a chore tracker I&nbsp;never open, a portfolio tool with no interest in how the market feels, a dashboard that
+        reads my own week back to me)</span> for the same reason. I&nbsp;now think about automation all the time.
     </p>
+    <p>
+      When everything is running I&nbsp;<button type="button" class="more">walk uphill</button><span class="extra">
+        (hut to hut, mostly around Hochkönig and Dachstein, and lately on purpose, because there is a high trek in Nepal
+        to train for)</span> or read about Japanese history, where the paperwork was also extensive.
+    </p>
+    <a slot="stamp" href={withBase("/blog/")}>
+      <Stamp shape={everything} date={latest} label={`Everything I have written here, ${everything.minutes} minutes`} />
+    </a>
+    <p slot="side" class="caption small soft">Everything so far, {everything.minutes} min.</p>
+    <p slot="side" class="note">
+      The window is <span data-live="window">wide enough</span> across. The typeface is Public Sans, drawn for the US
+      federal government. The blue is the Dutch tax office’s envelope, which nobody opens first. Ink on blue is <span
+        data-live="contrast">plenty</span
+      >.
+    </p>
+  </Envelope>
+
+  <section class="section">
+    <header>
+      <h2>Writing</h2>
+      <p class="small soft" id="filing" data-last={latest.toISOString()}>The last one is from {formatDate(latest)}.</p>
+      <p class="note">
+        Each mountain is drawn from its post’s own sentences: the longer the sentence, the higher the peak. The worst
+        one here runs to {everything.longest} words. The sun moves right as the year goes on.
+      </p>
+    </header>
+    <PostList posts={posts} />
   </section>
 
-  <section class="mt-16">
-    <h2 class="font-sans text-xs font-bold tracking-[0.15em] text-stone-400 uppercase dark:text-stone-500">
-      What I'm into
-    </h2>
-    <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-sans text-sm font-bold tracking-wide text-stone-700 uppercase dark:text-stone-300">
-      {interests.map((interest) => <li>{interest}</li>)}
+  <section class="section">
+    <header>
+      <h2>Projects</h2>
+      <p class="small soft">Boring things I no longer do by hand.</p>
+    </header>
+    <ul class="things">
+      {
+        projects.slice(0, 4).map((project) => (
+          <li>
+            <h3>{project.name}</h3>
+            <p>{typo(project.line)}</p>
+          </li>
+        ))
+      }
+      <li>
+        <a href={withBase("/projects/")}>How they work</a>
+      </li>
     </ul>
   </section>
-
-  <section class="mt-16">
-    <h2 class="font-sans text-xs font-bold tracking-[0.15em] text-stone-400 uppercase dark:text-stone-500">
-      About
-    </h2>
-    <p class="mt-4 max-w-[65ch] text-stone-700 dark:text-stone-300">
-      I'm a product manager with a background spanning Flipkart (where I led Flipkart Lite, one of the
-      first large-scale commercial Progressive Web Apps), Stripe Tax, and now Booking.com, working on tax
-      and compliance -- the parts of running a business nobody wants to deal with. I believe in "invisible
-      complexity": systems that handle that overhead so nobody has to think about it. Outside of work:
-      hut-to-hut alpine hiking around Hochkönig and Dachstein, a long-running interest in Japanese history,
-      and systematic equities investing. The
-      <a href={withBase("/projects")} class="link-underline font-semibold text-accent dark:text-accent-dark">projects page</a>
-      is where that same instinct -- automate the boring parts -- shows up outside of work, too.
-    </p>
-  </section>
-
-  {
-    recentPosts.length > 0 && (
-      <section class="mt-16 mb-16">
-        <div class="flex items-baseline justify-between">
-          <h2 class="font-sans text-xs font-bold tracking-[0.15em] text-stone-400 uppercase dark:text-stone-500">
-            Recent writing
-          </h2>
-          <a
-            href={withBase("/blog")}
-            class="link-underline font-sans text-xs font-bold tracking-wide text-accent uppercase dark:text-accent-dark"
-          >
-            View all
-          </a>
-        </div>
-        <div class="mt-3 divide-y divide-stone-200 dark:divide-stone-800">
-          {recentPosts.map((post) => (
-            <PostCard post={post} />
-          ))}
-        </div>
-      </section>
-    )
-  }
 </BaseLayout>
+
+<script>
+  // The marked words unfold into the long version and stay open.
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".window .more")) {
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", () => {
+      const open = button.nextElementSibling!.classList.toggle("open");
+      button.setAttribute("aria-expanded", String(open));
+    });
+  }
+
+  // Worked out from the last post, so it gets worse by itself. In UTC, and
+  // careful with month ends: three months after 30 November is 28 February.
+  const filing = document.getElementById("filing")!;
+  const due = new Date(filing.dataset.last!);
+  const day = due.getUTCDate();
+  due.setUTCMonth(due.getUTCMonth() + 3);
+  if (due.getUTCDate() !== day) due.setUTCDate(0);
+  const late = Math.floor((Date.now() - due.getTime()) / 86_400_000);
+  if (late > 0) {
+    filing.textContent = `If these were quarterly returns, the next one would be ${late} ${late === 1 ? "day" : "days"} late. No penalty has been issued.`;
+  }
+</script>

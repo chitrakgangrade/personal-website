@@ -1,0 +1,18 @@
+---
+// The top of every page: one white window, and a stamp where a stamp goes.
+// Wide screens put the stamp beside the window. Narrow ones stick it on the
+// window's corner. Anything else in the `side` slot sits under the stamp.
+interface Props {
+  as?: "section" | "article";
+  class?: string;
+}
+const { as: Window = "section", class: className }: Props = Astro.props;
+---
+
+<div class:list={["envelope", className]}>
+  <Window class="window"><slot /></Window>
+  <div class="side">
+    <div class="postage"><slot name="stamp" /></div>
+    <slot name="side" />
+  </div>
+</div>

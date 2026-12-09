@@ -1,16 +1,14 @@
 import rss from "@astrojs/rss";
-import { getCollection } from "astro:content";
 import type { APIContext } from "astro";
+import { getPosts } from "../utils/posts";
 import { withBase } from "../utils/url";
 
 export async function GET(context: APIContext) {
-  const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-  );
+  const posts = await getPosts();
 
   return rss({
     title: "Chitrak Gangrade",
-    description: "Product manager at Booking.com. Writing on product, investing, and AI experiments.",
+    description: "Notes on investing, automation and how to live, from a product manager in Amsterdam.",
     // @astrojs/rss emits `site` as-is for the channel <link> -- it doesn't
     // know about astro.config.mjs's `base`, so join them here or the feed's
     // top-level link points at the domain root instead of /personal-website.
