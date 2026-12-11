@@ -1,112 +1,19 @@
 ---
-import { render } from "astro:content";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import Envelope from "../../components/Envelope.astro";
-import Stamp from "../../components/Stamp.astro";
-import Seal from "../../components/Seal.astro";
-import { getPosts } from "../../utils/posts";
-import { readShape } from "../../utils/ridge";
-import { metaLine } from "../../utils/meta";
-import { typo } from "../../utils/typo";
-import { withBase } from "../../utils/url";
+import { hoursPage } from "../../hours/page";
+import { getPosts, metaLine, type Post } from "../../utils/posts";
 
 export async function getStaticPaths() {
-  // Drafts get no page at all, so there is never a live but unlinked URL.
-  const posts = await getPosts();
-  return posts.map((post, i) => ({
-    params: { slug: post.id },
-    props: { post, next: posts[(i + 1) % posts.length] },
-  }));
+  // Drafts get no page at all, so there is never a live but unlinked address.
+  return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
-const { post, next } = Astro.props;
-const { title, date, description, line } = post.data;
-const { Content } = await render(post);
-const shape = readShape(post.body ?? "");
-
-// One koku of rice (about 150 kg) was reckoned to feed a person for a year,
-// and Edo Japan assessed whole provinces in it. At 25 mg a grain, that makes
-// a minute of anyone's time worth roughly eleven grains.
-const grains = Math.round((shape.minutes * 150_000) / (365 * 24 * 60) / 0.025);
+const { post } = Astro.props as { post: Post };
+const html = hoursPage({
+  site: Astro.site!,
+  path: `/blog/${post.id}/`,
+  description: post.data.description,
+  post: { slug: post.id, side: post.data.side, title: post.data.title, meta: metaLine(post), body: post.rendered?.html ?? "", published: post.data.date },
+});
 ---
 
-<BaseLayout title={title} description={description} isArticle publishDate={date}>
-  <Envelope as="article" class="letter">
-    <header>
-      <h1>{typo(title)}</h1>
-      <p class="line">{typo(line ?? description)}</p>
-      <p class="when small soft">{metaLine(post, shape, true)}</p>
-    </header>
-
-    <div class="prose">
-      <Content />
-    </div>
-
-    <div class="receive js-only">
-      <button type="button" id="receive" aria-pressed="false" aria-label="Stamp this post as read" data-id={post.id}>
-        <Seal />
-      </button>
-      <p class="small soft" id="receipt" role="status" data-minutes={shape.minutes} data-grains={grains}>
-        Finished? Stamp it.
-      </p>
-    </div>
-    <p class="retain">Retain for seven years. Nobody will ask for it.</p>
-
-    <Stamp
-      slot="stamp"
-      shape={shape}
-      date={date}
-      label={`Postage stamp, ${shape.minutes} ${shape.minutes === 1 ? "minute" : "minutes"}, with mountains`}
-    />
-    {
-      shape.sentences.length > 0 && (
-        <p slot="side" class="note">
-          {shape.sentences.length} sentences, {shape.words.toLocaleString("en-GB")} words. The tallest peak is the
-          longest sentence, at {shape.longest}.
-        </p>
-      )
-    }
-  </Envelope>
-  {
-    next.id !== post.id && (
-      <p class="next">
-        Next in the pile: <a href={withBase(`/blog/${next.id}/`)}>{typo(next.data.title)}</a>
-      </p>
-    )
-  }
-</BaseLayout>
-
-<script>
-  import { getReceipts, onShow, saveReceipt } from "../../utils/received";
-
-  const button = document.getElementById("receive") as HTMLButtonElement;
-  const note = document.getElementById("receipt")!;
-  const id = button.dataset.id!;
-  const { minutes, grains } = note.dataset;
-  const invitation = note.textContent;
-
-  const show = () => {
-    const receipt = getReceipts()[id];
-    button.setAttribute("aria-pressed", String(Boolean(receipt)));
-    if (!receipt) {
-      note.textContent = invitation;
-      return;
-    }
-    button.style.setProperty("--tilt", `${receipt.tilt}deg`);
-    const day = new Date(receipt.on).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-    note.textContent = `Received ${day}. Edo Japan reckoned a person ate about 150 kg of rice a year. At that rate, a ${minutes}-minute post costs you about ${grains} grains.`;
-  };
-
-  onShow((returning) => {
-    getReceipts(returning);
-    show();
-  });
-
-  button.addEventListener("click", () => {
-    const stamping = !getReceipts()[id];
-    const tilt = (5 + Math.random() * 4) * (Math.random() < 0.5 ? -1 : 1);
-    saveReceipt(id, stamping ? { on: new Date().toISOString(), tilt: Number(tilt.toFixed(1)) } : null);
-    button.classList.toggle("thump", stamping);
-    show();
-  });
-</script>
+<Fragment set:html={html} />

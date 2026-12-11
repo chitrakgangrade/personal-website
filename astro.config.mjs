@@ -14,5 +14,6 @@ const BASE_PATH = "/personal-website";
 export default defineConfig({
   site: SITE_URL,
   base: BASE_PATH,
-  integrations: [sitemap()],
+  // /blog/ and /projects/ only point at the front page now, so search engines can skip them.
+  integrations: [sitemap({ filter: (page) => !/\/(blog|projects)\/$/.test(page) })],
 });

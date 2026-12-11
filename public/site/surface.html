@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surface</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* A plain site that never moves on its own. There is a working board under the
+   headline, but you only meet it if you go near the full stop. */
+:root { --bg: #fff; --ink: #0d0e10; --soft: #66696f; --line: #e2e3e6; --on: #ff3d14; --off: #0d0e10; --panel: #111214; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #0d0e10; --ink: #f2f2f0; --soft: #979aa1; --line: #282a2f; --on: #e4ff3d; --off: #fff; --panel: #1b1d21; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 430 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; font: inherit; list-style: none; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; border-radius: 3px; }
+::selection { background: var(--on); color: var(--bg); }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4.4vw, 64px); }
+header { position: relative; z-index: 2; }
+header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 22px; }
+header a { text-decoration: none; font-weight: 620; }
+header nav { display: flex; gap: clamp(16px, 2vw, 26px); }
+header nav :is(a, button) { font-weight: 430; padding: 6px 0; }
+header nav :is(a, button):hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+
+/* The board */
+.board { position: relative; --size: clamp(34px, 24px + 3vw, 64px); padding-block: clamp(36px, 6vw, 88px) clamp(40px, 5vw, 68px); }
+.gl .board { cursor: pointer; }
+.board canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; visibility: hidden; }
+.gl .board canvas { visibility: visible; }
+.box { position: relative; display: flex; align-items: flex-end; height: var(--box, auto); }
+.say { margin: 0; width: 100%; font-size: var(--size); font-weight: 600; line-height: 1.1; letter-spacing: -.032em; text-wrap: balance; }
+.keep { white-space: nowrap; }
+.stop { position: relative; color: var(--on); letter-spacing: inherit; font-weight: inherit; line-height: 1; }
+.stop::after { content: ""; position: absolute; inset: .1em -.35em -.3em -.2em; }
+.ghost { position: absolute; left: 0; bottom: 0; visibility: hidden; pointer-events: none; }
+.gl .say, .gl .stop { color: transparent; }
+.gl .say::selection { color: transparent; background: color-mix(in srgb, var(--on) 35%, transparent); }
+
+.grid { display: grid; gap: 22px clamp(32px, 6vw, 96px); }
+@media (min-width: 860px) { .grid { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } }
+.grid + .grid { margin-top: clamp(64px, 8vw, 112px); }
+.about p + p { margin-top: .75em; }
+.about { max-width: 25em; }
+h2 { font-weight: 620; }
+.soft { color: var(--soft); }
+
+.posts a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 24px; padding: 13px 0; text-decoration: none; }
+.posts li:first-child a { padding-top: 0; }
+.posts b { font-size: clamp(21px, 1.8vw, 25px); line-height: 1.25; font-weight: 580; letter-spacing: -.022em; text-wrap: balance; }
+.posts .dry { grid-column: 1 / -1; font-size: 17px; color: var(--soft); text-wrap: pretty; }
+.posts a:hover b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
+.projects li + li { margin-top: 20px; }
+.projects h3 { font-weight: 620; }
+.projects p { color: var(--soft); max-width: 38em; }
+
+/* The other versions */
+.themes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 24px; padding: 16px 0; border-top: 1px solid var(--line); }
+.themes li:last-child { border-bottom: 1px solid var(--line); }
+.themes .name { display: inline-flex; align-items: center; min-height: 38px; text-align: start; font-size: 28px; line-height: 1.1; letter-spacing: -.03em; font-weight: 640; }
+.themes a.name { text-decoration: none; }
+.themes a.name:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+.themes p { grid-column: 1; color: var(--soft); font-size: 16px; }
+.n-surface { position: relative; }
+.n-surface i { font-style: normal; }
+.n-surface i:last-child { -webkit-mask: radial-gradient(circle, #000 1.25px, transparent 1.7px) 0 0 / 3.2px 3.2px; mask: radial-gradient(circle, #000 1.25px, transparent 1.7px) 0 0 / 3.2px 3.2px; color: var(--on); }
+.n-detail::after { content: ""; width: 11px; height: 11px; border-radius: 50%; background: #ff4a1c; margin: 10px 0 0 4px; }
+
+.themes .n-display { justify-self: start; background: var(--panel); border-radius: 5px; padding: 7px 10px; margin-left: -2px; }
+.n-display svg { display: block; height: 24px; width: auto; fill: #e4ff3d; }
+.themes .n-close { font-family: Recursive, sans-serif; font-variation-settings: "MONO" 0, "CASL" 1, "CRSV" 1, "slnt" -12, "wght" 780; color: #3a2bff; }
+:root[data-theme="dark"] .themes .n-close { color: #a59bff; }
+
+footer { margin-top: clamp(64px, 8vw, 112px); padding-bottom: 48px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; }
+footer nav { display: flex; gap: 22px; }
+
+/* Reading */
+.prose { max-width: 37em; font-size: 19px; line-height: 1.62; }
+.prose > * + * { margin-top: 1.05em; }
+.prose h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.022em; margin-top: 2em; text-wrap: balance; }
+.prose h3 { font-weight: 620; margin-top: 1.7em; }
+.prose ul, .prose ol { padding-left: 1.15em; list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li + li { margin-top: .5em; }
+.prose strong { font-weight: 620; }
+.prose blockquote { margin-inline: 0; padding-left: 1.1em; border-left: 2px solid var(--on); }
+.prose code { font-size: .9em; }
+.prose pre, .prose table { display: block; overflow-x: auto; }
+.next { display: block; margin-top: 64px; text-decoration: none; }
+.next b { display: block; font-size: 28px; line-height: 1.2; letter-spacing: -.024em; font-weight: 620; }
+.next:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .16em; }
+.end { position: relative; width: .62em; height: .62em; margin-left: .4em; border-radius: 50%; background: var(--on); vertical-align: -.02em; transition: transform 300ms cubic-bezier(.3, 1.8, .5, 1); }
+.end::after { content: ""; position: absolute; inset: -16px; }
+.end:hover { transform: scale(1.35); }
+#kept { margin-top: 1.05em; color: var(--soft); }
+.title { padding-block: clamp(36px, 6vw, 88px) clamp(28px, 4vw, 52px); font-size: clamp(34px, 24px + 2.2vw, 56px); font-weight: 600; line-height: 1.08; letter-spacing: -.032em; text-wrap: balance; }
+footer a { white-space: nowrap; }
+[hidden] { display: none !important; }
+@media (max-width: 859px) { #front > .grid:first-child { row-gap: 44px; } }
+@media (max-width: 600px) { body { font-size: 17px; } header { font-size: 16px; } header nav { gap: 14px; } header a { white-space: nowrap; } .posts a { grid-template-columns: minmax(0, 1fr); } .prose { font-size: 18px; } .posts .year { display: none; } }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="#" id="home">Chitrak Gangrade</a><nav><a href="#projects">Projects</a><button type="button" data-night>Night</button></nav></div></header>
+
+<div class="board" id="board">
+  <canvas id="glass" aria-hidden="true"></canvas>
+  <div class="wrap"><div class="box" id="box"><h1 class="say" id="say">I work on tax, so that nobody else has to think about <span class="keep">it<button type="button" class="stop" id="stop" aria-label="Full stop. It does something.">.</button></span></h1><div class="say ghost" id="ghost" aria-hidden="true"></div></div></div>
+</div>
+
+<main class="wrap">
+  <div id="front">
+    <div class="grid">
+      <div class="about"><p>That’s at Booking.com in Amsterdam, where I’m a product manager. At home I automate things for the same reason. I now think about automation all the time.</p><p>When everything is running I walk uphill or read about Japanese history, where the paperwork was also extensive.</p></div>
+      <section aria-label="Writing"><ul class="posts" id="posts"></ul></section>
+    </div>
+    <section class="grid" id="projects"><div class="about"><h2>Projects</h2><p class="soft">They run without me now, which was the point.</p></div><ul class="projects" id="plist"></ul></section>
+  </div>
+  <section id="themes" hidden><h1 class="title">Five versions of the same site</h1><div class="grid"><div class="about"><p>I liked parts of all of them and could only ship one. The others are still here, if you want to try them on.</p></div><ul class="themes" id="tlist"></ul></div></section>
+  <article id="post" hidden><h1 class="title" id="title"></h1><div class="grid"><p class="soft" id="meta"></p><div><div class="prose" id="prose"></div><p id="kept" role="status"></p><a class="next" id="next" href="#"></a></div></div></article>
+</main>
+<footer><div class="wrap"><p class="soft" id="late"></p><nav id="links"></nav></div></footer>
+
+<script src="content.js"></script>
+<script src="posts.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const slug = (p) => p.url.split("/").at(-2);
+
+  // ---------- the page ----------
+  $("posts").innerHTML = POSTS.map((p, i) => `<li><a href="#${slug(p)}" data-post="${i}"><b>${p.title}</b><span class="soft year">${p.date.split(" ")[1]}</span><span class="dry">${p.line}</span></a></li>`).join("");
+  $("plist").innerHTML = PROJECTS.map((p) => `<li><h3>${p.name}</h3><p>${p.line}</p></li>`).join("");
+  $("links").innerHTML = LINKS.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("") + `<a href="#themes" id="versions">Other versions</a>`;
+  const n = daysLate();
+  $("late").textContent = n ? `If these were quarterly returns, the next one would be ${n} days late.` : "";
+
+  const FONT = { D: ["11110", "10001", "10001", "10001", "10001", "10001", "11110"], I: ["111", "010", "010", "010", "010", "010", "111"], S: ["01111", "10000", "10000", "01110", "00001", "00001", "11110"], P: ["11110", "10001", "10001", "11110", "10000", "10000", "10000"], L: ["10000", "10000", "10000", "10000", "10000", "10000", "11111"], A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"], Y: ["10001", "10001", "01010", "00100", "00100", "00100", "00100"] };
+  const dots = (word) => { let x = 0, out = ""; for (const c of word) { FONT[c].forEach((r, y) => [...r].forEach((b, i) => { if (+b) out += `<circle cx="${x + i + .5}" cy="${y + .5}" r=".42"/>`; })); x += FONT[c][0].length + 1; } return `<svg viewBox="0 0 ${x - 1} 7" role="img" aria-label="Display">${out}</svg>`; };
+  const THEMES = [
+    ["hours", "Hours", "The one I chose. Changes colour with my day."],
+    ["surface", "<i>Sur</i><i>face</i>", "This one. Behaves itself."],
+    ["detail", "Detail", "One slider for how much you want to know."],
+    ["display", dots("DISPLAY"), "The board, in charge of everything."],
+    ["close", "Close", "Formal from a distance."],
+  ];
+  const drawVersions = () => {
+    $("tlist").innerHTML = THEMES.map(([id, name, line]) => `<li>${id === "surface" ? `<span class="name n-surface" aria-label="Surface">${name}</span>` : `<a class="name n-${id}" href="${id === "hours" ? HOME : id + ".html"}">${name}</a>`}<p>${line}</p></li>`).join("");
+  };
+  drawVersions();
+
+  // ---------- the board ----------
+  // Nothing below runs until somebody goes near the full stop.
+  const MAIN = "I work on tax, so that nobody else has to think about it.";
+  const board = $("board"), box = $("box"), say = $("say"), stop = $("stop"), ghost = $("ghost"), glass = $("glass");
+  let gl = null, dead = false, awake = false, inside = false;
+  let dpr = 1, W = 0, H = 0, pitch = 10, cols = 0, rows = 0, radius = 150;
+  let v, s, delay, field, raf = 0, wave = null, resting = MAIN, ink, on, off;
+  let mx = -1e4, my = -1e4, turn = 0, home = 0;
+  let front = document.createElement("canvas"), back = document.createElement("canvas");
+
+  const VS = `#version 300 es
+  in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+  const FS = `#version 300 es
+  precision highp float;
+  uniform sampler2D A, B, F; uniform vec2 res; uniform float pitch, lod; uniform vec3 on, off;
+  out vec4 o;
+  void main(){
+    vec2 p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
+    vec2 cell = floor(p / pitch), c = (cell + .5) * pitch;
+    vec3 f = texelFetch(F, ivec2(cell), 0).rgb;
+    float v = f.r, s = step(.5, f.g);
+    vec4 type = mix(texture(A, p / res), texture(B, p / res), s);
+    if (v < .004 && f.b < .004) { o = type; return; }
+    vec4 mean = mix(textureLod(A, c / res, lod), textureLod(B, c / res, lod), s);
+    float lit = smoothstep(.22, .62, mean.a);
+    float d = length(p - c) / pitch, aa = .75 / pitch;
+    // The letter breaks into blocks that touch, inside its own outline. Then each block pulls back into a lamp.
+    float r = mix(.72, .40, smoothstep(.15, .7, v));
+    float lamp = smoothstep(r + aa, r - aa, d) * mix(type.a, lit, smoothstep(.30, .58, v));
+    float dark = smoothstep(.28 + aa, .28 - aa, d) * (1. - lit) * .13 * f.b;
+    vec3 hot = mix(mean.rgb / max(mean.a, .01), on, smoothstep(.22, .72, v));
+    o = mix(type, vec4(hot * lamp, lamp), smoothstep(.10, .42, v));
+    o += vec4(off * dark, dark) * (1. - o.a);
+  }`;
+  const U = {}; let texA, texB, texF;
+  const setup = () => {
+    gl = glass.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) throw new Error("no webgl2");
+    const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    for (const u of ["A", "B", "F", "res", "pitch", "lod", "on", "off"]) U[u] = gl.getUniformLocation(pr, u);
+    const tex = (near) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, near ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, near ? gl.NEAREST : gl.LINEAR); return t; };
+    texA = tex(); texB = tex(); texF = tex(true);
+    glass.addEventListener("webglcontextlost", () => { dead = true; awake = false; root.classList.remove("gl"); });
+  };
+  const upload = (t, cv) => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D); };
+
+  // The browser lays the words out. Every letter is then copied to the glass exactly where it was put.
+  const write = (cv, text) => {
+    ghost.textContent = text; ghost.style.fontSize = "";
+    let z = parseFloat(getComputedStyle(ghost).fontSize); while (ghost.offsetHeight > box.clientHeight + 2 && z > 16) { z *= .96; ghost.style.fontSize = z + "px"; }
+    cv.width = W; cv.height = H; const c = cv.getContext("2d"), o = glass.getBoundingClientRect();
+    c.font = `${getComputedStyle(ghost).fontWeight} ${z * dpr}px "Mona Sans", system-ui, sans-serif`; c.fontKerning = "none";
+    const m = c.measureText("H"), asc = m.fontBoundingBoxAscent, full = asc + m.fontBoundingBoxDescent, node = ghost.firstChild, r = document.createRange();
+    for (let i = 0; i < text.length; i++) { if (text[i] === " ") continue; r.setStart(node, i); r.setEnd(node, i + 1); const b = r.getBoundingClientRect(); c.fillStyle = i === text.length - 1 && text[i] === "." ? on : ink; c.fillText(text[i], (b.left - o.left) * dpr, (b.top - o.top + b.height / 2) * dpr - full / 2 + asc); }
+  };
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const paint = () => { const st = getComputedStyle(root), g = (n) => { const x = st.getPropertyValue(n).trim(); return x.length === 4 ? "#" + [...x.slice(1)].map((k) => k + k).join("") : x; }; ink = g("--ink"); on = g("--on"); off = g("--off"); };
+
+  const wakeUp = () => {
+    if (awake || dead) return;
+    try { if (!gl) setup(); } catch { dead = true; return; }
+    paint(); const z = parseFloat(getComputedStyle(say).fontSize);
+    dpr = Math.min(3, devicePixelRatio || 1); W = Math.round(board.clientWidth * dpr); H = Math.round(board.clientHeight * dpr);
+    pitch = Math.max(4, Math.round(z * dpr / 14.5)); cols = Math.ceil(W / pitch); rows = Math.ceil(H / pitch); radius = Math.max(110, z * 2.3) * dpr / pitch;
+    glass.width = W; glass.height = H; gl.viewport(0, 0, W, H);
+    const c = cols * rows; v = new Float32Array(c); s = new Uint8Array(c); delay = new Float32Array(c); field = new Uint8Array(c * 4);
+    resting = MAIN; wave = null; turn = 0; write(front, MAIN); upload(texA, front); upload(texB, front);
+    awake = true; cancelAnimationFrame(raf); frame(performance.now(), true); root.classList.add("gl");
+  };
+  const sleep = () => { awake = false; inside = false; wave = null; mx = my = -1e4; cancelAnimationFrame(raf); raf = 0; root.classList.remove("gl"); };
+
+  // Words change by breaking into lamps, switching, and setting again, outward from where you pressed.
+  const show = (text, from) => {
+    if (!awake || text === resting) return;
+    if (calm.matches) { resting = text; write(front, text); upload(texA, front); tick(); return; }
+    if (wave) {
+      // Interrupted: keep exactly what is on the glass now and start from there.
+      const c = front.getContext("2d");
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { if (!s[y * cols + x]) continue; let e = x; while (e + 1 < cols && s[y * cols + e + 1]) e++; const X = x * pitch, Y = y * pitch, w = (e - x + 1) * pitch; c.clearRect(X, Y, w, pitch); c.drawImage(back, X, Y, w, pitch, X, Y, w, pitch); x = e; }
+      s.fill(0); upload(texA, front);
+    }
+    resting = text; write(back, text); upload(texB, back);
+    const { x: ox, y: oy } = from, far = Math.max(Math.hypot(ox, oy), Math.hypot(cols - ox, oy), Math.hypot(ox, rows - oy), Math.hypot(cols - ox, rows - oy));
+    for (let y = 0, i = 0; y < rows; y++) for (let x = 0; x < cols; x++, i++) delay[i] = Math.hypot(x - ox, y - oy) / far * 420 + Math.random() * 50;
+    wave = performance.now(); tick();
+  };
+
+  const ease = (x) => x * x * (3 - 2 * x);
+  const frame = (t, first) => {
+    raf = 0; let busy = false, going = false; const cx = mx / pitch - .5, cy = my / pitch - .5, wide = radius;
+    for (let y = 0, i = 0; y < rows; y++) {
+      const edge = Math.max(0, Math.min(1, y / 8, (rows - 1 - y) / 8));
+      for (let x = 0; x < cols; x++, i++) {
+        let w = 0;
+        if (wave !== null) { const q = (t - wave - delay[i]) / 480; if (q < 1) going = true; if (q >= .45) s[i] = 1; if (q > 0 && q < 1) w = q < .3 ? ease(q / .3) : q < .6 ? 1 : 1 - ease((q - .6) / .4); }
+        const d = Math.hypot(x - cx, y - cy), near = d < radius ? ease(Math.min(1, (1 - d / radius) * 1.7)) : 0;
+        if (v[i] !== near) { v[i] += (near - v[i]) * (calm.matches ? 1 : near > v[i] ? .26 : .075); if (Math.abs(near - v[i]) < .006) v[i] = near; else busy = true; }
+        const halo = Math.max(w * .4, v[i] * .35 + (d < wide && v[i] > .01 ? .65 * (1 - d / wide) : 0));
+        field[i * 4] = Math.max(v[i], w) * edge * 255; field[i * 4 + 1] = s[i] * 255; field[i * 4 + 2] = halo * edge * 255; field[i * 4 + 3] = 255;
+      }
+    }
+    if (wave !== null && !going) { wave = null; [front, back] = [back, front]; [texA, texB] = [texB, texA]; s.fill(0); for (let i = 1; i < field.length; i += 4) field[i] = 0; }
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texF); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, field);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texB); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texA);
+    gl.uniform1i(U.A, 0); gl.uniform1i(U.B, 1); gl.uniform1i(U.F, 2); gl.uniform2f(U.res, W, H); gl.uniform1f(U.pitch, pitch); gl.uniform1f(U.lod, Math.log2(pitch) - .35); gl.uniform3fv(U.on, rgb(on)); gl.uniform3fv(U.off, rgb(off));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (busy || wave !== null) tick();
+    else if (!first && !inside && resting === MAIN) sleep(); // back to being a sentence
+  };
+  const tick = () => { if (!raf && awake) raf = requestAnimationFrame(frame); };
+
+  // ---------- what the board knows ----------
+  const ams = (o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", ...o }).format(new Date());
+  const clock = () => {
+    const time = ams({ hour: "2-digit", minute: "2-digit" }), h = +time.slice(0, 2), weekend = /Sat|Sun/.test(ams({ weekday: "short" }));
+    const rest = h < 6 ? "Only the scheduled jobs are up." : h < 8 ? "The jobs have finished. I have not started." : h >= 22 ? "The scheduled jobs take it from here." : weekend ? "The paperwork is resting too." : h < 18 ? "Somebody is being charged the right tax." : "I am automating something that took two minutes.";
+    return `It is ${time} in Amsterdam. ${rest}`;
+  };
+  const LINES = [() => MAIN, clock, () => (n ? `The next post is ${n} days late. No penalty has been issued.` : "The next post is on time. Nobody is more surprised."), () => "That is everything this board knows."];
+  const leave = (ms) => { clearTimeout(home); home = setTimeout(() => { turn = 0; if (awake) { show(MAIN, { x: cols / 2, y: rows / 2 }); tick(); } }, ms); };
+
+  stop.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { wakeUp(); inside = awake; } });
+  addEventListener("pointermove", (e) => {
+    if (!awake || e.pointerType !== "mouse") return;
+    const b = glass.getBoundingClientRect(), was = inside; inside = e.clientY > b.top && e.clientY < b.bottom && e.clientX > b.left && e.clientX < b.right;
+    if (inside) { clearTimeout(home); mx = (e.clientX - b.left) * dpr; my = (e.clientY - b.top) * dpr; } else { mx = my = -1e4; if (was) leave(900); }
+    tick();
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => { if (awake) { inside = false; mx = my = -1e4; leave(900); tick(); } });
+  board.addEventListener("click", (e) => {
+    if (!awake && !stop.contains(e.target)) return;
+    wakeUp(); if (!awake) return;
+    const b = glass.getBoundingClientRect(), q = stop.getBoundingClientRect(), key = !e.detail, X = key ? q.left : e.clientX, Y = key ? q.top + q.height / 2 : e.clientY;
+    turn = (turn + 1) % LINES.length; show(LINES[turn](), { x: (X - b.left) * dpr / pitch, y: (Y - b.top) * dpr / pitch });
+    if (!inside) leave(6000);
+  });
+  addEventListener("themechange", () => awake && sleep());
+  let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; if (awake) sleep(); } });
+
+  // ---------- home, posts, versions ----------
+  const route = () => {
+    if (location.hash.startsWith("#user-content")) return; // footnotes look after themselves
+    const i = POSTS.findIndex((p) => "#" + slug(p) === location.hash), p = POSTS[i], versions = location.hash === "#themes";
+    if (awake) sleep(); clearTimeout(home);
+    board.hidden = $("front").hidden = !!p || versions; $("post").hidden = !p; $("themes").hidden = !versions;
+    if (p) {
+      const q = POSTS[(i + 1) % POSTS.length]; $("title").textContent = p.title; $("meta").textContent = `${p.date}. ${p.min} min.`; $("prose").innerHTML = BODY[slug(p)]; $("kept").textContent = "";
+      $("next").href = "#" + slug(q); $("next").innerHTML = `<span class="soft">Next</span><b>${q.title}</b>`;
+      for (const a of $("prose").querySelectorAll('a[href^="http"]')) { a.target = "_blank"; a.rel = "noopener"; }
+      // Magazines end an article with a mark. This one also files it.
+      const b = document.createElement("button"); b.type = "button"; b.className = "end"; b.setAttribute("aria-label", "End of post"); b.addEventListener("click", () => ($("kept").textContent = "Filed. Retain for seven years. Nobody will ask for it."));
+      const all = [...$("prose").querySelectorAll("p, li")].filter((x) => !x.closest(".footnotes, [data-footnotes]")); (all.at(-1) ?? $("prose")).append(b);
+    }
+    if (versions) drawVersions();
+    if (location.hash === "#projects") $("projects").scrollIntoView(); else scrollTo({ top: 0, behavior: "instant" });
+  };
+  // Inside the switcher, the list of versions lives in the main design.
+  $("versions").addEventListener("click", (e) => { if (parent !== window) { e.preventDefault(); parent.postMessage({ theme: "hours", post: "themes" }, "*"); } });
+  addEventListener("hashchange", route); route();
+}
+</script>
+</body>
+</html>

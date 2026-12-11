@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base target="_blank">
+<title>Display</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* A flip-dot display that answers whatever you point at. The rest stays plain. */
+:root { --bg: #e9eaec; --ink: #111214; --soft: #5d6066; --panel: #111214; --off: #26282c; --on: #e4ff3d; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #101113; --ink: #eceded; --soft: #989ba1; --panel: #18191c; --off: #26282c; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.5 Geist, system-ui, sans-serif; letter-spacing: -.006em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; font: inherit; list-style: none; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 10px 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 3px; }
+.shell { max-width: 1140px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 64px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px 0; }
+h1 { font-weight: 600; }
+.panel { background: var(--panel); border-radius: 10px; padding: clamp(10px, 1.4vw, 18px); touch-action: pan-y; }
+canvas { display: block; width: 100%; cursor: crosshair; }
+.modes { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 2vw, 22px); padding-top: 6px; color: var(--soft); }
+.modes button:hover, .modes button[aria-pressed="true"] { color: var(--ink); }
+.modes button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+.body { display: grid; gap: 48px clamp(32px, 6vw, 88px); margin-top: 48px; }
+@media (min-width: 820px) { .body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); } }
+.lead { font-size: 21px; line-height: 1.42; letter-spacing: -.014em; }
+.lead + .lead { margin-top: .8em; }
+h2 { font-weight: 600; margin-bottom: 10px; }
+.list a, .list li > div { display: block; padding: 10px 0; text-decoration: none; }
+.list h3 { font-size: 21px; line-height: 1.3; letter-spacing: -.016em; font-weight: 500; }
+.list p { color: var(--soft); max-width: 46em; }
+@media (hover: hover) { .list:hover li { color: var(--soft); } .list:hover li:hover { color: var(--ink); } }
+.list li { transition: color 140ms; }
+section + section { margin-top: 44px; }
+.foot { display: flex; gap: 20px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header><h1>Chitrak Gangrade</h1><button type="button" data-night>Night</button></header>
+  <div class="panel"><canvas id="dots" role="img" aria-label="A dot display showing the name Chitrak"></canvas></div>
+  <div class="modes" id="modes"><button type="button" data-mode="name">Name</button><button type="button" data-mode="time">My time</button><button type="button" data-mode="late">Next post</button><button type="button" data-mode="life">Leave it alone</button></div>
+  <div class="body">
+    <div>
+      <p class="lead">I’m a product manager in Amsterdam. I work on tax at Booking.com, so that nobody else has to think about it.</p>
+      <p class="lead">At home I automate things for the same reason. I now think about automation all the time.</p>
+      <p class="lead">When everything is running I walk uphill or read about Japanese history, where the paperwork was also extensive.</p>
+      <p class="foot" id="links"></p>
+    </div>
+    <div>
+      <section><h2>Writing</h2><ul class="list" id="posts"></ul></section>
+      <section><h2>Projects</h2><ul class="list" id="projects"></ul></section>
+    </div>
+  </div>
+</div>
+<script src="content.js"></script>
+<script>
+{
+  document.getElementById("posts").innerHTML = POSTS.map((p, i) => `<li><a href="${p.url}" data-post="${i}"><h3>${p.title}</h3><p>${p.line}</p></a></li>`).join("");
+  document.getElementById("projects").innerHTML = PROJECTS.map((p, i) => `<li><div data-project="${i}"><h3>${p.name}</h3><p>${p.line}</p></div></li>`).join("");
+  document.getElementById("links").innerHTML = LINKS.map((l) => `<a href="${l.url}">${l.label}</a>`).join("");
+
+  // A 5x7 font, one byte per column, lowest bit at the top.
+  const F = { " ": "0000000000", "!": "00005F0000", "'": "0005030000", "-": "0808080808", ".": "0060600000", ",": "0050300000", ":": "0036360000", "?": "0201510906", "/": "2010080402", "+": "08083E0808", 0: "3E5149453E", 1: "00427F4000", 2: "4261514946", 3: "2141454B31", 4: "1814127F10", 5: "2745454539", 6: "3C4A494930", 7: "0171090503", 8: "3649494936", 9: "064949291E", A: "7E1111117E", B: "7F49494936", C: "3E41414122", D: "7F4141221C", E: "7F49494941", F: "7F09090101", G: "3E41415132", H: "7F0808087F", I: "00417F4100", J: "2040413F01", K: "7F08142241", L: "7F40404040", M: "7F0204027F", N: "7F0408107F", O: "3E4141413E", P: "7F09090906", Q: "3E4151215E", R: "7F09192946", S: "4649494931", T: "01017F0101", U: "3F4040403F", V: "1F2040201F", W: "7F2018207F", X: "6314081463", Y: "0304780403", Z: "6151494543" };
+  const glyph = (c) => (F[c] ?? F[" "]).match(/../g).map((h) => parseInt(h, 16));
+  const clean = (s) => s.toUpperCase().replace(/[’‘]/g, "'").replace(/Ö/g, "O");
+  // Letters with empty side columns (I, 1, punctuation) are trimmed so words space evenly.
+  const setWord = (s) => { const cols = []; for (const c of clean(s)) { let g = glyph(c); if (c === " ") g = [0, 0, 0]; else { while (g.length > 1 && !g[0]) g = g.slice(1); while (g.length > 1 && !g.at(-1)) g = g.slice(0, -1); } cols.push(...g, 0); } cols.pop(); return cols; };
+
+  const canvas = document.getElementById("dots"), ctx = canvas.getContext("2d");
+  let cols = 0, rows = 0, pitch = 0, target, now, hold, color = {}, mode = "name", raf = 0, lifeTimer = 0, clock = 0, idle = 0;
+  const at = (x, y) => y * cols + x;
+  const paint = () => { const s = getComputedStyle(root); color = { off: s.getPropertyValue("--off"), on: s.getPropertyValue("--on") }; };
+
+  const stamp = (grid, s, x, y, k) => setWord(s).forEach((bits, i) => { for (let b = 0; b < 7; b++) if (bits >> b & 1) for (let dx = 0; dx < k; dx++) for (let dy = 0; dy < k; dy++) { const X = x + i * k + dx, Y = y + b * k + dy; if (X >= 0 && X < cols && Y >= 0 && Y < rows) grid[at(X, Y)] = 1; } });
+  const width = (s, k = 1) => setWord(s).length * k;
+
+  // One line as large as it fits, or up to two lines at normal size.
+  const compose = (text, side = "") => {
+    const g = new Uint8Array(cols * rows), room = cols - 4, k = Math.min(2, Math.floor(rows / 8));
+    if (!side && width(text, k) <= room) { stamp(g, text, 2, Math.floor((rows - 7 * k) / 2), k); return g; }
+    const w = side ? width(side) + 5 : 0, lines = [""];
+    for (const word of text.split(" ")) { const t = lines.at(-1) ? lines.at(-1) + " " + word : word; if (width(t) <= room - (lines.length === 1 ? w : 0) || !lines.at(-1)) lines[lines.length - 1] = t; else lines.push(word); }
+    const most = Math.floor((rows - 2) / 9); if (side && lines.length > 2) return compose(text);
+    const shown = lines.slice(0, most), top = Math.floor((rows - (shown.length * 9 - 2)) / 2);
+    shown.forEach((l, i) => stamp(g, l, 2, top + i * 9, 1));
+    if (side) stamp(g, side, cols - 2 - width(side), top, 1);
+    return g;
+  };
+  // Changes sweep left to right, the way a real one rattles across.
+  const show = (grid, label) => { for (let i = 0; i < grid.length; i++) if (grid[i] !== target[i]) { target[i] = grid[i]; hold[i] = calm.matches ? 0 : (i % cols) * .22 + Math.random() * 3; } if (label) canvas.setAttribute("aria-label", "A dot display showing: " + label); wake(); };
+
+  const time = () => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" }).format(new Date());
+  const set = (m) => {
+    mode = m; clearInterval(lifeTimer); clearInterval(clock);
+    for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset.mode === m));
+    if (m === "name") show(compose("Chitrak"), "Chitrak");
+    if (m === "time") { const t = () => show(compose(time()), time()); t(); clock = setInterval(t, 5000); }
+    if (m === "late") { const n = daysLate(); const s = n ? n + " days late" : "On time"; show(compose(s), s); }
+    if (m === "life") lifeTimer = setInterval(step, 130);
+  };
+  // Left alone, whatever is on the display starts living its own life.
+  const step = () => {
+    const next = new Uint8Array(target.length);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      let n = 0; for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) if (dx || dy) n += target[at((x + dx + cols) % cols, (y + dy + rows) % rows)];
+      next[at(x, y)] = n === 3 || (n === 2 && target[at(x, y)]) ? 1 : 0;
+    }
+    target.set(next); hold.fill(0); wake();
+  };
+
+  const draw = () => {
+    let busy = false; const r = pitch * .42;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < now.length; i++) {
+      if (hold[i] > 0) { hold[i] -= 1; busy = true; }
+      else if (now[i] !== target[i]) { const d = target[i] - now[i], v = calm.matches ? 1 : .2; now[i] = Math.abs(d) <= v ? target[i] : now[i] + Math.sign(d) * v; busy = true; }
+      const p = now[i], x = (i % cols + .5) * pitch, y = (Math.floor(i / cols) + .5) * pitch;
+      ctx.fillStyle = p > .5 ? color.on : color.off; ctx.beginPath(); ctx.ellipse(x, y, r * Math.max(.12, Math.abs(2 * p - 1)), r, 0, 0, 7); ctx.fill();
+    }
+    raf = busy ? requestAnimationFrame(draw) : 0;
+  };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(draw); };
+
+  const size = () => {
+    const W = canvas.parentElement.clientWidth - parseFloat(getComputedStyle(canvas.parentElement).paddingLeft) * 2, ratio = Math.min(2, devicePixelRatio || 1);
+    const c = W < 520 ? 46 : W < 820 ? 76 : 98; if (c === cols && Math.abs(canvas.width - W * ratio) < 2) return;
+    cols = c; rows = W < 520 ? 20 : W < 820 ? 29 : 24; pitch = W * ratio / cols;
+    canvas.width = Math.round(W * ratio); canvas.height = Math.round(pitch * rows); canvas.style.height = pitch * rows / ratio + "px";
+    target = new Uint8Array(cols * rows); now = new Float32Array(cols * rows); hold = new Float32Array(cols * rows); set(mode === "life" ? "name" : mode);
+  };
+
+  // Drag a finger or pointer across it and the dots flip. In Life, they stay.
+  let last = -1;
+  canvas.addEventListener("pointermove", (e) => {
+    const b = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * cols), y = Math.floor((e.clientY - b.top) / b.height * rows), i = at(x, y);
+    if (i === last || x < 0 || y < 0 || x >= cols || y >= rows) return; last = i;
+    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= cols || Y >= rows) continue; const j = at(X, Y);
+      if (mode === "life") { target[j] = 1; continue; }
+      if (hold[j] === -1) continue; const was = target[j]; target[j] = 1 - was; hold[j] = -1;
+      setTimeout(() => { if (hold[j] === -1) { target[j] = was; hold[j] = 0; wake(); } }, 900);
+    }
+    wake();
+  });
+  const rest = () => { if (mode !== "life") set(mode); };
+  const listen = (sel, f) => { for (const el of document.querySelectorAll(sel)) { const on = () => { clearTimeout(idle); clearInterval(lifeTimer); clearInterval(clock); if (mode === "life") mode = "name"; for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", "false"); hold.fill(0); f(el); }; const off = () => { clearTimeout(idle); idle = setTimeout(rest, 350); }; el.addEventListener("pointerenter", on); el.addEventListener("focus", on); el.addEventListener("pointerleave", off); el.addEventListener("blur", off); } };
+  listen("[data-post]", (el) => { const p = POSTS[el.dataset.post]; show(compose(p.title, p.min + " min"), p.title); });
+  listen("[data-project]", (el) => { const p = PROJECTS[el.dataset.project]; show(compose(p.name), p.name); });
+  for (const b of document.querySelectorAll("[data-mode]")) b.addEventListener("click", () => set(b.dataset.mode));
+  addEventListener("themechange", () => { paint(); wake(); });
+  // Type, and it listens.
+  let typed = "", forget = 0;
+  addEventListener("keydown", (e) => { if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || (e.key === " " && e.target.closest("button, a")) || !F[clean(e.key)]) return; if (e.key === " ") e.preventDefault(); typed = (typed + e.key).slice(-24); clearInterval(lifeTimer); clearInterval(clock); hold.fill(0); show(compose(typed.trim() || " "), typed); clearTimeout(forget); forget = setTimeout(() => { typed = ""; set("name"); }, 5000); });
+  paint(); size(); const ro = new ResizeObserver(size); ro.observe(canvas.parentElement);
+}
+</script>
+</body>
+</html>
