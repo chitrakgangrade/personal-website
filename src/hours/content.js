@@ -3,7 +3,6 @@
 /*DATA*/
 const PROJECTS = [
   { name: "Chore tracker", line: "Keeps every deep-clean chore and its due date. I just tell it what got done." },
-  { name: "Morning report", line: "My watch hands in its report on the night, and a message tells me how I slept." },
   { name: "This website", line: "Changes colour with my day. It also tells the time." },
 ];
 const LINKS = [

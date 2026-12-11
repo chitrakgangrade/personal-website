@@ -65,16 +65,15 @@ const JOB = ["What this has to do with my job", "Someone books a room, then adds
 // ---------- Tinkering ----------
 // Minutes of the day: from, to, who is busy ("run" is a program, "me" is me), what is going on.
 const DAY = [
-  [0, 360, "", "The server is awake with nothing to do. It does this well."],
-  [360, 370, "run", "My watch hands in its report on the night."],
-  [370, 380, "", "A short gap, in case the report is late."],
-  [380, 390, "run", "A message on WhatsApp tells me how I slept."],
-  [390, 480, "", "Both programs have finished for the day."],
-  [480, 1080, "", "I’m at work, looking after much larger programs."],
-  [1080, 1320, "me", "I’m at home, improving something that was already working."],
-  [1320, 1440, "", "I’m reading. The programs get some time to themselves."],
+  [0, 480, "", "This page is blue. I’m asleep, or telling people I was reading."],
+  [480, 490, "run", "This page turns pink by itself. I’ve started work."],
+  [490, 1080, "", "I’m at work, looking after much larger programs."],
+  [1080, 1090, "run", "This page turns green by itself. I’m home."],
+  [1090, 1320, "me", "I’m at home, improving something that was already working."],
+  [1320, 1330, "run", "This page turns blue by itself. I’m reading."],
+  [1330, 1440, "", "I’m reading. The page gets some time to itself."],
 ];
-const DAYNOTE = "The two lit dots are my programs at work. The 24 dark ones are me, looking after them.";
+const DAYNOTE = "The three lit dots are this page changing colour on its own. The 23 dark ones are me, improving it anyway.";
 // A small copy of the chore tracker. The chores are real, the dates are not.
 const CHORES = {
   head: "A chore tracker I talk to", note: "This is a small working copy. The chores are real. I made up the dates, for my own protection.",
