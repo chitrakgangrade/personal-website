@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base target="_blank">
+<title>Detail</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* One control: how much do you want to know. Everything else is type. */
+:root { --bg: #fff; --ink: #0b0b0c; --soft: #66686d; --line: #d9dadd; --knob: #ff4a1c; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #0d0d0f; --ink: #f1f1f2; --soft: #9b9da3; --line: #34353a; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 450 17px/1.5 "Mona Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+h2, h3, p, ul { margin: 0; padding: 0; font: inherit; list-style: none; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 10px 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 3px; }
+
+header, footer { position: fixed; inset-inline: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px clamp(20px, 4vw, 48px); background: var(--bg); }
+header { top: 0; }
+header b { font-weight: 620; letter-spacing: -.01em; }
+header nav { display: flex; gap: 22px; }
+header button:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+footer { bottom: 0; padding-block: 18px; justify-content: center; }
+footer::before, header::after { content: ""; position: absolute; inset-inline: 0; height: 40px; pointer-events: none; opacity: 0; }
+body:has(.long) footer::before, body:has(.long) header::after { opacity: 1; }
+footer::before { bottom: 100%; background: linear-gradient(to top, var(--bg), transparent); }
+header::after { top: 100%; height: 20px; background: linear-gradient(to bottom, var(--bg), transparent); }
+
+/* the dial */
+.dial { display: grid; grid-template-columns: 1fr minmax(0, 340px) 1fr; align-items: center; gap: 18px; width: 100%; }
+#less { justify-self: end; } #more { justify-self: start; }
+.track { position: relative; height: 44px; touch-action: none; cursor: grab; border-radius: 22px; }
+.track:active { cursor: grabbing; }
+.track::before { content: ""; position: absolute; left: 14px; right: 14px; top: 21px; height: 2px; background: var(--line); }
+.tick { position: absolute; top: 17px; width: 2px; height: 10px; margin-left: -1px; background: var(--line); }
+.knob { position: absolute; top: 8px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: var(--knob); transition: transform 160ms; }
+.track:active .knob { transform: scale(1.14); }
+.say { color: var(--soft); white-space: nowrap; }
+
+main { position: fixed; inset: 60px 0 84px; overflow: auto; padding: 0 clamp(20px, 4vw, 48px); }
+.stage { min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+.stage.long { justify-content: flex-start; padding-block: 28px 72px; }
+.w { display: inline-block; transform-origin: 0 0; }
+
+.fit { line-height: 1.04; letter-spacing: -.035em; font-weight: 560; }
+.l2 { text-wrap: balance; }
+.l1 { line-height: .8; letter-spacing: -.055em; font-weight: 700; font-stretch: 112%; }
+.l3 { line-height: 1.16; letter-spacing: -.026em; font-weight: 500; max-width: 30em; }
+.lead { font-size: clamp(21px, 2.1vw, 28px); line-height: 1.3; letter-spacing: -.018em; font-weight: 500; max-width: 34em; }
+.cols { display: grid; gap: 44px clamp(32px, 5vw, 80px); margin-top: 48px; }
+@media (min-width: 820px) { .cols { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.cols h2 { font-weight: 620; margin-bottom: 14px; }
+.l4 li { font-size: clamp(20px, 2.1vw, 28px); line-height: 1.24; letter-spacing: -.02em; font-weight: 500; padding-block: 5px; }
+.l4 li a, .l5 h3 a { text-decoration: none; }
+.l4 li a:hover, .l5 h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.l5 .lead { font-size: 19px; line-height: 1.5; letter-spacing: -.008em; font-weight: 450; max-width: 40em; }
+.l5 li { padding-bottom: 20px; }
+.l5 h3 { font-weight: 620; }
+.l5 li p { max-width: 44em; }
+.soft { color: var(--soft); }
+@media (max-width: 600px) { body { font-size: 16px; } .say { display: none; } .dial { grid-template-columns: minmax(0, 1fr); } header nav { gap: 16px; } }
+</style>
+</head>
+<body>
+<header><b>Chitrak Gangrade</b><nav><button type="button" id="writing">Writing</button><button type="button" data-night>Night</button></nav></header>
+<main id="main"><div class="stage" id="stage"></div></main>
+<footer>
+  <div class="dial">
+    <button type="button" class="say" id="less">Less</button>
+    <div class="track" id="track" role="slider" tabindex="0" aria-label="How much do you want to know?" aria-valuemin="1" aria-valuemax="5"><span class="knob" id="knob"></span></div>
+    <button type="button" class="say" id="more">More</button>
+  </div>
+</footer>
+<script src="content.js"></script>
+<script>
+{
+  const stage = document.getElementById("stage"), main = document.getElementById("main"), track = document.getElementById("track"), knob = document.getElementById("knob"), more = document.getElementById("more"), less = document.getElementById("less");
+  const NAMES = ["One word", "One sentence", "A paragraph", "The list", "Everything"];
+  const intro = "I’m Chitrak, a product manager in Amsterdam. I work on tax at Booking.com, so that nobody else has to think about it. At home I automate things for the same reason. I now think about automation all the time. When everything is running I walk uphill or read about Japanese history, where the paperwork was also extensive.";
+  const long = "I’m Chitrak, a product manager in Amsterdam. I work on tax at Booking.com, so that nobody else has to think about it. Before that it was Stripe Tax, and further back Flipkart, where I led Flipkart Lite, one of the first big Progressive Web Apps and not about tax at all. At home I automate things for the same reason. I now think about automation all the time. When everything is running I walk uphill, hut to hut, mostly around Hochkönig and Dachstein, or read about Japanese history, where the paperwork was also extensive.";
+  const late = daysLate();
+  const levels = [
+    `<p class="fit l1">Tax.</p>`,
+    `<p class="fit l2">I work on tax, so that nobody else has to think about it.</p>`,
+    `<p class="fit l3">${intro}</p>`,
+    `<div class="l4"><p class="lead">${intro}</p><div class="cols"><section><h2>Writing</h2><ul>${POSTS.map((p) => `<li><a href="${p.url}">${p.title}</a></li>`).join("")}</ul></section><section><h2>Projects</h2><ul>${PROJECTS.map((p) => `<li>${p.name}</li>`).join("")}</ul></section></div></div>`,
+    `<div class="l5"><p class="lead">${long}</p><div class="cols"><section><h2>Writing</h2><ul>${POSTS.map((p) => `<li><h3><a href="${p.url}">${p.title}</a></h3><p>${p.line}</p><p class="soft">${p.date}. ${p.min} min.</p></li>`).join("")}</ul><p class="soft">If these were quarterly returns, the next one would be ${late} days late. No penalty has been issued.</p></section><section><h2>Projects</h2><ul>${PROJECTS.map((p) => `<li><h3>${p.name}</h3><p>${p.line}</p></li>`).join("")}</ul><p>${LINKS.map((l) => `<a href="${l.url}">${l.label}</a>`).join(", ")}</p></section></div></div>`,
+  ];
+  let level = 0;
+
+  // Every word becomes its own box so it can travel to its next position.
+  const split = (node) => {
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT), texts = [];
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    for (const t of texts) {
+      const frag = document.createDocumentFragment();
+      for (const part of t.data.split(/(\s+)/)) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) { frag.append(" "); continue; }
+        const s = document.createElement("span");
+        s.className = "w"; s.textContent = part; frag.append(s);
+      }
+      t.replaceWith(frag);
+    }
+    return [...node.querySelectorAll(".w")];
+  };
+  const bare = (el) => el.textContent.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+  // Which words survive the change, in order (longest common subsequence).
+  const pair = (a, b) => {
+    const A = a.map(bare), B = b.map(bare), n = A.length, m = B.length;
+    const t = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) t[i][j] = A[i] === B[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+    const out = new Map(); let i = 0, j = 0;
+    while (i < n && j < m) { if (A[i] === B[j]) out.set(b[j++], a[i++]); else if (t[i + 1][j] >= t[i][j + 1]) i++; else j++; }
+    return out;
+  };
+
+  // The first three levels always fill the screen: fewer words, bigger words.
+  const fit = () => {
+    const p = stage.querySelector(".fit"); if (!p) return;
+    const W = main.clientWidth - parseFloat(getComputedStyle(main).paddingLeft) * 2, H = main.clientHeight - 40;
+    let lo = 18, hi = level === 1 ? 900 : 260;
+    for (let k = 0; k < 14; k++) {
+      const mid = (lo + hi) / 2; p.style.fontSize = mid + "px";
+      const wide = level === 1 ? p.firstElementChild.getBoundingClientRect().width + mid * .06 > W : p.scrollWidth > W + 1;
+      if (wide || p.offsetHeight > H) hi = mid; else lo = mid;
+    }
+    p.style.fontSize = Math.floor(lo) + "px";
+  };
+
+  const place = (v) => { const r = (v - 1) / 4; knob.style.left = `calc(14px + (100% - 28px) * ${r})`; };
+  const go = (next, snap = true) => {
+    next = Math.max(1, Math.min(5, next));
+    if (snap) { knob.style.transition = "left 420ms cubic-bezier(.2,.8,.2,1), transform 160ms"; place(next); }
+    if (next === level) return;
+    const old = [...stage.querySelectorAll(".w")], from = new Map(old.map((w) => [w, { r: w.getBoundingClientRect(), s: parseFloat(getComputedStyle(w).fontSize) }]));
+    const first = !level; level = next;
+    const fresh = document.createElement("div"); fresh.innerHTML = levels[level - 1];
+    const words = split(fresh);
+    stage.replaceChildren(...fresh.childNodes); stage.classList.toggle("long", level > 3);
+    main.scrollTop = 0; fit();
+    track.setAttribute("aria-valuenow", level); track.setAttribute("aria-valuetext", NAMES[level - 1]);
+    more.textContent = level === 5 ? "That’s all of it" : "More"; less.textContent = level === 1 ? "Can’t say less" : "Less";
+    if (first || calm.matches) return;
+    const kept = pair(old, words), H = innerHeight;
+    words.forEach((w, i) => {
+      const now = w.getBoundingClientRect(); if (now.top > H) return;
+      const was = from.get(kept.get(w));
+      if (was) {
+        const s = was.s / parseFloat(getComputedStyle(w).fontSize);
+        w.animate([{ transform: `translate(${was.r.left - now.left}px, ${was.r.top - now.top}px) scale(${s})` }, { transform: "none" }], { duration: 620, easing: "cubic-bezier(.2,.85,.15,1)" });
+      } else w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 160 + Math.min(i * 4, 260), fill: "backwards", easing: "ease-out" });
+    });
+  };
+
+  const valueAt = (x) => { const r = track.getBoundingClientRect(); return 1 + 4 * Math.max(0, Math.min(1, (x - r.left - 14) / (r.width - 28))); };
+  let dragging = false, touched = false;
+  for (const t of ["pointerdown", "wheel"]) addEventListener(t, () => (touched = true), { passive: true });
+  track.addEventListener("pointerdown", (e) => { dragging = true; track.setPointerCapture(e.pointerId); knob.style.transition = "transform 160ms"; const v = valueAt(e.clientX); place(v); go(Math.round(v), false); });
+  track.addEventListener("pointermove", (e) => { if (dragging) { const v = valueAt(e.clientX); place(v); go(Math.round(v), false); } });
+  for (const t of ["pointerup", "pointercancel"]) track.addEventListener(t, () => { if (dragging) { dragging = false; go(level); } });
+  addEventListener("keydown", (e) => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.target !== track && !/^Arrow(Left|Right)$/.test(e.key)) return; touched = true; const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); go(level + d); } if (e.key === "Home") go(1); if (e.key === "End") go(5); });
+  more.addEventListener("click", () => go(level + 1)); less.addEventListener("click", () => go(level - 1));
+  document.getElementById("writing").addEventListener("click", () => go(4));
+
+  // Scrolling is already how people ask for more. Let it mean that.
+  let rest = 0, sum = 0;
+  main.addEventListener("wheel", (e) => {
+    const top = main.scrollTop <= 0, end = main.scrollTop + main.clientHeight >= main.scrollHeight - 1;
+    if ((e.deltaY > 0 && !(end && level < 5)) || (e.deltaY < 0 && !top)) { sum = 0; return; }
+    if (Date.now() < rest) return;
+    sum += e.deltaY;
+    if (Math.abs(sum) > 60) { go(level + Math.sign(sum)); sum = 0; rest = Date.now() + 750; }
+  }, { passive: true });
+  let ty = null;
+  main.addEventListener("touchstart", (e) => (ty = e.touches[0].clientY), { passive: true });
+  main.addEventListener("touchend", (e) => {
+    const d = ty - e.changedTouches[0].clientY, scrolls = main.scrollHeight > main.clientHeight + 1;
+    if (Math.abs(d) < 50) return;
+    if (!scrolls || (d < 0 && main.scrollTop <= 0)) go(level + Math.sign(d));
+  }, { passive: true });
+
+  for (let i = 0; i < 5; i++) { const t = document.createElement("span"); t.className = "tick"; t.style.left = `calc(14px + (100% - 28px) * ${i / 4})`; track.prepend(t); }
+  new ResizeObserver(fit).observe(main);
+  // Arrive at the shortest answer, then grow into the next one: that is the whole idea, shown once.
+  if (calm.matches) { go(2); document.fonts.ready.then(fit); }
+  else { go(1); document.fonts.ready.then(() => { fit(); setTimeout(() => { if (!touched) go(2); }, 1100); }); }
+}
+</script>
+</body>
+</html>

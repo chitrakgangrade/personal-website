@@ -4,6 +4,7 @@ date: 2024-05-16
 description: "Notes on moving away from the sprint-relax-sprint mindset of my 20s -- four pillars from a Blue Zones documentary, and where they leave room to still go all in."
 line: "The four pillars of a long life, from a man who got them off Netflix."
 tags: ["notes"]
+side: walk
 draft: false
 ---
 

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base target="_blank">
+<title>Close</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Formal from a distance, casual up close. Recursive keeps every letter the
+   same width at any weight or casualness, so nothing moves but the manner. */
+:root { --bg: #fff; --ink: #141414; --soft: #6b6b6b; --warm: #3a2bff; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #121212; --ink: #ededed; --soft: #999; --warm: #a59bff; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: Recursive, system-ui, sans-serif; font-size: clamp(21px, 2.35vw, 32px); line-height: 1.34; letter-spacing: -.022em; font-weight: 420; font-variation-settings: "MONO" 0, "CASL" 0, "CRSV" 0, "slnt" 0; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; font: inherit; list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; font-variation-settings: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 3px; }
+.shell { padding: clamp(24px, 5vw, 64px) clamp(20px, 5vw, 72px) 40vh; }
+.row { display: flex; justify-content: space-between; gap: 24px; }
+.intro { max-width: 31em; margin-top: 2.2em; }
+.intro p + p { margin-top: .7em; }
+section { margin-top: 2.8em; max-width: 34em; }
+.soft { color: var(--soft); }
+li { padding: .22em 0; }
+li .line { display: block; max-width: 31em; }
+.list a:is(:hover, :focus-visible) .t { background: linear-gradient(currentColor, currentColor) 0 96% / 100% 2px no-repeat; }
+/* The dry remark only turns up when you lean in. */
+@media (hover: hover) and (min-width: 820px) { .list { position: relative; } .list .line { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 320ms cubic-bezier(.2,.8,.2,1), opacity 200ms; } .list .line > span { overflow: hidden; } .list li:is(:hover, :focus-within) .line { grid-template-rows: 1fr; opacity: 1; } }
+.c { display: inline-block; white-space: pre; }
+.n { white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#enough { position: fixed; pointer-events: none; font-size: 16px; letter-spacing: 0; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--bg); opacity: 0; transition: opacity 200ms; font-variation-settings: "CASL" 1; font-weight: 600; }
+#enough.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="row"><h1 data-l>Chitrak Gangrade</h1><button type="button" data-night>Night</button></div>
+  <div class="intro">
+    <p data-l>I’m a product manager in Amsterdam. I work on tax at Booking.com, so that nobody else has to think about it.</p>
+    <p data-l>At home I automate things for the same reason. I now think about automation all the time.</p>
+    <p data-l>When everything is running I walk uphill or read about Japanese history, where the paperwork was also extensive.</p>
+  </div>
+  <section><h2 class="soft" data-l>Writing</h2><ul class="list" id="posts"></ul></section>
+  <section><h2 class="soft" data-l>Projects</h2><ul class="list" id="projects"></ul></section>
+  <section class="soft"><p data-l id="late"></p></section>
+</div>
+<div id="enough" aria-hidden="true">That’s close enough.</div>
+<script src="content.js"></script>
+<script>
+{
+  document.getElementById("posts").innerHTML = POSTS.map((p) => `<li><a href="${p.url}"><span class="t" data-l>${p.title}</span><span class="line soft"><span data-l>${p.line}</span></span></a></li>`).join("");
+  document.getElementById("projects").innerHTML = PROJECTS.map((p) => `<li tabindex="0"><span class="t" data-l>${p.name}</span><span class="line soft"><span data-l>${p.line}</span></span></li>`).join("");
+  document.getElementById("late").textContent = `If these were quarterly returns, the next post would be ${daysLate()} days late. No penalty has been issued.`;
+
+  const letters = [];
+  for (const el of document.querySelectorAll("[data-l]")) {
+    const text = el.textContent, sr = document.createElement("span"), show = document.createElement("span");
+    sr.className = "sr"; sr.textContent = text; show.setAttribute("aria-hidden", "true");
+    for (const word of text.split(" ")) {
+      const n = document.createElement("span"); n.className = "n";
+      for (const ch of word) { const c = document.createElement("span"); c.className = "c"; c.textContent = ch; n.append(c); letters.push({ el: c, x: 0, y: 0, v: 0, t: 0 }); }
+      show.append(n, " ");
+    }
+    el.replaceChildren(sr, show);
+  }
+  const measure = () => { for (const l of letters) { const r = l.el.getBoundingClientRect(); l.x = r.left + r.width / 2; l.y = r.top + r.height / 2 + scrollY; } };
+
+  let mx = -999, my = -999, raf = 0, colors = [];
+  const paint = () => { const s = getComputedStyle(root); colors = [s.getPropertyValue("--warm").trim()]; for (const l of letters) l.shown = -1; wake(); };
+  const R = () => Math.max(110, parseFloat(getComputedStyle(document.body).fontSize) * 5.2);
+  let radius = 160;
+  const frame = () => {
+    let busy = false; const Y = my + scrollY;
+    for (const l of letters) {
+      const d = Math.hypot(l.x - mx, (l.y - Y) * 1.25); l.t = d < radius ? (1 - d / radius) ** .8 : 0;
+      if (!l.t && !l.v) continue;
+      const k = l.t > l.v ? .28 : .09; l.v += (l.t - l.v) * (calm.matches ? 1 : k); if (Math.abs(l.t - l.v) < .012) l.v = l.t; else busy = true;
+      const v = Math.round(l.v * 40) / 40; if (v === l.shown) continue; l.shown = v;
+      l.el.style.fontVariationSettings = v ? `"MONO" 0, "CASL" ${v}, "CRSV" ${v > .5 ? 1 : 0}, "slnt" ${(-9 * v).toFixed(1)}, "wght" ${Math.round(420 + 430 * v)}` : "";
+      l.el.style.color = v ? `color-mix(in oklab, ${colors[0]} ${Math.round(v * 100)}%, currentColor)` : "";
+    }
+    raf = busy ? requestAnimationFrame(frame) : 0;
+  };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+
+  const enough = document.getElementById("enough"); let still = 0;
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    mx = e.clientX; my = e.clientY; wake(); enough.classList.remove("on"); clearTimeout(still);
+    still = setTimeout(() => { if (letters.some((l) => l.v > .7)) { enough.style.left = Math.min(innerWidth - 190, mx + 18) + "px"; enough.style.top = my + 22 + "px"; enough.classList.add("on"); } }, 4000);
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => { mx = my = -999; enough.classList.remove("on"); clearTimeout(still); wake(); });
+  // On a phone your thumb is the distance: the line you are reading loosens up.
+  const touchy = matchMedia("(hover: none)");
+  const band = () => { if (touchy.matches) { mx = innerWidth * .42; my = innerHeight * .4; } wake(); };
+  addEventListener("scroll", band, { passive: true });
+  addEventListener("touchmove", (e) => { mx = e.touches[0].clientX; my = e.touches[0].clientY - 40; wake(); }, { passive: true });
+  addEventListener("themechange", paint);
+  const reset = () => { radius = R(); measure(); band(); };
+  const ro = new ResizeObserver(reset); ro.observe(document.body);
+  document.fonts.ready.then(() => { paint(); reset(); });
+  // A hint for the first visit: the manner passes over the first line once.
+  if (!calm.matches && !touchy.matches) document.fonts.ready.then(() => setTimeout(() => { const t0 = performance.now(), first = document.querySelector(".intro p").getBoundingClientRect(); let moved = false; addEventListener("pointermove", () => (moved = true), { once: true }); const sweep = (t) => { const p = (t - t0) / 1800; if (moved) return; if (p > 1) { mx = my = -999; wake(); return; } mx = first.left + first.width * p; my = first.top + 18; wake(); requestAnimationFrame(sweep); }; requestAnimationFrame(sweep); }, 500));
+}
+</script>
+</body>
+</html>

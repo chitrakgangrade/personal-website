@@ -1,107 +1,15 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Envelope from "../components/Envelope.astro";
-import PostList from "../components/PostList.astro";
-import Stamp from "../components/Stamp.astro";
-import { projects } from "../data/projects";
+import { hoursPage } from "../hours/page";
 import { getPosts } from "../utils/posts";
-import { joinShapes, readShape } from "../utils/ridge";
-import { formatDate } from "../utils/formatDate";
-import { typo } from "../utils/typo";
 import { withBase } from "../utils/url";
 
 const posts = await getPosts();
-const latest = posts[0].data.date;
-// Oldest first, so the big stamp reads left to right like the rest of time.
-const everything = joinShapes(posts.map((p) => readShape(p.body ?? "")).reverse());
+const html = hoursPage({
+  site: Astro.site!,
+  path: "/",
+  description: "I’m Chitrak, a product manager in Amsterdam. I work in tax, automate small jobs at home, walk uphill and give every book a score.",
+  writing: posts.map((p) => ({ title: p.data.title, line: p.data.line ?? p.data.description, url: withBase(`/blog/${p.id}/`) })),
+});
 ---
 
-<BaseLayout
-  title="Chitrak Gangrade"
-  description="Product manager in Amsterdam. I work on tax, so that nobody else has to think about it, and write down the rest."
->
-  <h1 class="sr-only">Chitrak Gangrade</h1>
-  <Envelope class="intro">
-    <p>
-      I’m Chitrak, a product manager in Amsterdam. I&nbsp;work on <span class="glue"
-        ><button type="button" class="more">tax at Booking.com</button><span class="extra">
-          (Stripe Tax before that, and Flipkart further back, where I&nbsp;led Flipkart Lite, one of the first big
-          Progressive Web Apps and not about tax at all)</span>,</span> so that nobody else has to think about it.
-    </p>
-    <p>
-      At home I&nbsp;<button type="button" class="more">automate things</button><span class="extra">
-        (a chore tracker I&nbsp;never open, a portfolio tool with no interest in how the market feels, a dashboard that
-        reads my own week back to me)</span> for the same reason. I&nbsp;now think about automation all the time.
-    </p>
-    <p>
-      When everything is running I&nbsp;<button type="button" class="more">walk uphill</button><span class="extra">
-        (hut to hut, mostly around Hochkönig and Dachstein, and lately on purpose, because there is a high trek in Nepal
-        to train for)</span> or read about Japanese history, where the paperwork was also extensive.
-    </p>
-    <a slot="stamp" href={withBase("/blog/")}>
-      <Stamp shape={everything} date={latest} label={`Everything I have written here, ${everything.minutes} minutes`} />
-    </a>
-    <p slot="side" class="caption small soft">Everything so far, {everything.minutes} min.</p>
-    <p slot="side" class="note">
-      The window is <span data-live="window">wide enough</span> across. The typeface is Public Sans, drawn for the US
-      federal government. The blue is the Dutch tax office’s envelope, which nobody opens first. Ink on blue is <span
-        data-live="contrast">plenty</span
-      >.
-    </p>
-  </Envelope>
-
-  <section class="section">
-    <header>
-      <h2>Writing</h2>
-      <p class="small soft" id="filing" data-last={latest.toISOString()}>The last one is from {formatDate(latest)}.</p>
-      <p class="note">
-        Each mountain is drawn from its post’s own sentences: the longer the sentence, the higher the peak. The worst
-        one here runs to {everything.longest} words. The sun moves right as the year goes on.
-      </p>
-    </header>
-    <PostList posts={posts} />
-  </section>
-
-  <section class="section">
-    <header>
-      <h2>Projects</h2>
-      <p class="small soft">Boring things I no longer do by hand.</p>
-    </header>
-    <ul class="things">
-      {
-        projects.slice(0, 4).map((project) => (
-          <li>
-            <h3>{project.name}</h3>
-            <p>{typo(project.line)}</p>
-          </li>
-        ))
-      }
-      <li>
-        <a href={withBase("/projects/")}>How they work</a>
-      </li>
-    </ul>
-  </section>
-</BaseLayout>
-
-<script>
-  // The marked words unfold into the long version and stay open.
-  for (const button of document.querySelectorAll<HTMLButtonElement>(".window .more")) {
-    button.setAttribute("aria-expanded", "false");
-    button.addEventListener("click", () => {
-      const open = button.nextElementSibling!.classList.toggle("open");
-      button.setAttribute("aria-expanded", String(open));
-    });
-  }
-
-  // Worked out from the last post, so it gets worse by itself. In UTC, and
-  // careful with month ends: three months after 30 November is 28 February.
-  const filing = document.getElementById("filing")!;
-  const due = new Date(filing.dataset.last!);
-  const day = due.getUTCDate();
-  due.setUTCMonth(due.getUTCMonth() + 3);
-  if (due.getUTCDate() !== day) due.setUTCDate(0);
-  const late = Math.floor((Date.now() - due.getTime()) / 86_400_000);
-  if (late > 0) {
-    filing.textContent = `If these were quarterly returns, the next one would be ${late} ${late === 1 ? "day" : "days"} late. No penalty has been issued.`;
-  }
-</script>
+<Fragment set:html={html} />

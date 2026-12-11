@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en" data-face="work">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chitrak Gangrade</title>
+<meta name="theme-color" id="bar" content="#ffa9c2">
+<script>
+// The colour follows what I am probably doing in Amsterdam right now. Set before anything is drawn.
+const FACES = ["work", "make", "walk", "read"];
+const amsterdam = (o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", ...o }).format(new Date());
+const faceNow = () => { const h = +amsterdam({ hour: "2-digit", minute: "2-digit" }).slice(0, 2); return h >= 22 || h < 8 ? "read" : /Sat|Sun/.test(amsterdam({ weekday: "short" })) ? "walk" : h < 18 ? "work" : "make"; };
+document.documentElement.dataset.face = { working: "work", tinkering: "make", walking: "walk", reading: "read" }[location.hash.slice(1)] ?? document.documentElement.dataset.start ?? faceNow();
+</script>
+<link rel="stylesheet" href="{{BASE}}site/fonts/fonts.css">
+{{HEAD}}
+<style>
+/* One flat colour at a time. Pink is the third copy of a form, green is a server
+   that is still up, yellow is an Austrian trail sign, blue is a Hiroshige sky.
+   A dot is how you get anywhere: it always wears the colour of where it goes,
+   and it gets there by growing. */
+:root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; color-scheme: light; --slow: cubic-bezier(.6, 0, .15, 1); }
+:root, [data-face="work"] { --bg: var(--pink); --ink: #35061a; --soft: #6e2540; --next: var(--green); --on: #d3003f; --paper: #fff3f6; --line: #35061a33; }
+[data-face="make"] { --bg: var(--green); --ink: #04291a; --soft: #0a4a30; --next: var(--yellow); --on: #f4fff9; --paper: #eefaf3; --line: #04291a33; }
+[data-face="walk"] { --bg: var(--yellow); --ink: #271c00; --soft: #5c4700; --next: var(--blue); --on: #d42a00; --paper: #fffae6; --line: #271c0033; }
+[data-face="read"] { --bg: var(--blue); --ink: #f5f3ff; --soft: #b9c6f5; --next: var(--pink); --on: #ffcd1f; --paper: #142d78; --line: #f5f3ff33; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html { background: var(--bg); overflow-anchor: none; }
+body { margin: 0; color: var(--ink); font: 450 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; font: inherit; list-style: none; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+i { font-style: normal; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; border-radius: 3px; }
+h1:focus { outline: none; }
+::selection { background: var(--ink); color: var(--bg); }
+[hidden] { display: none !important; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4.4vw, 64px); }
+.soft { color: var(--soft); }
+
+header .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; padding-block: 18px; }
+header a { text-decoration: none; white-space: nowrap; }
+#home { font-weight: 640; padding: 6px 0; }
+#sides { display: flex; gap: clamp(14px, 2.2vw, 30px); }
+#sides a { display: flex; align-items: center; gap: 7px; padding: 6px 0; }
+#sides a:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+#sides a[aria-current] { font-weight: 640; text-decoration: none; cursor: default; }
+.of { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
+a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
+[aria-current] > .of { transform: none !important; }
+
+.board { position: relative; padding-block: clamp(32px, 5.4vw, 80px) clamp(44px, 5.6vw, 80px); }
+.board canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; visibility: hidden; }
+.gl .board canvas { visibility: visible; }
+.say { position: relative; font-size: clamp(34px, 22px + 3.5vw, 74px); font-weight: 640; line-height: 1.06; letter-spacing: -.036em; text-wrap: balance; }
+.keep { white-space: nowrap; }
+.stop { position: relative; display: inline-block; width: .2em; height: .2em; width: round(.2em, 1px); height: round(.2em, 1px); margin-left: .05em; border-radius: 50%; background: var(--next); transition: transform 500ms cubic-bezier(.3, 1.7, .5, 1); }
+.stop::after { content: ""; position: absolute; inset: -.32em -.4em; }
+.stop:active { transform: scale(1.5); }
+.gl .say { color: transparent; }
+.gl .stop { background: transparent; }
+
+.led { display: block; width: 100%; max-width: 390px; margin-bottom: 20px; }
+.led canvas { display: block; width: 100%; }
+.grid { display: grid; gap: 26px clamp(32px, 6vw, 96px); }
+@media (min-width: 860px) { .grid { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } section.grid > .about { position: sticky; top: 32px; align-self: start; } }
+section.grid, .aside { margin-top: clamp(72px, 9vw, 128px); }
+.about { max-width: 25em; }
+.about p + p { margin-top: .75em; }
+h2 { font-weight: 640; }
+.lead { font-size: clamp(22px, 16px + .75vw, 27px); line-height: 1.36; letter-spacing: -.019em; font-weight: 500; text-wrap: pretty; }
+.lead + .lead { margin-top: .7em; }
+.aside { font-size: clamp(26px, 18px + 1.5vw, 38px); line-height: 1.2; letter-spacing: -.027em; font-weight: 580; max-width: 24em; text-wrap: balance; }
+
+/* Each side has one large thing of its own. Everything else stays quiet. */
+.big { margin-top: clamp(72px, 9vw, 128px); }
+.bighead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 32px; margin-bottom: clamp(22px, 2.6vw, 36px); }
+.bighead h2, .table h2 { font-size: clamp(22px, 16px + .9vw, 30px); line-height: 1.2; letter-spacing: -.024em; font-weight: 620; text-wrap: balance; }
+.bighead p { color: var(--soft); }
+.grid h2 { font-size: clamp(20px, 16px + .5vw, 24px); line-height: 1.25; letter-spacing: -.02em; font-weight: 620; margin-bottom: .3em; }
+
+/* Anything I have scored gets lamps. The same five everywhere. */
+.lamps { display: flex; gap: 6px; height: 1.55em; align-items: center; }
+.lamps i, .lamp { flex: none; width: 15px; height: 15px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 16%, transparent); position: relative; }
+.lamps i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--on); opacity: 0; transform: scale(.5); transition: opacity 260ms, transform 420ms cubic-bezier(.3, 1.8, .5, 1); transition-delay: calc(var(--i) * 85ms); }
+.lamps i.half::after { clip-path: inset(0 50% 0 0); }
+.seen .lamps i.on::after, .lamps.seen i.on::after { opacity: 1; transform: none; }
+.lamps i.miss { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+/* Working. You are the judge. */
+.ask { font-size: clamp(30px, 18px + 2.9vw, 60px); font-weight: 620; line-height: 1.08; letter-spacing: -.034em; text-wrap: balance; max-width: 17em; min-height: 2.16em; }
+.ask:focus { outline: none; }
+.judge { display: grid; gap: 28px clamp(32px, 5vw, 80px); margin-top: clamp(24px, 3vw, 40px); align-items: center; }
+@media (min-width: 860px) { .judge { grid-template-columns: auto minmax(0, 1fr); } }
+.picks { display: flex; gap: clamp(14px, 1.8vw, 24px); }
+.pick { --s: clamp(138px, 17.5vw, 224px); width: var(--s); height: var(--s); border-radius: 50%; border: 1.5px solid var(--ink); font-size: clamp(20px, 14px + .95vw, 28px); font-weight: 600; letter-spacing: -.02em; padding: 0 12px; line-height: 1.1; transition: transform 620ms cubic-bezier(.3, 1.5, .5, 1), background-color 420ms, color 300ms, opacity 420ms; }
+@media (hover: hover) { .pick:not([aria-disabled]):hover { transform: scale(1.045); } }
+.pick:not([aria-disabled]):active { transform: scale(.97); }
+.pick[aria-disabled] { cursor: default; }
+.pick.right { background: var(--ink); color: var(--bg); }
+.pick.wrong { transform: scale(.74); opacity: .62; }
+.ruling { min-height: 11em; max-width: 30em; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.ruling b { font-weight: 640; }
+.ruling .lead { margin: .25em 0 .75em; }
+.law li { display: grid; grid-template-columns: 15px minmax(0, 1fr) auto; gap: 0 16px; align-items: center; padding: 9px 0; }
+.law li:first-child { padding-top: 0; }
+.law .lead + .lead { margin: 0; }
+.over .judge { grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+@media (min-width: 860px) { .over .judge { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 28px clamp(32px, 6vw, 96px); align-items: start; } .over .picks { order: 2; } }
+.over .picks { display: block; width: 100%; }
+.over .ask { min-height: 1.3em; }
+.over .ruling { min-height: 0; }
+.go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 99px; background: var(--ink); color: var(--bg); font-weight: 560; transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
+.go:hover { transform: scale(1.04); }
+
+/* Tinkering. 144 dots, ten minutes each. */
+.day { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: clamp(5px, .9vw, 13px); touch-action: pan-y; cursor: pointer; border-radius: 8px; }
+.day i { grid-column: var(--h); grid-row: var(--m); aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--ink) 15%, transparent); transition: transform 360ms cubic-bezier(.3, 1.7, .5, 1), box-shadow 200ms; }
+.day .me { background: var(--ink); }
+.day .run { background: var(--on); }
+.day .at { transform: scale(1.28); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+.ticks { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 12px; color: var(--soft); font-size: 15px; }
+.ticks span { white-space: nowrap; }
+.told { display: grid; gap: 10px clamp(20px, 3vw, 44px); align-items: center; margin-top: clamp(22px, 2.6vw, 34px); min-height: 4.2em; }
+@media (min-width: 700px) { .told { grid-template-columns: 176px minmax(0, 1fr); } }
+.told svg { display: block; height: 42px; width: auto; fill: currentColor; }
+
+/* The chore tracker, small enough to try. */
+.says { display: grid; gap: 8px; justify-items: start; margin-bottom: 22px; }
+.says button { text-align: start; border: 1.5px solid var(--ink); border-radius: 20px 20px 20px 5px; padding: 9px 17px; line-height: 1.35; transition: background 260ms, color 260ms; }
+.says button:hover, .says [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.reply { min-height: 1.55em; margin-bottom: 14px; font-weight: 600; }
+.chores li { display: grid; grid-template-columns: 15px minmax(0, 1.1fr) minmax(0, 1fr) 7em; gap: 0 16px; align-items: center; padding: 8px 0; transition: opacity 420ms; }
+.law .hit { background: var(--on); }
+.law .lamp:not(.hit) { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.chores .lamp { transition: background 420ms, box-shadow 420ms, transform 520ms cubic-bezier(.3, 1.8, .5, 1); background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.chores .late .lamp { background: var(--ink); }
+.chores .done .lamp { background: var(--on); transform: scale(1.2); box-shadow: none; }
+.chores.some li:not(.pickd) { opacity: .38; }
+.chores span:last-child { text-align: end; }
+
+/* Walking. Home on the left, the Alps on the right, to scale. */
+.range { position: relative; margin-inline: calc(50% - 50vw); overflow: clip; }
+.range canvas { display: block; width: 100%; }
+.peg { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; }
+.peg i { width: 15px; height: 15px; border-radius: 50%; background: var(--bg); border: 3px solid var(--on); transition: transform 420ms cubic-bezier(.3, 1.8, .5, 1), background 260ms; }
+.peg:hover i { transform: scale(1.3); }
+.peg[aria-pressed="true"] i { background: var(--on); transform: scale(1.45); }
+.names { position: relative; height: 34px; margin-top: 6px; }
+.names button { position: absolute; transform: translateX(-50%); padding: 4px 6px; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.names [aria-pressed="true"] { font-weight: 640; text-decoration: none; }
+.hill { display: grid; gap: 10px clamp(32px, 6vw, 96px); margin-top: clamp(20px, 2.6vw, 34px); min-height: 7.6em; align-content: start; }
+@media (min-width: 860px) { .hill { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); min-height: 6em; } }
+.hill b { display: block; font-size: clamp(26px, 18px + 1.5vw, 38px); line-height: 1.15; letter-spacing: -.027em; font-weight: 620; }
+.visit li { display: grid; grid-template-columns: 8.2em minmax(0, 1fr); gap: 0 20px; padding: 10px 0; }
+.visit li:first-child, .table li:first-child, .chores li:first-child { padding-top: 0; }
+.visit a, .table b { font-weight: 620; }
+
+/* Reading. The width of a book is its real page count. */
+.moods { display: flex; flex-wrap: wrap; gap: 8px; }
+.moods button { border: 1.5px solid var(--ink); border-radius: 99px; padding: 6px 16px; transition: background 260ms, color 260ms; }
+.moods button:hover, .moods [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.shelf { display: flex; align-items: flex-end; gap: 4px; padding-top: 30px; overflow-y: clip; border-bottom: 3px solid var(--ink); }
+.book { position: relative; flex: var(--w) 1 0; height: calc(clamp(272px, 27vw, 340px) * var(--t)); background: var(--c); color: var(--bi); border-radius: 3px 3px 0 0; padding: 0; transition: transform 620ms cubic-bezier(.3, 1.3, .4, 1), opacity 420ms; transition-delay: var(--d, 0ms); display: flex; justify-content: center; overflow: clip; }
+.book span { writing-mode: vertical-rl; align-self: flex-start; padding-top: 14px; font-size: clamp(14px, 1.22vw, 17px); line-height: 1; font-weight: 600; letter-spacing: -.012em; white-space: nowrap; }
+.book.wide span { font-size: clamp(20px, 2vw, 28px); letter-spacing: -.028em; font-weight: 630; }
+.book.fat span { writing-mode: horizontal-tb; white-space: normal; text-align: start; width: 100%; padding: 14px 12px; font-size: clamp(22px, 2.3vw, 34px); line-height: 1.02; letter-spacing: -.035em; font-weight: 660; }
+@media (hover: hover) { .book:hover { transform: translateY(-10px); transition-delay: 0ms; } }
+.book.up { transform: translateY(-14px); }
+.book[aria-pressed="true"] { transform: translateY(-28px); }
+.shelf.some .book:not(.up, [aria-pressed="true"]) { transform: translateY(74%); }
+.shelf.some .book:not(.up, [aria-pressed="true"]):hover { transform: translateY(70%); }
+.told.book-told { grid-template-columns: minmax(0, 1fr); min-height: 9.4em; align-content: start; }
+@media (min-width: 860px) { .told.book-told { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 10px clamp(32px, 6vw, 96px); min-height: 6em; align-items: start; } }
+.book-told b { display: block; font-size: clamp(24px, 18px + 1.1vw, 32px); line-height: 1.15; letter-spacing: -.025em; font-weight: 620; }
+.table li { padding: 7px 0; }
+
+/* Music stays out of the way until it is asked for. While it plays, Spotify's own card is on show, as Spotify asks. */
+#dock { position: fixed; z-index: 5; right: clamp(12px, 2vw, 24px); bottom: calc(14px + env(safe-area-inset-bottom)); display: grid; justify-items: end; gap: 6px; view-transition-name: dock; }
+#tune { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 99px; background: var(--bg); border: 1.5px solid var(--ink); font-size: 16px; text-decoration: none; transition: background 260ms, color 260ms; }
+#tune span { display: grid; grid-template-columns: 1fr; transition: grid-template-columns 520ms var(--slow), opacity 320ms, margin 520ms var(--slow); white-space: nowrap; }
+#tune b { font-weight: 500; overflow: clip; min-width: 0; }
+.away #tune:not(:hover, :focus-visible) { gap: 0; padding: 0 14px; }
+.away #tune:not(:hover, :focus-visible) span { grid-template-columns: 0fr; opacity: 0; }
+#tune:hover { background: var(--ink); color: var(--bg); }
+#tune svg { width: 12px; height: 12px; fill: currentColor; }
+#card { width: min(320px, 100vw - 24px); }
+#card iframe { display: block; border-radius: 12px; color-scheme: light; }
+#hush { background: var(--ink); color: var(--bg); padding: 5px 13px; border-radius: 99px; font-size: 15px; }
+
+.posts a { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: baseline; gap: 3px 16px; padding: 13px 0; text-decoration: none; }
+.posts li:first-child a { padding-top: 0; }
+.posts .of { align-self: start; margin-top: calc(.625 * clamp(21px, 1.8vw, 25px) - 7px); }
+.posts b { font-size: clamp(21px, 1.8vw, 25px); line-height: 1.25; font-weight: 580; letter-spacing: -.022em; text-wrap: balance; }
+.posts .own { padding-bottom: 26px; }
+.posts .own b { font-size: clamp(30px, 18px + 2vw, 46px); line-height: 1.08; letter-spacing: -.034em; font-weight: 620; }
+.posts .own .of { margin-top: calc(.54 * clamp(30px, 18px + 2vw, 46px) - 7px); }
+.posts .own .dry { font-size: 18px; }
+.posts .dry { grid-column: 2 / -1; font-size: 17px; color: var(--soft); text-wrap: pretty; }
+.posts a:hover b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
+
+footer { margin-top: clamp(64px, 8vw, 112px); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 8px 84px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+footer a { white-space: nowrap; }
+
+/* The end of every page is the start of the next one. Keep scrolling and the next colour comes up until it is the page. */
+#tail { height: 140svh; }
+.reading #tail { height: 92svh; }
+.rise { position: fixed; inset: 0; z-index: 3; overflow: clip; pointer-events: none; text-decoration: none; color: var(--sunink); outline-offset: -10px; -webkit-tap-highlight-color: transparent; }
+.sun { --R: 700px; position: absolute; left: 50%; top: 100%; width: calc(var(--R) * 2); height: calc(var(--R) * 2); margin: calc(var(--R) * -1) 0 0 calc(var(--R) * -1); border-radius: 50%; background: var(--sun); transform: scale(var(--p, 0)); pointer-events: auto; }
+.then { position: absolute; left: 50%; top: 46%; width: 86vw; max-width: 15em; transform: translate(-50%, -50%); text-align: center; font-size: clamp(30px, 17px + 2.9vw, 60px); font-weight: 630; line-height: 1.08; letter-spacing: -.034em; text-wrap: balance; opacity: var(--t, 0); }
+.reading .then { top: auto; bottom: 15vh; transform: translateX(-50%); font-size: clamp(26px, 15px + 2vw, 42px); }
+.then small { display: block; font-size: 18px; letter-spacing: -.008em; font-weight: 450; margin-bottom: 8px; }
+.ghost { position: fixed; z-index: 4; opacity: 1; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { #tail { display: none; } .rise { position: relative; inset: auto; display: block; height: min(94svh, 800px); } .then { opacity: 1; top: auto; bottom: 16vh; transform: translateX(-50%); } }
+
+/* Reading happens on paper. Only the title keeps the full colour. */
+.reading { background: var(--paper); }
+.reading .band { background: var(--bg); }
+[data-face="make"] .reading { --on: #0b7d4c; }
+.reading main { padding-top: clamp(36px, 4.5vw, 64px); }
+.reading section.grid { margin-top: 0; }
+.title { padding-block: clamp(36px, 6vw, 88px) clamp(28px, 4vw, 52px); font-size: clamp(34px, 24px + 2.2vw, 56px); font-weight: 600; line-height: 1.08; letter-spacing: -.032em; text-wrap: balance; }
+.prose { max-width: 37em; font-size: 19px; line-height: 1.62; }
+.prose > * + * { margin-top: 1.05em; }
+.prose h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.022em; margin-top: 2em; text-wrap: balance; font-weight: 620; }
+.prose h3 { font-weight: 620; margin-top: 1.7em; }
+.prose ul, .prose ol { padding-left: 1.15em; list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li + li { margin-top: .5em; }
+.prose strong { font-weight: 620; }
+.prose blockquote { margin-inline: 0; padding-left: 1.1em; border-left: 2px solid var(--on); }
+.prose code { font-size: .9em; }
+.prose pre, .prose table { display: block; overflow-x: auto; }
+.end { position: relative; width: .62em; height: .62em; margin-left: .4em; border-radius: 50%; background: var(--on); vertical-align: -.02em; transition: transform 300ms cubic-bezier(.3, 1.8, .5, 1); }
+.end::after { content: ""; position: absolute; inset: -16px; }
+.end:hover { transform: scale(1.35); }
+#kept { margin-top: 1.05em; color: var(--soft); }
+
+/* The other versions */
+.themes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 24px; padding: 16px 0; border-top: 1px solid var(--line); }
+.themes li:last-child { border-bottom: 1px solid var(--line); }
+.themes .name { display: inline-flex; align-items: center; min-height: 38px; text-align: start; font-size: 28px; line-height: 1.1; letter-spacing: -.03em; font-weight: 640; }
+.themes a.name { text-decoration: none; }
+.themes a.name:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+.themes p { grid-column: 1; color: var(--soft); font-size: 16px; }
+.lamp { width: 18px; height: 18px; transition: background 200ms, box-shadow 300ms, transform 300ms cubic-bezier(.3, 1.8, .5, 1); }
+[aria-pressed="true"] .lamp { background: var(--on); transform: scale(1.12); box-shadow: 0 0 0 5px color-mix(in srgb, var(--on) 18%, transparent); }
+.n-surface { position: relative; }
+.n-surface i:last-child { -webkit-mask: radial-gradient(circle, #000 1.25px, transparent 1.7px) 0 0 / 3.2px 3.2px; mask: radial-gradient(circle, #000 1.25px, transparent 1.7px) 0 0 / 3.2px 3.2px; color: var(--on); }
+.n-detail::after { content: ""; width: 11px; height: 11px; border-radius: 50%; background: currentColor; margin: 10px 0 0 4px; }
+.themes .n-display { justify-self: start; background: #111214; border-radius: 5px; padding: 7px 10px; margin-left: -2px; }
+.n-display svg { display: block; height: 24px; width: auto; fill: #e4ff3d; }
+.themes .n-close { font-family: Recursive, sans-serif; font-variation-settings: "MONO" 0, "CASL" 1, "CRSV" 1, "slnt" -12, "wght" 780; color: inherit; }
+.n-hours { gap: 5px; }
+.n-hours i { width: 15px; height: 15px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); margin-top: 3px; }
+.n-hours i:first-of-type { margin-left: 8px; }
+
+@media (max-width: 859px) { #intro { row-gap: 40px; } .shelf { margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: auto; overflow-y: clip; scrollbar-width: none; overscroll-behavior-x: contain; } .shelf::-webkit-scrollbar { display: none; } .book { flex: 0 0 auto; width: calc(var(--w) * .235px); height: calc(268px * var(--t)); } .book span { font-size: 15px; } .book.wide span { font-size: 21px; } .book.fat span { font-size: 30px; } .ruling { min-height: 0; } .moods { gap: 7px; } .moods button { padding: 5px 13px; } }
+@media (max-width: 700px) { body { font-size: 17px; } header { font-size: 16px; } #sides { width: 100%; justify-content: space-between; gap: 6px; font-size: clamp(14px, 4vw, 16px); } #sides a { gap: 5px; } #sides .of { width: 12px; height: 12px; } .prose { font-size: 18px; } .posts .year { display: none; } .names { display: none; } .peg i { width: 11px; height: 11px; border-width: 2.5px; } .day { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 7px; } .day i { grid-column: var(--h2); grid-row: var(--m2); } .day::before { content: ""; grid-column: 1 / -1; grid-row: 7; height: 6px; } .ticks { display: none; } .visit li { grid-template-columns: minmax(0, 1fr); } .chores li { grid-template-columns: 15px minmax(0, 1fr) auto; } .chores .how { display: none; } .judge { justify-items: center; } .picks { justify-content: center; } .ruling { width: 100%; } }
+
+/* The dot grows until it is the page. Going back, the page shrinks into the dot it came from. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 1; }
+.closing::view-transition-new(root) { z-index: 0; }
+.closing::view-transition-old(root) { z-index: 1; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::details-content { transition-duration: 1ms !important; transition-delay: 0s !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="band" id="band">
+  <header><div class="wrap"><a href="#" id="home">Chitrak Gangrade</a><nav id="sides" aria-label="Parts of me"></nav></div></header>
+  <div class="board" id="board"><canvas id="glass" aria-hidden="true"></canvas><div class="wrap"><h1 class="say" id="say" tabindex="-1"></h1></div></div>
+  <h1 class="wrap title" id="title" tabindex="-1" hidden></h1>
+</div>
+
+<main class="wrap">
+  <div id="front">
+    <div class="grid" id="intro">
+      <div class="about">
+        <button type="button" class="led" id="led"><canvas id="dots"></canvas></button>
+        <p id="note" class="soft" role="status"></p>
+      </div>
+      <div id="lead"></div>
+    </div>
+    <div id="exhibit"></div>
+    <p class="aside" id="position"></p>
+    <section class="grid"><div class="about"><h2>Writing</h2><p class="soft" id="late"></p></div><ul class="posts" id="posts"></ul></section>
+    <p class="aside" id="write"></p>
+  </div>
+  <section id="themes" hidden><div class="grid"><div class="about"><p>I liked parts of all of them and could only ship one. The others are still here, if you want to try them on.</p></div><ul class="themes" id="tlist"></ul></div></section>
+  <article id="post" hidden><div class="grid"><p class="soft" id="meta"></p><div><div class="prose" id="prose"></div><p id="kept" role="status"></p></div></div></article>
+</main>
+<footer><div class="wrap"><span class="soft">Amsterdam</span><nav id="links"></nav></div></footer>
+<div id="tail" aria-hidden="true"></div>
+<a class="rise" id="rise"><span class="sun" id="sun"></span><span class="then" id="then"></span></a>
+<div id="dock"><a id="tune" target="_blank" rel="noopener"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg><span><b id="tunename"></b></span></a><button type="button" id="hush" hidden>Stop the music</button><div id="card" hidden><div id="spot"></div></div></div>
+
+<script src="{{BASE}}site/content.js"></script>
+<script src="{{BASE}}site/posts.js"></script>
+<script src="{{BASE}}site/me.js"></script>
+<script src="{{BASE}}site/songs.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const slug = (p) => p.url.split("/").at(-2);
+  const n = daysLate();
+  const after = (f) => FACES[(FACES.indexOf(f) + 1) % 4];
+  const C = { work: "--pink", make: "--green", walk: "--yellow", read: "--blue" };
+  const INK = { work: "#35061a", make: "#04291a", walk: "#271c00", read: "#f5f3ff" };
+  const dot = (f) => `<i class="of" data-dot style="--c: var(${C[f]})"></i>`;
+  let face = document.documentElement.dataset.face, here = null, growing = null, origin = null, keepY = 0;
+
+  // ---------- what each side shows ----------
+  const F = { " ": "0000000000", ".": "0060600000", ",": "0050300000", ":": "0036360000", "'": "0005030000", 0: "3E5149453E", 1: "00427F4000", 2: "4261514946", 3: "2141454B31", 4: "1814127F10", 5: "2745454539", 6: "3C4A494930", 7: "0171090503", 8: "3649494936", 9: "064949291E", A: "7E1111117E", B: "7F49494936", C: "3E41414122", D: "7F4141221C", E: "7F49494941", F: "7F09090101", G: "3E41415132", H: "7F0808087F", I: "00417F4100", J: "2040413F01", K: "7F08142241", L: "7F40404040", M: "7F0204027F", N: "7F0408107F", O: "3E4141413E", P: "7F09090906", Q: "3E4151215E", R: "7F09192946", S: "4649494931", T: "01017F0101", U: "3F4040403F", V: "1F2040201F", W: "7F2018207F", X: "6314081463", Y: "0304780403", Z: "6151494543" };
+  const strip = (s) => { const out = []; for (const c of s) { let g = (F[c] ?? F[" "]).match(/../g).map((h) => parseInt(h, 16)); if (c === " ") g = [0, 0, 0]; else { while (g.length > 1 && !g[0]) g = g.slice(1); while (g.length > 1 && !g.at(-1)) g = g.slice(0, -1); } out.push(...g, 0); } out.pop(); return out; };
+  const lit = (word) => { const cols = strip(word); let out = ""; cols.forEach((c, x) => { for (let y = 0; y < 7; y++) if (c >> y & 1) out += `<circle cx="${x + .5}" cy="${y + .5}" r=".44"/>`; }); return `<svg viewBox="0 0 ${cols.length} 7" role="img" aria-label="${word}">${out}</svg>`; };
+  const lamps = (score, row = 0) => `<span class="lamps" role="img" aria-label="${score} out of 5" style="--r: ${row}">${[0, 1, 2, 3, 4].map((i) => `<i style="--i: ${i}" class="${score > i ? "on" : ""}${score > i && score < i + 1 ? " half" : ""}"></i>`).join("")}</span>`;
+  const part = (head, note, body, cls = "") => `<section class="grid ${cls}"><div class="about"><h2>${head}</h2>${note}</div><div>${body}</div></section>`;
+  const lampsOf = (b) => (b.score ? lamps(b.score) : "");
+  const map = (q) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+  const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const total = BOOKS.reduce((s, b) => s + b[2], 0);
+  const EXHIBIT = {
+    work: () => `<section class="big" aria-label="Five cases"><div class="bighead"><h2>You decide</h2><span class="lamps seen" id="tally"></span></div><p class="ask" id="ask" tabindex="-1"></p><div class="judge"><div class="picks" id="picks"></div><div class="ruling" id="ruling" role="status"></div></div></section>` +
+      part(JOB[0], "", JOB.slice(1).map((p) => `<p class="lead">${p}</p>`).join("")),
+    make: () => `<section class="big"><div class="bighead"><h2>One day, ten minutes to a dot</h2><p>${DAYNOTE}</p></div><div class="day" id="day" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="143">${Array.from({ length: 144 }, (_, i) => { const h = Math.floor(i / 6), m = i % 6, who = DAY.find((d) => i * 10 < d[1])[2]; return `<i class="${who}" style="--h:${h + 1};--m:${m + 1};--h2:${h % 12 + 1};--m2:${m + 1 + (h > 11 ? 7 : 0)}"></i>`; }).join("")}</div><div class="ticks" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span></div><div class="told"><div id="told-at" aria-hidden="true"></div><p class="lead" id="told"></p></div></section>` +
+      part(CHORES.head, `<p class="soft">${CHORES.note}</p>`, `<div class="says" id="says">${CHORES.say.map(([t], i) => `<button type="button" data-say="${i}">${t}</button>`).join("")}</div><p class="reply" id="reply" role="status"></p><ul class="chores" id="chores"></ul>`),
+    walk: () => `<section class="big"><div class="bighead"><h2>Home, and where I would go back to</h2><p>Heights are to scale. One dot is 200 metres.</p></div><div class="range watch" id="range"><canvas id="alps" aria-hidden="true"></canvas>${HILLS.map((h, i) => `<button type="button" class="peg" data-hill="${i}" style="left:${h.at * 100}%" aria-label="${h.name}"><i></i></button>`).join("")}</div><div class="names range" aria-hidden="true">${HILLS.map((h, i) => `<button type="button" tabindex="-1" data-hill="${i}" style="left:${h.at * 100}%">${h.name}</button>`).join("")}</div><div class="hill" id="hill" role="status"></div></section>` +
+      part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<ul class="visit">${VISIT[2].map(([t, n, l]) => `<li><span class="soft">${t}</span><p><a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a><br>${l}</p></li>`).join("")}</ul>`),
+    read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div><div class="shelf" id="shelf">${BOOKS.map(([t, by, n, c], i) => `<button type="button" class="book${n > 900 ? " fat" : n > 450 ? " wide" : ""}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .78, 1, .98, .9, .74, .97, .88, .82, .95, .86, 1, .91][i]};--c:${SPINE[c][0]};--bi:${SPINE[c][1]};--d:${i * 22}ms" aria-label="${t}, by ${by}"><span>${t}</span></button>`).join("")}</div><div class="told book-told" id="book" role="status"></div></section>` +
+      part(TABLE[0], `<p class="soft">${TABLE[1]}</p>`, `<ul class="table">${TABLE[2].map(([t, by]) => `<li><b>${t}</b> <span class="soft">${by}</span></li>`).join("")}</ul>`, "table"),
+  };
+  const SPINE = { pink: ["var(--pink)", "#35061a"], green: ["var(--green)", "#04291a"], yellow: ["var(--yellow)", "#271c00"], paper: ["#f5f3ff", "#14245e"] };
+
+  // ---------- working: the cases ----------
+  const game = { i: 0, got: [] }, NUM = ["None", "One", "Two", "Three", "Four", "Five"];
+  const words = (el, wait = 0) => { if (!calm.matches) el.querySelectorAll(".w").forEach((w, i) => w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, delay: wait + i * 55, easing: "ease-out", fill: "backwards" })); };
+  const tally = () => ($("tally").innerHTML = CASES.map((_, i) => `<i style="--i:0" class="${game.got[i] === true ? "on" : game.got[i] === false ? "miss" : ""}"></i>`).join(""), $("tally").setAttribute("role", "img"), $("tally").setAttribute("aria-label", `${game.got.filter(Boolean).length} right so far`));
+  const hear = (fresh) => {
+    const c = CASES[game.i], answered = c && game.got[game.i] !== undefined; tally(); $("ask").parentElement.classList.toggle("over", !c);
+    if (!c) {
+      const s = game.got.filter(Boolean).length; $("ask").innerHTML = inWords(`${NUM[s]} out of five`, "."); $("picks").innerHTML = `<ul class="law">${CASES.map((k, i) => `<li><i class="lamp ${game.got[i] ? "hit" : ""}"></i><span class="lead">${k[5]}</span><span class="soft">${k[3]}</span></li>`).join("")}</ul>`;
+      $("ruling").innerHTML = `<p class="lead">${VERDICTS[s]} So, for the record:</p><button type="button" class="go" data-again>Start again</button>`;
+    } else {
+      $("ask").innerHTML = inWords(c[0]); $("picks").innerHTML = c[1].map((t, i) => `<button type="button" class="pick" data-pick="${i}">${t}</button>`).join("");
+      $("ruling").innerHTML = `<p class="soft">Case ${NUM[game.i + 1].toLowerCase()} of five. ${c[3]}.</p>`; if (answered) rule(null);
+    }
+    if (fresh) { words($("ask")); if (!calm.matches) for (const [i, b] of (c ? [...$("picks").children] : [$("ruling"), ...$("picks").querySelectorAll("li")]).entries()) b.animate([{ opacity: 0, transform: c ? "scale(.8)" : "none" }, { opacity: 1, transform: "none" }], { duration: 620, delay: 380 + i * 110, easing: "cubic-bezier(.3, 1.5, .5, 1)", fill: "backwards" }); $("ask").focus({ preventScroll: true }); }
+  };
+  const rule = (pick) => {
+    const c = CASES[game.i]; if (pick !== null) game.got[game.i] = pick === c[2];
+    [...$("picks").children].forEach((b, i) => { b.setAttribute("aria-disabled", "true"); b.classList.add(i === c[2] ? "right" : "wrong"); }); tally();
+    $("ruling").innerHTML = `<p><b>${c[1][c[2]]}.</b> <span class="soft">${c[3]}</span></p><p class="lead">${c[4]}</p><button type="button" class="go" data-next>${game.i === CASES.length - 1 ? "See how you did" : "Next case"}</button>`;
+    if (pick !== null && !calm.matches) [...$("ruling").children].forEach((el, i) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 620, delay: 260 + i * 260, easing: "ease-out", fill: "backwards" }));
+    if (pick !== null) $("ruling").querySelector("button").focus({ preventScroll: true });
+  };
+
+  // ---------- tinkering: the day, and the chores ----------
+  let spot = -1;
+  const tellTime = (i) => {
+    i = Math.max(0, Math.min(143, i)); if (i === spot && $("told").textContent) return; const dots = $("day").children; dots[spot]?.classList.remove("at"); dots[i].classList.add("at"); spot = i;
+    const line = DAY.find((d) => i * 10 < d[1])[3]; $("told-at").innerHTML = lit(hhmm(i * 10)); $("told").textContent = line; $("day").setAttribute("aria-valuenow", i); $("day").setAttribute("aria-valuetext", `${hhmm(i * 10)}. ${line}`);
+  };
+  const nearest = (e) => { let best = 0, far = 1e9; [...$("day").children].forEach((d, i) => { const b = d.getBoundingClientRect(), x = Math.hypot(b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY); if (x < far) { far = x; best = i; } }); return best; };
+  const nowDot = () => { const [h, m] = amsterdam({ hour: "2-digit", minute: "2-digit" }).split(":").map(Number); return h * 6 + Math.floor(m / 10); };
+  const chores = { left: [], pick: null };
+  const sayDue = (d) => (d < -1 ? `${-d} days late` : d === -1 ? "1 day late" : d === 0 ? "today" : `in ${d} days`);
+  const drawChores = (done = []) => {
+    $("chores").classList.toggle("some", !!chores.pick);
+    $("chores").innerHTML = CHORES.list.map(([t, how], i) => { const d = chores.left[i]; return `<li class="${d <= 0 ? "late" : ""}${chores.pick?.includes(i) ? " pickd" : ""}"><i class="lamp"></i><span>${t}</span><span class="soft how">${how}</span><span>${sayDue(d)}</span></li>`; }).join("");
+    done.forEach((i, k) => setTimeout(() => { const li = $("chores")?.children[i]; if (!li) return; chores.left[i] = CHORES.list[i][3]; li.className = "done"; li.lastElementChild.textContent = "done today"; }, calm.matches ? 0 : 260 + k * 340));
+  };
+  const hearChore = (n) => {
+    const [, kind, which, reply] = CHORES.say[n]; let text = reply; for (const b of $("says").children) b.setAttribute("aria-pressed", String(+b.dataset.say === n));
+    if (kind === "done") { chores.left = CHORES.list.map((c) => c[2]); chores.pick = null; drawChores(which); }
+    if (kind === "quick") { const q = CHORES.list.map((c, i) => i).filter((i) => CHORES.list[i][4] && chores.left[i] <= 0); chores.pick = q.length ? q : [4]; const names = q.map((i) => CHORES.list[i][0].toLowerCase()); text = q.length > 1 ? `${NUM[q.length]} quick ones: ${names.slice(0, -1).join(", ")} and ${names.at(-1)}.` : q.length ? `Just the ${names[0]}. You have done the rest.` : "The quick ones are done. There is still the extractor fan."; drawChores(); }
+    if (kind === "ask") { chores.pick = which; drawChores(); }
+    $("reply").textContent = text; if (!calm.matches) $("reply").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: 180, fill: "backwards" });
+  };
+
+  // ---------- walking: home and the Alps ----------
+  let hill = 4, rising = 0, risen = 0;
+  const height = (x) => { let k = 1; while (k < RIDGE.length - 1 && RIDGE[k][0] < x) k++; const [a, ya] = RIDGE[k - 1], [b, yb] = RIDGE[k], t = Math.max(0, Math.min(1, (x - a) / (b - a))), base = ya + (yb - ya) * t, wild = Math.min(1, Math.max(0, base - 500) / 900) * Math.sin(Math.PI * t) ** 2; return base + wild * (190 * Math.sin(x * 211) + 120 * Math.sin(x * 97 + 2)); };
+  const alps = () => {
+    const c = $("alps"); if (!c) return; const w = c.parentElement.clientWidth, r = Math.min(3, devicePixelRatio || 1), n = Math.round(Math.max(64, Math.min(150, w / 11.6))), s = w / n, rows = 24, top = Math.ceil(s * rows), x = c.getContext("2d");
+    c.width = Math.round(w * r); c.height = Math.round((top + s * .5) * r); c.style.height = top + s * .5 + "px"; x.scale(r, r); x.fillStyle = getComputedStyle(root).getPropertyValue("--ink").trim();
+    for (let i = 0; i < n; i++) {
+      const at = (i + .5) / n, high = height(at) / 200, p = Math.max(0, Math.min(1, risen * 1.9 - at * .9)), up = high * (1 - (1 - p) ** 3), slope = height(at + .5 / n) - height(at - .5 / n);
+      // The sea, then whatever is above it. Dots shrink with depth, and the side facing left is in the shade.
+      for (let y = 0; y <= Math.max(0, Math.ceil(up - .5)) && y < rows; y++) { const deep = Math.max(0, up - y), size = y === 0 && up < .5 ? .2 : Math.max(.13, .44 - deep * .021) * (slope < -60 ? .74 : 1); x.beginPath(); x.arc((i + .5) * s, top - (y + .5) * s, size * s, 0, 7); x.fill(); }
+    }
+    for (const b of document.querySelectorAll(".peg")) { const h = HILLS[b.dataset.hill]; b.style.top = top - (h.high / 200 + .5) * s + "px"; }
+  };
+  const grow = () => { cancelAnimationFrame(rising); if (calm.matches) { risen = 1; alps(); return; } const t0 = performance.now(), step = (t) => { risen = Math.min(1, (t - t0) / 1900); alps(); if (risen < 1 && $("alps")) rising = requestAnimationFrame(step); }; rising = requestAnimationFrame(step); };
+  const climb = (i, fresh) => { hill = i; const h = HILLS[i]; for (const b of document.querySelectorAll("[data-hill]")) b.setAttribute("aria-pressed", String(+b.dataset.hill === i)); $("hill").innerHTML = `<div><b>${h.name}</b><span class="soft">${h.where[0].toUpperCase() + h.where.slice(1)}</span></div><div>${lampsOf(h)}<p class="lead">${h.line}</p></div>`; if (fresh) light($("hill")); };
+  const light = (el) => { el.classList.remove("seen"); void el.offsetWidth; el.classList.add("seen"); if (!calm.matches) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" }); };
+
+  // ---------- reading: the shelf ----------
+  let book = 7, mood = null;
+  const open1 = (i, fresh) => { book = i; const [t, by, n, , , line] = BOOKS[i]; for (const b of $("shelf").children) b.setAttribute("aria-pressed", String(+b.dataset.book === i)); $("book").innerHTML = `<div><b>${t}</b><span class="soft">${by}, ${n.toLocaleString("en")} pages</span></div><div>${lamps(5)}<p class="lead">${line}</p></div>`; if (fresh) { light($("book")); const b = $("shelf").children[i], sh = $("shelf"); if (sh.scrollWidth > sh.clientWidth + 2) sh.scrollTo({ left: b.offsetLeft - (sh.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? "instant" : "smooth" }); } };
+  const fits = (m) => BOOKS.map((b, i) => i).filter((i) => m === "any" || BOOKS[i][4].split(" ").includes(m));
+  const feel = (m) => {
+    const same = m === mood; mood = m === "any" ? null : m; const list = fits(m), next = same || m === "any" ? list[(list.indexOf(book) + 1 + (m === "any" ? Math.floor(Math.random() * (list.length - 1)) : 0)) % list.length] : list[0];
+    $("shelf").classList.toggle("some", !!mood); for (const b of $("shelf").children) b.classList.toggle("up", !!mood && list.includes(+b.dataset.book)); for (const b of $("moods").children) b.setAttribute("aria-pressed", String(b.dataset.mood === mood)); open1(next, true);
+  };
+
+  const WIRE = {
+    work: () => hear(),
+    make: () => { spot = -1; tellTime(nowDot()); chores.left = CHORES.list.map((c) => c[2]); chores.pick = null; drawChores(); $("reply").textContent = "Press one. I usually just type it."; },
+    walk: () => { risen = calm.matches ? 1 : 0; alps(); climb(hill); $("hill").classList.add("seen"); },
+    read: () => { mood = null; open1(book); $("book").classList.add("seen"); },
+  };
+  $("exhibit").addEventListener("click", (e) => {
+    const d = (n) => e.target.closest(`[data-${n}]`); let b;
+    if ((b = d("pick")) && !b.hasAttribute("aria-disabled")) rule(+b.dataset.pick); else if (d("next")) { game.i++; hear(true); } else if (d("again")) { game.i = 0; game.got = []; hear(true); }
+    else if ((b = d("say"))) hearChore(+b.dataset.say); else if ((b = d("hill"))) climb(+b.dataset.hill, true); else if ((b = d("book"))) open1(+b.dataset.book, true); else if ((b = d("mood"))) feel(b.dataset.mood);
+  });
+  for (const t of ["pointermove", "pointerdown"]) $("exhibit").addEventListener(t, (e) => { if (e.target.closest("#day")) tellTime(nearest(e)); });
+  $("exhibit").addEventListener("keydown", (e) => { if (e.target.id !== "day") return; const by = { ArrowRight: 6, ArrowLeft: -6, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (by) { e.preventDefault(); tellTime(spot + by); } });
+  let wideNow = innerWidth; addEventListener("resize", () => { if (innerWidth !== wideNow) { wideNow = innerWidth; alps(); } });
+
+  // Some things wait until somebody is there to see them.
+  const eye = new IntersectionObserver((list) => { for (const x of list) if (x.isIntersecting) { x.target.classList.add("seen"); eye.unobserve(x.target); if (x.target.id === "range") grow(); } }, { rootMargin: "0px 0px -22% 0px" });
+
+  const note = () => {
+    const now = faceNow(), s = ME[face], day = amsterdam({ weekday: "long" }), early = +amsterdam({ hour: "2-digit", minute: "2-digit" }).slice(0, 2) < 12, Colour = s.colour[0].toUpperCase() + s.colour.slice(1);
+    const when = { work: `It’s ${day} in Amsterdam`, make: `It’s ${day} evening in Amsterdam`, walk: `It’s ${day} in Amsterdam`, read: `It’s ${early ? "early" : "late"} in Amsterdam` }[now];
+    return face === now ? `${when}, so I’m probably ${s.name.toLowerCase()}. The page is ${s.colour}, like ${s.like}.` : `${Colour}, like ${s.like}. ${when}, so I’m probably ${ME[now].name.toLowerCase()}, but have a look around.`;
+  };
+  const inWords = (text, tail = "") => { const w = text.split(" "), last = w.pop(); return w.map((x) => `<span class="w">${x}</span>`).join(" ") + ` <span class="keep"><span class="w">${last}</span>${tail}</span>`; };
+  const dress = () => {
+    const s = ME[face], next = after(face);
+    $("say").innerHTML = inWords(s.say, `<a class="stop" id="stop" data-dot href="#${ME[next].slug}" aria-label="Full stop. Next: ${ME[next].name.toLowerCase()}."></a>`);
+    $("note").textContent = note(); $("lead").innerHTML = s.about.map((p) => `<p class="lead">${p}</p>`).join("");
+    $("exhibit").innerHTML = EXHIBIT[face](); $("position").textContent = s.position; WIRE[face]();
+    $("posts").innerHTML = [...POSTS].sort((a, b) => (ABOUT[slug(b)] === face) - (ABOUT[slug(a)] === face)).map((p) => `<li${ABOUT[slug(p)] === face ? ' class="own"' : ""}><a href="#${slug(p)}">${dot(ABOUT[slug(p)])}<b>${p.title}</b><span class="soft year">${p.date.split(" ")[1]}</span><span class="dry">${p.line}</span></a></li>`).join("");
+    $("late").textContent = n ? `If these were quarterly returns, the next one would be ${n} days late.` : "";
+    $("write").innerHTML = `${s.write[0]} <a href="${LINKS[1].url}" target="_blank" rel="noopener">${s.write[1]}</a>.`;
+    for (const el of document.querySelectorAll(".watch")) eye.observe(el);
+    ledInk(); ledSize(); clock();
+  };
+  // Words arrive at about the speed you would read them. The full stop comes last, as it should.
+  const arrive = (wait) => {
+    if (calm.matches) return;
+    const h = here.kind === "side" ? $("say") : $("title"), words = [...h.querySelectorAll(".w")];
+    words.forEach((w, i) => w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 620, delay: wait + i * 62, easing: "ease-out", fill: "backwards" }));
+    h.querySelector(".stop")?.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 620, delay: wait + words.length * 62 + 160, easing: "cubic-bezier(.3, 1.7, .5, 1)", fill: "backwards" });
+    for (const el of [document.querySelector("main"), document.querySelector("footer")]) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: wait + 420, easing: "ease-out", fill: "backwards" });
+  };
+
+  // ---------- going places ----------
+  const middle = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 }; };
+  const place = () => {
+    const h = location.hash.slice(1), i = POSTS.findIndex((p) => slug(p) === h), side = FACES.find((f) => ME[f].slug === h);
+    return i >= 0 ? { kind: "post", i, face: ABOUT[h] } : h === "themes" ? { kind: "versions", face } : { kind: "side", face: side ?? (h === "projects" ? "make" : faceNow()) };
+  };
+  const draw = (to, back) => {
+    here = to; face = to.face; root.dataset.face = face; sleep(); $("bar").content = getComputedStyle(root).getPropertyValue("--bg").trim();
+    const side = to.kind === "side", p = to.kind === "post" && POSTS[to.i];
+    document.body.classList.toggle("reading", !side);
+    board.hidden = $("front").hidden = !side; $("title").hidden = side; $("post").hidden = !p; $("themes").hidden = to.kind !== "versions"; $("rise").hidden = to.kind === "versions";
+    $("sides").innerHTML = FACES.map((f) => `<a href="#${ME[f].slug}"${side && f === face ? ' aria-current="page"' : ""}>${dot(f)}${ME[f].name}</a>`).join("");
+    let next = after(face);
+    if (side) { dress(); $("rise").href = "#" + ME[next].slug; $("then").textContent = ME[face].then; document.title = `Chitrak Gangrade, ${ME[face].name.toLowerCase()}`; }
+    if (p) {
+      const q = POSTS[(to.i + 1) % POSTS.length]; next = ABOUT[slug(q)];
+      $("title").innerHTML = inWords(p.title); $("meta").textContent = `${p.date}. ${p.min} min.`; $("prose").innerHTML = BODY[slug(p)]; $("kept").textContent = ""; document.title = p.title;
+      $("rise").href = "#" + slug(q); $("then").innerHTML = `<small>Next</small>${q.title}`;
+      for (const a of $("prose").querySelectorAll('a[href^="http"]')) { a.target = "_blank"; a.rel = "noopener"; }
+      const b = document.createElement("button"); b.type = "button"; b.className = "end"; b.setAttribute("aria-label", "End of post"); b.addEventListener("click", () => ($("kept").textContent = "Filed. Retain for seven years. Nobody will ask for it."));
+      const all = [...$("prose").querySelectorAll("p, li")].filter((x) => !x.closest(".footnotes, [data-footnotes]")); (all.at(-1) ?? $("prose")).append(b);
+    }
+    if (to.kind === "versions") { $("title").innerHTML = inWords("Five versions of the same site"); drawVersions(); }
+    $("rise").style.setProperty("--sun", `var(${C[next]})`); $("rise").style.setProperty("--sunink", INK[next]);
+    scrollTo({ top: back ? keepY : 0, behavior: "instant" }); up(); follow(); $("dock").classList.toggle("away", !side || scrollY > 90);
+  };
+  const move = (to) => {
+    const from = origin && performance.now() - origin.at < 800 ? origin : null, left = here; origin = null;
+    if (left && left.kind === to.kind && left.face === to.face && left.i === to.i) { scrollTo({ top: 0, behavior: calm.matches ? "instant" : "smooth" }); return; }
+    // Coming back from a post, the page shrinks into the dot it grew out of.
+    const back = left?.kind === "post" && to.kind === "side" && !from;
+    // Never start one growing dot while another is still growing: Chrome crashes the tab.
+    if (!left || growing || calm.matches || !document.startViewTransition) { draw(to, back); if (!left) arrive(60); return; }
+    root.classList.toggle("closing", back);
+    growing = document.startViewTransition(() => { draw(to, back); if (!back) arrive(430); $(to.kind === "side" ? "say" : "title").focus({ preventScroll: true }); });
+    growing.finished.finally(() => { growing = null; root.classList.remove("closing"); }).catch(() => {});
+    growing.ready.then(() => {
+      const home = back ? document.querySelector(`#posts [href="#${slug(POSTS[left.i])}"] .of`) : null, d = home ? middle(home) : from ?? middle(document.querySelector(`#sides [href="#${ME[to.face].slug}"] .of`));
+      const far = Math.hypot(Math.max(d.x, innerWidth - d.x), Math.max(d.y, innerHeight - d.y)), small = `circle(${d.r}px at ${d.x}px ${d.y}px)`, big = `circle(${far}px at ${d.x}px ${d.y}px)`;
+      root.animate({ clipPath: back ? [big, small] : [small, big] }, { duration: back ? 820 : 1050, easing: "cubic-bezier(.62, 0, .16, 1)", fill: "both", pseudoElement: `::view-transition-${back ? "old" : "new"}(root)` });
+    }).catch(() => {});
+  };
+  addEventListener("click", (e) => {
+    const a = e.target.closest?.('a[href^="#"]'); if (!a) return;
+    const d = a.id === "rise" ? $("sun") : a.matches("[data-dot]") ? a : a.querySelector("[data-dot]");
+    origin = { ...(d ? middle(d) : e.detail ? { x: e.clientX, y: e.clientY, r: 0 } : { ...middle(a), r: 0 }), at: performance.now() };
+    if (here.kind === "side") keepY = scrollY;
+    if ((a.getAttribute("href") === (location.hash || "#"))) { e.preventDefault(); move(place()); }
+  }, true);
+  const route = () => { if (!location.hash.startsWith("#user-content")) move(place()); };
+  history.scrollRestoration = "manual"; addEventListener("hashchange", route);
+
+  // ---------- the next colour, coming up ----------
+  // You scroll to the end of one side and you are at the start of the next. Posts wait to be pressed.
+  let due2 = 0, settle = 0, felt = 0;
+  const reach = () => { const t = $("tail").getBoundingClientRect(); return t.height ? Math.max(0, Math.min(1, (innerHeight - t.top) / t.height)) : 1; };
+  const up = () => {
+    due2 = 0; const el = $("rise"); if (el.hidden) return; const side = here.kind === "side", p = reach(), still = calm.matches;
+    const R = side && !still ? Math.hypot(innerWidth / 2, innerHeight + 90) + 6 : Math.min(650, innerWidth * .8, innerHeight * .74);
+    $("sun").style.setProperty("--R", R + "px"); $("sun").style.setProperty("--p", (still ? 1 : p * p * (3 - 2 * p)).toFixed(4)); $("then").style.setProperty("--t", still ? 1 : Math.max(0, Math.min(1, (p - .62) / .26)).toFixed(3));
+    
+    clearTimeout(settle); if (side && !still && p > .997 && !growing && performance.now() - felt < 2500) settle = setTimeout(() => { if (reach() > .997 && here.kind === "side" && !growing) turn(); }, 480);
+  };
+  const turn = () => {
+    const to = { kind: "side", face: after(face) }, ghost = $("then").cloneNode(true); ghost.removeAttribute("id"); ghost.classList.add("ghost"); ghost.style.color = INK[to.face]; document.body.append(ghost);
+    history.replaceState(null, "", "#" + ME[to.face].slug); draw(to); arrive(330);
+    ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 460, easing: "ease-in-out", fill: "forwards" }).finished.finally(() => ghost.remove());
+    $("say").focus({ preventScroll: true });
+    // A flick of the trackpad keeps going for a moment. It should not carry on down the new page.
+    const t0 = performance.now(); let last = t0; const hold = (e) => { const t = performance.now(); if (t - t0 > 1400 || t - last > 160 && t - t0 > 300) { removeEventListener("wheel", hold); return; } last = t; if (e.cancelable) e.preventDefault(); }; addEventListener("wheel", hold, { passive: false }); setTimeout(() => removeEventListener("wheel", hold), 1500);
+  };
+  for (const t of ["wheel", "touchmove"]) addEventListener(t, () => (felt = performance.now()), { passive: true });
+  addEventListener("scroll", () => { $("dock").classList.toggle("away", scrollY > 90 || here.kind !== "side"); if (!due2) due2 = requestAnimationFrame(up); }, { passive: true }); addEventListener("resize", up);
+  $("rise").addEventListener("focus", () => { if ($("rise").matches(":focus-visible") && !calm.matches) scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }); });
+
+  $("links").innerHTML = LINKS.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("") + `<a href="#themes">Other versions</a>`;
+
+  // ---------- music ----------
+  // Nothing is fetched from Spotify until somebody asks for it. Where Spotify is not allowed in, the button is an ordinary link.
+  const PLAYS = /^(localhost|127\.0\.0\.1|chitrakgangrade\.github\.io)$/.test(location.hostname);
+  const LISTS = { work: 0, make: 0, walk: 0, read: 0 };
+  let remote = null, on = null, paused = true, asked = null, change = 0, far = 0;
+  const uriOf = (f) => { const l = SONGS[f].playlist.match(/playlist[/:](\w+)/); return l ? "spotify:playlist:" + l[1] : "spotify:track:" + SONGS[f].songs[LISTS[f]]; };
+  const tune = () => { const m = MUSIC[face]; $("tunename").textContent = m.ask; $("tune").href = "https://open.spotify.com/" + uriOf(face).split(":").slice(1).join("/"); $("tune").setAttribute("aria-label", m.ask + (PLAYS ? ", played here by Spotify" : ", opens Spotify")); };
+  const spotify = () => asked ??= new Promise((yes, no) => { window.onSpotifyIframeApiReady = yes; const s = document.createElement("script"); s.src = "https://open.spotify.com/embed/iframe-api/v1"; s.onerror = () => { asked = null; no(); }; document.head.append(s); });
+  const put1 = () => { far = 0; remote.loadUri(uriOf(on)); remote.play(); };
+  const play = async () => {
+    on = face; $("tune").hidden = true; $("card").hidden = $("hush").hidden = false;
+    try {
+      const api = await spotify(); if (!on) return;
+      api.createController($("spot"), { uri: uriOf(on), width: "100%", height: 80 }, (c) => {
+        remote = c; c.addListener("ready", () => c.play());
+        c.addListener("playback_update", ({ data }) => {
+          const { position: p, duration: d } = data; paused = data.isPaused;
+          // When a song ends, the next one on this side starts.
+          if (d && far > d * .9 && paused && p < d * .1 && !SONGS[on].playlist) { LISTS[on] = (LISTS[on] + 1) % SONGS[on].songs.length; put1(); return; }
+          far = p;
+        });
+      });
+    } catch { hush(); open($("tune").href, "_blank"); }
+  };
+  const hush = () => { clearTimeout(change); remote?.destroy(); remote = on = null; paused = true; $("tune").hidden = false; $("card").hidden = $("hush").hidden = true; $("card").innerHTML = '<div id="spot"></div>'; tune(); };
+  // Each side has its own music. It changes once you have settled somewhere, not while you are passing through.
+  const follow = () => { tune(); clearTimeout(change); if (remote && here.kind === "side" && face !== on) change = setTimeout(() => { if (!remote || here.kind !== "side") return; on = face; far = 0; remote.loadUri(uriOf(on)); if (!paused) remote.play(); }, 1800); };
+  $("tune").addEventListener("click", (e) => { if (!PLAYS || e.metaKey || e.ctrlKey) return; e.preventDefault(); play(); });
+  $("hush").addEventListener("click", () => { hush(); $("tune").focus({ preventScroll: true }); });
+
+  // ---------- the small board ----------
+  const led = $("led"), dots = $("dots"), dx = dots.getContext("2d"), COLS = 56, ROWS = 7;
+  const want = new Uint8Array(COLS * ROWS), have = new Float32Array(COLS * ROWS);
+  let inkNow = "#000", cell = 7, spin = 0, running = null, said = 0;
+  const ledInk = () => { inkNow = getComputedStyle(root).getPropertyValue("--ink").trim(); ledDraw(); };
+  const put = (cols, at = 0) => { for (let x = 0; x < COLS; x++) for (let y = 0; y < ROWS; y++) want[y * COLS + x] = (cols[x + at] ?? 0) >> y & 1; };
+  const ledDraw = () => {
+    let busy = false; dx.clearRect(0, 0, dots.width, dots.height); dx.fillStyle = inkNow;
+    for (let i = 0; i < want.length; i++) {
+      if (have[i] !== want[i]) { const d = want[i] - have[i], v = running || calm.matches ? 1 : .09; have[i] = Math.abs(d) <= v ? want[i] : have[i] + Math.sign(d) * v; busy ||= have[i] !== want[i]; }
+      const p = have[i], r = cell * .41; dx.globalAlpha = p > .5 ? 1 : .15; dx.beginPath(); dx.ellipse((i % COLS + .5) * cell, (Math.floor(i / COLS) + .5) * cell, r * Math.max(.12, Math.abs(2 * p - 1)), r, 0, 0, 7); dx.fill();
+    }
+    cancelAnimationFrame(spin); if (busy) spin = requestAnimationFrame(ledDraw);
+  };
+  const clock = () => { const t = `${amsterdam({ weekday: "short" }).toUpperCase()} ${amsterdam({ hour: "2-digit", minute: "2-digit" })}`; led.setAttribute("aria-label", `${t} in Amsterdam. Press for news.`); if (!running) { put(strip(t)); ledDraw(); } };
+  const news = () => [...ME[face].led, n ? `THE NEXT POST IS ${n} DAYS LATE. NO PENALTY HAS BEEN ISSUED.` : "THE NEXT POST IS ON TIME. NOBODY IS MORE SURPRISED.", "THAT IS EVERYTHING THIS BOARD KNOWS."];
+  const tell = (text) => {
+    led.setAttribute("aria-label", text);
+    if (calm.matches) { $("note").textContent = text[0] + text.slice(1).toLowerCase(); return; }
+    cancelAnimationFrame(running?.id); const cols = [...Array(COLS).fill(0), ...strip(text)], t0 = performance.now(); running = { id: 0 };
+    const step = (t) => { const at = Math.floor((t - t0) / 21); if (at > cols.length) { running = null; clock(); return; } put(cols, at); ledDraw(); running.id = requestAnimationFrame(step); };
+    running.id = requestAnimationFrame(step);
+  };
+  led.addEventListener("click", () => { const list = news(); tell(list[said++ % list.length]); });
+  const ledSize = () => { const w = led.clientWidth, r = Math.min(3, devicePixelRatio || 1); if (!w) return; cell = w * r / COLS; dots.width = Math.round(w * r); dots.height = Math.round(cell * ROWS); dots.style.aspectRatio = `${COLS} / ${ROWS}`; ledDraw(); };
+  new ResizeObserver(ledSize).observe(led);
+  // At 18:00 the page goes home by itself, if you have not gone anywhere first.
+  setInterval(() => { clock(); if (!location.hash && here.kind === "side" && faceNow() !== face && scrollY < 200 && !growing && !document.hidden) { origin = { ...middle($("stop")), at: performance.now() }; move(place()); } }, 5000);
+
+  // ---------- versions ----------
+  const G = { D: ["11110", "10001", "10001", "10001", "10001", "10001", "11110"], I: ["111", "010", "010", "010", "010", "010", "111"], S: ["01111", "10000", "10000", "01110", "00001", "00001", "11110"], P: ["11110", "10001", "10001", "11110", "10000", "10000", "10000"], L: ["10000", "10000", "10000", "10000", "10000", "10000", "11111"], A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"], Y: ["10001", "10001", "01010", "00100", "00100", "00100", "00100"] };
+  const sign = (word) => { let x = 0, out = ""; for (const c of word) { G[c].forEach((r, y) => [...r].forEach((b, i) => { if (+b) out += `<circle cx="${x + i + .5}" cy="${y + .5}" r=".42"/>`; })); x += G[c][0].length + 1; } return `<svg viewBox="0 0 ${x - 1} 7" role="img" aria-label="Display">${out}</svg>`; };
+  const THEMES = [
+    ["hours", `Hours${FACES.map((f) => `<i style="--c: var(${C[f]})"></i>`).join("")}`, "This one. Changes colour with my day."],
+    ["surface", "<i>Sur</i><i>face</i>", "The same idea in black and white."],
+    ["detail", "Detail", "One slider for how much you want to know."],
+    ["display", sign("DISPLAY"), "The board, in charge of everything."],
+    ["close", "Close", "Formal from a distance."],
+  ];
+  const drawVersions = () => {
+    $("tlist").innerHTML = THEMES.map(([id, name, line]) => `<li>${id === "hours" ? `<span class="name n-hours">${name}</span>` : `<a class="name n-${id}" href="${HOME}site/${id}.html">${name}</a>`}<p>${line}</p></li>`).join("");
+  };
+
+  // ---------- the board under the headline ----------
+  // Nothing here runs until somebody goes near the full stop.
+  const board = $("board"), say = $("say"), glass = $("glass");
+  let gl = null, dead = false, awake = false, inside = false, raf = 0, v, field, dpr = 1, W = 0, H = 0, pitch = 8, cols = 0, rows = 0, radius = 20, mx = -1e4, my = -1e4;
+  const copy = document.createElement("canvas"), U = {}; let texA, texF;
+  const VS = `#version 300 es
+  in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+  const FS = `#version 300 es
+  precision highp float;
+  uniform sampler2D A, F; uniform vec2 res; uniform float pitch, lod; uniform vec3 on, off;
+  out vec4 o;
+  void main(){
+    vec2 p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y), cell = floor(p / pitch), c = (cell + .5) * pitch, f = texelFetch(F, ivec2(cell), 0).rg;
+    vec4 type = texture(A, p / res); float v = f.r;
+    if (v < .004 && f.g < .004) { o = type; return; }
+    vec4 mean = textureLod(A, c / res, lod);
+    float lit = smoothstep(.22, .62, mean.a), d = length(p - c) / pitch, aa = .75 / pitch;
+    // The letter breaks into blocks that touch, inside its own outline. Then each block pulls back into a lamp.
+    float r = mix(.72, .40, smoothstep(.15, .7, v));
+    float lamp = smoothstep(r + aa, r - aa, d) * mix(type.a, lit, smoothstep(.30, .58, v));
+    float dark = smoothstep(.28 + aa, .28 - aa, d) * (1. - lit) * .20 * f.g;
+    vec3 hot = mix(mean.rgb / max(mean.a, .01), on, smoothstep(.22, .72, v));
+    o = mix(type, vec4(hot * lamp, lamp), smoothstep(.10, .42, v));
+    o += vec4(off * dark, dark) * (1. - o.a);
+  }`;
+  const setup = () => {
+    gl = glass.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) throw new Error("no webgl2");
+    const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    for (const u of ["A", "F", "res", "pitch", "lod", "on", "off"]) U[u] = gl.getUniformLocation(pr, u);
+    const tex = (near) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, near ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, near ? gl.NEAREST : gl.LINEAR); return t; };
+    texA = tex(); texF = tex(true);
+    glass.addEventListener("webglcontextlost", () => { dead = true; sleep(); });
+  };
+  const colour = (name) => { const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); c.fillStyle = getComputedStyle(root).getPropertyValue(name).trim(); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map((x) => x / 255); };
+  const wakeUp = () => {
+    if (awake || dead) return;
+    try { if (!gl) setup(); } catch { dead = true; return; }
+    const st = getComputedStyle(say), z = parseFloat(st.fontSize), o = glass.getBoundingClientRect();
+    dpr = Math.min(3, devicePixelRatio || 1); W = Math.round(board.clientWidth * dpr); H = Math.round(board.clientHeight * dpr);
+    pitch = Math.max(4, Math.round(z * dpr / 14.5)); cols = Math.ceil(W / pitch); rows = Math.ceil(H / pitch); radius = Math.max(110, z * 2.3) * dpr / pitch;
+    glass.width = copy.width = W; glass.height = copy.height = H; gl.viewport(0, 0, W, H); v = new Float32Array(cols * rows); field = new Uint8Array(cols * rows * 4);
+    // Every letter is copied to the glass exactly where the browser put it.
+    const c = copy.getContext("2d"); c.font = `${st.fontWeight} ${z * dpr}px "Mona Sans", system-ui, sans-serif`; c.fontKerning = "none"; c.fillStyle = st.color;
+    const m = c.measureText("H"), asc = m.fontBoundingBoxAscent, full = asc + m.fontBoundingBoxDescent, walk = document.createTreeWalker(say, NodeFilter.SHOW_TEXT), r = document.createRange();
+    while (walk.nextNode()) for (let t = walk.currentNode, i = 0; i < t.length; i++) { if (t.data[i] === " ") continue; r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getBoundingClientRect(); c.fillText(t.data[i], (b.left - o.left) * dpr, (b.top - o.top + b.height / 2) * dpr - full / 2 + asc); }
+    const d = $("stop").getBoundingClientRect(); c.fillStyle = getComputedStyle($("stop")).backgroundColor; c.beginPath(); c.arc((d.left - o.left + d.width / 2) * dpr, (d.top - o.top + d.height / 2) * dpr, d.width / 2 * dpr, 0, 7); c.fill();
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, copy); gl.generateMipmap(gl.TEXTURE_2D); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.uniform1i(U.A, 0); gl.uniform1i(U.F, 1); gl.uniform2f(U.res, W, H); gl.uniform1f(U.pitch, pitch); gl.uniform1f(U.lod, Math.log2(pitch) - .35); gl.uniform3fv(U.on, colour("--on")); gl.uniform3fv(U.off, colour("--ink"));
+    awake = true; frame(0, true); root.classList.add("gl");
+  };
+  const sleep = () => { awake = inside = false; mx = my = -1e4; cancelAnimationFrame(raf); raf = 0; root.classList.remove("gl"); };
+  const ease = (x) => x * x * (3 - 2 * x);
+  const frame = (t, first) => {
+    raf = 0; let busy = false; const cx = mx / pitch - .5, cy = my / pitch - .5;
+    for (let y = 0, i = 0; y < rows; y++) { const edge = Math.max(0, Math.min(1, y / 8, (rows - 1 - y) / 8)); for (let x = 0; x < cols; x++, i++) {
+      const d = Math.hypot(x - cx, y - cy), near = d < radius ? ease(Math.min(1, (1 - d / radius) * 1.7)) : 0;
+      if (v[i] !== near) { v[i] += (near - v[i]) * (calm.matches ? 1 : near > v[i] ? .26 : .075); if (Math.abs(near - v[i]) < .006) v[i] = near; else busy = true; }
+      field[i * 4] = v[i] * edge * 255; field[i * 4 + 1] = (v[i] * .35 + (d < radius && v[i] > .01 ? .65 * (1 - d / radius) : 0)) * edge * 255; field[i * 4 + 3] = 255;
+    } }
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texF); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, field);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (busy) tick(); else if (!first && !inside) sleep();
+  };
+  const tick = () => { if (!raf && awake) raf = requestAnimationFrame(frame); };
+  say.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse" && e.target.closest(".stop")) { wakeUp(); inside = awake; } });
+  addEventListener("pointermove", (e) => {
+    if (!awake || e.pointerType !== "mouse") return;
+    const b = glass.getBoundingClientRect(); inside = e.clientY > b.top && e.clientY < b.bottom && e.clientX > b.left && e.clientX < b.right;
+    if (inside) { mx = (e.clientX - b.left) * dpr; my = (e.clientY - b.top) * dpr; } else mx = my = -1e4; tick();
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => { if (awake) { inside = false; mx = my = -1e4; tick(); } });
+  let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; sleep(); } });
+
+  // A post’s own address opens the page with that post in it. From there on it is the same page as the front.
+  if (document.body.dataset.post && !location.hash) history.replaceState(null, "", HOME + "#" + document.body.dataset.post);
+  route();
+}
+</script>
+</body>
+</html>
