@@ -1,20 +1,30 @@
 # personal-website
 
-Chitrak Gangrade's site: a small static blog built with Astro and deployed to
-GitHub Pages at <https://chitrakgangrade.github.io/personal-website/>.
+Chitrak Gangrade's site, built with Astro and deployed to GitHub Pages at
+<https://chitrakgangrade.github.io/personal-website/>.
 
 ## The idea
 
-The site is a window envelope. One flat blue, one white window holding the
-thing you came to read, and everything else printed straight on the blue. It
-looks simple on the outside and keeps the working on the inside.
+One day in four flat colours. The site opens on whatever I am probably doing in
+Amsterdam right now:
 
-Three rules keep it that way:
+| Side | Colour | When |
+| --- | --- | --- |
+| Working | pink, the third copy of a form | weekdays, 8:00 to 18:00 |
+| Tinkering | green, a server that is still up | weekday evenings |
+| Walking | yellow, an Austrian trail sign | weekends |
+| Reading | blue, a Hiroshige sky | 22:00 to 8:00 |
 
-1. One window per page. If something isn't the main thing, it goes on the blue.
-2. Vermillion is for the seal and the suns on the stamps. Never links or buttons.
-3. One typeface (Public Sans, self-hosted). No third-party requests, no cookies,
-   no tracking. The site says so out loud, so keep it true.
+Scrolling past the end of a side carries you into the next one. A dot is how you
+get anywhere: it wears the colour of where it goes, and it gets there by growing.
+
+Three rules:
+
+1. Nothing moves by itself, except the page turning green at 18:00 if you're
+   still on the front.
+2. Tricks are rewards for looking, never the main thing.
+3. Everything comes from this site: fonts, scripts, pictures. No cookies, no
+   trackers. Spotify is only asked for once somebody presses play.
 
 ## Running it
 
@@ -27,9 +37,21 @@ npm run preview   # serve dist/ locally
 
 Pushing to `main` deploys it. Nothing else does.
 
+## Where things are
+
+| File | What |
+| --- | --- |
+| `src/hours/hours.html` | The page: all of its style and behaviour. |
+| `src/hours/page.ts` | Turns it into the front page or a post's own page. |
+| `src/hours/content.js` | Shared by every version. The post list is written into it at build time. |
+| `public/site/me.js` | Every word on the four sides, and the exhibits' data. |
+| `public/site/songs.js` | The music for each side: Spotify song codes or a public playlist link. |
+| `public/site/*.html` | The four other versions, linked from "Other versions". |
+| `public/site/fonts/` | Mona Sans, Recursive and Geist, self-hosted. |
+
 ## Adding a post
 
-Create `src/content/blog/my-post.md`. The file name becomes the URL.
+Create `src/content/blog/my-post.md`. The file name becomes the address.
 
 ```markdown
 ---
@@ -37,31 +59,32 @@ title: "My Post Title"
 date: 2026-12-09
 description: "Plain summary, used by search results, RSS and link previews."
 line: "The dry one-liner shown on the site."
+side: make
 tags: ["notes"]
 draft: true
 ---
 ```
 
+- `side` is `work`, `make`, `walk` or `read`. It sets the post's colour and the
+  side it's listed first on. Leave it out and it's `read`.
 - `draft: true` means no page is built at all, not just a hidden link.
-- `amended: 2026-08-01` is optional, for posts you reopen later.
-- The postage stamp draws itself from the post's sentence lengths
-  (`src/utils/ridge.ts`). Long sentences make tall mountains.
+- The front page says how late the next post is, as if posts were quarterly
+  returns. Publishing one resets it.
 
-## Adding a project
+## Before anything goes public
 
-Add an entry to `src/data/projects.ts`. The first four also show on the homepage.
+Every score shown is 4 out of 5 or better. Nothing about money, health, family plans,
+other people's private details, or work beyond the job title. The privacy check lives outside this
+repository, so the list of private words isn't public either.
 
-## Things hidden in the envelope
+## Things hidden in the site
 
 Spoilers, mostly so future me doesn't delete them as dead code.
 
 | Where | What |
 | --- | --- |
-| Homepage window | The dotted words unfold into the long version. |
-| Footer | Holds the page up to the light: seams, security pattern, margin notes with live measurements. |
-| End of a post | Press the seal. The post comes back stamped in the list, and you get your reading time in rice. |
-| Homepage, under "Writing" | The filing status is worked out from the last post and gets worse by itself. |
-| Day/night button after 22:00 | Hut rules. |
-| Any bad URL | Nothing to declare. |
-| Printing a post | Read the last line. |
-| View source | Second line of the page. |
+| The clock under the headline | Press it for news. |
+| The full stop of each headline | Go near it. |
+| Any bad address | Nothing to declare. |
+| The end of a post | Press the last dot. |
+| Other versions | Four earlier designs, kept running. |
