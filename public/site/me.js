@@ -105,22 +105,25 @@ const VISIT = ["One day in Amsterdam", "For when you come over. I have given eve
 ]];
 
 // ---------- Reading ----------
-// Only books I gave five out of five. Title, author, real page count, colour, what it is good for, a line.
+// Only books I gave five out of five. Title, author, real page count, colour, what it is good for, the year I read it
+// (null when I don't remember), and the address of my review when there is one.
+// No lines about a book here unless I wrote them myself.
 const BOOKS = [
-  ["Hirayasumi", "Keigo Shinzō", 192, "green", "japan short", "A man inherits a small house and does very little in it. I was very happy for him."],
-  ["A Wild Sheep Chase", "Haruki Murakami", 353, "yellow", "japan", "He has to find one particular sheep. It is harder than it sounds, and it sounds hard."],
-  ["Siddhartha", "Hermann Hesse", 152, "pink", "short", "He leaves home to find himself. It takes him a lifetime, and you 152 pages."],
-  ["The Way of Kings", "Brandon Sanderson", 1007, "paper", "winter", "A thousand pages. The next one is longer, and I read that too."],
-  ["Days at the Morisaki Bookshop", "Satoshi Yagisawa", 150, "yellow", "japan short", "She moves in above her uncle’s bookshop and reads. That is most of the plot, and it is plenty."],
-  ["The God of Small Things", "Arundhati Roy", 340, "green", "", "You know early on that it will end badly, and you stay."],
-  ["Sum", "David Eagleman", 110, "pink", "short", "Forty versions of the afterlife. In the first, your life is played back sorted by activity. I’d like mine as a spreadsheet."],
-  ["Lonesome Dove", "Larry McMurtry", 960, "yellow", "winter", "They move some cattle from Texas to Montana. After 960 pages I would have gone further."],
-  ["Persepolis", "Marjane Satrapi", 153, "paper", "short", "Growing up in Tehran, in black and white. It takes an evening to read and longer to put away."],
-  ["The Courage to Be Disliked", "Ichiro Kishimi, Fumitake Koga", 288, "pink", "japan", "A young man argues with a philosopher for five nights. He loses all five."],
-  ["The Shadow of the Wind", "Carlos Ruiz Zafón", 487, "green", "winter", "Somebody is burning every copy of a book, and a boy in Barcelona has the last one."],
-  ["Born a Crime", "Trevor Noah", 289, "paper", "", "Funny in places where it has no right to be."],
-  ["A Tree Grows in Brooklyn", "Betty Smith", 496, "pink", "winter", "A girl decides to read the whole library in alphabetical order. I understood her completely."],
-  ["A Thousand Splendid Suns", "Khaled Hosseini", 372, "yellow", "", "Two women in Kabul. Keep the next day free."],
+  ["Hirayasumi", "Keigo Shinzō", 192, "green", "japan short", 2025],
+  ["A Wild Sheep Chase", "Haruki Murakami", 353, "yellow", "japan", 2026],
+  ["Siddhartha", "Hermann Hesse", 152, "pink", "short", 2020],
+  ["The Way of Kings", "Brandon Sanderson", 1007, "paper", "winter", 2018],
+  ["Days at the Morisaki Bookshop", "Satoshi Yagisawa", 150, "yellow", "japan short", 2025],
+  ["The God of Small Things", "Arundhati Roy", 340, "green", "", null],
+  ["Sum", "David Eagleman", 110, "pink", "short", 2022],
+  ["Lonesome Dove", "Larry McMurtry", 960, "yellow", "winter", 2026],
+  ["Persepolis", "Marjane Satrapi", 153, "paper", "short", null],
+  ["The Courage to Be Disliked", "Ichiro Kishimi, Fumitake Koga", 288, "pink", "japan", 2020],
+  ["The Courage to Be Happy", "Ichiro Kishimi, Fumitake Koga", 272, "paper", "japan", 2026, "courage-to-be-happy-review"],
+  ["The Shadow of the Wind", "Carlos Ruiz Zafón", 487, "green", "winter", 2016],
+  ["Born a Crime", "Trevor Noah", 289, "paper", "", 2017],
+  ["A Tree Grows in Brooklyn", "Betty Smith", 496, "pink", "winter", 2018],
+  ["A Thousand Splendid Suns", "Khaled Hosseini", 372, "yellow", "", null],
 ];
 const MOODS = [["short", "Something short"], ["japan", "From Japan"], ["winter", "For the whole winter"], ["any", "You choose"]];
 const TABLE = ["On the table now", "I’m reading four books at once, which is one way to avoid finishing any.", [["Shōgun", "James Clavell"], ["The Pillars of Hercules", "Paul Theroux"], ["Storyworthy", "Matthew Dicks"], ["Behave", "Robert Sapolsky"]]];
