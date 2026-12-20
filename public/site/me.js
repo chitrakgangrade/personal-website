@@ -111,7 +111,7 @@ const VISIT = ["One day in Amsterdam", "For when you come over. I have given eve
 const BOOKS = [
   ["Hirayasumi", "Keigo Shinzō", 192, "green", "japan short", 2025],
   ["A Wild Sheep Chase", "Haruki Murakami", 353, "yellow", "japan", 2026],
-  ["Kafka on the Shore", "Haruki Murakami", 480, "green", "japan", 2026],
+  ["Kafka on the Shore", "Haruki Murakami", 480, "green", "japan", 2026, "kafka-on-the-shore-review"],
   ["Siddhartha", "Hermann Hesse", 152, "pink", "short", 2020],
   ["The Way of Kings", "Brandon Sanderson", 1007, "paper", "winter", 2018],
   ["Days at the Morisaki Bookshop", "Satoshi Yagisawa", 150, "yellow", "japan short", 2025],
