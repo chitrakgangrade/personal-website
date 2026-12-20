@@ -1,0 +1,48 @@
+{
+ "counted": "20 December 2026",
+ "years": {
+  "2026": {
+   "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+   "steps": [153210, 153978, 179527, 231423, 197653, 144417, 181315, 157201, 127413, 151608, 129991, 88025],
+   "stepDays": 346,
+   "tenKDays": 37,
+   "biggestDay": {
+    "steps": 35281,
+    "month": "May"
+   },
+   "workouts": {
+    "strength": [7, 8, 7, 6, 6, 7, 11, 9, 10, 10, 8, 6],
+    "squash": [4, 8, 11, 7, 8, 0, 3, 3, 1, 5, 6, 3],
+    "other": [0, 0, 2, 0, 1, 1, 5, 5, 3, 2, 2, 0]
+   },
+   "squashRank": 155,
+   "heaviestDeadlift": 100,
+   "foodDays": [0, 0, 0, 0, 14, 17, 22, 31, 8, 15, 13, 2],
+   "weighIns": [0, 0, 0, 0, 0, 0, 17, 29, 14, 24, 26, 15],
+   "books": [
+    ["Lonesome Dove", "Larry McMurtry", 5, "May"],
+    ["A Wild Sheep Chase", "Haruki Murakami", 5, "July"],
+    ["More Days at the Morisaki Bookshop", "Satoshi Yagisawa", 4, "September"],
+    ["Kafka on the Shore", "Haruki Murakami", 5, "November"],
+    ["The Courage to Be Happy", "Ichiro Kishimi and Fumitake Koga", 5, "December"]
+   ],
+   "trips": [
+    ["Italy", "April", "Bari, then Verona"],
+    ["India", "June", ""],
+    ["Austria", "July", "Salzburg and Mühlbach"],
+    ["Spain", "August", "Altea"]
+   ],
+   "countriesEver": 30
+  },
+  "2027": {
+   "goals": [
+    ["changes merged", 100, "merges"],
+    ["workouts", 150, "workouts"],
+    ["days of food logged", 200, "food"],
+    ["posts, one every two weeks", 26, "posts"]
+   ],
+   "squashTarget": 120,
+   "newSkills": ["Skiing", "Surfing", "Sailing or kitesurfing", "A long hike"]
+  }
+ }
+}

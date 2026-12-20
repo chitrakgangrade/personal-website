@@ -1,0 +1,330 @@
+---
+// My year in numbers. Life numbers live in src/data/life.json (from my Notion logs, Garmin and my workout sheet),
+// building numbers in src/data/shipped.json (from GitHub). Both are written outside this repo.
+// Only counts go public: never body weight, what I ate, exact dates of trips, or money.
+import { getCollection } from "astro:content";
+import { withBase } from "../utils/url";
+import life from "../data/life.json";
+import { MONTHS, fmt, board, all } from "../data/stats";
+import Bars from "../components/stats/Bars.astro";
+
+const Y = life.years["2026"], G = life.years["2027"], code = all["2026"], next = all["2027"];
+const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
+const short = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).filter((p) => p.data.date.getUTCFullYear() === 2026);
+const W = Y.workouts, workouts = sum(W.strength) + sum(W.squash) + sum(W.other);
+const steps = sum(Y.steps), food = sum(Y.foodDays), weighs = sum(Y.weighIns);
+const bestMonth = Y.steps.indexOf(Math.max(...Y.steps));
+const dim = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const avgRating = (Y.books.reduce((s, b) => s + (b[2] as number), 0) / Y.books.length).toFixed(1);
+const thisYear: Record<string, number> = { workouts, food, merges: code.n, posts: posts.length };
+const initials = Y.months.map((m) => m[0]);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My year in numbers | Chitrak Gangrade</title>
+    <meta name="description" content="My year, counted: steps, workouts, habits, what I built, what I read and where I went." />
+    <meta name="theme-color" content="#3fcf8a" />
+    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
+    <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
+    <style is:inline>
+      :root { --bg: #3fcf8a; --ink: #04291a; --soft: #0a4a30; --pop: #ffcd1f; --paper: #f5f3ff; --faint: color-mix(in srgb, var(--ink) 13%, transparent); --mid: color-mix(in srgb, var(--ink) 34%, var(--bg)); color-scheme: light; }
+      * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
+      body { background: var(--bg); color: var(--ink); font: 450 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; }
+      a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+      a:hover { text-decoration-color: currentColor; }
+      button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+      .wrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4.4vw, 64px); }
+      header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 18px; }
+      header a { text-decoration: none; font-weight: 640; padding: 6px 0; }
+      .years { display: flex; gap: 8px; }
+      .years button { border: 1.5px solid var(--ink); border-radius: 99px; min-height: 44px; padding: 0 18px; transition: background 260ms, color 260ms; }
+      .years button:hover, .years [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+      h1 { font-size: clamp(34px, 22px + 3.5vw, 74px); font-weight: 640; line-height: 1.06; letter-spacing: -.036em; text-wrap: balance; max-width: 15em; padding-block: clamp(32px, 5.4vw, 80px) 24px; }
+      h1 i { display: inline-block; width: .2em; height: .2em; border-radius: 50%; background: var(--pop); margin-left: .05em; }
+      .intro { font-size: clamp(20px, 16px + .6vw, 25px); line-height: 1.4; letter-spacing: -.016em; font-weight: 500; max-width: 34em; text-wrap: pretty; }
+      h2 { font-size: clamp(28px, 18px + 1.6vw, 42px); font-weight: 640; letter-spacing: -.03em; line-height: 1.05; }
+      h2 small { display: block; font-size: 18px; font-weight: 450; letter-spacing: -.008em; color: var(--soft); margin-top: 8px; }
+      h3 { font-size: 18px; font-weight: 620; margin-bottom: 2px; }
+      .soft { color: var(--soft); }
+      section.part { margin-top: clamp(80px, 10vw, 140px); padding-top: 22px; border-top: 1.5px solid var(--ink); }
+
+      /* The big numbers */
+      .hero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(24px, 3vw, 48px); margin-top: clamp(48px, 6vw, 88px); list-style: none; }
+      .hero li { border-top: 1.5px solid var(--faint); padding-top: 16px; }
+      .hero b { display: block; font-size: clamp(48px, 30px + 3.6vw, 96px); font-weight: 660; letter-spacing: -.05em; line-height: .95; }
+      .hero span { display: block; margin-top: 10px; line-height: 1.35; max-width: 14em; }
+      .hero em { font-style: normal; color: var(--soft); display: block; font-size: 16px; margin-top: 2px; }
+      @media (max-width: 760px) { .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; } }
+
+      /* Two-column section body */
+      .grid2 { display: grid; gap: 48px clamp(32px, 5vw, 80px); margin-top: 36px; }
+      @media (min-width: 900px) { .grid2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+      .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 40px; list-style: none; }
+      .facts b { display: block; font-size: clamp(30px, 22px + 1.2vw, 44px); font-weight: 650; letter-spacing: -.04em; line-height: 1; }
+      .facts span { display: block; margin-top: 8px; font-size: 16px; line-height: 1.35; color: var(--soft); }
+      @media (max-width: 760px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+      /* Column charts */
+      .chart { position: relative; margin-top: 14px; }
+      .bars { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(3px, .7vw, 10px); height: 170px; align-items: end; border-bottom: 1.5px solid var(--ink); padding-top: 28px; }
+      .col { height: 100%; display: flex; flex-direction: column-reverse; gap: 2px; position: relative; }
+      .col i { display: block; background: var(--ink); flex: none; }
+      .col i:last-of-type { border-radius: 4px 4px 0 0; }
+      .col i.pop { background: var(--pop); box-shadow: inset 0 0 0 1.5px var(--ink); }
+      .col i.paper { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ink); }
+      .col i.mid { background: var(--mid); }
+      .col .none { width: 6px; height: 6px; align-self: center; margin-bottom: 4px; border-radius: 50%; background: var(--faint); }
+      .col.on i:not(.pop):not(.paper) { background: var(--soft); }
+      .col.on i.pop, .col.on i.paper { filter: brightness(1.08); }
+      .col b { position: absolute; left: 50%; transform: translateX(-50%); font-size: 15px; font-weight: 640; white-space: nowrap; }
+      .axis { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(3px, .7vw, 10px); margin-top: 8px; font-size: 13px; color: var(--soft); text-align: center; }
+      .tip { position: absolute; top: -24px; pointer-events: none; background: var(--ink); color: var(--bg); padding: 7px 12px; border-radius: 10px; font-size: 15px; line-height: 1.3; white-space: nowrap; transform: translateX(-50%); opacity: 0; transition: opacity 160ms; z-index: 2; }
+      .tip.shown { opacity: 1; }
+      .key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; list-style: none; font-size: 16px; }
+      .key li { display: flex; align-items: center; gap: 8px; }
+      .key i { width: 14px; height: 14px; border-radius: 4px; flex: none; background: var(--ink); }
+      .key i.pop { background: var(--pop); box-shadow: inset 0 0 0 1.5px var(--ink); }
+      .key i.paper { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ink); }
+      .key i.round { border-radius: 50%; }
+      .key i.ring { border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+      /* One dot per change */
+      .dots { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: clamp(5px, .8vw, 10px); list-style: none; margin-top: 28px; }
+      .dots li { aspect-ratio: 1; border-radius: 50%; background: var(--faint); }
+      .dots .c { background: var(--ink); }
+      .dots .n { background: none; box-shadow: inset 0 0 0 2px var(--ink); }
+      @media (max-width: 700px) { .dots { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; } }
+
+      /* Lists: books, posts, trips, targets */
+      .rows { list-style: none; margin-top: 14px; border-top: 1.5px solid var(--faint); }
+      .rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; align-items: center; padding-block: 12px; border-bottom: 1.5px solid var(--faint); }
+      .rows b { font-weight: 600; }
+      .rows .soft { font-size: 16px; }
+      .stars { display: inline-flex; gap: 4px; }
+      .stars i { width: 11px; height: 11px; border-radius: 50%; background: var(--ink); }
+      .stars i.off { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+      .goals li { grid-template-columns: minmax(0, 16em) minmax(0, 1fr) 10em; }
+      .goals li > :last-child { text-align: right; }
+      .meter { height: 14px; border-radius: 99px; background: var(--faint); position: relative; overflow: hidden; }
+      .meter span { position: absolute; inset: 0 auto 0 0; background: var(--ink); border-radius: 99px; }
+      .meter s { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--ink); }
+      @media (max-width: 700px) { .goals li { grid-template-columns: minmax(0, 1fr) auto; } .goals .meter { grid-column: 1 / -1; grid-row: 2; } }
+      .skills { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin-top: 24px; }
+      .skills li { border: 1.5px solid var(--ink); border-radius: 99px; padding: 8px 18px; display: flex; gap: 10px; align-items: center; }
+      .skills li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink); }
+      .big { font-size: clamp(64px, 34px + 5vw, 128px); font-weight: 660; letter-spacing: -.05em; line-height: .9; }
+      .num { margin-top: 28px; }
+      .num svg { display: block; height: clamp(90px, 10vw, 140px); max-width: 100%; fill: var(--ink); }
+      .num svg .off { fill: var(--faint); }
+
+      details { margin-top: clamp(56px, 7vw, 96px); }
+      summary { cursor: pointer; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; gap: 12px; list-style: none; border: 1.5px solid var(--ink); border-radius: 99px; padding: 0 20px; transition: background 260ms, color 260ms; }
+      summary::-webkit-details-marker { display: none; }
+      summary::after { content: "+"; font-size: 1.3em; line-height: 1; }
+      details[open] summary::after { content: "–"; }
+      summary:hover { background: var(--ink); color: var(--bg); }
+      table { border-collapse: collapse; margin-top: 16px; font-size: 16px; }
+      th, td { text-align: right; padding: 6px 0 6px 22px; border-bottom: 1px solid var(--faint); white-space: nowrap; }
+      th:first-child, td:first-child { text-align: left; padding-left: 0; }
+      .scroll { overflow-x: auto; }
+      .note { color: var(--soft); margin-top: 16px; max-width: 44em; font-size: 16px; }
+      footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin-top: clamp(64px, 8vw, 112px); padding-bottom: 56px; color: var(--soft); }
+      [hidden] { display: none !important; }
+      @media (max-width: 700px) { body { font-size: 17px; } }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <header class="wrap">
+      <a href={withBase("/")}>Chitrak Gangrade</a>
+      <div class="years" role="group" aria-label="Year">
+        <button type="button" data-year="2026" aria-pressed="true">2026</button>
+        <button type="button" data-year="2027" aria-pressed="false">2027</button>
+      </div>
+    </header>
+
+    <main class="wrap" data-panel="2026">
+      <h1>I finish more things when I have to count them<i></i></h1>
+      <p class="intro">So here is my 2026, counted: what I walked, lifted, logged, built, read, and where I went.</p>
+
+      <ul class="hero">
+        <li><b>{short(steps)}</b><span>steps</span></li>
+        <li><b>{workouts}</b><span>workouts</span></li>
+        <li><b>{food}</b><span>days of food logged</span></li>
+        <li><b>{code.n}</b><span>changes merged into my projects</span></li>
+        <li><b>{Y.books.length}</b><span>books, averaging {avgRating} stars</span></li>
+        <li><b>{Y.trips.length}</b><span>countries visited<em>{Y.countriesEver} so far, all told</em></span></li>
+      </ul>
+
+      <section class="part" aria-labelledby="moving">
+        <h2 id="moving">Moving<small>Steps from my Garmin watch, workouts from the sheet I keep with friends.</small></h2>
+        <div class="grid2">
+          <div>
+            <h3>Steps each month</h3>
+            <p class="soft">{MONTHS[bestMonth]} was the best month. December is still going.</p>
+            <Bars labels={initials} series={[{ cls: "", values: Y.steps }]} tips={Y.steps.map((s, i) => `${MONTHS[i]}: ${fmt(s)} steps`)} peakText={short} />
+          </div>
+          <div>
+            <h3>Workouts each month</h3>
+            <p class="soft">Strength all year. Squash dropped off in summer and came back in autumn.</p>
+            <Bars labels={initials} series={[{ cls: "", values: W.strength }, { cls: "pop", values: W.squash }, { cls: "paper", values: W.other }]} tips={initials.map((_, i) => `${MONTHS[i]}: ${W.strength[i] + W.squash[i] + W.other[i]} (${W.strength[i]} strength, ${W.squash[i]} squash or padel, ${W.other[i]} other)`)} />
+            <ul class="key">
+              <li><i></i>Strength {sum(W.strength)}</li>
+              <li><i class="pop"></i>Squash and padel {sum(W.squash)}</li>
+              <li><i class="paper"></i>Rowing, swimming and the rest {sum(W.other)}</li>
+            </ul>
+          </div>
+        </div>
+        <ul class="facts">
+          <li><b>{Y.tenKDays}</b><span>days over 10,000 steps</span></li>
+          <li><b>{short(Y.biggestDay.steps)}</b><span>steps on my biggest day, in {Y.biggestDay.month}</span></li>
+          <li><b>#{Y.squashRank}</b><span>in my city's squash ranking</span></li>
+          <li><b>{Y.heaviestDeadlift} kg</b><span>heaviest deadlift, the strongest I've been</span></li>
+        </ul>
+      </section>
+
+      <section class="part" aria-labelledby="habits">
+        <h2 id="habits">Habits<small>Counted as days. What I ate and what I weigh stay off this page.</small></h2>
+        <div class="grid2">
+          <div>
+            <h3>{food} days of food logged</h3>
+            <p class="soft">Started in May. August was all 31 days.</p>
+            <Bars labels={initials} series={[{ cls: "", values: Y.foodDays }]} tips={Y.foodDays.map((d, i) => `${MONTHS[i]}: ${d} of ${dim[i]} days`)} peakText={(n) => `${n} of 31`} />
+          </div>
+          <div>
+            <h3>{weighs} mornings on the scale</h3>
+            <p class="soft">Started in July.</p>
+            <Bars labels={initials} series={[{ cls: "mid", values: Y.weighIns }]} tips={Y.weighIns.map((d, i) => `${MONTHS[i]}: ${d} mornings`)} />
+          </div>
+        </div>
+      </section>
+
+      <section class="part" aria-labelledby="building">
+        <h2 id="building">Building<small>Changes merged into my own projects on GitHub. One dot each.</small></h2>
+        <ul class="facts">
+          <li><b>{code.n}</b><span>changes merged</span></li>
+          <li><b>{code.code}</b><span>changed how something works</span></li>
+          <li><b>{short(code.lines)}</b><span>lines of code, added or removed</span></li>
+          <li><b>{code.projectCount}</b><span>projects</span></li>
+        </ul>
+        <ol class="dots" aria-hidden="true">{code.dots.map((d) => <li class={d} />)}</ol>
+        <ul class="key">
+          <li><i class="round"></i>Changed how something works</li>
+          <li><i class="ring"></i>Only changed the notes</li>
+        </ul>
+      </section>
+
+      <section class="part" aria-labelledby="reading">
+        <h2 id="reading">Reading and writing</h2>
+        <div class="grid2">
+          <div>
+            <h3>{Y.books.length} books</h3>
+            <ul class="rows">
+              {Y.books.map(([t, a, r, m]) => (
+                <li><span><b>{t}</b><br /><span class="soft">{a}, finished in {m}</span></span><span class="stars" role="img" aria-label={`${r} out of 5`}>{[1, 2, 3, 4, 5].map((k) => <i class={k > (r as number) ? "off" : ""} />)}</span></li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3>{posts.length} posts published</h3>
+            <ul class="rows">
+              {posts.sort((a, b) => +b.data.date - +a.data.date).map((p) => (
+                <li><a href={withBase(`/blog/${p.id}/`)}><b>{p.data.title}</b></a><span class="soft">{MONTHS[p.data.date.getUTCMonth()]}</span></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="part" aria-labelledby="places">
+        <h2 id="places">Going places<small>Trips show up here once I'm home.</small></h2>
+        <div class="grid2">
+          <ul class="rows">
+            {Y.trips.map(([c, m, where]) => <li><span><b>{c}</b><br /><span class="soft">{where}</span></span><span class="soft">{m}</span></li>)}
+          </ul>
+          <div>
+            <p class="big">{Y.countriesEver}</p>
+            <p>countries visited so far.</p>
+          </div>
+        </div>
+      </section>
+
+      <details>
+        <summary>The numbers behind the charts</summary>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Month</th><th>Steps</th><th>Strength</th><th>Squash</th><th>Other</th><th>Food logged</th><th>Weigh-ins</th></tr></thead>
+            <tbody>{Y.months.map((_, i) => <tr><td>{MONTHS[i]}</td><td>{fmt(Y.steps[i])}</td><td>{W.strength[i]}</td><td>{W.squash[i]}</td><td>{W.other[i]}</td><td>{Y.foodDays[i]}</td><td>{Y.weighIns[i]}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p class="note">Steps come from my Garmin watch. Workouts come from the sheet I keep with friends. Food and weigh-ins come from logs I keep in Notion, counted as days or sessions. A merged change is a pull request on GitHub, and it changed how something works if it touched any file that isn't a note.</p>
+      </details>
+
+      <footer><span>Counted on {life.counted}</span><a href={withBase("/")}>Back to the front page</a></footer>
+    </main>
+
+    <main class="wrap" data-panel="2027" hidden>
+      <h1>The plan for 2027<i></i></h1>
+      <p class="intro">The same counting, with targets this time. It all starts on 1 January.</p>
+
+      <section class="part" aria-labelledby="targets">
+        <h2 id="targets">Targets<small>The line on each bar is where 2026 ended.</small></h2>
+        <ul class="rows goals">
+          {G.goals.map(([what, target, key]) => {
+            const done = key === "merges" ? next?.n ?? 0 : 0, before = thisYear[key as string] ?? 0;
+            return (
+              <li>
+                <span><b>{target}</b> {what}</span>
+                <span class="meter" aria-hidden="true"><span style={`width:${(done / (target as number)) * 100}%`} /><s style={`left:calc(${Math.min(100, (before / (target as number)) * 100)}% - 3px)`} /></span>
+                <span class="soft">{done} so far · 2026: {before}</span>
+              </li>
+            );
+          })}
+          <li><span><b>#{G.squashTarget}</b> in the squash ranking</span><span class="meter" aria-hidden="true"></span><span class="soft">2026: #{Y.squashRank}</span></li>
+        </ul>
+      </section>
+
+      <section class="part" aria-labelledby="skills">
+        <h2 id="skills">Four new things to learn<small>Ticked off as they happen.</small></h2>
+        <ul class="skills">{G.newSkills.map((s) => <li>{s}</li>)}</ul>
+      </section>
+
+      <section class="part" aria-labelledby="hundred">
+        <h2 id="hundred">A hundred changes<small>One dot each, filled in as they merge.</small></h2>
+        <div class="num" set:html={board(next?.n ?? 0)} />
+        <ol class="dots" aria-hidden="true">{Array.from({ length: 100 }, (_, i) => <li class={next?.dots[i] ?? ""} />)}</ol>
+      </section>
+
+      <footer><span>Counted on {life.counted}</span><a href={withBase("/")}>Back to the front page</a></footer>
+    </main>
+
+    <script is:inline>
+      document.querySelector(".years").addEventListener("click", (e) => {
+        const y = e.target.dataset?.year; if (!y) return;
+        for (const b of document.querySelectorAll("[data-year]")) b.setAttribute("aria-pressed", String(b.dataset.year === y));
+        for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.dataset.panel !== y;
+      });
+      // Hovering anywhere over a chart picks the nearest column, so thin columns are easy to hit.
+      for (const box of document.querySelectorAll(".chart")) {
+        const tip = box.querySelector(".tip"), cols = [...box.querySelectorAll(".col")];
+        let on = null;
+        const show = (e) => {
+          const r = box.getBoundingClientRect();
+          const c = cols.reduce((a, b) => { const ab = a.getBoundingClientRect(), bb = b.getBoundingClientRect(); return Math.abs(bb.left + bb.width / 2 - e.clientX) < Math.abs(ab.left + ab.width / 2 - e.clientX) ? b : a; });
+          on?.classList.remove("on"); on = c; c.classList.add("on");
+          const cb = c.getBoundingClientRect();
+          tip.textContent = c.dataset.tip; tip.classList.add("shown");
+          const half = tip.offsetWidth / 2, mid = cb.left - r.left + cb.width / 2;
+          tip.style.left = Math.max(half, Math.min(r.width - half, mid)) + "px";
+        };
+        const hide = () => { on?.classList.remove("on"); on = null; tip.classList.remove("shown"); };
+        box.addEventListener("pointermove", show); box.addEventListener("pointerdown", show); box.addEventListener("pointerleave", hide);
+      }
+    </script>
+  </body>
+</html>

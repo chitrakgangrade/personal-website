@@ -1,0 +1,28 @@
+---
+// One column chart for the stats page. Series stack from the bottom, in the order given.
+// The page's own styles and script handle the look and the hover label.
+interface Props {
+  labels: string[];
+  series: { cls: string; values: number[] }[];
+  tips: string[];
+  peakText?: (n: number) => string;
+  tall?: boolean;
+}
+const { labels, series, tips, peakText = String, tall = false } = Astro.props;
+const totals = labels.map((_, i) => series.reduce((s, x) => s + (x.values[i] ?? 0), 0));
+const peak = Math.max(1, ...totals);
+const top = totals.indexOf(peak);
+---
+
+<div class:list={["chart", { tall }]}>
+  <div class="bars" style={`--n:${labels.length}`} aria-hidden="true">
+    {labels.map((_, i) => (
+      <div class="col" data-tip={tips[i]}>
+        {totals[i] ? series.map((s) => (s.values[i] ? <i class={s.cls} style={`height:${(s.values[i] / peak) * 100}%`} /> : null)) : <span class="none" />}
+        {i === top && totals[i] > 0 && <b style={`bottom:calc(${(totals[i] / peak) * 100}% + 8px)`}>{peakText(totals[i])}</b>}
+      </div>
+    ))}
+  </div>
+  <div class="axis" style={`--n:${labels.length}`} aria-hidden="true">{labels.map((l) => <span>{l}</span>)}</div>
+  <div class="tip" role="status"></div>
+</div>
