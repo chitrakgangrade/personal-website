@@ -234,10 +234,6 @@ footer a { white-space: nowrap; }
 .prose blockquote { margin-inline: 0; padding-left: 1.1em; border-left: 2px solid var(--on); }
 .prose code { font-size: .9em; }
 .prose pre, .prose table { display: block; overflow-x: auto; }
-.end { position: relative; width: .62em; height: .62em; margin-left: .4em; border-radius: 50%; background: var(--on); vertical-align: -.02em; transition: transform 300ms cubic-bezier(.3, 1.8, .5, 1); }
-.end::after { content: ""; position: absolute; inset: -16px; }
-.end:hover { transform: scale(1.35); }
-#kept { margin-top: 1.05em; color: var(--soft); }
 
 /* The other versions */
 .themes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 24px; padding: 16px 0; border-top: 1px solid var(--line); }
@@ -291,7 +287,7 @@ footer a { white-space: nowrap; }
     <p class="aside" id="write"></p>
   </div>
   <section id="themes" hidden><div class="grid"><div class="about"><p>I liked parts of all of them and could only ship one. The others are still here, if you want to try them on.</p></div><ul class="themes" id="tlist"></ul></div></section>
-  <article id="post" hidden><div class="grid"><p class="soft" id="meta"></p><div><div class="prose" id="prose"></div><p id="kept" role="status"></p></div></div></article>
+  <article id="post" hidden><div class="grid"><p class="soft" id="meta"></p><div><div class="prose" id="prose"></div></div></div></article>
 </main>
 <footer><div class="wrap"><span class="soft">Amsterdam</span><nav id="links"></nav></div></footer>
 <div id="tail" aria-hidden="true"></div>
@@ -468,11 +464,9 @@ footer a { white-space: nowrap; }
     if (side) { dress(); $("rise").href = "#" + ME[next].slug; $("then").textContent = ME[face].then; document.title = `Chitrak Gangrade, ${ME[face].name.toLowerCase()}`; }
     if (p) {
       const q = POSTS[(to.i + 1) % POSTS.length]; next = ABOUT[slug(q)];
-      $("title").innerHTML = inWords(p.title); $("meta").textContent = `${p.date}. ${p.min} min.`; $("prose").innerHTML = BODY[slug(p)]; $("kept").textContent = ""; document.title = p.title;
+      $("title").innerHTML = inWords(p.title); $("meta").textContent = `${p.date}. ${p.min} min.`; $("prose").innerHTML = BODY[slug(p)]; document.title = p.title;
       $("rise").href = "#" + slug(q); $("then").innerHTML = `<small>Next</small>${q.title}`;
       for (const a of $("prose").querySelectorAll('a[href^="http"]')) { a.target = "_blank"; a.rel = "noopener"; }
-      const b = document.createElement("button"); b.type = "button"; b.className = "end"; b.setAttribute("aria-label", "End of post"); b.addEventListener("click", () => ($("kept").textContent = "Filed. Retain for seven years. Nobody will ask for it."));
-      const all = [...$("prose").querySelectorAll("p, li")].filter((x) => !x.closest(".footnotes, [data-footnotes]")); (all.at(-1) ?? $("prose")).append(b);
     }
     if (to.kind === "versions") { $("title").innerHTML = inWords("Five versions of the same site"); drawVersions(); }
     $("rise").style.setProperty("--sun", `var(${C[next]})`); $("rise").style.setProperty("--sunink", INK[next]);

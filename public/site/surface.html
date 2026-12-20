@@ -97,10 +97,6 @@ footer nav { display: flex; gap: 22px; }
 .next { display: block; margin-top: 64px; text-decoration: none; }
 .next b { display: block; font-size: 28px; line-height: 1.2; letter-spacing: -.024em; font-weight: 620; }
 .next:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .16em; }
-.end { position: relative; width: .62em; height: .62em; margin-left: .4em; border-radius: 50%; background: var(--on); vertical-align: -.02em; transition: transform 300ms cubic-bezier(.3, 1.8, .5, 1); }
-.end::after { content: ""; position: absolute; inset: -16px; }
-.end:hover { transform: scale(1.35); }
-#kept { margin-top: 1.05em; color: var(--soft); }
 .title { padding-block: clamp(36px, 6vw, 88px) clamp(28px, 4vw, 52px); font-size: clamp(34px, 24px + 2.2vw, 56px); font-weight: 600; line-height: 1.08; letter-spacing: -.032em; text-wrap: balance; }
 footer a { white-space: nowrap; }
 [hidden] { display: none !important; }
@@ -125,7 +121,7 @@ footer a { white-space: nowrap; }
     <section class="grid" id="projects"><div class="about"><h2>Projects</h2><p class="soft">They run without me now, which was the point.</p></div><ul class="projects" id="plist"></ul></section>
   </div>
   <section id="themes" hidden><h1 class="title">Five versions of the same site</h1><div class="grid"><div class="about"><p>I liked parts of all of them and could only ship one. The others are still here, if you want to try them on.</p></div><ul class="themes" id="tlist"></ul></div></section>
-  <article id="post" hidden><h1 class="title" id="title"></h1><div class="grid"><p class="soft" id="meta"></p><div><div class="prose" id="prose"></div><p id="kept" role="status"></p><a class="next" id="next" href="#"></a></div></div></article>
+  <article id="post" hidden><h1 class="title" id="title"></h1><div class="grid"><p class="soft" id="meta"></p><div><div class="prose" id="prose"></div><a class="next" id="next" href="#"></a></div></div></article>
 </main>
 <footer><div class="wrap"><p class="soft" id="late"></p><nav id="links"></nav></div></footer>
 
@@ -305,12 +301,10 @@ footer a { white-space: nowrap; }
     if (awake) sleep(); clearTimeout(home);
     board.hidden = $("front").hidden = !!p || versions; $("post").hidden = !p; $("themes").hidden = !versions;
     if (p) {
-      const q = POSTS[(i + 1) % POSTS.length]; $("title").textContent = p.title; $("meta").textContent = `${p.date}. ${p.min} min.`; $("prose").innerHTML = BODY[slug(p)]; $("kept").textContent = "";
+      const q = POSTS[(i + 1) % POSTS.length]; $("title").textContent = p.title; $("meta").textContent = `${p.date}. ${p.min} min.`; $("prose").innerHTML = BODY[slug(p)];
       $("next").href = "#" + slug(q); $("next").innerHTML = `<span class="soft">Next</span><b>${q.title}</b>`;
       for (const a of $("prose").querySelectorAll('a[href^="http"]')) { a.target = "_blank"; a.rel = "noopener"; }
       // Magazines end an article with a mark. This one also files it.
-      const b = document.createElement("button"); b.type = "button"; b.className = "end"; b.setAttribute("aria-label", "End of post"); b.addEventListener("click", () => ($("kept").textContent = "Filed. Retain for seven years. Nobody will ask for it."));
-      const all = [...$("prose").querySelectorAll("p, li")].filter((x) => !x.closest(".footnotes, [data-footnotes]")); (all.at(-1) ?? $("prose")).append(b);
     }
     if (versions) drawVersions();
     if (location.hash === "#projects") $("projects").scrollIntoView(); else scrollTo({ top: 0, behavior: "instant" });
