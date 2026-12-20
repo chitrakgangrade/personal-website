@@ -16,7 +16,15 @@
     "other": [0, 0, 2, 0, 1, 1, 5, 5, 3, 2, 2, 0]
    },
    "squashRank": 155,
-   "heaviestDeadlift": 100,
+   "overHundredYears": 3,
+   "lifts": [
+    ["Deadlift", 85, 100, "kg", "February to April"],
+    ["Dumbbell bench press", 22, 27, "kg a hand", "January to November"],
+    ["Split squat", 12, 24, "kg", "Doubled since January"],
+    ["Single-leg deadlift", 20, 30, "kg a hand", "A new lift, in one week of November"],
+    ["Leg press", 178, 198, "kg", "August to October"],
+    ["Leg curl", 50, 55, "kg", "January to December"]
+   ],
    "foodDays": [0, 0, 0, 0, 14, 17, 22, 31, 8, 15, 13, 2],
    "weighIns": [0, 0, 0, 0, 0, 0, 17, 29, 14, 24, 26, 15],
    "books": [
@@ -32,7 +40,7 @@
     ["Austria", "July", "Salzburg and Mühlbach"],
     ["Spain", "August", "Altea"]
    ],
-   "countriesEver": 30
+   "countriesEver": 32
   },
   "2027": {
    "goals": [
