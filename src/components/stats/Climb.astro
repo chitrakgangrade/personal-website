@@ -1,0 +1,82 @@
+---
+// The running total of merged changes, plus one strip per project on the same time line.
+// Dark is a change to how something works, the lighter band is a change to the notes only.
+// The page's script gives every .chart its hover label.
+import { MONTHS, fmt } from "../../data/stats";
+
+interface Step { from: string; label: string; added: number; code: number; total: number; future: boolean }
+interface Lane { name: string; count: number; before: number; spans: { code: number; notes: number }[] }
+interface Props { steps: Step[]; lanes: Lane[]; daily: boolean; before: number; beforeMonths: string[] }
+const { steps, lanes, daily, before, beforeMonths } = Astro.props;
+
+const N = steps.length;
+const done = steps.filter((s) => !s.future);
+const last = done[done.length - 1] ?? { total: 0, code: 0 };
+const gap = last.total > 200 ? 50 : last.total > 40 ? 20 : last.total > 10 ? 5 : 2;
+const top = Math.max(gap, Math.ceil((last.total * 1.08) / gap) * gap);
+const ticks = Array.from({ length: top / gap }, (_, i) => (i + 1) * gap);
+const y = (v: number) => 100 - (v / top) * 100;
+const pct = (v: number) => `${(v / top) * 100}%`;
+
+// Step shapes: each day holds its total across its own width.
+const edge = (key: "code" | "total") => done.map((s, i) => `L${i} ${y(s[key])}H${i + 1}`).join("");
+const area = (key: "code" | "total") => `M0 100${edge(key)}V100Z`;
+
+const when = (s: Step) => {
+  if (!daily) return `Week of ${+s.from.slice(8)} ${MONTHS[+s.from.slice(5, 7) - 1]}`;
+  return `${+s.from.slice(8)} ${MONTHS[+s.from.slice(5, 7) - 1]}`;
+};
+const tip = (s: Step) => (s.future ? `${when(s)}: still to come` : `${when(s)}: ${s.added ? `${fmt(s.added)} merged` : "none"}, ${fmt(s.total)} so far`);
+const showLabel = (i: number) => (daily ? i % 7 === 0 : steps[i].label !== "");
+const endAt = `${(done.length / N) * 100}%`;
+const laneTop = Math.max(1, ...lanes.flatMap((l) => l.spans.map((s) => s.code + s.notes)));
+---
+
+<div class="climb chart">
+  <div class="plot" aria-hidden="true">
+    {ticks.map((t) => <div class="grid" style={`bottom:${pct(t)}`}><span>{t}</span></div>)}
+    <svg viewBox={`0 0 ${N} 100`} preserveAspectRatio="none">
+      <path class="band" d={area("total")} />
+      <path class="code" d={area("code")} />
+      <path class="edge" d={`M0 ${done.length ? y(done[0].total) : 100}${edge("total")}`} />
+    </svg>
+    {before > 0 && <p class="start" style={`bottom:calc(${pct(before)} + 6px)`}>{before} from {beforeMonths.join(" and ")}</p>}
+    <p class="end total" style={`left:${endAt};bottom:${pct(last.total)}`}><b>{fmt(last.total)}</b> in all</p>
+    <p class="end code" style={`left:${endAt};bottom:${pct(last.code)}`}><b>{fmt(last.code)}</b> changed how something works</p>
+    <div class="cols" style={`--n:${N}`}>{steps.map((s) => <div class="col" data-tip={tip(s)} />)}</div>
+  </div>
+  <div class="axis" style={`--n:${N}`} aria-hidden="true">{steps.map((s, i) => <span>{showLabel(i) ? s.label : ""}</span>)}</div>
+  <div class="tip" role="status"></div>
+</div>
+
+<ul class="key">
+  <li><i></i>Changed how something works</li>
+  <li><i class="mid"></i>Only changed the notes</li>
+</ul>
+
+<h3 class="lanes-title">Project by project</h3>
+<p class="soft">One bar a {daily ? "day" : "week"}, on the same dates as above.</p>
+<ul class="lanes">
+  {lanes.map((l) => (
+    <li>
+      <p><b>{l.name}</b><span>{fmt(l.count)}{l.before > 0 && <span class="soft"> · {l.before} earlier</span>}</span></p>
+      <div class="chart lane">
+        <div class="cols" style={`--n:${N}`} aria-hidden="true">
+          {l.spans.map((s, i) => (
+            <div class="col" data-tip={steps[i].future ? `${when(steps[i])}: still to come` : `${l.name}, ${when(steps[i])}: ${s.code + s.notes || "none"}`}>
+              {s.code > 0 && <i style={`height:${(s.code / laneTop) * 100}%`} />}
+              {s.notes > 0 && <i class="mid" style={`height:${(s.notes / laneTop) * 100}%`} />}
+            </div>
+          ))}
+        </div>
+        <div class="tip" role="status"></div>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<div class="sr"><table>
+  <caption>Changes merged, running total</caption>
+  <tr><th>When</th><th>Merged</th><th>So far</th><th>Changed how something works, so far</th></tr>
+  {done.map((s) => <tr><td>{when(s)}</td><td>{s.added}</td><td>{s.total}</td><td>{s.code}</td></tr>)}
+</table></div>

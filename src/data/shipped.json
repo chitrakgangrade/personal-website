@@ -1,5 +1,5 @@
 {
- "counted": "20 December 2026",
+ "counted": "21 December 2026",
  "years": {
   "2026": {
    "prs": [
@@ -53,6 +53,8 @@
     ["2026-12-13", "autopilot", 1, 10],
     ["2026-12-13", "fitness", 0, 0],
     ["2026-12-13", "bot", 0, 0],
+    ["2026-12-20", "site", 1, 47],
+    ["2026-12-20", "site", 1, 579],
     ["2026-12-20", "site", 1, 20],
     ["2026-12-20", "blog", 0, 0],
     ["2026-12-20", "site", 1, 6],
@@ -70,12 +72,20 @@
     ["2026-12-20", "paper", 0, 0],
     ["2026-12-20", "paper", 0, 0],
     ["2026-12-20", "paper", 0, 0],
-    ["2026-12-20", "blog", 0, 0]
+    ["2026-12-20", "blog", 0, 0],
+    ["2026-12-21", "site", 1, 2],
+    ["2026-12-21", "paper", 0, 0],
+    ["2026-12-21", "paper", 0, 0],
+    ["2026-12-21", "blog", 0, 0]
    ],
    "projects": {
     "site": {
      "name": "This website",
      "count": 1
+    },
+    "paper": {
+     "name": "Ideas still on paper",
+     "count": 4
     },
     "blog": {
      "name": "The blog",
@@ -88,10 +98,6 @@
     "bot": {
      "name": "A news bot on WhatsApp",
      "count": 1
-    },
-    "paper": {
-     "name": "Ideas still on paper",
-     "count": 4
     },
     "fitness": {
      "name": "Fitness dashboard",
