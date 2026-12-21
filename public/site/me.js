@@ -127,4 +127,7 @@ const BOOKS = [
   ["A Thousand Splendid Suns", "Khaled Hosseini", 372, "yellow", "", null],
 ];
 const MOODS = [["short", "Something short"], ["japan", "From Japan"], ["winter", "For the whole winter"], ["any", "You choose"]];
-const TABLE = ["On the table now", "I’m reading four books at once, which is one way to avoid finishing any.", [["Shōgun", "James Clavell"], ["The Pillars of Hercules", "Paul Theroux"], ["Storyworthy", "Matthew Dicks"], ["Behave", "Robert Sapolsky"]]];
+// What I'm reading now, and the last books I finished (title, author, score out of five, address of my review if there is one).
+// Keep both the same as the Books list in Notion.
+const TABLE = ["On the table now", "I’m reading two books at once, which is one way to avoid finishing either.", [["Parasyte", "Hitoshi Iwaaki"], ["The Death of Ivan Ilyich", "Leo Tolstoy"]]];
+const LAST = ["Last read", [["The Courage to Be Happy", "Ichiro Kishimi, Fumitake Koga", 5, "courage-to-be-happy-review"], ["Kafka on the Shore", "Haruki Murakami", 5, "kafka-on-the-shore-review"]]];
