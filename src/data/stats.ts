@@ -54,6 +54,29 @@ export const sum = (y: string) => {
   }).sort((a, b) => b.code + b.notes - (a.code + a.notes) || b.lines - a.lines);
   const most = Math.max(1, ...rows.map((r) => r.code + r.notes));
 
-  return { n, code, notes: n - code, lines, projectCount, best, month, weeks, peak, zoom, rows, most, goal, dots: prs.map((p) => (p[2] ? "c" : "n")) };
+  // The running total. When one month holds most of the year, it goes day by day through that month,
+  // starting from what came before; otherwise week by week through the year. Nothing is drawn past the counted date.
+  const [cd, cm, cy] = String(shipped.counted ?? "").split(" ");
+  const counted = cy ? `${cy}-${String(MONTHS.indexOf(cm) + 1).padStart(2, "0")}-${cd.padStart(2, "0")}` : `${y}-12-31`;
+  const spans = zoom
+    ? zoom.days.map((d) => ({ from: d.iso, to: d.iso, label: String(+d.iso.slice(8)) }))
+    : weeks.map((w) => ({ from: w.from, to: new Date(Date.parse(w.from) + 6 * 864e5).toISOString().slice(0, 10), label: w.month?.slice(0, 3) ?? "" }));
+  const before = prs.filter((p) => p[0] < spans[0].from);
+  let c = before.filter((p) => p[2]).length, t = before.length;
+  const steps = spans.map((s) => {
+    const mine = prs.filter((p) => p[0] >= s.from && p[0] <= s.to);
+    c += mine.filter((p) => p[2]).length; t += mine.length;
+    return { ...s, added: mine.length, code: c, total: t, future: s.from > counted };
+  });
+  const lanes = Object.entries(projects).map(([k, v]) => {
+    const mine = prs.filter((p) => p[1] === k);
+    return {
+      name: v.name, count: mine.length, before: mine.filter((p) => p[0] < spans[0].from).length,
+      spans: spans.map((s) => { const m = mine.filter((p) => p[0] >= s.from && p[0] <= s.to); return { code: m.filter((p) => p[2]).length, notes: m.filter((p) => !p[2]).length }; }),
+    };
+  }).filter((l) => l.count).sort((a, b) => b.count - a.count);
+  const climb = { zoom: zoom?.name ?? null, before: before.length, beforeMonths: [...new Set(before.map((p) => MONTHS[+p[0].slice(5, 7) - 1]))], steps, lanes };
+
+  return { n, code, notes: n - code, lines, projectCount, best, month, weeks, peak, zoom, rows, most, goal, climb, dots: prs.map((p) => (p[2] ? "c" : "n")) };
 };
 export const all = Object.fromEntries(years.map((y) => [y, sum(y)]));

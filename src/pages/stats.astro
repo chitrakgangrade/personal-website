@@ -7,6 +7,7 @@ import { withBase } from "../utils/url";
 import life from "../data/life.json";
 import { MONTHS, fmt, board, all } from "../data/stats";
 import Bars from "../components/stats/Bars.astro";
+import Climb from "../components/stats/Climb.astro";
 
 const Y = life.years["2026"], G = life.years["2027"], code = all["2026"], next = all["2027"];
 const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
@@ -106,6 +107,51 @@ const initials = Y.months.map((m) => m[0]);
       .key i.round { border-radius: 50%; }
       .key i.ring { border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
 
+      /* Building: the running total, then one strip per project */
+      .climb-title { margin-top: 44px; }
+      .climb { margin-top: 18px; }
+      .plot { position: relative; height: clamp(220px, 30vw, 320px); border-bottom: 1.5px solid var(--ink); margin-right: clamp(120px, 22vw, 230px); margin-left: 30px; }
+      .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+      .plot .band { fill: var(--mid); }
+      .plot .code { fill: var(--ink); }
+      .plot .edge { fill: none; stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+      .plot .grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--faint); }
+      .plot .grid span { position: absolute; right: 100%; top: -9px; padding-right: 8px; font-size: 13px; color: var(--soft); }
+      .plot .start { position: absolute; left: 4px; max-width: 24%; font-size: 14px; line-height: 1.2; color: var(--soft); }
+      .plot .end { position: absolute; padding-left: 12px; transform: translateY(50%); font-size: 14px; line-height: 1.25; width: clamp(120px, 22vw, 230px); }
+      .plot .end b { font-size: clamp(20px, 16px + .8vw, 28px); font-weight: 650; letter-spacing: -.03em; display: block; }
+      .plot .end.total { transform: translateY(20%); }
+      .plot .end.code { transform: translateY(85%); }
+      .plot .cols, .lane .cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+      .plot .col::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1.5px; background: var(--ink); opacity: 0; }
+      .plot .col.on::after { opacity: .55; }
+      .climb .axis { margin-left: 30px; margin-right: clamp(120px, 22vw, 230px); gap: 0; text-align: left; overflow: visible; white-space: nowrap; }
+      .key i.mid { background: var(--mid); }
+      .lanes-title { margin-top: 48px; }
+      .lanes { list-style: none; margin-top: 14px; }
+      .lanes li { padding-block: 10px; border-top: 1.5px solid var(--faint); }
+      .lanes p { display: flex; justify-content: space-between; gap: 16px; font-size: 16px; margin-right: clamp(120px, 22vw, 230px); }
+      .lanes p b { font-weight: 600; }
+      .lane { height: 40px; margin-top: 4px; margin-left: 30px; margin-right: clamp(120px, 22vw, 230px); }
+      .lanes p { margin-left: 0; }
+      .lane .col { display: flex; flex-direction: column-reverse; gap: 1px; height: 100%; padding-inline: 18%; }
+      .lane .col i { display: block; background: var(--ink); border-radius: 2px 2px 0 0; min-height: 3px; }
+      .lane .col i.mid { background: var(--mid); }
+      .lane .col.on i { background: var(--soft); }
+      .lane .tip { top: -34px; }
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      @media (max-width: 700px) {
+        .plot, .climb .axis, .lanes p, .lane { margin-right: 0; }
+        .lane { margin-left: 26px; }
+        .plot .start { font-size: 12px; max-width: 64px; }
+        .plot { margin-left: 26px; margin-top: 64px; }
+        .climb .axis { margin-left: 26px; }
+        .plot .end { padding-left: 0; transform: translate(-100%, 0); text-align: right; width: auto; white-space: nowrap; }
+        .plot .end.total { bottom: auto !important; top: -60px; }
+        .plot .end.code { display: none; }
+        .plot .end b { display: inline; margin-right: 4px; }
+        .plot .end.total { top: -44px; }
+      }
       /* One dot per change */
       .dots { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: clamp(5px, .8vw, 10px); list-style: none; margin-top: 28px; }
       .dots li { aspect-ratio: 1; border-radius: 50%; background: var(--faint); }
@@ -232,18 +278,15 @@ const initials = Y.months.map((m) => m[0]);
       </section>
 
       <section class="part" aria-labelledby="building">
-        <h2 id="building">Building<small>Changes merged into my own projects on GitHub. One dot each.</small></h2>
+        <h2 id="building">Building<small>Changes merged into my own projects on GitHub, added up as they land.</small></h2>
         <ul class="facts">
           <li><b>{code.n}</b><span>changes merged</span></li>
           <li><b>{code.code}</b><span>changed how something works</span></li>
           <li><b>{short(code.lines)}</b><span>lines of code, added or removed</span></li>
           <li><b>{code.projectCount}</b><span>projects</span></li>
         </ul>
-        <ol class="dots" aria-hidden="true">{code.dots.map((d) => <li class={d} />)}</ol>
-        <ul class="key">
-          <li><i class="round"></i>Changed how something works</li>
-          <li><i class="ring"></i>Only changed the notes</li>
-        </ul>
+        <h3 class="climb-title">{code.climb.zoom ? `${code.climb.zoom}, day by day` : "Week by week"}</h3>
+        <Climb steps={code.climb.steps} lanes={code.climb.lanes} daily={!!code.climb.zoom} before={code.climb.before} beforeMonths={code.climb.beforeMonths} />
       </section>
 
       <section class="part" aria-labelledby="reading">
