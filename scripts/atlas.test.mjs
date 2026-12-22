@@ -82,6 +82,19 @@ test("the tab no longer talks about hills, walks or hiking in its intro", () => 
   for (const w of ["hill", "walk", "hik", "mountain"]) assert.ok(!intro.includes(w), w);
 });
 
+test("the page script parses, and the stamp helpers draw every country", () => {
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  for (const s of scripts) assert.doesNotThrow(() => new Function(s.replace(/\{\{[A-Z]+\}\}/g, "")));
+  // Run only the helpers that draw stamps, against the real data.
+  const start = page.indexOf("const glyph = "), end = page.indexOf("const EXHIBIT = {");
+  assert.ok(start > 0 && end > start);
+  const out = vm.runInNewContext(src + "\n" + page.slice(start, end) + "\n;({ ORBIT, ORBIT_TOP, svgs: ATLAS.map((a, i) => glyph(a) + stampStyle(a, i)) })", {});
+  assert.equal(out.ORBIT.length, 32);
+  assert.equal(out.ORBIT_TOP, 9);
+  assert.ok(out.svgs.every((s) => s.includes("<circle") && !s.includes("undefined") && !s.includes("NaN")));
+});
+
 test("the page has one 'Up and down' section and no separate dive list", () => {
   const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
   assert.equal(page.split("<h2>Up and down</h2>").length, 2);
