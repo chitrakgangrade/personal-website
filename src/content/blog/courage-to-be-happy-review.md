@@ -2,13 +2,13 @@
 title: "The Courage to Be Happy, and the Triangle I Want in My Pocket"
 date: 2026-12-20
 description: "A short review of The Courage to Be Happy by Ichiro Kishimi and Fumitake Koga: four ideas that stayed with me, explained for people who haven't read it."
-line: "Five stars, four ideas and one triangle."
+line: "Four stars, four ideas and one triangle."
 tags: ["books", "reading"]
 side: read
 draft: false
 ---
 
-**My rating: 5/5.** Not as eye-opening as the first book, but it gave me a question worth keeping.
+**My rating: 4/5.** Not as eye-opening as the first book, but it gave me a question worth keeping.
 
 **TL;DR**
 

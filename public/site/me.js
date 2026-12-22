@@ -111,9 +111,11 @@ const VISIT = ["One day in Amsterdam", "For when you come over. I have given eve
 // The description is plain and spoiler-free. The "why" line is only ever mine, taken from my own words.
 const BOOKS = [
   ["Hirayasumi", "Keigo Shinzō", 192, "green", "japan short", 2025, null,
-    "A gentle manga about a young man drifting through ordinary days in a small Tokyo house, and the neighbours who keep wandering in.", null],
+    "A gentle manga about a young man drifting through ordinary days in a small Tokyo house, and the neighbours who keep wandering in.",
+    "My first manga and completely loved it."],
   ["A Wild Sheep Chase", "Haruki Murakami", 353, "yellow", "japan", 2026, null,
-    "An ordinary man is sent to find one particular sheep, and the search turns strange, lonely and a little funny.", null],
+    "An ordinary man is sent to find one particular sheep, and the search turns strange, lonely and a little funny.",
+    "My first murakami but omg what a book and a writer! Piece of art!"],
   ["Kafka on the Shore", "Haruki Murakami", 480, "green", "japan", 2026, "kafka-on-the-shore-review",
     "A runaway fifteen-year-old and an old man who talks to cats follow separate paths that slowly start to meet.",
     "Nothing else I read this year made me feel like I'd actually been somewhere."],
@@ -122,20 +124,19 @@ const BOOKS = [
   ["The Way of Kings", "Brandon Sanderson", 1007, "paper", "winter", 2018, null,
     "A huge fantasy of storm-battered lands, a long war, and a few people on different sides who each carry a secret.", null],
   ["Days at the Morisaki Bookshop", "Satoshi Yagisawa", 150, "yellow", "japan short", 2025, null,
-    "After a bad breakup, a young woman moves into the room above her uncle's second-hand bookshop in Tokyo.", null],
+    "After a bad breakup, a young woman moves into the room above her uncle's second-hand bookshop in Tokyo.",
+    "It’s a cute book that makes you feel empathetic and connect with the characters like they are people in your own life."],
   ["The God of Small Things", "Arundhati Roy", 340, "green", "", null, null,
     "Twins in Kerala, a family house and one tangled season, told by hopping around in time.", null],
   ["Sum", "David Eagleman", 110, "pink", "short", 2022, null,
     "Forty short, odd stories about what might happen after we die, each a different guess.", null],
   ["Lonesome Dove", "Larry McMurtry", 960, "yellow", "winter", 2026, null,
-    "Two retired Texas Rangers drive a herd of cattle north to Montana, in a very long and very slow western.", null],
+    "Two retired Texas Rangers drive a herd of cattle north to Montana, in a very long western.",
+    "Gus is a badass!"],
   ["Persepolis", "Marjane Satrapi", 153, "paper", "short", null, null,
     "A graphic memoir of growing up in Iran during the revolution, and then as a teenager far from home.", null],
   ["The Courage to Be Disliked", "Ichiro Kishimi, Fumitake Koga", 288, "pink", "japan", 2020, null,
     "A philosopher and a sceptical young man argue over several nights about whether people can really change.", null],
-  ["The Courage to Be Happy", "Ichiro Kishimi, Fumitake Koga", 272, "paper", "japan", 2026, "courage-to-be-happy-review",
-    "The sequel: the same two men meet again, and the young man now asks what to do with these ideas in real life.",
-    "It gave me a question worth keeping: when something goes wrong, what's the third side?"],
   ["The Shadow of the Wind", "Carlos Ruiz Zafón", 487, "green", "winter", 2016, null,
     "A boy in Barcelona picks one book from a hidden library of forgotten books, and finds someone is destroying every copy.", null],
   ["Born a Crime", "Trevor Noah", 289, "paper", "", 2017, null,
@@ -149,4 +150,4 @@ const MOODS = [["short", "Something short"], ["japan", "From Japan"], ["winter",
 // What I'm reading now, and the last books I finished (title, author, score out of five, address of my review if there is one).
 // Keep both the same as the Books list in Notion.
 const TABLE = ["On the table now", "I’m reading two books at once, which is one way to avoid finishing either.", [["Parasyte", "Hitoshi Iwaaki"], ["The Death of Ivan Ilyich", "Leo Tolstoy"]]];
-const LAST = ["Last read", [["The Courage to Be Happy", "Ichiro Kishimi, Fumitake Koga", 5, "courage-to-be-happy-review"], ["Kafka on the Shore", "Haruki Murakami", 5, "kafka-on-the-shore-review"]]];
+const LAST = ["Last read", [["The Courage to Be Happy", "Ichiro Kishimi, Fumitake Koga", 4, "courage-to-be-happy-review"], ["Kafka on the Shore", "Haruki Murakami", 5, "kafka-on-the-shore-review"]]];
