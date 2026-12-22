@@ -593,7 +593,7 @@ footer a { white-space: nowrap; }
   addEventListener("scroll", () => { moved = performance.now(); $("dock").classList.toggle("away", scrollY > 90 || here.kind !== "side"); if (!due2) due2 = requestAnimationFrame(up); }, { passive: true }); addEventListener("resize", up);
   $("rise").addEventListener("focus", () => { if ($("rise").matches(":focus-visible") && !calm.matches) scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }); });
 
-  $("links").innerHTML = LINKS.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("") + `<a href="#themes">Other versions</a>`;
+  $("links").innerHTML = `<a href="{{BASE}}stats/">Stats</a>` + LINKS.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("") + `<a href="#themes">Other versions</a>`;
 
   // ---------- music ----------
   // Nothing is fetched from Spotify until somebody asks for it. Where Spotify is not allowed in, the button is an ordinary link.
