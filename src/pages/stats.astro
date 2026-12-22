@@ -84,7 +84,9 @@ const initials = Y.months.map((m) => m[0]);
       @media (max-width: 760px) { .lifts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
       /* Column charts */
-      .chart { position: relative; margin-top: 14px; }
+      .chart { position: relative; margin-top: 14px; -webkit-tap-highlight-color: transparent; }
+      .chart:focus { outline: none; }
+      .chart:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 4px; }
       .bars { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(3px, .7vw, 10px); height: 170px; align-items: end; border-bottom: 1.5px solid var(--ink); padding-top: 28px; }
       .col { height: 100%; display: flex; flex-direction: column-reverse; gap: 2px; position: relative; }
       .col i { display: block; background: var(--ink); flex: none; }
@@ -242,7 +244,7 @@ const initials = Y.months.map((m) => m[0]);
         <ul class="facts">
           <li><b>{Y.tenKDays}</b><span>days over 10,000 steps</span></li>
           <li><b>{short(Y.biggestDay.steps)}</b><span>steps on my biggest day, in {Y.biggestDay.month}</span></li>
-          <li><b>#{Y.squashRank}</b><span>in my city's squash ranking</span></li>
+          <li><b>#{Y.squashRank}</b><span>in my club’s squash ranking, up from #{Y.squashRankStart} this year</span></li>
           <li><b>{Y.overHundredYears}rd</b><span>year in a row over 100 workouts</span></li>
         </ul>
         <h3 class="lifts-title">Getting stronger</h3>
@@ -355,7 +357,7 @@ const initials = Y.months.map((m) => m[0]);
               </li>
             );
           })}
-          <li><span><b>#{G.squashTarget}</b> in the squash ranking</span><span class="meter" aria-hidden="true"></span><span class="soft">2026: #{Y.squashRank}</span></li>
+          <li><span><b>#{G.squashTarget}</b> in my club’s squash ranking</span><span class="meter" aria-hidden="true"></span><span class="soft">2026: #{Y.squashRank}</span></li>
         </ul>
       </section>
 
@@ -380,21 +382,45 @@ const initials = Y.months.map((m) => m[0]);
         for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.dataset.panel !== y;
       });
       // Hovering anywhere over a chart picks the nearest column, so thin columns are easy to hit.
+      // On touch, a tap picks a column and it stays picked: tap another column to switch, the same one
+      // again or empty space to close. With a mouse it follows the pointer. Arrow keys work when a chart has focus.
+      let current = null; // the chart that has a detail open, so only one is open at a time
       for (const box of document.querySelectorAll(".chart")) {
         const tip = box.querySelector(".tip"), cols = [...box.querySelectorAll(".col")];
         let on = null;
-        const show = (e) => {
-          const r = box.getBoundingClientRect();
-          const c = cols.reduce((a, b) => { const ab = a.getBoundingClientRect(), bb = b.getBoundingClientRect(); return Math.abs(bb.left + bb.width / 2 - e.clientX) < Math.abs(ab.left + ab.width / 2 - e.clientX) ? b : a; });
+        const nearest = (x) => cols.reduce((a, b) => { const ab = a.getBoundingClientRect(), bb = b.getBoundingClientRect(); return Math.abs(bb.left + bb.width / 2 - x) < Math.abs(ab.left + ab.width / 2 - x) ? b : a; });
+        const hide = () => { on?.classList.remove("on"); on = null; tip.classList.remove("shown"); if (current === box) current = null; };
+        const pick = (c) => {
+          if (current && current !== box) current.hide();
+          current = box;
+          const r = box.getBoundingClientRect(), cb = c.getBoundingClientRect();
           on?.classList.remove("on"); on = c; c.classList.add("on");
-          const cb = c.getBoundingClientRect();
           tip.textContent = c.dataset.tip; tip.classList.add("shown");
+          // Keep the label inside the chart, so it never runs off a small screen.
           const half = tip.offsetWidth / 2, mid = cb.left - r.left + cb.width / 2;
           tip.style.left = Math.max(half, Math.min(r.width - half, mid)) + "px";
         };
-        const hide = () => { on?.classList.remove("on"); on = null; tip.classList.remove("shown"); };
-        box.addEventListener("pointermove", show); box.addEventListener("pointerdown", show); box.addEventListener("pointerleave", hide);
+        box.hide = hide;
+        box.tabIndex = 0;
+        box.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") pick(nearest(e.clientX)); });
+        box.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hide(); });
+        // A touch ends with pointerleave, so touch and pen use the tap itself to open and close.
+        box.addEventListener("click", (e) => {
+          if (e.pointerType === "mouse" || e.detail === 0) return;
+          const c = nearest(e.clientX);
+          if (on === c) hide(); else pick(c);
+        });
+        box.addEventListener("keydown", (e) => {
+          const i = on ? cols.indexOf(on) : -1;
+          if (e.key === "Escape") return hide();
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+          e.preventDefault();
+          pick(cols[Math.max(0, Math.min(cols.length - 1, i + (e.key === "ArrowRight" ? 1 : -1)))]);
+        });
+        box.addEventListener("focus", () => { if (!on && box.matches(":focus-visible")) pick(cols[0]); });
+        box.addEventListener("blur", hide);
       }
+      document.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && current && !current.contains(e.target)) current.hide(); });
     </script>
   </body>
 </html>

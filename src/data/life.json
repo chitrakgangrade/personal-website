@@ -16,6 +16,7 @@
     "other": [0, 0, 2, 0, 1, 1, 5, 5, 3, 2, 2, 0]
    },
    "squashRank": 155,
+   "squashRankStart": 220,
    "overHundredYears": 3,
    "lifts": [
     ["Deadlift", 85, 100, "kg", "February to April"],

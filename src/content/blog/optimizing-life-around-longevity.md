@@ -48,6 +48,8 @@ So the way I want to live from here is simple: don't take any decision that woul
 
 Create a lifestyle where you eat fresh, sleep enough, eat vegetables, eat good food. If your work or travel requires you to eat Maggi every night or eat out every day, it's not worth it -- you'll pay the cost when you're 60. Right now I'd call myself a 6/10 here. Push it to 8.
 
+*Edit, 22 December 2026: I'd call it an 8/10 now. I've worked out more than 150 times a year, two years in a row, severely cut down on alcohol and junk, and have a much better routine.*
+
 ### Exercise
 
 I've set a realistic goal of 100 workouts a year, plus a lot of day-to-day cycling and walking living in Amsterdam. Push it to 150 a year. Keep the active day-to-day lifestyle going -- don't get too sedentary.
