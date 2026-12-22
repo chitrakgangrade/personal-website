@@ -83,6 +83,8 @@ My review, Detailed review), never the notes inside a page, and never writes rev
   if there is one, otherwise a Goodreads search for the title.
 - Last read: the two newest `Status = Read` by `Date Read`. A book with `Detailed review = Published` links to its
   post through `scripts/review-links.json` (title to post address); one with no entry is named in the run log.
+- Before writing, the script checks its own output for email addresses, phone-like numbers and links other than
+  Goodreads. If it finds one it exits red and writes nothing.
 - Any error, an empty list or a bad token exits red and writes nothing, so the site keeps the last lists.
 - `npm test` runs the tests. `npm run sync-books` runs it by hand (needs the two settings below).
 - The books shelf (`BOOKS` in `me.js`) is still written by hand.
