@@ -21,7 +21,7 @@ const ME = {
     then: "At the weekend I go somewhere",
   },
   walk: {
-    slug: "travel", name: "Travel", doing: "out for a walk", colour: "yellow", like: "a trail sign in Austria",
+    slug: "travel", name: "Travel", doing: "out for a walk", colour: "yellow", like: "a tram in Lisbon",
     say: "34 countries so far, and Italy nine times, which says something about Italy",
     about: ["I like a new place, and I like going back even more. Italy, the UK and Spain make up 26 of my trips.", "Some trips are an hour on a plane. A few are a long way up or down, and they are at the bottom of the page."],
     position: "I like holidays with no plan. I plan them carefully.",
@@ -148,6 +148,8 @@ const ATLAS = [
   ["Netherlands", "Home", 0, 2017, 2026, ["Amsterdam"], "since about 2017"],
 ];
 // One small drawing per country, 9 dots across. "#" is a dot. One thing each, no flags.
+// Two countries have no trip count I trust, so their stamps show years and no number.
+const UNCOUNTED = ["Switzerland", "Maldives"];
 const MOTIF = {
   "Italy": [".....##..", "....###..", "....##...", "...###...", "...##....", "..###....", "..##.....", ".#####..."],
   "United Kingdom": ["....#....", "..#####..", ".#######.", "#########", "....#....", "....#....", "....#....", "..#.#....", "...##...."],

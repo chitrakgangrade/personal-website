@@ -95,6 +95,34 @@ test("the page script parses, and the stamp helpers draw every country", () => {
   assert.ok(out.svgs.every((s) => s.includes("<circle") && !s.includes("undefined") && !s.includes("NaN")));
 });
 
+test("stamps carry a trip count, except home, Switzerland and the Maldives", () => {
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  const start = page.indexOf("const counted = "), end = page.indexOf("const EXHIBIT = {");
+  const out = vm.runInNewContext(src + "\n" + page.slice(start, end).replace(/const stampStyle[\s\S]*$/, "") + "\n;({ marks: ATLAS.map((a) => [a[0], postmark(a)]), italy: tripsLine(ATLAS[0]), once: tripsLine(ATLAS.find((a) => a[0] === 'Slovenia')), SORTED })", {});
+  const mark = Object.fromEntries(out.marks);
+  assert.ok(mark.Italy.includes("9×"));
+  assert.ok(mark.Slovenia.includes("1×"));
+  for (const n of ["India", "Netherlands", "Switzerland", "Maldives"]) assert.equal(mark[n], "", n);
+  assert.equal(out.marks.filter((m) => m[1]).length, 30);
+  assert.equal(out.italy, "Nine trips, 2021 to 2026");
+  assert.equal(out.once, "One trip, 2025");
+  assert.equal(ATLAS[out.SORTED[0]][0], "Italy");
+  assert.equal(out.SORTED.length, 34);
+});
+
+test("the tab's colour line is not about hiking, and the last peak is Everest", () => {
+  const { ME } = vm.runInNewContext(src + "\n;({ ME })", {});
+  assert.ok(!/trail|hik|walk/i.test(ME.walk.like));
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  assert.ok(page.includes("the last peak is Everest.") && !page.includes("last peak is Everest Base Camp"));
+});
+
+test("the stamp details sit in the page, not in a bar stuck over the stamps", () => {
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  assert.ok(!/\.atlas-told \{[^}]*position: sticky/.test(page));
+  assert.ok(page.indexOf('id="atlas-told"') < page.indexOf('class="stamps"'));
+});
+
 test("the page has one 'Up and down' section and no separate dive list", () => {
   const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
   assert.equal(page.split("<h2>Up and down</h2>").length, 2);

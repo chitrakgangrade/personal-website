@@ -12,7 +12,7 @@ Amsterdam right now:
 | --- | --- | --- |
 | Working | pink, the third copy of a form | weekdays, 8:00 to 18:00 |
 | Tinkering | green, a server that is still up | weekday evenings |
-| Travel | yellow, an Austrian trail sign | weekends |
+| Travel | yellow, a Lisbon tram | weekends |
 | Reading | blue, a Hiroshige sky | 22:00 to 8:00 |
 
 At weekends the note says I’m out for a walk, not travelling, so the site never hints that nobody is home.
