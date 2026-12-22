@@ -1,0 +1,50 @@
+# Move this file to .github/workflows/sync-books.yml (this sandbox can't write there).
+# Once a day, copies the reading lists from the Books list in Notion into public/site/reading.js.
+# If anything changed it opens a pull request; my merge publishes it. If anything fails, nothing is written and the site keeps the last lists.
+name: Sync reading lists
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-books
+
+# Scheduled and manual runs only: no pull request or fork can reach the token.
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the Books list
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          BOOKS_DATABASE_ID: ${{ vars.BOOKS_DATABASE_ID }}
+        run: node scripts/sync-books.mjs
+      - name: Open a pull request if the lists changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- public/site/reading.js; then
+            echo "No change."
+            exit 0
+          fi
+          branch="sync-books/$(date +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add public/site/reading.js
+          git commit -m "Reading: update the lists from my Books list"
+          git push --force origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Reading: update the lists from my Books list" \
+            --body "Updates what I'm reading now and the last books I read, copied from my Books list. Merge to publish." \
+            || echo "A pull request for this branch may already be open."
