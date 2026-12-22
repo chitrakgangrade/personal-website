@@ -22,7 +22,7 @@ You start to realize that being happy every day beats being happy, proverbially,
 
 When I was preparing for JEE, I was in a zone where I let go of everything my friends were doing at the time for a single-minded pursuit. I wasn't miserable -- I was having the time of my life. There were days I felt sad, dejected, disappointed, or worried, but zooming out, that was a genuinely exciting part of my life.
 
-**Caveat:** you can't blanket-apply this everywhere, all the time. Don't be stupid about it -- "my boss was a dick in a meeting, so I'm quitting my job" is not what I'm saying. If you see the same pattern holding over a long enough period (6-12 months), that's when you bring change. Everything goes through phases and cycles. It's okay to let something slip for a while, but keep an eye on it -- the longer it stays in that state, the more it hurts your long-term odds.
+**Caveat:** you can't blanket-apply this everywhere, all the time. Don't be stupid about it -- one bad meeting is not a reason to quit your job. If you see the same pattern holding over a long enough period (6-12 months), that's when you bring change. Everything goes through phases and cycles. It's okay to let something slip for a while, but keep an eye on it -- the longer it stays in that state, the more it hurts your long-term odds.
 
 ## Four pillars, from a documentary
 
@@ -42,7 +42,7 @@ My translation of that:
 
 ## Applying this now
 
-Given where I am financially right now, and without a ton of responsibilities pulling at me, the way I want to live from here is simple: don't take any decision that would severely disrupt the four things above.
+So the way I want to live from here is simple: don't take any decision that would severely disrupt the four things above.
 
 ### Health
 
@@ -54,15 +54,15 @@ I've set a realistic goal of 100 workouts a year, plus a lot of day-to-day cycli
 
 ### Be pumped
 
-Don't stay in a job that makes you feel miserable. Do something with your life, day in and day out, where you feel *fuck yeah*. Chase something, go for a win -- it doesn't have to be work all the time. It can be a workout, a hobby, a trip you're preparing for. Just have something going on in your life that makes you want to get out of bed and say *fuck yeah*.
+Don't stay in a job that makes you feel miserable. Do something with your life, day in and day out, where you feel *fuck yeah*. Chase something, go for a win -- it doesn't have to be work all the time. It can be a workout, a hobby, a trip you're preparing for. Just have something going on in your life that makes you want to get out of bed and say *hell yes*.
 
 ### Enjoy life
 
-Don't work on weekends. Drink on Fridays, eat your favorite dessert, make fun of your friends, watch the movie you love. Sacrificing this isn't worth it -- what's the point of life otherwise? Go sit in the sun in a park. Telling yourself a story that all these sacrifices are for some greater good isn't worth it today -- enjoy your life. Positivity feeds back into everything else: it'll make you healthier, richer, and more productive. If your work already gives you enough energy that you don't feel sad, depressed, or like you're asking "why am I doing this," then you're already good.
+Don't work on weekends. Get takeaway on Fridays, eat your favorite dessert, make fun of your friends, watch the movie you love. Sacrificing this isn't worth it -- what's the point of life otherwise? Go sit in the sun in a park. Telling yourself a story that all these sacrifices are for some greater good isn't worth it today -- enjoy your life. Positivity feeds back into everything else: it'll make you healthier, richer, and more productive. If your work already gives you enough energy that you don't feel sad, depressed, or like you're asking "why am I doing this," then you're already good.
 
 ## Counter: does this make you complacent?
 
-There's a real counterargument here: to make an impact, you have to go all in. You have to sacrifice health, family, everything, to actually make a dent in the universe. Sacrificing one of these pillars in the short term can massively improve your baseline -- build a startup in your 20s, skip the friends, run yourself into the ground, and maybe you come out the other side a millionaire who can go hang out all they want.
+There's a real counterargument here: to make an impact, you have to go all in. You have to sacrifice health, family, everything, to actually make a dent in the universe. Sacrificing one of these pillars in the short term can massively improve your baseline -- build a startup in your 20s, skip the friends, run yourself into the ground, and maybe you come out the other side rich enough to hang out all you want.
 
 ## Counter to the counter
 
