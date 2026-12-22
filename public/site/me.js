@@ -21,7 +21,7 @@ const ME = {
     then: "At the weekend I look for a hill",
   },
   walk: {
-    slug: "travelling", name: "Travelling", doing: "out for a walk", colour: "yellow", like: "a trail sign in Austria",
+    slug: "travel", name: "Travel", doing: "out for a walk", colour: "yellow", like: "a trail sign in Austria",
     say: "I have walked to 5,364 metres, and I live two metres below the sea",
     about: ["On weekends I look for a hill. The country keeps them all in one corner, so I usually leave it.", "I like villages with more mountains than people, and then I like to sit down. When there is no more up, I go under water."],
     position: "I like holidays with no plan. I plan them carefully.",

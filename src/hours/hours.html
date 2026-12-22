@@ -10,7 +10,7 @@
 const FACES = ["work", "make", "walk", "read"];
 const amsterdam = (o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", ...o }).format(new Date());
 const faceNow = () => { const h = +amsterdam({ hour: "2-digit", minute: "2-digit" }).slice(0, 2); return h >= 22 || h < 8 ? "read" : /Sat|Sun/.test(amsterdam({ weekday: "short" })) ? "walk" : h < 18 ? "work" : "make"; };
-document.documentElement.dataset.face = { working: "work", tinkering: "make", travelling: "walk", walking: "walk", reading: "read" }[location.hash.slice(1)] ?? document.documentElement.dataset.start ?? faceNow();
+document.documentElement.dataset.face = { working: "work", tinkering: "make", travel: "walk", travelling: "walk", walking: "walk", reading: "read" }[location.hash.slice(1)] ?? document.documentElement.dataset.start ?? faceNow();
 </script>
 <link rel="stylesheet" href="{{BASE}}site/fonts/fonts.css">
 {{HEAD}}
@@ -461,7 +461,8 @@ footer a { white-space: nowrap; }
   const climb = (i, fresh) => { hill = i; const h = HILLS[i]; for (const b of document.querySelectorAll("[data-hill]")) b.setAttribute("aria-pressed", String(+b.dataset.hill === i)); $("hill").innerHTML = `<div><b>${h.name}</b><span class="soft">${h.where[0].toUpperCase() + h.where.slice(1)}</span></div><div>${lampsOf(h)}<p class="lead">${h.line}</p></div>`; if (fresh) light($("hill")); };
   // ---------- travelling: the atlas ----------
   let year = ATLAS_YEARS[1] + 1, kept = "all", stamp = -1; // one past the last year means "all of it", including trips I did not date
-  const known = (a) => a[3] === 0 || (a[3] !== null && a[3] <= year);
+  // At "all of it" every stamp shows, including the two trips with no year. Moving the slider back hides them, as it should.
+  const known = (a) => year > ATLAS_YEARS[1] || a[3] === 0 || (a[3] !== null && a[3] <= year);
   const atShow = (a) => kept === "all" || (kept === "back" ? a[2] >= 3 : a[2] === 1);
   const when = (a) => a[1] === "Home" ? (a[6] ? `Home ${a[6]}` : "Where I am from") : a[3] === null ? "I did not write the year down" : (a[6] === "about" ? "about " : "") + (a[3] === a[4] ? a[3] : `${a[3]} to ${a[4]}`);
   const atlasTell = (fresh) => {
@@ -574,7 +575,7 @@ footer a { white-space: nowrap; }
   // ---------- going places ----------
   const middle = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 }; };
   const place = () => {
-    const h = location.hash.slice(1).replace(/^walking$/, "travelling"), i = POSTS.findIndex((p) => slug(p) === h), side = FACES.find((f) => ME[f].slug === h);
+    const h = location.hash.slice(1).replace(/^(walking|travelling)$/, "travel"), i = POSTS.findIndex((p) => slug(p) === h), side = FACES.find((f) => ME[f].slug === h);
     return i >= 0 ? { kind: "post", i, face: ABOUT[h] } : h === "themes" ? { kind: "versions", face } : { kind: "side", face: side ?? (h === "projects" ? "make" : faceNow()) };
   };
   const draw = (to, back) => {

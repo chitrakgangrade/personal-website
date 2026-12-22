@@ -39,6 +39,20 @@ test("the atlas and the dive list hold no private words", () => {
   for (const w of ["knee", "alpi", "passport", "@"]) assert.ok(!text.includes(w), w);
 });
 
+test("the tab is called Travel, and the old addresses still open it", () => {
+  const { ME } = vm.runInNewContext(src + "\n;({ ME })", {});
+  assert.equal(ME.walk.name, "Travel");
+  assert.equal(ME.walk.slug, "travel");
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  assert.ok(page.includes("walking|travelling"));
+  assert.ok(/travel: "walk", travelling: "walk", walking: "walk"/.test(page));
+});
+
+test("at 'all of it' the slider counts every stamp, undated ones too", () => {
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  assert.ok(page.includes("const known = (a) => year > ATLAS_YEARS[1] ||"));
+});
+
 test("the dive list is one row per country and has no total", () => {
   assert.equal(DIVES[2].length, 5);
   assert.ok(!/\d+ dives/.test(JSON.stringify(DIVES)));
