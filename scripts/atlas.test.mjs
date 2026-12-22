@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const src = readFileSync(new URL("../public/site/me.js", import.meta.url), "utf8");
-const { ATLAS, ATLAS_YEARS, DIVES } = vm.runInNewContext(src + "\n;({ ATLAS, ATLAS_YEARS, DIVES })", {});
+const { ATLAS, ATLAS_YEARS } = vm.runInNewContext(src + "\n;({ ATLAS, ATLAS_YEARS })", {});
 
 test("the atlas has 34 countries, the same number as the stats page", () => {
   assert.equal(ATLAS.length, 34);
@@ -35,7 +35,7 @@ test("the three countries I keep going back to have the trip counts I gave", () 
 });
 
 test("the atlas and the dive list hold no private words", () => {
-  const text = JSON.stringify([ATLAS, DIVES]).toLowerCase();
+  const text = JSON.stringify(ATLAS).toLowerCase();
   for (const w of ["knee", "alpi", "passport", "@"]) assert.ok(!text.includes(w), w);
 });
 
@@ -53,7 +53,37 @@ test("at 'all of it' the slider counts every stamp, undated ones too", () => {
   assert.ok(page.includes("const known = (a) => year > ATLAS_YEARS[1] ||"));
 });
 
-test("the dive list is one row per country and has no total", () => {
-  assert.equal(DIVES[2].length, 5);
-  assert.ok(!/\d+ dives/.test(JSON.stringify(DIVES)));
+test("the dives sit inside five countries, with no dive total", () => {
+  const dived = ATLAS.filter((a) => a[7]);
+  assert.equal(dived.map((a) => a[0]).sort().join(","), "India,Indonesia,Japan,Maldives,Thailand");
+  assert.ok(!/\d+ dives/.test(JSON.stringify(dived.map((a) => a[7]))));
+});
+
+test("every country has a drawing, made of dots on a 9-wide grid", () => {
+  const { MOTIF } = vm.runInNewContext(src + "\n;({ MOTIF })", {});
+  for (const a of ATLAS) {
+    const rows = MOTIF[a[0]];
+    assert.ok(rows && rows.length >= 3, a[0]);
+    assert.ok(rows.every((r) => r.length === 9 && /^[.#]+$/.test(r)), a[0]);
+    assert.ok(rows.join("").includes("#"), a[0]);
+  }
+});
+
+test("the near-and-far chart has every country except the two homes, with a distance", () => {
+  const { DIST } = vm.runInNewContext(src + "\n;({ DIST })", {});
+  const away = ATLAS.filter((a) => a[1] !== "Home").map((a) => a[0]).sort();
+  assert.equal(Object.keys(DIST).sort().join(), away.join());
+  assert.equal(away.length, 32);
+});
+
+test("the tab no longer talks about hills, walks or hiking in its intro", () => {
+  const { ME } = vm.runInNewContext(src + "\n;({ ME })", {});
+  const intro = JSON.stringify([ME.walk.say, ME.walk.about, ME.walk.write, ME.make.then]).toLowerCase();
+  for (const w of ["hill", "walk", "hik", "mountain"]) assert.ok(!intro.includes(w), w);
+});
+
+test("the page has one 'Up and down' section and no separate dive list", () => {
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  assert.equal(page.split("<h2>Up and down</h2>").length, 2);
+  assert.ok(!page.includes("DIVES["));
 });

@@ -18,15 +18,15 @@ const ME = {
     position: "Any chore done twice deserves a program. The program deserves more time than the chore.",
     led: ["SAVING TWO MINUTES A DAY. IT TOOK ALL WEEKEND.", "NOTHING IS ON FIRE. CHECKING AGAIN."],
     write: ["If you have automated something that did not need it,", "show me"],
-    then: "At the weekend I look for a hill",
+    then: "At the weekend I go somewhere",
   },
   walk: {
     slug: "travel", name: "Travel", doing: "out for a walk", colour: "yellow", like: "a trail sign in Austria",
-    say: "I have walked to 5,364 metres, and I live two metres below the sea",
-    about: ["On weekends I look for a hill. The country keeps them all in one corner, so I usually leave it.", "I like villages with more mountains than people, and then I like to sit down. When there is no more up, I go under water."],
+    say: "34 countries so far, and Italy nine times, which says something about Italy",
+    about: ["I like a new place, and I like going back even more. Italy, the UK and Spain make up 26 of my trips.", "Some trips are an hour on a plane. A few are a long way up or down, and they are at the bottom of the page."],
     position: "I like holidays with no plan. I plan them carefully.",
     led: ["HIGHEST POINT NEARBY: A BRIDGE.", "YUZU IS THE BEST CITRUS. THIS IS NOT UP FOR DISCUSSION."],
-    write: ["A mountain hut with a good vegetarian dinner is reason enough to", "write to me"],
+    write: ["A tip for a place I have not been to yet is reason enough to", "write to me"],
     then: "After dark I read",
   },
   read: {
@@ -41,7 +41,7 @@ const ME = {
 };
 
 // What the music button says on each side. The songs are in songs.js, which source/pick-songs writes.
-const MUSIC = { work: { ask: "What I work to" }, make: { ask: "What I tinker to" }, walk: { ask: "What I walk to" }, read: { ask: "What I read to" } };
+const MUSIC = { work: { ask: "What I work to" }, make: { ask: "What I tinker to" }, walk: { ask: "What I travel to" }, read: { ask: "What I read to" } };
 
 // ---------- Working ----------
 // Real rulings: question, choices, which one is right, where, why, and the line for the end. Sources are in source/FACTS.md.
@@ -106,15 +106,8 @@ const HILLS = [
 const RIDGE = [[0, 0], [.185, 0], [.215, 60], [.24, 322], [.258, 40], [.272, 20], [.285, 700], [.295, 1150], [.306, 900], [.322, 470], [.335, 434], [.345, 620], [.367, 2587], [.385, 1500], [.398, 1750], [.416, 900], [.43, 860], [.438, 1200], [.462, 2941], [.478, 2000], [.488, 2250], [.502, 1300], [.515, 1700], [.525, 1608], [.535, 2300], [.553, 4478], [.566, 3000], [.578, 900], [.59, 250], [.603, 2100], [.62, 3566], [.645, 6200], [.664, 4100], [.69, 2500], [.72, 3639], [.742, 6300], [.76, 3300], [.778, 1000], [.798, 3660], [.82, 4660], [.836, 7200], [.85, 8091], [.866, 5200], [.885, 2900], [.908, 4300], [.93, 5364], [.947, 7861], [.965, 8849], [.983, 7600], [1, 6400]];
 // Metres and minutes are from my log. The shape in between is drawn.
 const LOG = [[13, 44], [27.5, 30], [20, 43]];
-// The atlas already shows the countries, so this is only the water: one row per country.
-const DIVES = ["Where I have dived", "I am a certified advanced diver. I learned in the spring of 2017, and by November I was in Komodo.", [
-  ["2017, 2018", "India", "Neil Island, where I learned, and the Andamans again."],
-  ["2017, 2025", "Thailand", "Koh Tao for the advanced course, Koh Lipe, and the Similan Islands most recently."],
-  ["2017", "Indonesia", "Nusa Penida and Komodo."],
-  ["2018", "Japan", "Okinawa, straight in from the shore."],
-  ["2021", "Maldives", "Fulidhoo. The three dives in the drawing."],
-]];
-// The atlas. [country, region, trips, first year, last year, cities, year note]
+// The atlas. [country, region, trips, first year, last year, cities, year note, where I dived, what I climbed]
+// The dives and the climbs live inside the country they happened in. Years only.
 // Years only, past trips only. A null year means I did not write it down. "about" years are not certain.
 // India and the Netherlands are home, so they are stamps without a trip count.
 const ATLAS_YEARS = [2013, 2026];
@@ -139,21 +132,62 @@ const ATLAS = [
   ["Denmark", "Europe", 1, 2018, 2018, ["Copenhagen"], "about"],
   ["Belgium", "Europe", 1, null, null, ["Brussels", "Antwerp"]],
   ["Faroe Islands", "Europe", 1, null, null, []],
-  ["Nepal", "Asia", 2, 2017, 2025, ["Kathmandu", "Pokhara", "Everest Base Camp", "Khopra Ridge"]],
-  ["Thailand", "Asia", 2, 2017, 2025, ["Koh Tao", "Koh Lipe", "Chiang Mai", "Bangkok", "Khao Lak"]],
-  ["Japan", "Asia", 2, 2018, 2025, ["Okinawa", "Tokyo", "Kyoto", "Osaka"]],
+  ["Nepal", "Asia", 2, 2017, 2025, ["Kathmandu", "Pokhara", "Everest Base Camp", "Khopra Ridge"], null, null, "Everest Base Camp in 2017, 5,364 metres. Khopra Ridge and Khayer Lake in 2025."],
+  ["Thailand", "Asia", 2, 2017, 2025, ["Koh Tao", "Koh Lipe", "Chiang Mai", "Bangkok", "Khao Lak"], null, "Koh Tao for the advanced course and Koh Lipe in 2017. The Similan Islands in 2025."],
+  ["Japan", "Asia", 2, 2018, 2025, ["Okinawa", "Tokyo", "Kyoto", "Osaka"], null, "Okinawa in 2018, straight in from the shore."],
   ["Sri Lanka", "Asia", 2, 2016, 2025, ["Kandy", "Mirissa", "Galle", "Badulla", "Colombo"]],
-  ["Maldives", "Asia", 1, 2021, 2021, ["Fulidhoo"]],
-  ["Indonesia", "Asia", 1, 2017, 2017, ["Bali", "Nusa Penida", "Labuan Bajo", "Komodo"]],
+  ["Maldives", "Asia", 1, 2021, 2021, ["Fulidhoo"], null, "Fulidhoo in 2021. Three dives, and the deepest I have on record: 27.5 metres."],
+  ["Indonesia", "Asia", 1, 2017, 2017, ["Bali", "Nusa Penida", "Labuan Bajo", "Komodo"], null, "Nusa Penida and Komodo in 2017."],
   ["Malaysia", "Asia", 1, 2025, 2025, ["Langkawi", "Kuala Lumpur"]],
   ["Singapore", "Asia", 1, 2025, 2025, []],
   ["China", "Asia", 1, 2019, 2019, []],
   ["Taiwan", "Asia", 1, 2014, 2014, ["Taipei"]],
   ["United Arab Emirates", "Asia", 1, 2019, 2019, ["Dubai", "Abu Dhabi"], "about"],
   ["United States", "North America", 4, 2013, 2025, ["New York", "San Francisco", "Chicago", "Seattle"]],
-  ["India", "Home", 0, 0, 0, ["Har Ki Dun", "Dayara Bugyal", "The Andamans", "Dharamshala", "Guwahati", "Mumbai", "Pune", "Bengaluru", "Mangaluru", "Chennai", "Coimbatore", "Tiruchirappalli", "Hyderabad", "New Delhi", "Jaipur", "Kumarakom"]],
+  ["India", "Home", 0, 0, 0, ["Har Ki Dun", "Dayara Bugyal", "The Andamans", "Dharamshala", "Guwahati", "Mumbai", "Pune", "Bengaluru", "Mangaluru", "Chennai", "Coimbatore", "Tiruchirappalli", "Hyderabad", "New Delhi", "Jaipur", "Kumarakom"], null, "Neil Island in 2017, where I learned, and the Andamans again in 2018.", "Har Ki Dun in 2016, about 3,566 metres. Dayara Bugyal in 2021, about 3,639."],
   ["Netherlands", "Home", 0, 2017, 2026, ["Amsterdam"], "since about 2017"],
 ];
+// One small drawing per country, 9 dots across. "#" is a dot. One thing each, no flags.
+const MOTIF = {
+  "Italy": [".....##..", "....###..", "....##...", "...###...", "...##....", "..###....", "..##.....", ".#####..."],
+  "United Kingdom": ["....#....", "..#####..", ".#######.", "#########", "....#....", "....#....", "....#....", "..#.#....", "...##...."],
+  "Spain": ["....#....", ".#..#..#.", "..#####..", "#.#####.#", "..#####..", ".#..#..#.", "....#...."],
+  "France": ["....#....", "...###...", "...#.#...", "..#####..", "..#...#..", ".#.....#.", ".#.....#.", "##.....##"],
+  "Germany": [".##.##...", "#######..", "#########", "#######.#", "#########", "#######.."],
+  "Finland": ["..#..#...", "...#..#..", "..#..#...", ".#######.", "#########", "#.......#", "#.......#", "#########"],
+  "Portugal": ["....#....", "...#.#...", "..#...#..", ".#..#..#.", "#..###..#", ".#..#..#.", "..#...#..", "...#.#...", "....#...."],
+  "Ireland": ["...###...", "...###...", ".##.#.##.", "####.####", ".##.#.##.", "....#....", "....#....", "...#....."],
+  "Czech Republic": ["..#####..", ".#.....#.", "#...#...#", "#...#...#", "#...###.#", "#.......#", ".#.....#.", "..#####.."],
+  "Austria": ["...######", "...#....#", "...#....#", "...#....#", ".###..###", ".###..###"],
+  "Slovenia": [".##...##.", "#..#.#..#", ".........", ".##...##.", "#..#.#..#", ".........", ".##...##.", "#..#.#..#"],
+  "Croatia": ["....#....", "....##...", "....###..", "....####.", "....#....", "#########", ".#######."],
+  "Switzerland": ["....#....", "....##...", "...###...", "...####..", "..#####..", ".#######.", "#########"],
+  "Iceland": ["....#....", "...#.#...", "....#....", "...#.#...", "..#####..", ".#######."],
+  "Norway": ["..#...#..", ".###.###.", "#########", "##.###.##", "#########"],
+  "Greece": ["....#....", "..#####..", "#########", ".#.#.#.#.", ".#.#.#.#.", ".#.#.#.#.", "#########"],
+  "Hungary": ["....#....", "....#....", "...###...", "..#####..", "#.#####.#", "#########", "#.#.#.#.#", "#########"],
+  "Denmark": [".#..#..#.", ".#..#..#.", "#########", "#########", "#########", "#########"],
+  "Belgium": ["..#####..", ".#######.", "#########", ".#######.", "..#####..", "...###...", "....#...."],
+  "Faroe Islands": [".####....", "######.##", "######.##", ".####....", ".#..#....", ".#..#...."],
+  "Nepal": ["....#....", "...###...", "...###...", "..#.#.#..", ".#######.", ".#######.", "#########"],
+  "Thailand": ["....#....", "...###...", "..#####..", "..#####..", "..#####..", "...###...", "....#....", "...#.#..."],
+  "Japan": ["#########", ".#######.", "..#...#..", "#########", "..#...#..", "..#...#..", "..#...#.."],
+  "Sri Lanka": ["......##.", "....####.", "..#####..", ".######..", "######...", "#.##.....", "#........"],
+  "Maldives": ["..###....", ".#####..#", "#.#######", ".#####..#", "..###...."],
+  "Indonesia": [".....####", "########.", "#.#...#.#", "..#...#.."],
+  "Malaysia": ["...#.#...", "...#.#...", "..##.##..", "..##.##..", "..#####..", "..##.##..", "..##.##..", "..##.##.."],
+  "Singapore": ["#########", ".##.##.##", ".##.##.##", ".##.##.##", ".##.##.##"],
+  "China": ["....#....", "..#####..", "...###...", ".#######.", "..#####..", "#########", "...###..."],
+  "Taiwan": [".....#...", "....#....", ".#######.", ".#######.", "..#####..", "..#.#.#..", "...###..."],
+  "United Arab Emirates": ["....#....", "....#....", "....#....", "...##....", "...##....", "..###....", "..###....", ".####...."],
+  "United States": ["....#....", ".#######.", "..#####..", "....#....", "....#....", "...#.#...", "..#...#.."],
+  "India": ["....#....", "...###...", "##.###.##", ".#######.", "..#####..", "#########", "#.#.#.#.#"],
+  "Netherlands": [".##...##.", "..#...#..", "..#####..", ".##.#.##.", "#..###..#", "#..#.#..#", ".##...##."],
+};
+// Roughly how far each is from Amsterdam in a straight line, in km, to its best-known city. Home is left out.
+const DIST = { "Belgium": 170, "United Kingdom": 360, "France": 430, "Germany": 600, "Switzerland": 620, "Denmark": 620, "Czech Republic": 700, "Ireland": 750, "Norway": 900, "Austria": 900, "Slovenia": 1000, "Hungary": 1100, "Croatia": 1100, "Italy": 1300, "Spain": 1500, "Finland": 1500, "Faroe Islands": 1700, "Portugal": 1900, "Iceland": 1900, "Greece": 2200, "United Arab Emirates": 5200, "United States": 6000, "Nepal": 6700, "China": 7800, "Maldives": 8000, "Sri Lanka": 8200, "Thailand": 9200, "Japan": 9300, "Taiwan": 9500, "Singapore": 10400, "Malaysia": 10500, "Indonesia": 11500 };
+// The name that fits under a stamp.
+const SHORT = { "United Kingdom": "UK", "United Arab Emirates": "UAE", "United States": "USA", "Czech Republic": "Czechia", "Faroe Islands": "Faroes", "Netherlands": "Home, NL", "India": "Home, India" };
 const VISIT = ["One day in Amsterdam", "For when you come over. I have given every one of these five out of five.", [
   ["Morning", "a Sense of Place", "Coffee. A relaxed room and a serious espresso."],
   ["Before lunch", "Herengracht", "Walk along it. It is completely flat, which I have forgiven."],
