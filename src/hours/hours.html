@@ -171,8 +171,10 @@ h2 { font-weight: 640; }
 .book[aria-pressed="true"] { transform: translateY(-28px); }
 .shelf.some .book:not(.up, [aria-pressed="true"]) { transform: translateY(74%); }
 .shelf.some .book:not(.up, [aria-pressed="true"]):hover { transform: translateY(70%); }
-.told.book-told { grid-template-columns: minmax(0, 1fr); min-height: 9.4em; align-content: start; }
-@media (min-width: 860px) { .told.book-told { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 10px clamp(32px, 6vw, 96px); min-height: 6em; align-items: start; } }
+.told.book-told { grid-template-columns: minmax(0, 1fr); min-height: 22em; align-content: start; }
+@media (min-width: 860px) { .told.book-told { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 10px clamp(32px, 6vw, 96px); min-height: 12em; align-items: start; } }
+.book-told .about { margin-top: .8em; font-size: 17px; line-height: 1.45; max-width: 38em; text-wrap: pretty; }
+.book-told .about b { display: inline; font-size: inherit; line-height: inherit; letter-spacing: inherit; font-weight: 620; }
 .book-told b { display: block; font-size: clamp(24px, 18px + 1.1vw, 32px); line-height: 1.15; letter-spacing: -.025em; font-weight: 620; }
 .table li { padding: 7px 0; }
 
@@ -397,7 +399,7 @@ footer a { white-space: nowrap; }
 
   // ---------- reading: the shelf ----------
   let book = BOOKS.findIndex((b) => b[6]), mood = null; // opens on a book with a review
-  const open1 = (i, fresh) => { book = i; const [t, by, n, , , year, review] = BOOKS[i]; for (const b of $("shelf").children) b.setAttribute("aria-pressed", String(+b.dataset.book === i)); $("book").innerHTML = `<div><b>${t}</b><span class="soft">${by}, ${n.toLocaleString("en")} pages</span></div><div>${lamps(5)}${year || review ? `<p class="lead">${[year && `Read in ${year}.`, review && `<a href="#${review}">Read my review</a>`].filter(Boolean).join(" ")}</p>` : ""}</div>`; if (fresh) { light($("book")); const b = $("shelf").children[i], sh = $("shelf"); if (sh.scrollWidth > sh.clientWidth + 2) sh.scrollTo({ left: b.offsetLeft - (sh.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? "instant" : "smooth" }); } };
+  const open1 = (i, fresh) => { book = i; const [t, by, n, , , year, review, about, why] = BOOKS[i]; for (const b of $("shelf").children) b.setAttribute("aria-pressed", String(+b.dataset.book === i)); $("book").innerHTML = `<div><b>${t}</b><span class="soft">${by}, ${n.toLocaleString("en")} pages</span></div><div>${lamps(5)}${year || review ? `<p class="lead">${[year && `Read in ${year}.`, review && `<a href="#${review}">Read my review</a>`].filter(Boolean).join(" ")}</p>` : ""}${about ? `<p class="about">${about}</p>` : ""}${why ? `<p class="about"><b>Why I’d recommend it:</b> ${why}</p>` : ""}</div>`; if (fresh) { light($("book")); const b = $("shelf").children[i], sh = $("shelf"); if (sh.scrollWidth > sh.clientWidth + 2) sh.scrollTo({ left: b.offsetLeft - (sh.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? "instant" : "smooth" }); } };
   const fits = (m) => BOOKS.map((b, i) => i).filter((i) => m === "any" || BOOKS[i][4].split(" ").includes(m));
   const feel = (m) => {
     const same = m === mood; mood = m === "any" ? null : m; const list = fits(m), next = same || m === "any" ? list[(list.indexOf(book) + 1 + (m === "any" ? Math.floor(Math.random() * (list.length - 1)) : 0)) % list.length] : list[0];
