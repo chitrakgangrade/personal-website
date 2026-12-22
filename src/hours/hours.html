@@ -441,12 +441,12 @@ footer a { white-space: nowrap; }
     ledInk(); ledSize(); clock();
   };
   // Words arrive at about the speed you would read them. The full stop comes last, as it should.
-  const arrive = (wait) => {
+  const arrive = (wait, soon) => { // soon: you have scrolled here and already read a line, so do not keep you waiting again
     if (calm.matches) return;
     const h = here.kind === "side" ? $("say") : $("title"), words = [...h.querySelectorAll(".w")];
-    words.forEach((w, i) => w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 620, delay: wait + i * 62, easing: "ease-out", fill: "backwards" }));
-    h.querySelector(".stop")?.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 620, delay: wait + words.length * 62 + 160, easing: "cubic-bezier(.3, 1.7, .5, 1)", fill: "backwards" });
-    for (const el of [document.querySelector("main"), document.querySelector("footer")]) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: wait + 420, easing: "ease-out", fill: "backwards" });
+    words.forEach((w, i) => w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: soon ? 360 : 620, delay: wait + i * (soon ? 26 : 62), easing: "ease-out", fill: "backwards" }));
+    h.querySelector(".stop")?.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 620, delay: wait + words.length * (soon ? 26 : 62) + 160, easing: "cubic-bezier(.3, 1.7, .5, 1)", fill: "backwards" });
+    for (const el of [document.querySelector("main"), document.querySelector("footer")]) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: soon ? 420 : 900, delay: wait + (soon ? 60 : 420), easing: "ease-out", fill: "backwards" });
   };
 
   // ---------- going places ----------
@@ -501,25 +501,35 @@ footer a { white-space: nowrap; }
 
   // ---------- the next colour, coming up ----------
   // You scroll to the end of one side and you are at the start of the next. Posts wait to be pressed.
-  let due2 = 0, settle = 0, felt = 0;
+  // Once the line between them can be read, it stays for READ ms and the next side follows by itself.
+  const READ = 1000, SHOWN = .88;
+  let due2 = 0, settle = 0, felt = 0, moved = 0, held = false;
   const reach = () => { const t = $("tail").getBoundingClientRect(); return t.height ? Math.max(0, Math.min(1, (innerHeight - t.top) / t.height)) : 1; };
   const up = () => {
-    due2 = 0; const el = $("rise"); if (el.hidden) return; const side = here.kind === "side", p = reach(), still = calm.matches;
+    due2 = 0; const el = $("rise"); if (el.hidden) return; const side = here.kind === "side", p = reach(), still = calm.matches, q = side ? Math.min(1, p / SHOWN) : p; // the colour has filled the screen by the time the line can be read
     const R = side && !still ? Math.hypot(innerWidth / 2, innerHeight + 90) + 6 : Math.min(650, innerWidth * .8, innerHeight * .74);
-    $("sun").style.setProperty("--R", R + "px"); $("sun").style.setProperty("--p", (still ? 1 : p * p * (3 - 2 * p)).toFixed(4)); $("then").style.setProperty("--t", still ? 1 : Math.max(0, Math.min(1, (p - .62) / .26)).toFixed(3));
+    $("sun").style.setProperty("--R", R + "px"); $("sun").style.setProperty("--p", (still ? 1 : q * q * (3 - 2 * q)).toFixed(4)); $("then").style.setProperty("--t", still ? 1 : Math.max(0, Math.min(1, (p - .62) / (SHOWN - .62))).toFixed(3));
     
-    clearTimeout(settle); if (side && !still && p > .997 && !growing && performance.now() - felt < 2500) settle = setTimeout(() => { if (reach() > .997 && here.kind === "side" && !growing) turn(); }, 480);
+    if (!side || still || growing || p < SHOWN - .02) { clearTimeout(settle); settle = 0; }
+    else if (!settle && p >= SHOWN && performance.now() - felt < 4000) settle = setTimeout(pass, READ);
+  };
+  // Wait for a finger still on the glass, or a page still gliding, but only for a moment.
+  const pass = (n = 0) => {
+    if (reach() < SHOWN - .02 || here.kind !== "side" || growing) { settle = 0; return; }
+    if (held || (performance.now() - moved < 90 && n < 6)) { settle = setTimeout(pass, 90, held ? n : n + 1); return; }
+    settle = 0; turn();
   };
   const turn = () => {
     const to = { kind: "side", face: after(face) }, ghost = $("then").cloneNode(true); ghost.removeAttribute("id"); ghost.classList.add("ghost"); ghost.style.color = INK[to.face]; document.body.append(ghost);
-    history.replaceState(null, "", "#" + ME[to.face].slug); draw(to); arrive(330);
-    ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 460, easing: "ease-in-out", fill: "forwards" }).finished.finally(() => ghost.remove());
+    history.replaceState(null, "", "#" + ME[to.face].slug); draw(to); arrive(120, true);
+    ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "ease-in-out", fill: "forwards" }).finished.finally(() => ghost.remove());
     $("say").focus({ preventScroll: true });
     // A flick of the trackpad keeps going for a moment. It should not carry on down the new page.
     const t0 = performance.now(); let last = t0; const hold = (e) => { const t = performance.now(); if (t - t0 > 1400 || t - last > 160 && t - t0 > 300) { removeEventListener("wheel", hold); return; } last = t; if (e.cancelable) e.preventDefault(); }; addEventListener("wheel", hold, { passive: false }); setTimeout(() => removeEventListener("wheel", hold), 1500);
   };
   for (const t of ["wheel", "touchmove"]) addEventListener(t, () => (felt = performance.now()), { passive: true });
-  addEventListener("scroll", () => { $("dock").classList.toggle("away", scrollY > 90 || here.kind !== "side"); if (!due2) due2 = requestAnimationFrame(up); }, { passive: true }); addEventListener("resize", up);
+  for (const [t, on] of [["touchstart", true], ["touchend", false], ["touchcancel", false]]) addEventListener(t, (e) => { held = on || e.touches.length > 0; }, { passive: true });
+  addEventListener("scroll", () => { moved = performance.now(); $("dock").classList.toggle("away", scrollY > 90 || here.kind !== "side"); if (!due2) due2 = requestAnimationFrame(up); }, { passive: true }); addEventListener("resize", up);
   $("rise").addEventListener("focus", () => { if ($("rise").matches(":focus-visible") && !calm.matches) scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }); });
 
   $("links").innerHTML = LINKS.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("") + `<a href="#themes">Other versions</a>`;
