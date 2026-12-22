@@ -76,6 +76,35 @@ draft: true
 - The front page says how late the next post is, as if posts were quarterly
   returns. Publishing one resets it.
 
+## Reading lists from Notion
+
+"On the table now" and "Last read" are written to `public/site/reading.js` by `scripts/sync-books.mjs`,
+not typed. It reads only the properties of the Books list (Title, Author, Rating, Status, Date Read,
+My review, Detailed review), never the notes inside a page, and never writes review text to the site.
+
+- Reading now: `Status = Currently Reading`. Each links to Goodreads: the address in `scripts/goodreads-links.json`
+  if there is one, otherwise a Goodreads search for the title.
+- Last read: the two newest `Status = Read` by `Date Read`. A book with `Detailed review = Published` links to its
+  post through `scripts/review-links.json` (title to post address); one with no entry is named in the run log.
+- Before writing, the script checks its own output for email addresses, phone-like numbers and links other than
+  Goodreads. If it finds one it exits red and writes nothing.
+- Any error, an empty list or a bad token exits red and writes nothing, so the site keeps the last lists.
+- `npm test` runs the tests. `npm run sync-books` runs it by hand (needs the two settings below).
+- The books shelf (`BOOKS` in `me.js`) is still written by hand.
+
+One-time setup, about 5 minutes:
+
+1. Go to notion.so/profile/integrations, create an internal integration, read content only. Copy its secret.
+2. Open the Books list in Notion, then `...` > Connections, and add the integration. Copy the database id from
+   its address (the 32 characters before `?v=`).
+3. In GitHub, Settings > Secrets and variables > Actions: add the secret `NOTION_TOKEN`, and the variable
+   `BOOKS_DATABASE_ID`.
+4. In Settings > Actions > General, tick "Allow GitHub Actions to create and approve pull requests".
+5. Move `scripts/sync-books.workflow.yml` to `.github/workflows/sync-books.yml`, then run it once from the Actions tab.
+
+If a run goes red, open it: a 401 means the token or sharing needs renewing. If no sync pull request has appeared
+for 8 days while I'm reading, check the Actions tab.
+
 ## Before anything goes public
 
 Every score shown is 4 out of 5 or better. Nothing about money, health, family plans,

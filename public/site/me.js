@@ -562,7 +562,3 @@ const BOOKS = [
 ];
 const KINDS = [["novel", "Novels"], ["fantasy", "Fantasy and sci-fi"], ["crime", "Crime and thrillers"], ["comic", "Comics and manga"], ["life", "Lives and travels"], ["history", "History"], ["business", "Business"], ["ideas", "Ideas"], ["childhood", "Childhood favourites"]];
 const MOODS = [["short", "Something short"], ["japan", "From Japan"], ["winter", "For the whole winter"], ["any", "You choose"]];
-// What I'm reading now, and the last books I finished (title, author, score out of five, address of my review if there is one).
-// Keep both the same as the Books list in Notion.
-const TABLE = ["On the table now", "I’m reading two books at once, which is one way to avoid finishing either.", [["Parasyte", "Hitoshi Iwaaki", "https://www.goodreads.com/book/show/1103544"], ["The Death of Ivan Ilyich", "Leo Tolstoy", "https://www.goodreads.com/book/show/18386"]]]; // the address is the book on Goodreads
-const LAST = ["Last read", [["The Courage to Be Happy", "Ichiro Kishimi, Fumitake Koga", 4, "courage-to-be-happy-review"], ["Kafka on the Shore", "Haruki Murakami", 5, "kafka-on-the-shore-review"]]];
