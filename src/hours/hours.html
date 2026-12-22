@@ -158,6 +158,30 @@ h2 { font-weight: 640; }
 .depths span { position: absolute; transform: translateX(-50%); text-align: center; line-height: 1.3; white-space: nowrap; }
 .depths b { display: block; font-weight: 640; }
 
+/* The atlas. One stamp per country, one dot per trip, a dotted edge like a perforation. */
+.atlas-bar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: clamp(16px, 2vw, 24px); }
+.atlas-bar label { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.atlas-bar input[type="range"] { width: min(46vw, 320px); accent-color: var(--on); min-height: 44px; }
+#yearsay { min-width: 7.5em; font-weight: 620; font-variant-numeric: tabular-nums; }
+.atlas-bar .moods button { min-height: 44px; }
+.atlas h3 { font-size: 15px; font-weight: 560; margin: clamp(18px, 2vw, 26px) 0 8px; }
+.stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); gap: 8px; }
+.stamp { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 76px; padding: 9px 11px; text-align: start; border: 2px dotted var(--ink); border-radius: 4px; transition: opacity 420ms, background 260ms, color 260ms, transform 420ms cubic-bezier(.3, 1.6, .5, 1); }
+.stamp b { font-size: 15px; line-height: 1.2; font-weight: 620; letter-spacing: -.012em; }
+.stamp .trips { display: flex; flex-wrap: wrap; gap: 3px; min-height: 9px; }
+.stamp .trips i { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.stamp .trips i.home { background: none; border: 1.5px solid var(--ink); }
+.stamp:hover { transform: rotate(-1.2deg); }
+.stamp.unseen { opacity: .2; border-style: dashed; }
+.stamp.unseen .trips { visibility: hidden; }
+.stamp.dim { opacity: .28; }
+.stamp[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.stamp[aria-pressed="true"] .trips i { background: var(--bg); }
+.stamp[aria-pressed="true"] .trips i.home { background: none; border-color: var(--bg); }
+.atlas-told { margin-top: clamp(16px, 2vw, 24px); min-height: 7em; }
+.atlas-told b { display: block; font-size: clamp(24px, 18px + 1.1vw, 32px); line-height: 1.15; letter-spacing: -.025em; font-weight: 620; }
+@media (prefers-reduced-motion: reduce) { .stamp { transition: none; } .stamp:hover { transform: none; } }
+
 .visit li { display: grid; grid-template-columns: 8.2em minmax(0, 1fr); gap: 0 20px; padding: 10px 0; }
 .visit li:first-child, .table li:first-child, .chores li:first-child { padding-top: 0; }
 
@@ -347,9 +371,10 @@ footer a { white-space: nowrap; }
       part(JOB[0], "", JOB.slice(1).map((p) => `<p class="lead">${p}</p>`).join("")),
     make: () => `<section class="big"><div class="bighead"><h2>One day, ten minutes to a dot</h2><p>${DAYNOTE}</p></div><div class="day" id="day" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="143">${Array.from({ length: 144 }, (_, i) => { const h = Math.floor(i / 6), m = i % 6, who = DAY.find((d) => i * 10 < d[1])[2]; return `<i class="${who}" style="--h:${h + 1};--m:${m + 1};--h2:${h % 12 + 1};--m2:${m + 1 + (h > 11 ? 7 : 0)}"></i>`; }).join("")}</div><div class="ticks" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span></div><div class="told"><div id="told-at" aria-hidden="true"></div><p class="lead" id="told"></p></div></section>` +
       part(CHORES.head, `<p class="soft">${CHORES.note}</p>`, `<div class="says" id="says">${CHORES.say.map(([t], i) => `<button type="button" data-say="${i}">${t}</button>`).join("")}</div><p class="reply" id="reply" role="status"></p><ul class="chores" id="chores"></ul>`),
-    walk: () => `<section class="big"><div class="bighead"><h2>How far down, and how far up</h2><p>Heights are to scale, distances are not. One dot is ${DOT} metres, and the last peak is Everest.</p></div><div class="range watch" id="range"><canvas id="alps" aria-hidden="true"></canvas>${HILLS.map((h, i) => `<button type="button" class="peg" data-hill="${i}" style="left:${h.at * 100}%" aria-label="${h.name}"><i></i></button>`).join("")}</div><div class="hill" id="hill" role="status"></div><div class="names" aria-hidden="true">${HILLS.map((h, i) => `<button type="button" tabindex="-1" data-hill="${i}">${h.name}</button>`).join("")}</div></section>` +
+    walk: () => `<section class="big atlas"><div class="bighead"><h2>Everywhere, so far</h2><p>34 countries, counting the two I live in and come from. One stamp for each, one dot for every trip. Slide through the years and they fill in.</p></div><div class="atlas-bar"><label>Year <input type="range" id="year" min="${ATLAS_YEARS[0]}" max="${ATLAS_YEARS[1] + 1}" value="${ATLAS_YEARS[1] + 1}" aria-describedby="yearsay"><output id="yearsay" role="status"></output></label><div class="moods" role="group" aria-label="Show"><button type="button" data-kept="all" aria-pressed="true">All of them</button><button type="button" data-kept="back" aria-pressed="false">Went back</button><button type="button" data-kept="once" aria-pressed="false">Went once</button></div></div>${["Europe", "Asia", "North America", "Home"].map((r) => `<h3 class="soft">${r}</h3><div class="stamps">${ATLAS.map((a, i) => (a[1] === r ? `<button type="button" class="stamp" data-stamp="${i}" aria-pressed="false"><b>${a[0]}</b><span class="trips" aria-hidden="true">${a[2] ? "<i></i>".repeat(a[2]) : "<i class='home'></i>"}</span></button>` : "")).join("")}</div>`).join("")}<div class="atlas-told" id="atlas-told" role="status"></div></section>` +
+      `<section class="big"><div class="bighead"><h2>How far down, and how far up</h2><p>Heights are to scale, distances are not. One dot is ${DOT} metres, and the last peak is Everest.</p></div><div class="range watch" id="range"><canvas id="alps" aria-hidden="true"></canvas>${HILLS.map((h, i) => `<button type="button" class="peg" data-hill="${i}" style="left:${h.at * 100}%" aria-label="${h.name}"><i></i></button>`).join("")}</div><div class="hill" id="hill" role="status"></div><div class="names" aria-hidden="true">${HILLS.map((h, i) => `<button type="button" tabindex="-1" data-hill="${i}">${h.name}</button>`).join("")}</div></section>` +
       `<section class="big"><div class="bighead"><h2>The same sea, closer</h2><p>Three dives in the Maldives. Here one dot is a metre down and a minute across. At this scale Everest Base Camp is 5,364 dots up.</p></div><div class="range"><canvas id="sea" role="img" aria-label="Three dives: ${LOG.map(([m, t]) => `${m} metres, ${t} minutes`).join("; ")}."></canvas><div class="depths" aria-hidden="true" id="depths"></div></div></section>` +
-      part(DIVES[0], `<p class="soft">${DIVES[1]}</p>`, `<ul class="visit dived">${DIVES[2].map(([y, n, c, l]) => `<li><span class="soft">${y}</span><p><a href="${map(`${n} ${c}`)}" target="_blank" rel="noopener">${n}</a>, ${c}${l ? `<br>${l}` : ""}</p></li>`).join("")}</ul>`) +
+      part(DIVES[0], `<p class="soft">${DIVES[1]}</p>`, `<ul class="visit dived">${DIVES[2].map(([y, n, l]) => `<li><span class="soft">${y}</span><p><a href="${map(n)}" target="_blank" rel="noopener">${n}</a><br>${l}</p></li>`).join("")}</ul>`) +
       part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<ul class="visit">${VISIT[2].map(([t, n, l]) => `<li><span class="soft">${t}</span><p><a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a><br>${l}</p></li>`).join("")}</ul>`),
     read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div>${SIFT()}<div class="shelf" id="shelf">${BOOKS.map(([t, by, n, c], i) => `<button type="button" class="book${n > 900 ? " fat" : n > 450 ? " wide" : ""}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .97, .78, 1, .98, .9, .74, .97, .88, .82, .9, .95, .86, 1, .91][i % 16]};--c:${SPINE[c][0]};--bi:${SPINE[c][1]};--d:${Math.min(i, 15) * 22}ms" aria-label="${t}, by ${by}"><span>${t}</span></button>`).join("")}</div><div class="told book-told" id="book" role="status"></div></section>` +
       part(TABLE[0], `<p class="soft">${TABLE[1]}</p>`, `<ul class="table">${TABLE[2].map(([t, by, url]) => `<li>${url ? `<a href="${url}" target="_blank" rel="noopener"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}</span></li>`).join("")}</ul>`, "table") +
@@ -434,6 +459,24 @@ footer a { white-space: nowrap; }
   };
   const grow = () => { cancelAnimationFrame(rising); if (calm.matches) { risen = 1; alps(); return; } const t0 = performance.now(), step = (t) => { risen = Math.min(1, (t - t0) / 1900); alps(); if (risen < 1 && $("alps")) rising = requestAnimationFrame(step); }; rising = requestAnimationFrame(step); };
   const climb = (i, fresh) => { hill = i; const h = HILLS[i]; for (const b of document.querySelectorAll("[data-hill]")) b.setAttribute("aria-pressed", String(+b.dataset.hill === i)); $("hill").innerHTML = `<div><b>${h.name}</b><span class="soft">${h.where[0].toUpperCase() + h.where.slice(1)}</span></div><div>${lampsOf(h)}<p class="lead">${h.line}</p></div>`; if (fresh) light($("hill")); };
+  // ---------- travelling: the atlas ----------
+  let year = ATLAS_YEARS[1] + 1, kept = "all", stamp = -1; // one past the last year means "all of it", including trips I did not date
+  const known = (a) => a[3] === 0 || (a[3] !== null && a[3] <= year);
+  const matches = (a) => kept === "all" || (kept === "back" ? a[2] >= 3 : a[2] === 1);
+  const when = (a) => a[1] === "Home" ? (a[6] ? `Home ${a[6]}` : "Where I am from") : a[3] === null ? "I did not write the year down" : (a[6] === "about" ? "about " : "") + (a[3] === a[4] ? a[3] : `${a[3]} to ${a[4]}`);
+  const atlasTell = (fresh) => {
+    const a = ATLAS[stamp], el = $("atlas-told"); if (!a) { el.innerHTML = `<p class="soft">Tap a stamp to see the cities.</p>`; return; }
+    const n = a[1] === "Home" ? "" : a[2] === 1 ? "One trip. " : `${a[2]} trips. `, where = a[5].length ? a[5].join(", ") + "." : "";
+    el.innerHTML = `<b>${a[0]}</b><span class="soft">${when(a)}</span><p class="lead">${n}${where}</p>`; if (fresh) light(el);
+  };
+  const atlasDraw = () => {
+    const all = year > ATLAS_YEARS[1], here = ATLAS.filter(known).length;
+    $("yearsay").textContent = all ? `All of it, ${here}` : `Up to ${year}, ${here}`; $("year").setAttribute("aria-valuetext", $("yearsay").textContent);
+    for (const b of document.querySelectorAll(".stamp")) { const a = ATLAS[b.dataset.stamp]; b.classList.toggle("unseen", !known(a)); b.classList.toggle("dim", known(a) && !matches(a)); b.setAttribute("aria-pressed", String(+b.dataset.stamp === stamp)); }
+    for (const b of document.querySelectorAll("[data-kept]")) b.setAttribute("aria-pressed", String(b.dataset.kept === kept));
+    if (stamp >= 0 && !known(ATLAS[stamp])) stamp = -1;
+    atlasTell();
+  };
   const light = (el) => { el.classList.remove("seen"); void el.offsetWidth; el.classList.add("seen"); if (!calm.matches) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" }); };
 
   // ---------- reading: the shelf ----------
@@ -484,16 +527,16 @@ footer a { white-space: nowrap; }
   const WIRE = {
     work: () => hear(),
     make: () => { spot = -1; tellTime(nowDot()); chores.left = CHORES.list.map((c) => c[2]); chores.pick = null; drawChores(); $("reply").textContent = "Press one. I usually just type it."; },
-    walk: () => { risen = calm.matches ? 1 : 0; alps(); sea(); climb(hill); $("hill").classList.add("seen"); },
+    walk: () => { atlasDraw(); risen = calm.matches ? 1 : 0; alps(); sea(); climb(hill); $("hill").classList.add("seen"); },
     read: () => { mood = null; scored = false; book = BOOKS.findIndex((b) => b[6]); sift(); open1(book); $("book").classList.add("seen"); },
   };
   $("exhibit").addEventListener("click", (e) => {
     const d = (n) => e.target.closest(`[data-${n}]`); let b;
     if ((b = d("pick")) && !b.hasAttribute("aria-disabled")) rule(+b.dataset.pick); else if (d("next")) { game.i++; hear(true); } else if (d("again")) { game.i = 0; game.got = []; hear(true); }
-    else if ((b = d("say"))) hearChore(+b.dataset.say); else if ((b = d("hill"))) climb(+b.dataset.hill, true); else if ((b = d("book"))) open1(+b.dataset.book, true); else if ((b = d("mood"))) feel(b.dataset.mood); else if (d("clear")) { startOver(); $("hunt").focus({ preventScroll: true }); }
+    else if ((b = d("say"))) hearChore(+b.dataset.say); else if ((b = d("hill"))) climb(+b.dataset.hill, true); else if ((b = d("stamp"))) { stamp = +b.dataset.stamp === stamp ? -1 : +b.dataset.stamp; atlasDraw(); if (stamp >= 0) atlasTell(true); } else if ((b = d("kept"))) { kept = b.dataset.kept; atlasDraw(); } else if ((b = d("book"))) open1(+b.dataset.book, true); else if ((b = d("mood"))) feel(b.dataset.mood); else if (d("clear")) { startOver(); $("hunt").focus({ preventScroll: true }); }
   });
   $("exhibit").addEventListener("change", (e) => { if (!e.target.matches("[data-sift]")) return; if (e.target.id === "stars") scored = true; sift(); });
-  $("exhibit").addEventListener("input", (e) => { if (e.target.id === "hunt") { clearTimeout(sift.t); sift.t = setTimeout(() => $("hunt") && sift(true), 220); } });
+  $("exhibit").addEventListener("input", (e) => { if (e.target.id === "year") { year = +e.target.value; atlasDraw(); } if (e.target.id === "hunt") { clearTimeout(sift.t); sift.t = setTimeout(() => $("hunt") && sift(true), 220); } });
   for (const t of ["pointermove", "pointerdown"]) $("exhibit").addEventListener(t, (e) => { if (e.target.closest("#day")) tellTime(nearest(e)); });
   $("exhibit").addEventListener("keydown", (e) => { if (e.target.id !== "day") return; const by = { ArrowRight: 6, ArrowLeft: -6, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (by) { e.preventDefault(); tellTime(spot + by); } });
   let wideNow = innerWidth; addEventListener("resize", () => { if (innerWidth !== wideNow) { wideNow = innerWidth; alps(); sea(); } });

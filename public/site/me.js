@@ -106,17 +106,54 @@ const HILLS = [
 const RIDGE = [[0, 0], [.185, 0], [.215, 60], [.24, 322], [.258, 40], [.272, 20], [.285, 700], [.295, 1150], [.306, 900], [.322, 470], [.335, 434], [.345, 620], [.367, 2587], [.385, 1500], [.398, 1750], [.416, 900], [.43, 860], [.438, 1200], [.462, 2941], [.478, 2000], [.488, 2250], [.502, 1300], [.515, 1700], [.525, 1608], [.535, 2300], [.553, 4478], [.566, 3000], [.578, 900], [.59, 250], [.603, 2100], [.62, 3566], [.645, 6200], [.664, 4100], [.69, 2500], [.72, 3639], [.742, 6300], [.76, 3300], [.778, 1000], [.798, 3660], [.82, 4660], [.836, 7200], [.85, 8091], [.866, 5200], [.885, 2900], [.908, 4300], [.93, 5364], [.947, 7861], [.965, 8849], [.983, 7600], [1, 6400]];
 // Metres and minutes are from my log. The shape in between is drawn.
 const LOG = [[13, 44], [27.5, 30], [20, 43]];
+// The atlas already shows the countries, so this is only the water: one row per country.
 const DIVES = ["Where I have dived", "I am a certified advanced diver. I learned in the spring of 2017, and by November I was in Komodo.", [
-  ["2017", "Neil Island", "India", "Where I learned."],
-  ["2017", "Koh Tao", "Thailand", "The advanced course."],
-  ["2017", "Koh Lipe", "Thailand"],
-  ["2017", "Nusa Penida", "Indonesia"],
-  ["2017", "Komodo", "Indonesia"],
-  ["2018", "The Andamans", "India", "Again."],
-  ["2018", "Okinawa", "Japan", "Straight in from the shore."],
-  ["2021", "Fulidhoo", "Maldives", "The three dives in the drawing."],
-  ["2025", "Similan Islands", "Thailand", "The most recent."],
+  ["2017, 2018", "India", "Neil Island, where I learned, and the Andamans again."],
+  ["2017, 2025", "Thailand", "Koh Tao for the advanced course, Koh Lipe, and the Similan Islands most recently."],
+  ["2017", "Indonesia", "Nusa Penida and Komodo."],
+  ["2018", "Japan", "Okinawa, straight in from the shore."],
+  ["2021", "Maldives", "Fulidhoo. The three dives in the drawing."],
 ]];
+// The atlas. [country, region, trips, first year, last year, cities, year note]
+// Years only, past trips only. A null year means I did not write it down. "about" years are not certain.
+// India and the Netherlands are home, so they are stamps without a trip count.
+const ATLAS_YEARS = [2013, 2026];
+const ATLAS = [
+  ["Italy", "Europe", 9, 2021, 2026, ["Rome", "Bologna", "Venice", "Pisa", "Bari", "Verona", "Cinque Terre", "Elba", "Tuscany", "Amalfi", "Naples"]],
+  ["United Kingdom", "Europe", 9, 2019, 2025, ["London", "Manchester", "Belfast", "Leeds", "Birmingham"]],
+  ["Spain", "Europe", 8, 2022, 2026, ["Barcelona", "Gran Canaria", "Benalmádena", "Ibiza", "Mallorca", "Alicante", "Altea", "Madrid", "Seville", "Granada", "Córdoba"]],
+  ["France", "Europe", 5, 2021, 2024, ["Paris", "Chamonix"]],
+  ["Germany", "Europe", 3, 2022, 2023, ["Munich", "Cologne", "Berlin"]],
+  ["Finland", "Europe", 3, 2021, 2022, ["Helsinki"]],
+  ["Portugal", "Europe", 2, 2022, 2025, ["Lisbon", "Faro", "Albufeira"]],
+  ["Ireland", "Europe", 2, 2023, 2025, ["Dublin", "Cork"]],
+  ["Czech Republic", "Europe", 2, 2018, 2020, ["Prague", "Brno"]],
+  ["Austria", "Europe", 1, 2026, 2026, ["Salzburg", "Mühlbach"]],
+  ["Slovenia", "Europe", 1, 2025, 2025, ["Bovec"]],
+  ["Croatia", "Europe", 1, 2025, 2025, ["Zadar"]],
+  ["Switzerland", "Europe", 1, 2025, 2025, ["Geneva", "Zermatt"]],
+  ["Iceland", "Europe", 1, 2025, 2025, ["Reykjavík area"]],
+  ["Norway", "Europe", 1, 2019, 2019, ["Bergen"]],
+  ["Greece", "Europe", 1, 2019, 2019, ["Athens"]],
+  ["Hungary", "Europe", 1, 2019, 2019, ["Budapest"]],
+  ["Denmark", "Europe", 1, 2018, 2018, ["Copenhagen"], "about"],
+  ["Belgium", "Europe", 1, null, null, ["Brussels", "Antwerp"]],
+  ["Faroe Islands", "Europe", 1, null, null, []],
+  ["Nepal", "Asia", 2, 2017, 2025, ["Kathmandu", "Pokhara", "Everest Base Camp", "Khopra Ridge"]],
+  ["Thailand", "Asia", 2, 2017, 2025, ["Koh Tao", "Koh Lipe", "Chiang Mai", "Bangkok", "Khao Lak"]],
+  ["Japan", "Asia", 2, 2018, 2025, ["Okinawa", "Tokyo", "Kyoto", "Osaka"]],
+  ["Sri Lanka", "Asia", 2, 2016, 2025, ["Kandy", "Mirissa", "Galle", "Badulla", "Colombo"]],
+  ["Maldives", "Asia", 1, 2021, 2021, ["Fulidhoo"]],
+  ["Indonesia", "Asia", 1, 2017, 2017, ["Bali", "Nusa Penida", "Labuan Bajo", "Komodo"]],
+  ["Malaysia", "Asia", 1, 2025, 2025, ["Langkawi", "Kuala Lumpur"]],
+  ["Singapore", "Asia", 1, 2025, 2025, []],
+  ["China", "Asia", 1, 2019, 2019, []],
+  ["Taiwan", "Asia", 1, 2014, 2014, ["Taipei"]],
+  ["United Arab Emirates", "Asia", 1, 2019, 2019, ["Dubai", "Abu Dhabi"], "about"],
+  ["United States", "North America", 4, 2013, 2025, ["New York", "San Francisco", "Chicago", "Seattle"]],
+  ["India", "Home", 0, 0, 0, ["Har Ki Dun", "Dayara Bugyal", "The Andamans", "Dharamshala", "Guwahati", "Mumbai", "Pune", "Bengaluru", "Mangaluru", "Chennai", "Coimbatore", "Tiruchirappalli", "Hyderabad", "New Delhi", "Jaipur", "Kumarakom"]],
+  ["Netherlands", "Home", 0, 2017, 2026, ["Amsterdam"], "since about 2017"],
+];
 const VISIT = ["One day in Amsterdam", "For when you come over. I have given every one of these five out of five.", [
   ["Morning", "a Sense of Place", "Coffee. A relaxed room and a serious espresso."],
   ["Before lunch", "Herengracht", "Walk along it. It is completely flat, which I have forgiven."],
