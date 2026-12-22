@@ -10,7 +10,7 @@
 const FACES = ["work", "make", "walk", "read"];
 const amsterdam = (o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", ...o }).format(new Date());
 const faceNow = () => { const h = +amsterdam({ hour: "2-digit", minute: "2-digit" }).slice(0, 2); return h >= 22 || h < 8 ? "read" : /Sat|Sun/.test(amsterdam({ weekday: "short" })) ? "walk" : h < 18 ? "work" : "make"; };
-document.documentElement.dataset.face = { working: "work", tinkering: "make", walking: "walk", reading: "read" }[location.hash.slice(1)] ?? document.documentElement.dataset.start ?? faceNow();
+document.documentElement.dataset.face = { working: "work", tinkering: "make", travelling: "walk", walking: "walk", reading: "read" }[location.hash.slice(1)] ?? document.documentElement.dataset.start ?? faceNow();
 </script>
 <link rel="stylesheet" href="{{BASE}}site/fonts/fonts.css">
 {{HEAD}}
@@ -140,21 +140,27 @@ h2 { font-weight: 640; }
 .chores.some li:not(.pickd) { opacity: .38; }
 .chores span:last-child { text-align: end; }
 
-/* Walking. Home on the left, the Alps on the right, to scale. */
+/* Travelling. The sea on the left, the Himalaya on the right, to scale. */
 .range { position: relative; margin-inline: calc(50% - 50vw); overflow: clip; }
 .range canvas { display: block; width: 100%; }
 .peg { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; }
 .peg i { width: 15px; height: 15px; border-radius: 50%; background: var(--bg); border: 3px solid var(--on); transition: transform 420ms cubic-bezier(.3, 1.8, .5, 1), background 260ms; }
 .peg:hover i { transform: scale(1.3); }
 .peg[aria-pressed="true"] i { background: var(--on); transform: scale(1.45); }
-.names { position: relative; height: 34px; margin-top: 6px; }
-.names button { position: absolute; transform: translateX(-50%); padding: 4px 6px; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+@media (max-width: 480px) { .peg { width: 36px; margin-left: -18px; } .peg i { width: 13px; height: 13px; } }
+.names { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 14px; }
+.names button { min-height: 44px; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 .names [aria-pressed="true"] { font-weight: 640; text-decoration: none; }
 .hill { display: grid; gap: 10px clamp(32px, 6vw, 96px); margin-top: clamp(20px, 2.6vw, 34px); min-height: 7.6em; align-content: start; }
 @media (min-width: 860px) { .hill { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); min-height: 6em; } }
 .hill b { display: block; font-size: clamp(26px, 18px + 1.5vw, 38px); line-height: 1.15; letter-spacing: -.027em; font-weight: 620; }
+.depths { position: relative; height: 3.4em; margin-top: 10px; }
+.depths span { position: absolute; transform: translateX(-50%); text-align: center; line-height: 1.3; white-space: nowrap; }
+.depths b { display: block; font-weight: 640; }
+
 .visit li { display: grid; grid-template-columns: 8.2em minmax(0, 1fr); gap: 0 20px; padding: 10px 0; }
 .visit li:first-child, .table li:first-child, .chores li:first-child { padding-top: 0; }
+
 .visit a, .table b { font-weight: 620; }
 
 /* Reading. The width of a book is its real page count. */
@@ -278,6 +284,7 @@ footer a { white-space: nowrap; }
 .closing::view-transition-new(root) { z-index: 0; }
 .closing::view-transition-old(root) { z-index: 1; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::details-content { transition-duration: 1ms !important; transition-delay: 0s !important; animation: none !important; } }
+.dived li { display: grid; grid-template-columns: 4em minmax(0, 1fr); gap: 0 20px; padding: 7px 0; }
 </style>
 </head>
 <body>
@@ -339,7 +346,9 @@ footer a { white-space: nowrap; }
       part(JOB[0], "", JOB.slice(1).map((p) => `<p class="lead">${p}</p>`).join("")),
     make: () => `<section class="big"><div class="bighead"><h2>One day, ten minutes to a dot</h2><p>${DAYNOTE}</p></div><div class="day" id="day" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="143">${Array.from({ length: 144 }, (_, i) => { const h = Math.floor(i / 6), m = i % 6, who = DAY.find((d) => i * 10 < d[1])[2]; return `<i class="${who}" style="--h:${h + 1};--m:${m + 1};--h2:${h % 12 + 1};--m2:${m + 1 + (h > 11 ? 7 : 0)}"></i>`; }).join("")}</div><div class="ticks" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span></div><div class="told"><div id="told-at" aria-hidden="true"></div><p class="lead" id="told"></p></div></section>` +
       part(CHORES.head, `<p class="soft">${CHORES.note}</p>`, `<div class="says" id="says">${CHORES.say.map(([t], i) => `<button type="button" data-say="${i}">${t}</button>`).join("")}</div><p class="reply" id="reply" role="status"></p><ul class="chores" id="chores"></ul>`),
-    walk: () => `<section class="big"><div class="bighead"><h2>Home, and where I would go back to</h2><p>Heights are to scale. One dot is 200 metres.</p></div><div class="range watch" id="range"><canvas id="alps" aria-hidden="true"></canvas>${HILLS.map((h, i) => `<button type="button" class="peg" data-hill="${i}" style="left:${h.at * 100}%" aria-label="${h.name}"><i></i></button>`).join("")}</div><div class="names range" aria-hidden="true">${HILLS.map((h, i) => `<button type="button" tabindex="-1" data-hill="${i}" style="left:${h.at * 100}%">${h.name}</button>`).join("")}</div><div class="hill" id="hill" role="status"></div></section>` +
+    walk: () => `<section class="big"><div class="bighead"><h2>How far down, and how far up</h2><p>Heights are to scale, distances are not. One dot is ${DOT} metres, and the last peak is Everest.</p></div><div class="range watch" id="range"><canvas id="alps" aria-hidden="true"></canvas>${HILLS.map((h, i) => `<button type="button" class="peg" data-hill="${i}" style="left:${h.at * 100}%" aria-label="${h.name}"><i></i></button>`).join("")}</div><div class="hill" id="hill" role="status"></div><div class="names" aria-hidden="true">${HILLS.map((h, i) => `<button type="button" tabindex="-1" data-hill="${i}">${h.name}</button>`).join("")}</div></section>` +
+      `<section class="big"><div class="bighead"><h2>The same sea, closer</h2><p>Three dives in the Maldives. Here one dot is a metre down and a minute across. At this scale Everest Base Camp is 5,364 dots up.</p></div><div class="range"><canvas id="sea" role="img" aria-label="Three dives: ${LOG.map(([m, t]) => `${m} metres, ${t} minutes`).join("; ")}."></canvas><div class="depths" aria-hidden="true" id="depths"></div></div></section>` +
+      part(DIVES[0], `<p class="soft">${DIVES[1]}</p>`, `<ul class="visit dived">${DIVES[2].map(([y, n, c, l]) => `<li><span class="soft">${y}</span><p><a href="${map(`${n} ${c}`)}" target="_blank" rel="noopener">${n}</a>, ${c}${l ? `<br>${l}` : ""}</p></li>`).join("")}</ul>`) +
       part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<ul class="visit">${VISIT[2].map(([t, n, l]) => `<li><span class="soft">${t}</span><p><a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a><br>${l}</p></li>`).join("")}</ul>`),
     read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div>${SIFT()}<div class="shelf" id="shelf">${BOOKS.map(([t, by, n, c], i) => `<button type="button" class="book${n > 900 ? " fat" : n > 450 ? " wide" : ""}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .97, .78, 1, .98, .9, .74, .97, .88, .82, .9, .95, .86, 1, .91][i % 16]};--c:${SPINE[c][0]};--bi:${SPINE[c][1]};--d:${Math.min(i, 15) * 22}ms" aria-label="${t}, by ${by}"><span>${t}</span></button>`).join("")}</div><div class="told book-told" id="book" role="status"></div></section>` +
       part(TABLE[0], `<p class="soft">${TABLE[1]}</p>`, `<ul class="table">${TABLE[2].map(([t, by, url]) => `<li>${url ? `<a href="${url}" target="_blank" rel="noopener"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}</span></li>`).join("")}</ul>`, "table") +
@@ -401,18 +410,26 @@ footer a { white-space: nowrap; }
     $("reply").textContent = text; if (!calm.matches) $("reply").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: 180, fill: "backwards" });
   };
 
-  // ---------- walking: home and the Alps ----------
-  let hill = 4, rising = 0, risen = 0;
+  // ---------- travelling: from under the sea to the Himalaya ----------
+  let hill = HILLS.length - 1, rising = 0, risen = 0;
   const height = (x) => { let k = 1; while (k < RIDGE.length - 1 && RIDGE[k][0] < x) k++; const [a, ya] = RIDGE[k - 1], [b, yb] = RIDGE[k], t = Math.max(0, Math.min(1, (x - a) / (b - a))), base = ya + (yb - ya) * t, wild = Math.min(1, Math.max(0, base - 500) / 900) * Math.sin(Math.PI * t) ** 2; return base + wild * (190 * Math.sin(x * 211) + 120 * Math.sin(x * 97 + 2)); };
   const alps = () => {
-    const c = $("alps"); if (!c) return; const w = c.parentElement.clientWidth, r = Math.min(3, devicePixelRatio || 1), n = Math.round(Math.max(64, Math.min(150, w / 11.6))), s = w / n, rows = 24, top = Math.ceil(s * rows), x = c.getContext("2d");
+    const c = $("alps"); if (!c) return; const w = c.parentElement.clientWidth, r = Math.min(3, devicePixelRatio || 1), n = Math.round(Math.max(64, Math.min(150, w / 11.6))), s = w / n, rows = 30, top = Math.ceil(s * rows), x = c.getContext("2d");
     c.width = Math.round(w * r); c.height = Math.round((top + s * .5) * r); c.style.height = top + s * .5 + "px"; x.scale(r, r); x.fillStyle = getComputedStyle(root).getPropertyValue("--ink").trim();
     for (let i = 0; i < n; i++) {
-      const at = (i + .5) / n, high = height(at) / 200, p = Math.max(0, Math.min(1, risen * 1.9 - at * .9)), up = high * (1 - (1 - p) ** 3), slope = height(at + .5 / n) - height(at - .5 / n);
+      const at = (i + .5) / n, high = height(at) / DOT, p = Math.max(0, Math.min(1, risen * 1.9 - at * .9)), up = high * (1 - (1 - p) ** 3), slope = height(at + .5 / n) - height(at - .5 / n);
       // The sea, then whatever is above it. Dots shrink with depth, and the side facing left is in the shade.
       for (let y = 0; y <= Math.max(0, Math.ceil(up - .5)) && y < rows; y++) { const deep = Math.max(0, up - y), size = y === 0 && up < .5 ? .2 : Math.max(.13, .44 - deep * .021) * (slope < -60 ? .74 : 1); x.beginPath(); x.arc((i + .5) * s, top - (y + .5) * s, size * s, 0, 7); x.fill(); }
     }
-    for (const b of document.querySelectorAll(".peg")) { const h = HILLS[b.dataset.hill]; b.style.top = top - (h.high / 200 + .5) * s + "px"; }
+    for (const b of document.querySelectorAll(".peg")) { const h = HILLS[b.dataset.hill]; b.style.top = top - (Math.max(0, h.high) / DOT + .5) * s + "px"; }
+  };
+  const sea = () => {
+    const c = $("sea"); if (!c) return; const w = c.parentElement.clientWidth, r = Math.min(3, devicePixelRatio || 1), gap = 6, all = LOG.reduce((a, d) => a + d[1] + gap, gap), n = Math.max(all, Math.min(150, Math.round(w / 8))), s = w / n, rows = 30, x = c.getContext("2d");
+    c.width = Math.round(w * r); c.height = Math.round(rows * s * r); c.style.height = rows * s + "px"; x.scale(r, r); x.fillStyle = getComputedStyle(root).getPropertyValue("--ink").trim();
+    let from = Math.round((n - all) / 2) + gap; const names = [];
+    const deep = Array(n).fill(0); for (const [m, t] of LOG) { for (let i = 0; i < t; i++) { const k = (i + .5) / t; deep[from + i] = m * Math.min(1, k / .2, (1 - k) / .45) ** .8; } names.push([(from + t / 2) / n, m, t]); from += t + gap; }
+    for (let i = 0; i < n; i++) for (let y = 0; y < rows; y++) { const mine = y < Math.round(deep[i]); x.beginPath(); x.arc((i + .5) * s, (y + .5) * s, (y === 0 || mine ? .43 : .13) * s, 0, 7); x.fill(); }
+    $("depths").innerHTML = names.map(([at, m, t]) => `<span style="left:${at * 100}%"><b>${m} m</b> ${t} min</span>`).join("");
   };
   const grow = () => { cancelAnimationFrame(rising); if (calm.matches) { risen = 1; alps(); return; } const t0 = performance.now(), step = (t) => { risen = Math.min(1, (t - t0) / 1900); alps(); if (risen < 1 && $("alps")) rising = requestAnimationFrame(step); }; rising = requestAnimationFrame(step); };
   const climb = (i, fresh) => { hill = i; const h = HILLS[i]; for (const b of document.querySelectorAll("[data-hill]")) b.setAttribute("aria-pressed", String(+b.dataset.hill === i)); $("hill").innerHTML = `<div><b>${h.name}</b><span class="soft">${h.where[0].toUpperCase() + h.where.slice(1)}</span></div><div>${lampsOf(h)}<p class="lead">${h.line}</p></div>`; if (fresh) light($("hill")); };
@@ -466,7 +483,7 @@ footer a { white-space: nowrap; }
   const WIRE = {
     work: () => hear(),
     make: () => { spot = -1; tellTime(nowDot()); chores.left = CHORES.list.map((c) => c[2]); chores.pick = null; drawChores(); $("reply").textContent = "Press one. I usually just type it."; },
-    walk: () => { risen = calm.matches ? 1 : 0; alps(); climb(hill); $("hill").classList.add("seen"); },
+    walk: () => { risen = calm.matches ? 1 : 0; alps(); sea(); climb(hill); $("hill").classList.add("seen"); },
     read: () => { mood = null; scored = false; book = BOOKS.findIndex((b) => b[6]); sift(); open1(book); $("book").classList.add("seen"); },
   };
   $("exhibit").addEventListener("click", (e) => {
@@ -478,7 +495,7 @@ footer a { white-space: nowrap; }
   $("exhibit").addEventListener("input", (e) => { if (e.target.id === "hunt") { clearTimeout(sift.t); sift.t = setTimeout(() => $("hunt") && sift(true), 220); } });
   for (const t of ["pointermove", "pointerdown"]) $("exhibit").addEventListener(t, (e) => { if (e.target.closest("#day")) tellTime(nearest(e)); });
   $("exhibit").addEventListener("keydown", (e) => { if (e.target.id !== "day") return; const by = { ArrowRight: 6, ArrowLeft: -6, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (by) { e.preventDefault(); tellTime(spot + by); } });
-  let wideNow = innerWidth; addEventListener("resize", () => { if (innerWidth !== wideNow) { wideNow = innerWidth; alps(); } });
+  let wideNow = innerWidth; addEventListener("resize", () => { if (innerWidth !== wideNow) { wideNow = innerWidth; alps(); sea(); } });
 
   // Some things wait until somebody is there to see them.
   const eye = new IntersectionObserver((list) => { for (const x of list) if (x.isIntersecting) { x.target.classList.add("seen"); eye.unobserve(x.target); if (x.target.id === "range") grow(); } }, { rootMargin: "0px 0px -22% 0px" });
@@ -486,7 +503,7 @@ footer a { white-space: nowrap; }
   const note = () => {
     const now = faceNow(), s = ME[face], day = amsterdam({ weekday: "long" }), early = +amsterdam({ hour: "2-digit", minute: "2-digit" }).slice(0, 2) < 12, Colour = s.colour[0].toUpperCase() + s.colour.slice(1);
     const when = { work: `It’s ${day} in Amsterdam`, make: `It’s ${day} evening in Amsterdam`, walk: `It’s ${day} in Amsterdam`, read: `It’s ${early ? "early" : "late"} in Amsterdam` }[now];
-    return face === now ? `${when}, so I’m probably ${s.name.toLowerCase()}. The page is ${s.colour}, like ${s.like}.` : `${Colour}, like ${s.like}. ${when}, so I’m probably ${ME[now].name.toLowerCase()}, but have a look around.`;
+    return face === now ? `${when}, so I’m probably ${s.doing ?? s.name.toLowerCase()}. The page is ${s.colour}, like ${s.like}.` : `${Colour}, like ${s.like}. ${when}, so I’m probably ${ME[now].doing ?? ME[now].name.toLowerCase()}, but have a look around.`;
   };
   const inWords = (text, tail = "") => { const w = text.split(" "), last = w.pop(); return w.map((x) => `<span class="w">${x}</span>`).join(" ") + ` <span class="keep"><span class="w">${last}</span>${tail}</span>`; };
   const reviews = () => `My review of ${BOOKS.filter((b) => b[6]).map((b) => `<a href="#${b[6]}">${b[0]}</a>`).join(", ")}`; // near the top, because the one under the shelf is easy to miss
@@ -513,7 +530,7 @@ footer a { white-space: nowrap; }
   // ---------- going places ----------
   const middle = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 }; };
   const place = () => {
-    const h = location.hash.slice(1), i = POSTS.findIndex((p) => slug(p) === h), side = FACES.find((f) => ME[f].slug === h);
+    const h = location.hash.slice(1).replace(/^walking$/, "travelling"), i = POSTS.findIndex((p) => slug(p) === h), side = FACES.find((f) => ME[f].slug === h);
     return i >= 0 ? { kind: "post", i, face: ABOUT[h] } : h === "themes" ? { kind: "versions", face } : { kind: "side", face: side ?? (h === "projects" ? "make" : faceNow()) };
   };
   const draw = (to, back) => {

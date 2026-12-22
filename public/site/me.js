@@ -21,9 +21,9 @@ const ME = {
     then: "At the weekend I look for a hill",
   },
   walk: {
-    slug: "walking", name: "Walking", colour: "yellow", like: "a trail sign in Austria",
-    say: "I like walking uphill, so naturally I live in the Netherlands",
-    about: ["On weekends I look for a hill. The country keeps them all in one corner, so I usually leave it.", "I like villages with more mountains than people, and then I like to sit down."],
+    slug: "travelling", name: "Travelling", doing: "out for a walk", colour: "yellow", like: "a trail sign in Austria",
+    say: "I have walked to 5,364 metres, and I live two metres below the sea",
+    about: ["On weekends I look for a hill. The country keeps them all in one corner, so I usually leave it.", "I like villages with more mountains than people, and then I like to sit down. When there is no more up, I go under water."],
     position: "I like holidays with no plan. I plan them carefully.",
     led: ["HIGHEST POINT NEARBY: A BRIDGE.", "YUZU IS THE BEST CITRUS. THIS IS NOT UP FOR DISCUSSION."],
     write: ["A mountain hut with a good vegetarian dinner is reason enough to", "write to me"],
@@ -86,16 +86,37 @@ const CHORES = {
   ],
 };
 
-// ---------- Walking ----------
+// ---------- Travelling ----------
 // Heights in metres. "at" is where along the drawing it sits. Scores are my own.
+// Only places I have been to and years I am sure of. Never a future date, or anything that says I'm away now.
+const DOT = 300; // metres to one dot
 const HILLS = [
-  { at: .07, name: "Amsterdam", where: "two metres below the sea", high: 0, score: 5, line: "Home. I gave one of the canals five out of five. It’s a canal, but I reviewed it anyway." },
-  { at: .235, name: "Vaalserberg", where: "322 metres", high: 322, line: "The small bump. It is the highest point in the European Netherlands, and there is a road to the top." },
-  { at: .425, name: "Bovec", where: "Slovenia, 434 metres", high: 434, score: 5, line: "I rented a bike and the shop chose the route. Nothing went wrong, because I wasn’t asked." },
-  { at: .585, name: "Mühlbach", where: "Austria, 860 metres", high: 860, score: 4.5, line: "Dramatic mountains and almost nobody there. Half a point held back, in case there is a better one." },
-  { at: .815, name: "Zermatt", where: "Switzerland, 1,608 metres", high: 1608, score: 5, line: "For the Indian restaurant. There is also a mountain." },
+  { at: .045, name: "Under water", where: "the Maldives, 27.5 metres down", high: -27.5, line: "2021. My deepest dive on record. On this drawing it is less than a tenth of a dot, so it gets its own one below." },
+  { at: .145, name: "Amsterdam", where: "two metres below the sea", high: 0, score: 5, line: "Home. I gave one of the canals five out of five. It’s a canal, but I reviewed it anyway." },
+  { at: .24, name: "Vaalserberg", where: "322 metres", high: 322, line: "The small bump. It is the highest point in the European Netherlands, and there is a road to the top." },
+  { at: .335, name: "Bovec", where: "Slovenia, 434 metres", high: 434, score: 5, line: "I rented a bike and the shop chose the route. Nothing went wrong, because I wasn’t asked." },
+  { at: .43, name: "Mühlbach", where: "Austria, 860 metres", high: 860, score: 4.5, line: "Dramatic mountains and almost nobody there. Half a point held back, in case there is a better one." },
+  { at: .525, name: "Zermatt", where: "Switzerland, 1,608 metres", high: 1608, score: 5, line: "For the Indian restaurant. There is also a mountain." },
+  { at: .62, name: "Har Ki Dun", where: "India, about 3,566 metres", high: 3566, line: "2016. The first of the four big walks, and already twice as high as the restaurant." },
+  { at: .72, name: "Dayara Bugyal", where: "India, about 3,639 metres", high: 3639, line: "2021. A bugyal is a meadow. This one is higher than the highest point in Germany." },
+  { at: .82, name: "Khayer Lake", where: "Nepal, about 4,660 metres", high: 4660, line: "2025. The walk goes to Khopra Ridge, at about 3,660 metres. The lake is another thousand up. I did both." },
+  { at: .93, name: "Everest Base Camp", where: "Nepal, 5,364 metres", high: 5364, line: "2017. As high as I have been. It is called base camp because that is where other people start." },
 ];
-const RIDGE = [[0, 0], [.17, 0], [.205, 60], [.235, 322], [.262, 40], [.318, 20], [.35, 700], [.368, 1150], [.388, 900], [.405, 470], [.425, 434], [.44, 620], [.476, 2587], [.505, 1500], [.53, 1750], [.56, 900], [.585, 860], [.6, 1200], [.648, 2941], [.685, 2000], [.71, 2250], [.75, 1300], [.79, 1700], [.815, 1608], [.84, 2300], [.895, 4478], [.925, 3250], [.955, 3700], [1, 2700]];
+// The sea, the Netherlands, the Alps, the plains of India and then the Himalaya. The last peak is Everest, at 8,849.
+const RIDGE = [[0, 0], [.185, 0], [.215, 60], [.24, 322], [.258, 40], [.272, 20], [.285, 700], [.295, 1150], [.306, 900], [.322, 470], [.335, 434], [.345, 620], [.367, 2587], [.385, 1500], [.398, 1750], [.416, 900], [.43, 860], [.438, 1200], [.462, 2941], [.478, 2000], [.488, 2250], [.502, 1300], [.515, 1700], [.525, 1608], [.535, 2300], [.553, 4478], [.566, 3000], [.578, 900], [.59, 250], [.603, 2100], [.62, 3566], [.645, 6200], [.664, 4100], [.69, 2500], [.72, 3639], [.742, 6300], [.76, 3300], [.778, 1000], [.798, 3660], [.82, 4660], [.836, 7200], [.85, 8091], [.866, 5200], [.885, 2900], [.908, 4300], [.93, 5364], [.947, 7861], [.965, 8849], [.983, 7600], [1, 6400]];
+// Metres and minutes are from my log. The shape in between is drawn.
+const LOG = [[13, 44], [27.5, 30], [20, 43]];
+const DIVES = ["Where I have dived", "I am a certified advanced diver. I learned in the spring of 2017, and by November I was in Komodo.", [
+  ["2017", "Neil Island", "India", "Where I learned."],
+  ["2017", "Koh Tao", "Thailand", "The advanced course."],
+  ["2017", "Koh Lipe", "Thailand"],
+  ["2017", "Nusa Penida", "Indonesia"],
+  ["2017", "Komodo", "Indonesia"],
+  ["2018", "The Andamans", "India", "Again."],
+  ["2018", "Okinawa", "Japan", "Straight in from the shore."],
+  ["2021", "Fulidhoo", "Maldives", "The three dives in the drawing."],
+  ["2025", "Similan Islands", "Thailand", "The most recent."],
+]];
 const VISIT = ["One day in Amsterdam", "For when you come over. I have given every one of these five out of five.", [
   ["Morning", "a Sense of Place", "Coffee. A relaxed room and a serious espresso."],
   ["Before lunch", "Herengracht", "Walk along it. It is completely flat, which I have forgiven."],
