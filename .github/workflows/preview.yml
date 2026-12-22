@@ -1,0 +1,15 @@
+# Tells "Deploy to GitHub Pages" that a pull request was opened, changed or closed.
+# It has no rights and runs none of the site's code. The deploy workflow on main does the work.
+name: Preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions: {}
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "The deploy workflow refreshes the previews next."
