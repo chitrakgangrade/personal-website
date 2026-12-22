@@ -14,6 +14,8 @@ const BASE_PATH = "/personal-website";
 export default defineConfig({
   site: SITE_URL,
   base: BASE_PATH,
+  // Draws the pictures for shared links at build time. It has a compiled part, which can't be bundled.
+  vite: { ssr: { external: ["@resvg/resvg-js"] }, optimizeDeps: { exclude: ["@resvg/resvg-js"] } },
   // /blog/ and /projects/ only point at the front page now, so search engines can skip them.
   integrations: [sitemap({ filter: (page) => !/\/(blog|projects)\/$/.test(page) })],
 });

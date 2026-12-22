@@ -29,6 +29,16 @@ const initials = Y.months.map((m) => m[0]);
     <title>My year in numbers | Chitrak Gangrade</title>
     <meta name="description" content="My year, counted: steps, workouts, habits, what I built, what I read and where I went." />
     <meta name="theme-color" content="#3fcf8a" />
+    <link rel="canonical" href={new URL(withBase("/stats/"), Astro.site)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="My year in numbers" />
+    <meta property="og:description" content="My year, counted: steps, workouts, habits, what I built, what I read and where I went." />
+    <meta property="og:url" content={new URL(withBase("/stats/"), Astro.site)} />
+    <meta property="og:image" content={new URL(withBase("/og/stats.png"), Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Chitrak Gangrade" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
     <link rel="alternate" type="application/rss+xml" title="Chitrak Gangrade" href={withBase("/rss.xml")} />
     <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
