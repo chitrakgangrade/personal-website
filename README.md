@@ -97,7 +97,7 @@ One-time setup, about 5 minutes:
 3. In GitHub, Settings > Secrets and variables > Actions: add the secret `NOTION_TOKEN`, and the variable
    `BOOKS_DATABASE_ID`.
 4. In Settings > Actions > General, tick "Allow GitHub Actions to create and approve pull requests".
-5. Move `scripts/sync-books.workflow.yml` to `.github/workflows/sync-books.yml`, then run it once from the Actions tab.
+5. Run "Sync reading lists" once from the Actions tab.
 
 If a run goes red, open it: a 401 means the token or sharing needs renewing. If no sync pull request has appeared
 for 8 days while I'm reading, check the Actions tab.
