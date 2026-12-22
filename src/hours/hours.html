@@ -161,6 +161,18 @@ h2 { font-weight: 640; }
 .moods { display: flex; flex-wrap: wrap; gap: 8px; }
 .moods button { border: 1.5px solid var(--ink); border-radius: 99px; padding: 6px 16px; transition: background 260ms, color 260ms; }
 .moods button:hover, .moods [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.sift { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: clamp(16px, 2vw, 24px); }
+.sift input, .sift select { font: inherit; color: var(--ink); background: transparent; border: 1.5px solid var(--ink); border-radius: 99px; padding: 6px 16px; height: 42px; min-width: 0; }
+.sift input { flex: 1 1 260px; }
+.sift input::placeholder { color: var(--soft); opacity: 1; }
+.sift input::-webkit-search-cancel-button { display: none; }
+.sift select { appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-size: 6px 6px; background-position: right 21px center, right 15px center; background-repeat: no-repeat; text-overflow: ellipsis; }
+.sift option { color: #14245e; background: #fff; }
+.sift .on { background-color: var(--ink); color: var(--bg); }
+.sift :focus-visible, .found button:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+.found { min-height: 1.5em; margin-top: 14px; }
+.found button { text-decoration: underline; text-underline-offset: 3px; padding: 0; margin-left: .5em; }
+.book[hidden] { display: none; }
 .shelf { display: flex; align-items: flex-end; gap: 4px; padding-top: 30px; overflow-y: clip; border-bottom: 3px solid var(--ink); }
 .book { position: relative; flex: var(--w) 1 0; height: calc(clamp(272px, 27vw, 340px) * var(--t)); background: var(--c); color: var(--bi); border-radius: 3px 3px 0 0; padding: 0; transition: transform 620ms cubic-bezier(.3, 1.3, .4, 1), opacity 420ms; transition-delay: var(--d, 0ms); display: flex; justify-content: center; overflow: clip; }
 .book span { writing-mode: vertical-rl; align-self: flex-start; padding-top: 14px; font-size: clamp(14px, 1.22vw, 17px); line-height: 1; font-weight: 600; letter-spacing: -.012em; white-space: nowrap; }
@@ -171,6 +183,7 @@ h2 { font-weight: 640; }
 .book[aria-pressed="true"] { transform: translateY(-28px); }
 .shelf.some .book:not(.up, [aria-pressed="true"]) { transform: translateY(74%); }
 .shelf.some .book:not(.up, [aria-pressed="true"]):hover { transform: translateY(70%); }
+@media (min-width: 860px) { .shelf.long { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; } .shelf.long .book { flex: 0 0 auto; width: max(34px, calc(var(--w) * .2px)); } }
 .told.book-told { grid-template-columns: minmax(0, 1fr); min-height: 22em; align-content: start; }
 @media (min-width: 860px) { .told.book-told { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 10px clamp(32px, 6vw, 96px); min-height: 12em; align-items: start; } }
 .book-told .about { margin-top: .8em; font-size: 17px; line-height: 1.45; max-width: 38em; text-wrap: pretty; }
@@ -256,7 +269,7 @@ footer a { white-space: nowrap; }
 .n-hours i { width: 15px; height: 15px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); margin-top: 3px; }
 .n-hours i:first-of-type { margin-left: 8px; }
 
-@media (max-width: 859px) { #intro { row-gap: 40px; } .shelf { margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: auto; overflow-y: clip; scrollbar-width: none; overscroll-behavior-x: contain; } .shelf::-webkit-scrollbar { display: none; } .book { flex: 0 0 auto; width: calc(var(--w) * .235px); height: calc(268px * var(--t)); } .book span { font-size: 15px; } .book.wide span { font-size: 21px; } .book.fat span { font-size: 30px; } .ruling { min-height: 0; } .moods { gap: 7px; } .moods button { padding: 5px 13px; } }
+@media (max-width: 859px) { #intro { row-gap: 40px; } .shelf { margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: auto; overflow-y: clip; scrollbar-width: none; overscroll-behavior-x: contain; } .shelf::-webkit-scrollbar { display: none; } .book { flex: 0 0 auto; width: calc(var(--w) * .235px); height: calc(268px * var(--t)); } .book span { font-size: 15px; } .book.wide span { font-size: 21px; } .book.fat span { font-size: 30px; } .ruling { min-height: 0; } .moods { gap: 7px; } .moods button { padding: 5px 13px; } .book { min-width: 27px; } .sift { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .sift input { grid-column: 1 / -1; font-size: 16px; } .sift select { width: 100%; font-size: 16px; } }
 @media (max-width: 700px) { body { font-size: 17px; } header { font-size: 16px; } #sides { width: 100%; justify-content: space-between; gap: 6px; font-size: clamp(14px, 4vw, 16px); } #sides a { gap: 5px; } #sides .of { width: 12px; height: 12px; } .prose { font-size: 18px; } .posts .year { display: none; } .names { display: none; } .peg i { width: 11px; height: 11px; border-width: 2.5px; } .day { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 7px; } .day i { grid-column: var(--h2); grid-row: var(--m2); } .day::before { content: ""; grid-column: 1 / -1; grid-row: 7; height: 6px; } .ticks { display: none; } .visit li { grid-template-columns: minmax(0, 1fr); } .chores li { grid-template-columns: 15px minmax(0, 1fr) auto; } .chores .how { display: none; } .judge { justify-items: center; } .picks { justify-content: center; } .ruling { width: 100%; } }
 
 /* The dot grows until it is the page. Going back, the page shrinks into the dot it came from. */
@@ -328,9 +341,17 @@ footer a { white-space: nowrap; }
       part(CHORES.head, `<p class="soft">${CHORES.note}</p>`, `<div class="says" id="says">${CHORES.say.map(([t], i) => `<button type="button" data-say="${i}">${t}</button>`).join("")}</div><p class="reply" id="reply" role="status"></p><ul class="chores" id="chores"></ul>`),
     walk: () => `<section class="big"><div class="bighead"><h2>Home, and where I would go back to</h2><p>Heights are to scale. One dot is 200 metres.</p></div><div class="range watch" id="range"><canvas id="alps" aria-hidden="true"></canvas>${HILLS.map((h, i) => `<button type="button" class="peg" data-hill="${i}" style="left:${h.at * 100}%" aria-label="${h.name}"><i></i></button>`).join("")}</div><div class="names range" aria-hidden="true">${HILLS.map((h, i) => `<button type="button" tabindex="-1" data-hill="${i}" style="left:${h.at * 100}%">${h.name}</button>`).join("")}</div><div class="hill" id="hill" role="status"></div></section>` +
       part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<ul class="visit">${VISIT[2].map(([t, n, l]) => `<li><span class="soft">${t}</span><p><a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a><br>${l}</p></li>`).join("")}</ul>`),
-    read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div><div class="shelf" id="shelf">${BOOKS.map(([t, by, n, c], i) => `<button type="button" class="book${n > 900 ? " fat" : n > 450 ? " wide" : ""}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .97, .78, 1, .98, .9, .74, .97, .88, .82, .9, .95, .86, 1, .91][i]};--c:${SPINE[c][0]};--bi:${SPINE[c][1]};--d:${i * 22}ms" aria-label="${t}, by ${by}"><span>${t}</span></button>`).join("")}</div><div class="told book-told" id="book" role="status"></div></section>` +
+    read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div>${SIFT()}<div class="shelf" id="shelf">${BOOKS.map(([t, by, n, c], i) => `<button type="button" class="book${n > 900 ? " fat" : n > 450 ? " wide" : ""}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .97, .78, 1, .98, .9, .74, .97, .88, .82, .9, .95, .86, 1, .91][i % 16]};--c:${SPINE[c][0]};--bi:${SPINE[c][1]};--d:${Math.min(i, 15) * 22}ms" aria-label="${t}, by ${by}"><span>${t}</span></button>`).join("")}</div><div class="told book-told" id="book" role="status"></div></section>` +
       part(TABLE[0], `<p class="soft">${TABLE[1]}</p>`, `<ul class="table">${TABLE[2].map(([t, by]) => `<li><b>${t}</b> <span class="soft">${by}</span></li>`).join("")}</ul>`, "table") +
       part(LAST[0], "", `<ul class="table">${LAST[1].map(([t, by, score, review]) => `<li>${review ? `<a href="#${review}"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}, ${score} out of 5</span></li>`).join("")}</ul>`, "table"),
+  };
+  const SIFT = () => {
+    const pick = (id, label, list) => `<select id="${id}" data-sift aria-label="${label}">${list.map(([v, x]) => `<option value="${v}">${x}</option>`).join("")}</select>`;
+    const years = [...new Set(BOOKS.map((b) => b[5]).filter(Boolean))].sort((a, b) => b - a);
+    return `<div class="sift"><input type="search" id="hunt" autocomplete="off" enterkeyhint="search" aria-label="Describe a book you’d like" placeholder="Try: slow, India, detectives">` +
+      pick("stars", "My score", [["5", "Fives only"], ["4", "Four and up"], ["3", "Three and up"]]) + pick("kind", "Kind of book", [["", "Any kind"], ...KINDS]) +
+      pick("size", "Length", [["", "Any length"], ["s", "Up to 200 pages"], ["m", "200 to 450 pages"], ["l", "Over 450 pages"]]) + pick("since", "Read since", [["", "Read any time"], ...years.map((y) => [y, `Read since ${y}`])]) +
+      `</div><p class="found soft" id="found" role="status"></p>`;
   };
   const SPINE = { pink: ["var(--pink)", "#35061a"], green: ["var(--green)", "#04291a"], yellow: ["var(--yellow)", "#271c00"], paper: ["#f5f3ff", "#14245e"] };
 
@@ -399,24 +420,62 @@ footer a { white-space: nowrap; }
 
   // ---------- reading: the shelf ----------
   let book = BOOKS.findIndex((b) => b[6]), mood = null; // opens on a book with a review
-  const open1 = (i, fresh) => { book = i; const [t, by, n, , , year, review, about, why] = BOOKS[i]; for (const b of $("shelf").children) b.setAttribute("aria-pressed", String(+b.dataset.book === i)); $("book").innerHTML = `<div><b>${t}</b><span class="soft">${by}, ${n.toLocaleString("en")} pages</span></div><div>${lamps(5)}${year || review ? `<p class="lead">${[year && `Read in ${year}.`, review && `<a href="#${review}">Read my review</a>`].filter(Boolean).join(" ")}</p>` : ""}${about ? `<p class="about">${about}</p>` : ""}${why ? `<p class="about"><b>Why I’d recommend it:</b> ${why}</p>` : ""}</div>`; if (fresh) { light($("book")); const b = $("shelf").children[i], sh = $("shelf"); if (sh.scrollWidth > sh.clientWidth + 2) sh.scrollTo({ left: b.offsetLeft - (sh.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? "instant" : "smooth" }); } };
-  const fits = (m) => BOOKS.map((b, i) => i).filter((i) => m === "any" || BOOKS[i][4].split(" ").includes(m));
+  const open1 = (i, fresh) => {
+    book = i; const [t, by, n, , , year, review, about, why, score] = BOOKS[i];
+    for (const b of $("shelf").children) b.setAttribute("aria-pressed", String(+b.dataset.book === i));
+    $("book").innerHTML = `<div><b>${t}</b><span class="soft">${by}, ${n.toLocaleString("en")} pages</span></div><div>${lamps(score)}${year || review ? `<p class="lead">${[year && `Read in ${year}.`, review && `<a href="#${review}">Read my review</a>`].filter(Boolean).join(" ")}</p>` : ""}${about ? `<p class="about">${about}</p>` : ""}${why ? `<p class="about"><b>Why I’d recommend it:</b> ${why}</p>` : ""}</div>`;
+    if (fresh) { light($("book")); const b = $("shelf").children[i], sh = $("shelf"); if (sh.scrollWidth > sh.clientWidth + 2) sh.scrollTo({ left: b.offsetLeft - (sh.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? "instant" : "smooth" }); }
+  };
+  // The filters and the search. Nothing typed here leaves the page.
+  const LEFT_OUT = new Set("a an and the of or in on to for with about by is are it i im me my like likes love loved want some something anything book books read reading story stories novel novels from that this set really very good great kind any please similar".split(" "));
+  const bare = (s) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const stub = (w) => (w.length > 3 ? w.replace(/(ese|ish|ian|ies|es|s|n)$/, "") : w);
+  const SAME = { scifi: "science-fiction", detective: "detective", manga: "manga", comics: "comic", tech: "technology", startups: "startup", funny: "funny", humour: "funny", humor: "funny", comedy: "funny", love: "romance", romantic: "romance", quick: "short", thrillers: "thriller", kids: "childhood", biography: "memoir", autobiography: "memoir", murakami: "murakami", cozy: "cosy", mountain: "mountains", ai: "technology", money: "finance", football: "sport", sports: "sport", american: "america", indian: "india", japanese: "japan", korean: "korea", chinese: "china", british: "england", english: "england", crime: "crime", big: "long" };
+  const WORDS = BOOKS.map(([t, by, n, , , , , , , , kind, tags]) => {
+    const name = KINDS.find((k) => k[0] === kind)[1], strong = bare(`${tags.replace(/-/g, "")} ${kind} ${name} ${n <= 200 ? "short" : n > 450 ? "long" : ""}`).split(" "), weak = bare(`${t} ${by}`).split(" ");
+    return [strong, weak];
+  });
+  const matches = (words, i) => words.filter((w) => { const s = stub(w); return WORDS[i][0].concat(WORDS[i][1]).some((x) => x === w || (s.length > 2 && stub(x) === s)); });
+  const typed = new Map(); // what we search for, and the word the visitor used for it
+  const wanted = () => { typed.clear(); for (const w of bare($("hunt").value.replace(/sci[- ]?fi/gi, "scifi").replace(/love (story|stories)/gi, "romance")).split(" ")) if (w && !LEFT_OUT.has(w)) typed.set(bare((SAME[w] ?? w).replace(/-/g, "")), w === "scifi" ? "sci-fi" : w); return [...typed.keys()]; };
+  let seenNow = [], scored = false; // scored: somebody chose a score themselves, so the search shouldn't widen it
+  const sift = (jump) => {
+    const q = wanted(), min = q.length && !scored ? 3 : +$("stars").value, kind = $("kind").value, size = $("size").value, since = +$("since").value;
+    let list = BOOKS.map((b, i) => i).filter((i) => { const b = BOOKS[i]; return b[9] >= min && (!kind || b[10] === kind) && (!size || (size === "s" ? b[2] <= 200 : size === "l" ? b[2] > 450 : b[2] > 200 && b[2] <= 450)) && (!since || (b[5] && b[5] >= since)); });
+    if (q.length) { const n = new Map(list.map((i) => [i, matches(q, i).length])), top = Math.max(0, ...n.values()); list = top ? list.filter((i) => n.get(i) === top) : []; }
+    seenNow = list;
+    if (mood && !list.some((i) => BOOKS[i][4].split(" ").includes(mood))) mood = null;
+    for (const b of $("shelf").children) b.hidden = !list.includes(+b.dataset.book);
+    $("shelf").classList.toggle("long", list.length > 18); $("shelf").hidden = !list.length; $("book").hidden = !list.length; raise();
+    for (const s of ["stars", "kind", "size", "since"]) $(s).classList.toggle("on", $(s).selectedIndex > 0);
+    const any = q.length || $("stars").selectedIndex || kind || size || since, met = q.length && list.length ? matches(q, list[0]) : [];
+    const count = `${list.length} ${list.length === 1 ? "book" : "books"}`;
+    $("found").innerHTML = !any ? "" : (!list.length ? "Nothing on this shelf fits. That may say more about the shelf." : `${count}${met.length ? `, matching ${met.map((w) => `“${typed.get(w)}”`).join(" and ")}` : ""}.${since ? " Books I have no date for are left out." : ""}`) + `<button type="button" data-clear>Start again</button>`;
+    if (list.length && (jump || !list.includes(book))) open1(list.includes(book) && !q.length ? book : list.reduce((a, b) => (BOOKS[b][9] > BOOKS[a][9] ? b : a)), true);
+  };
+  const raise = () => { const list = mood ? fits(mood) : []; $("shelf").classList.toggle("some", !!mood); for (const b of $("shelf").children) b.classList.toggle("up", list.includes(+b.dataset.book)); for (const b of $("moods").children) b.setAttribute("aria-pressed", String(b.dataset.mood === mood)); };
+  const startOver = () => { $("hunt").value = ""; for (const s of ["stars", "kind", "size", "since"]) $(s).selectedIndex = 0; scored = false; mood = null; sift(); };
+  const fits = (m) => seenNow.filter((i) => m === "any" || BOOKS[i][4].split(" ").includes(m));
   const feel = (m) => {
-    const same = m === mood; mood = m === "any" ? null : m; const list = fits(m), next = same || m === "any" ? list[(list.indexOf(book) + 1 + (m === "any" ? Math.floor(Math.random() * (list.length - 1)) : 0)) % list.length] : list[0];
-    $("shelf").classList.toggle("some", !!mood); for (const b of $("shelf").children) b.classList.toggle("up", !!mood && list.includes(+b.dataset.book)); for (const b of $("moods").children) b.setAttribute("aria-pressed", String(b.dataset.mood === mood)); open1(next, true);
+    // A mood nobody on the visible shelf fits: put every five back first, so the button always does something.
+    if (!fits(m).length) startOver();
+    const same = m === mood; mood = m === "any" ? null : m; const list = fits(m), next = same || m === "any" ? list[(list.indexOf(book) + 1 + (m === "any" ? Math.floor(Math.random() * Math.max(1, list.length - 1)) : 0)) % list.length] : list[0];
+    raise(); open1(next, true);
   };
 
   const WIRE = {
     work: () => hear(),
     make: () => { spot = -1; tellTime(nowDot()); chores.left = CHORES.list.map((c) => c[2]); chores.pick = null; drawChores(); $("reply").textContent = "Press one. I usually just type it."; },
     walk: () => { risen = calm.matches ? 1 : 0; alps(); climb(hill); $("hill").classList.add("seen"); },
-    read: () => { mood = null; open1(book); $("book").classList.add("seen"); },
+    read: () => { mood = null; scored = false; book = BOOKS.findIndex((b) => b[6]); sift(); open1(book); $("book").classList.add("seen"); },
   };
   $("exhibit").addEventListener("click", (e) => {
     const d = (n) => e.target.closest(`[data-${n}]`); let b;
     if ((b = d("pick")) && !b.hasAttribute("aria-disabled")) rule(+b.dataset.pick); else if (d("next")) { game.i++; hear(true); } else if (d("again")) { game.i = 0; game.got = []; hear(true); }
-    else if ((b = d("say"))) hearChore(+b.dataset.say); else if ((b = d("hill"))) climb(+b.dataset.hill, true); else if ((b = d("book"))) open1(+b.dataset.book, true); else if ((b = d("mood"))) feel(b.dataset.mood);
+    else if ((b = d("say"))) hearChore(+b.dataset.say); else if ((b = d("hill"))) climb(+b.dataset.hill, true); else if ((b = d("book"))) open1(+b.dataset.book, true); else if ((b = d("mood"))) feel(b.dataset.mood); else if (d("clear")) { startOver(); $("hunt").focus({ preventScroll: true }); }
   });
+  $("exhibit").addEventListener("change", (e) => { if (!e.target.matches("[data-sift]")) return; if (e.target.id === "stars") scored = true; sift(); });
+  $("exhibit").addEventListener("input", (e) => { if (e.target.id === "hunt") { clearTimeout(sift.t); sift.t = setTimeout(() => $("hunt") && sift(true), 220); } });
   for (const t of ["pointermove", "pointerdown"]) $("exhibit").addEventListener(t, (e) => { if (e.target.closest("#day")) tellTime(nearest(e)); });
   $("exhibit").addEventListener("keydown", (e) => { if (e.target.id !== "day") return; const by = { ArrowRight: 6, ArrowLeft: -6, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (by) { e.preventDefault(); tellTime(spot + by); } });
   let wideNow = innerWidth; addEventListener("resize", () => { if (innerWidth !== wideNow) { wideNow = innerWidth; alps(); } });
