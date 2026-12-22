@@ -35,7 +35,9 @@ npm run build     # type check, then build to dist/
 npm run preview   # serve dist/ locally
 ```
 
-Pushing to `main` deploys it. Nothing else does.
+Only `main` changes the live site. Each open pull request also gets a preview at
+`/preview/<number>/`, hidden from search engines and removed when it's merged or closed.
+A preview is still public, so the privacy check below applies before the pull request is opened.
 
 ## Where things are
 

@@ -1,35 +1,140 @@
+# Publishes the site from main, plus a preview of each open pull request at /preview/<number>/.
+# Every run builds everything fresh, so a preview disappears when its pull request is merged or closed.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  # Runs from main, never from the pull request.
+  workflow_run:
+    workflows: [Preview]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  build:
+  live:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Install, build, and upload your site
-        uses: withastro/action@v3
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live
+          path: dist
+          retention-days: 1
+
+  list:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      prs: ${{ steps.prs.outputs.prs }}
+    steps:
+      # Only branches of this repo. A pull request from someone else's copy never gets built here.
+      - id: prs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prs=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=20" \
+            --jq '[.[] | select(.head.repo.full_name == env.GITHUB_REPOSITORY) | {number, sha: .head.sha}]') || prs='[]'
+          echo "prs=$prs" >> "$GITHUB_OUTPUT"
+
+  preview:
+    needs: list
+    if: needs.list.outputs.prs != '[]'
+    runs-on: ubuntu-latest
+    # A preview that doesn't build never holds up the live site.
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        pr: ${{ fromJSON(needs.list.outputs.prs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.pr.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Build at the preview address, hidden from search engines
+        env:
+          NUMBER: ${{ matrix.pr.number }}
+        run: |
+          cat > preview.config.mjs <<'EOF'
+          import config from "./astro.config.mjs";
+          export default { ...config, base: `${config.base}/preview/${process.env.NUMBER}` };
+          EOF
+          npx astro build --config preview.config.mjs
+          find dist -name '*.html' -exec sed -i '0,/<head[^>]*>/s//&<meta name="robots" content="noindex">/' {} +
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.pr.number }}
+          path: dist
+          retention-days: 1
 
   deploy:
-    needs: build
+    needs: [live, list, preview]
+    if: ${{ !cancelled() && needs.live.result == 'success' }}
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+      - name: Put the previews next to the live site
+        run: |
+          mv parts/live site
+          mkdir -p site/preview
+          for dir in parts/preview-*; do
+            [ -d "$dir" ] && mv "$dir" "site/preview/${dir#parts/preview-}"
+          done
+          ls site/preview
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
         uses: actions/deploy-pages@v4
+
+  link:
+    needs: [list, deploy]
+    if: ${{ !cancelled() && needs.deploy.result == 'success' && needs.list.outputs.prs != '[]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Put the link on each pull request, once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRS: ${{ needs.list.outputs.prs }}
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          for n in $(jq -r '.[].number' <<< "$PRS"); do
+            url="$SITE/preview/$n/"
+            curl -sf -o /dev/null --retry 5 --retry-all-errors --retry-delay 5 "$url" || { echo "No preview for $n"; continue; }
+            old=$(gh api "repos/$GITHUB_REPOSITORY/issues/$n/comments?per_page=100" --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("**Preview:**")))] | length')
+            [ "$old" = 0 ] || continue
+            gh api "repos/$GITHUB_REPOSITORY/issues/$n/comments" -f body="**Preview:** $url
+
+          It updates about two minutes after each change, and goes away when this is merged or closed." > /dev/null
+          done
