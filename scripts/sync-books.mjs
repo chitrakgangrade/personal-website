@@ -2,7 +2,7 @@
 // Run: NOTION_TOKEN=... BOOKS_DATABASE_ID=... node scripts/sync-books.mjs
 // On any failure it exits non-zero and writes nothing, so the site keeps the last good lists.
 import { readFile, writeFile } from "node:fs/promises";
-import { buildLists, renderFile } from "./books-lists.mjs";
+import { buildLists, renderFile, privateFindings } from "./books-lists.mjs";
 
 const OUT = new URL("../public/site/reading.js", import.meta.url);
 const json = async (name) => JSON.parse(await readFile(new URL(name, import.meta.url), "utf8"));
@@ -33,7 +33,10 @@ async function main() {
   if (!pages.length) throw new Error("The Books list came back empty. Writing nothing.");
   const lists = buildLists(pages, { goodreads: await json("goodreads-links.json"), reviews: await json("review-links.json") });
   if (!lists.table.length && !lists.last.length) throw new Error("No books are reading or read. Writing nothing.");
-  await writeFile(OUT, renderFile(lists));
+  const code = renderFile(lists);
+  const findings = privateFindings(code);
+  if (findings.length) throw new Error(`The lists contain ${findings.join(", ")}. Writing nothing.`);
+  await writeFile(OUT, code);
   for (const t of lists.unlinked) console.log(`Published review with no entry in scripts/review-links.json: ${t}`);
   console.log(`Reading now: ${lists.table.length}. Last read: ${lists.last.length}.`);
 }

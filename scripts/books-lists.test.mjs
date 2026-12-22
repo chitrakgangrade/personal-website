@@ -1,7 +1,7 @@
 // Tests for the reading lists: what counts as reading now, what counts as last read, and that nothing fails quietly.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildLists, renderFile, readRow } from "./books-lists.mjs";
+import { buildLists, renderFile, readRow, privateFindings } from "./books-lists.mjs";
 import { fetchAll } from "./sync-books.mjs";
 
 const t = (s) => [{ plain_text: s }];
@@ -68,6 +68,20 @@ test("the file defines TABLE and LAST", () => {
   assert.equal(TABLE[0], "On the table now");
   assert.equal(LAST[0], "Last read");
   assert.equal(TABLE[1], "");
+});
+
+test("the private check catches an email, a phone number or a stray link, and passes normal lists", () => {
+  const ok = renderFile(buildLists([page("Book", { status: "Currently Reading" })]));
+  assert.deepEqual(privateFindings(ok), []);
+  assert.equal(privateFindings(ok.replace("Book", "me@example.com")).length, 1);
+  assert.equal(privateFindings(ok.replace("Book", "+31 6 1234 5678")).length, 1);
+  assert.equal(privateFindings(ok.replace("Book", "https://example.org/x")).length, 1);
+});
+
+test("a last-read book with no rating shows no score on the page", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const html = await readFile(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  assert.ok(html.includes("${score ? `, ${score} out of 5` : \"\"}"));
 });
 
 test("fetchAll follows pagination past 100 rows", async () => {

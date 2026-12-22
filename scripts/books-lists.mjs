@@ -66,6 +66,18 @@ export function buildLists(pages, { goodreads = {}, reviews = {} } = {}) {
   return { table, last, unlinked };
 }
 
+// Last look before writing: returns what looks private in the file (email addresses, phone-like numbers, web addresses
+// other than Goodreads). The sync stops and writes nothing if this finds anything. This repo has no separate check to lean on.
+export function privateFindings(code) {
+  const found = [];
+  if (/[\w.+-]+@[\w-]+\.[\w.-]+/.test(code)) found.push("an email address");
+  if (/\+?\d[\d\s().-]{8,}\d/.test(code)) found.push("a phone-like number");
+  for (const [url] of code.matchAll(/https?:\/\/[^"\s\\]+/g)) {
+    if (!/^https:\/\/www\.goodreads\.com\//.test(url)) found.push(`a web address (${url})`);
+  }
+  return found;
+}
+
 // The file the page loads. The two headings are fixed here, the books come from the database.
 export function renderFile({ table, last }) {
   return `// Written by scripts/sync-books.mjs from the Books list in Notion. Don't edit by hand: the next run overwrites it.
