@@ -85,7 +85,7 @@ const initials = Y.months.map((m) => m[0]);
       @media (max-width: 760px) { .lifts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
       /* Column charts */
-      .chart { position: relative; margin-top: 14px; -webkit-tap-highlight-color: transparent; }
+      .chart { position: relative; margin-top: 14px; -webkit-tap-highlight-color: transparent; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
       .chart:focus { outline: none; }
       .chart:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 4px; }
       .bars { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(3px, .7vw, 10px); height: 170px; align-items: end; border-bottom: 1.5px solid var(--ink); padding-top: 28px; }
@@ -383,14 +383,18 @@ const initials = Y.months.map((m) => m[0]);
         for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.dataset.panel !== y;
       });
       // Hovering anywhere over a chart picks the nearest column, so thin columns are easy to hit.
-      // On touch, a tap picks a column and it stays picked: tap another column to switch, the same one
-      // again or empty space to close. With a mouse it follows the pointer. Arrow keys work when a chart has focus.
+      // On touch, the detail shows as soon as a finger lands, follows it sideways, and stays after it lifts: tap another column to
+      // switch, the same one again or empty space to close. With a mouse it follows the pointer. Arrow keys work when a chart has focus.
+      // Never use "click" to tell touch from mouse: iPhone Safari says "mouse" for a tap (WebKit bug 282988), and it also sends stray
+      // mouse events after a touch. So touch is read from pointerdown, and mouse events right after a touch are ignored.
       let current = null; // the chart that has a detail open, so only one is open at a time
+      let touched = -1e4; // when a finger was last on the page
+      const mouse = (e) => e.pointerType === "mouse" && performance.now() - touched > 1000;
       for (const box of document.querySelectorAll(".chart")) {
         const tip = box.querySelector(".tip"), cols = [...box.querySelectorAll(".col")];
-        let on = null;
+        let on = null, held = false, again = null; // held: opened by touch, so it stays. again: the column that was already open when a finger landed on it
         const nearest = (x) => cols.reduce((a, b) => { const ab = a.getBoundingClientRect(), bb = b.getBoundingClientRect(); return Math.abs(bb.left + bb.width / 2 - x) < Math.abs(ab.left + ab.width / 2 - x) ? b : a; });
-        const hide = () => { on?.classList.remove("on"); on = null; tip.classList.remove("shown"); if (current === box) current = null; };
+        const hide = () => { on?.classList.remove("on"); on = null; held = false; tip.classList.remove("shown"); if (current === box) current = null; };
         const pick = (c) => {
           if (current && current !== box) current.hide();
           current = box;
@@ -403,14 +407,12 @@ const initials = Y.months.map((m) => m[0]);
         };
         box.hide = hide;
         box.tabIndex = 0;
-        box.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") pick(nearest(e.clientX)); });
-        box.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hide(); });
-        // A touch ends with pointerleave, so touch and pen use the tap itself to open and close.
-        box.addEventListener("click", (e) => {
-          if (e.pointerType === "mouse" || e.detail === 0) return;
-          const c = nearest(e.clientX);
-          if (on === c) hide(); else pick(c);
+        box.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; const c = nearest(e.clientX); again = held && on === c ? c : null; pick(c); held = true; });
+        box.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse") { const c = nearest(e.clientX); if (c !== on) { again = null; pick(c); held = true; } } else if (mouse(e)) { held = false; pick(nearest(e.clientX)); }
         });
+        box.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse" && again && on === again) hide(); again = null; });
+        box.addEventListener("pointerleave", (e) => { if (mouse(e) && !held) hide(); });
         box.addEventListener("keydown", (e) => {
           const i = on ? cols.indexOf(on) : -1;
           if (e.key === "Escape") return hide();
@@ -418,10 +420,11 @@ const initials = Y.months.map((m) => m[0]);
           e.preventDefault();
           pick(cols[Math.max(0, Math.min(cols.length - 1, i + (e.key === "ArrowRight" ? 1 : -1)))]);
         });
-        box.addEventListener("focus", () => { if (!on && box.matches(":focus-visible")) pick(cols[0]); });
-        box.addEventListener("blur", hide);
+        box.addEventListener("focus", () => { if (!on && performance.now() - touched > 1000 && box.matches(":focus-visible")) pick(cols[0]); });
+        box.addEventListener("blur", () => { if (!held) hide(); });
       }
-      document.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && current && !current.contains(e.target)) current.hide(); });
+      for (const type of ["pointerdown", "pointerup", "pointercancel"]) document.addEventListener(type, (e) => { if (e.pointerType !== "mouse") touched = performance.now(); }, true);
+      document.addEventListener("pointerdown", (e) => { if (current && !current.contains(e.target)) current.hide(); });
     </script>
   </body>
 </html>
