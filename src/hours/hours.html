@@ -192,16 +192,12 @@ h2 { font-weight: 640; }
 #play-count { margin-left: auto; white-space: nowrap; font-weight: 560; font-variant-numeric: tabular-nums; }
 .play button { min-width: 44px; min-height: 44px; color: inherit; }
 .play [data-play="close"] { margin-right: -12px; font-size: 20px; }
-.play-say { display: flex; gap: 18px; align-items: center; height: 148px; }
-.play-say b { display: block; font-size: clamp(25px, 19px + 1.6vw, 44px); line-height: 1.08; letter-spacing: -.035em; font-weight: 640; text-wrap: balance; }
-.play-say p { margin-top: 7px; font-size: clamp(17px, 15px + .6vw, 23px); line-height: 1.32; text-wrap: pretty; }
-.play-seal { flex: none; transform: rotate(-3deg); border-color: currentColor; background: var(--ink); transition: background 700ms; }
-.play-seal[hidden] { display: none; }
-.play-seal .glyph { fill: var(--bg); opacity: 1 !important; }
-.play.chapter .play-say b { font-size: clamp(33px, 24px + 2.4vw, 62px); }
+.play-say { height: 158px; padding-top: 14px; }
+.play-say b { display: block; max-width: 22em; font-size: clamp(27px, 20px + 1.7vw, 46px); line-height: 1.08; letter-spacing: -.035em; font-weight: 640; text-wrap: balance; }
+.play-say p { margin-top: 9px; max-width: 34em; font-size: clamp(17px, 15px + .6vw, 23px); line-height: 1.36; text-wrap: pretty; }
 .play-years { display: flex; gap: 3px; }
 .play .play-years button { flex: 1 1 0; min-width: 0; padding: 14px 0 0; font-size: 12px; font-variant-numeric: tabular-nums; }
-.play-years .off { flex-grow: 1.7 !important; }
+.play-years .off { flex-grow: 1.6 !important; }
 .play-years i { display: block; height: 6px; border-radius: 3px; background: linear-gradient(currentColor, currentColor) left / calc(var(--p, 0) * 100%) 100% no-repeat, color-mix(in srgb, currentColor 24%, transparent); }
 .play-years span { opacity: .65; }
 .play-years [aria-current] span { opacity: 1; font-weight: 700; }
@@ -209,7 +205,7 @@ h2 { font-weight: 640; }
 .play-keys button { border-radius: 99px; font-size: 20px; }
 .play-keys button:disabled { opacity: .3; }
 .play .play-keys .main { min-width: 116px; font-size: 17px; font-weight: 620; background: var(--ink); color: var(--bg); }
-@media (max-height: 560px) { .play-say { height: 92px; } .play-seal { zoom: .7; } }
+@media (max-height: 560px) { .play-say { height: 84px; padding-top: 4px; } .play-say p { margin-top: 4px; } }
 
 /* The atlas. One stamp per country, one dot per trip, a dotted edge like a perforation. */
 .atlas-bar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: clamp(16px, 2vw, 24px); }
@@ -470,7 +466,7 @@ footer a { white-space: nowrap; }
       `<div class="stamps">${ATLAS.map((a, i) => `<button type="button" class="stamp" data-stamp="${i}" aria-pressed="false" aria-label="${a[0]}${a[1] === "Home" ? ", home" : counted(a) ? ", " + tripsLine(a) : ""}" style="${stampStyle(a, i)}"><span class="seal sh${(i * 7 + 3) % 5}">${glyph(a)}${a[2] >= 5 ? glyph(a, "again") : ""}</span>${postmark(a)}<b>${SHORT[a[0]] ?? a[0]}</b></button>`).join("")}</div>` +
       `</section>` +
       `<section class="big"><div class="bighead"><h2>${HIKE[0]}</h2></div>${HIKE[1].map((t) => `<p class="lead hike">${t}</p>`).join("")}<p class="soft hike">${HIKE[2]}</p><div class="range watch" id="range"><canvas id="alps" aria-hidden="true"></canvas>${HILLS.map((h, i) => `<button type="button" class="peg" data-hill="${i}" style="left:${h.at * 100}%" aria-label="${h.name}"><i></i></button>`).join("")}</div><div class="hill" id="hill" role="status"></div><div class="names" aria-hidden="true">${HILLS.map((h, i) => `<button type="button" tabindex="-1" data-hill="${i}">${h.name}</button>`).join("")}</div>` +
-      `</section>` + part(SAT[0], `<p class="soft">${SAT[1]}</p>`, SAT[2].map((t) => `<p class="lead">${t}</p>`).join("")) + part(BEFORE[0], `<p class="soft">${BEFORE[1]}</p>`, BEFORE[2].map((t) => `<p class="lead">${t}</p>`).join("") + `<ul class="tints">${TINTS.map(([n, c]) => `<li><i style="--c:${c}"></i>${n}</li>`).join("")}</ul><p class="soft">${BEFORE[3]}</p>`, "before") +
+      `</section>` + part(BEFORE[0], `<p class="soft">${BEFORE[1]}</p>`, BEFORE[2].map((t) => `<p class="lead">${t}</p>`).join("") + `<ul class="tints">${TINTS.map(([n, c]) => `<li><i style="--c:${c}"></i>${n}</li>`).join("")}</ul><p class="soft">${BEFORE[3]}</p>`, "before") +
       `<section class="dive" id="dive" role="img" aria-label="A dive, from the surface to a little over ${DEEPEST} metres, past the places I have dived. ${DIVE.map(([, a, b, c]) => `${a}. ${b}. ${c}`).join(" ")}"><div class="deep" aria-hidden="true"><div class="ruler"></div><p class="gauge"><b id="metres">0</b> m</p><div class="wrap"><div id="reef"></div><div class="tints">${TINTS.map(([, c]) => `<i style="--c:${c}"></i>`).join("")}</div><p class="gone" id="gone"></p></div></div></section>` +
       part(AFTER[0], `<p class="soft">A book for the sofa.</p>`, `<p class="lead"><b>${AFTER[1]}</b>, by ${AFTER[2]}</p>${AFTER[3].map((t) => `<p>${t}</p>`).join("")}<p><a href="https://www.goodreads.com/book/show/35448424-shadow-divers" target="_blank" rel="noopener">See it on Goodreads</a>, or <a href="#reading">look at the rest of my shelf</a>.</p>`, "after") +
       part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<ul class="visit">${VISIT[2].map(([t, n, l]) => `<li><span class="soft">${t}</span><p><a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a><br>${l}</p></li>`).join("")}</ul>`),
@@ -585,7 +581,7 @@ footer a { white-space: nowrap; }
   };
   // Play mode lives in its own file, and nobody downloads it before asking for it.
   const fetchOnce = (name) => (fetchOnce[name] ??= new Promise((yes, no) => { const s = document.createElement("script"); s.src = "{{BASE}}site/" + name; s.onload = yes; s.onerror = () => { delete fetchOnce[name]; s.remove(); no(); }; document.head.append(s); }));
-  const watch = async (from) => { if (from.disabled) return; from.disabled = true; try { await Promise.all([fetchOnce("world.js"), fetchOnce("play.js")]); from.disabled = false; window.playTravels({ glyph, lit, calm, from }); } catch { from.disabled = false; from.lastChild.textContent = "That did not load. Try again"; } };
+  const watch = async (from) => { if (from.disabled) return; from.disabled = true; try { await Promise.all([fetchOnce("world.js"), fetchOnce("play.js")]); from.disabled = false; window.playTravels({ lit, calm, from }); } catch { from.disabled = false; from.lastChild.textContent = "That did not load. Try again"; } };
   const light = (el) => { el.classList.remove("seen"); void el.offsetWidth; el.classList.add("seen"); if (!calm.matches) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" }); };
 
   // ---------- reading: the shelf ----------

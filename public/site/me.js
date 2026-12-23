@@ -91,11 +91,6 @@ const CHORES = {
 // Only places I have been to and years I am sure of. Never a future date, or anything that says I'm away now.
 const DOT = 300; // metres to one dot
 const HIKE = ["I hike anyway", ["I have torn my ACL twice, and my trainer advises against all of this. I listen carefully, and then I go and look at another mountain."], `Tap a red ring. The drawing starts in Amsterdam and ends at Everest, and one dot is ${DOT} metres.`];
-// After the last climb, before the dive.
-const SAT = ["Then I sat down", "Lumbini, Nepal, 2025", [
-  "After Khopra I went to Lumbini, where the Buddha was born, and stayed in a South Korean monastery.",
-  "It was truly incredible. I recommend it highly, and it is not for everyone.",
-]];
 const HILLS = [
   { at: .145, name: "Amsterdam", where: "two metres below the sea", high: 0, score: 5, line: "Home. I gave one of the canals five out of five. It’s a canal, but I reviewed it anyway." },
   { at: .24, name: "Vaalserberg", where: "322 metres", high: 322, line: "The highest point in the European Netherlands. Local training options end here." },
@@ -104,7 +99,7 @@ const HILLS = [
   { at: .525, name: "Zermatt", where: "Switzerland, 1,608 metres", high: 1608, score: 5, line: "For the Indian restaurant. There is also a mountain." },
   { at: .62, name: "Har Ki Dun", where: "India, about 3,566 metres", high: 3566, line: "2016. The first of the big ones, and already twice as high as the restaurant." },
   { at: .72, name: "Dayara Bugyal", where: "India, about 3,639 metres", high: 3639, line: "2021. A bugyal is a meadow. This one is higher than the highest point in Germany." },
-  { at: .82, name: "Khayer Lake", where: "Nepal, about 4,660 metres", high: 4660, line: "2025. The walk goes to Khopra Ridge, at about 3,660 metres. The lake is another thousand up. I did both." },
+  { at: .82, name: "Khayer Lake", where: "Nepal, about 4,660 metres", high: 4660, line: "2025. The walk goes to Khopra Ridge, at about 3,660 metres. The lake is another thousand up. I did both. Afterwards I stayed in a South Korean monastery in Lumbini, to sit down." },
   { at: .93, name: "Everest Base Camp", where: "Nepal, 5,364 metres", high: 5364, line: "2017. As high as I have been. It is called base camp because that is where other people start." },
 ];
 // The sea, the Netherlands, the Alps, the plains of India and then the Himalaya. The last peak is Everest, at 8,849.
@@ -174,7 +169,7 @@ const ATLAS = [
   ["Taiwan", "Asia", 1, 2014, 2014, ["Taipei"]],
   ["United Arab Emirates", "Asia", 1, 2019, 2019, ["Dubai", "Abu Dhabi"], "about"],
   ["United States", "North America", 4, 2013, 2025, ["New York", "San Francisco", "Chicago", "Seattle"]],
-  ["India", "Home", 0, 0, 0, ["Har Ki Dun", "Dayara Bugyal", "The Andamans", "Dharamshala", "Guwahati", "Mumbai", "Pune", "Bengaluru", "Mangaluru", "Chennai", "Coimbatore", "Tiruchirappalli", "Hyderabad", "New Delhi", "Jaipur", "Kumarakom"], null, "Neil Island in 2017, where I learned, and the Andamans again in 2018.", "Har Ki Dun in 2016, about 3,566 metres. Dayara Bugyal in 2021, about 3,639."],
+  ["India", "Home", 0, 0, 0, ["Har Ki Dun", "Dayara Bugyal", "The Andamans", "Goa", "Dehradun", "Chandigarh", "Dharamshala", "Shillong", "Guwahati", "Mumbai", "Pune", "Bengaluru", "Mangaluru", "Chennai", "Coimbatore", "Tiruchirappalli", "Hyderabad", "New Delhi", "Jaipur", "Kumarakom"], null, "Neil Island in 2017, where I learned, and the Andamans again in 2018.", "Har Ki Dun in 2016, about 3,566 metres. Dayara Bugyal in 2021, about 3,639."],
   ["Netherlands", "Home", 0, 2017, 2026, ["Amsterdam"], "since about 2017"],
 ];
 // One small drawing per country, 9 dots across. "#" is a dot. One thing each, no flags.
