@@ -129,7 +129,7 @@ const ATLAS = [
   ["Norway", "Europe", 1, 2019, 2019, ["Bergen"]],
   ["Greece", "Europe", 1, 2019, 2019, ["Athens"]],
   ["Hungary", "Europe", 1, 2019, 2019, ["Budapest"]],
-  ["Russia", "Europe", 1, 2017, 2017, []],
+  ["Russia", "Europe", 1, 2017, 2017, ["The Trans-Siberian railway", "Lake Baikal"]],
   ["Denmark", "Europe", 1, 2018, 2018, ["Copenhagen"], "about"],
   ["Belgium", "Europe", 1, null, null, ["Brussels", "Antwerp"]],
   ["Faroe Islands", "Europe", 1, null, null, []],
@@ -193,6 +193,7 @@ const MOTIF = {
 const MEMORY = {
   "Italy": "In Verona a kitchen rebuilt its truffle pasta without meat for me. It was the highlight of the trip, which is hard on Verona.",
   "United Kingdom": "I have been to several Test matches. A sport that takes five days and stops for tea understands me.",
+  "Russia": "The Trans-Siberian, as far as Lake Baikal. The train goes on for days after that. I got off at the water.",
   "Finland": "I saw the northern lights. I have not gone looking for them since. We both know it happened.",
   "Austria": "Mühlbach. Dramatic mountains and almost nobody there. I now compare every holiday to it, which is not fair on the holidays.",
   "Slovenia": "In Bovec I rented a bike and the shop chose the route. It made the trip, because I wasn’t asked.",
