@@ -1,0 +1,130 @@
+// Checks the travel atlas data in public/site/me.js: the country count, no future years, no private words.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const src = readFileSync(new URL("../public/site/me.js", import.meta.url), "utf8");
+const { ATLAS, ATLAS_YEARS } = vm.runInNewContext(src + "\n;({ ATLAS, ATLAS_YEARS })", {});
+
+test("the atlas has 34 countries, the same number as the stats page", () => {
+  assert.equal(ATLAS.length, 34);
+  assert.equal(new Set(ATLAS.map((a) => a[0])).size, 34);
+});
+
+test("India and the Netherlands are home, with no trip count", () => {
+  const home = ATLAS.filter((a) => a[1] === "Home").map((a) => a[0]);
+  assert.equal(home.sort().join(","), "India,Netherlands");
+  assert.ok(ATLAS.filter((a) => a[1] === "Home").every((a) => a[2] === 0));
+});
+
+test("no trip is dated after the current year, and first is never after last", () => {
+  const now = new Date().getUTCFullYear();
+  for (const a of ATLAS) {
+    if (a[3] === null) continue;
+    assert.ok(a[4] <= now && a[3] <= a[4], a[0]);
+  }
+  assert.ok(ATLAS_YEARS[1] <= now);
+});
+
+test("the three countries I keep going back to have the trip counts I gave", () => {
+  const trips = Object.fromEntries(ATLAS.map((a) => [a[0], a[2]]));
+  assert.equal(trips.Italy, 9);
+  assert.equal(trips["United Kingdom"], 9);
+  assert.equal(trips.Spain, 8);
+});
+
+test("the atlas and the dive list hold no private words", () => {
+  const text = JSON.stringify(ATLAS).toLowerCase();
+  for (const w of ["knee", "alpi", "passport", "@"]) assert.ok(!text.includes(w), w);
+});
+
+test("the tab is called Travel, and the old addresses still open it", () => {
+  const { ME } = vm.runInNewContext(src + "\n;({ ME })", {});
+  assert.equal(ME.walk.name, "Travel");
+  assert.equal(ME.walk.slug, "travel");
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  assert.ok(page.includes("walking|travelling"));
+  assert.ok(/travel: "walk", travelling: "walk", walking: "walk"/.test(page));
+});
+
+test("at 'all of it' the slider counts every stamp, undated ones too", () => {
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  assert.ok(page.includes("const known = (a) => year > ATLAS_YEARS[1] ||"));
+});
+
+test("the dives sit inside five countries, with no dive total", () => {
+  const dived = ATLAS.filter((a) => a[7]);
+  assert.equal(dived.map((a) => a[0]).sort().join(","), "India,Indonesia,Japan,Maldives,Thailand");
+  assert.ok(!/\d+ dives/.test(JSON.stringify(dived.map((a) => a[7]))));
+});
+
+test("every country has a drawing, made of dots on a 9-wide grid", () => {
+  const { MOTIF } = vm.runInNewContext(src + "\n;({ MOTIF })", {});
+  for (const a of ATLAS) {
+    const rows = MOTIF[a[0]];
+    assert.ok(rows && rows.length >= 3, a[0]);
+    assert.ok(rows.every((r) => r.length === 9 && /^[.#]+$/.test(r)), a[0]);
+    assert.ok(rows.join("").includes("#"), a[0]);
+  }
+});
+
+test("the near-and-far chart has every country except the two homes, with a distance", () => {
+  const { DIST } = vm.runInNewContext(src + "\n;({ DIST })", {});
+  const away = ATLAS.filter((a) => a[1] !== "Home").map((a) => a[0]).sort();
+  assert.equal(Object.keys(DIST).sort().join(), away.join());
+  assert.equal(away.length, 32);
+});
+
+test("the tab no longer talks about hills, walks or hiking in its intro", () => {
+  const { ME } = vm.runInNewContext(src + "\n;({ ME })", {});
+  const intro = JSON.stringify([ME.walk.say, ME.walk.about, ME.walk.write, ME.make.then]).toLowerCase();
+  for (const w of ["hill", "walk", "hik", "mountain"]) assert.ok(!intro.includes(w), w);
+});
+
+test("the page script parses, and the stamp helpers draw every country", () => {
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  for (const s of scripts) assert.doesNotThrow(() => new Function(s.replace(/\{\{[A-Z]+\}\}/g, "")));
+  // Run only the helpers that draw stamps, against the real data.
+  const start = page.indexOf("const glyph = "), end = page.indexOf("const EXHIBIT = {");
+  assert.ok(start > 0 && end > start);
+  const out = vm.runInNewContext(src + "\n" + page.slice(start, end) + "\n;({ ORBIT, ORBIT_TOP, svgs: ATLAS.map((a, i) => glyph(a) + stampStyle(a, i)) })", {});
+  assert.equal(out.ORBIT.length, 32);
+  assert.equal(out.ORBIT_TOP, 9);
+  assert.ok(out.svgs.every((s) => s.includes("<circle") && !s.includes("undefined") && !s.includes("NaN")));
+});
+
+test("stamps carry a trip count, except home, Switzerland and the Maldives", () => {
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  const start = page.indexOf("const counted = "), end = page.indexOf("const EXHIBIT = {");
+  const out = vm.runInNewContext(src + "\n" + page.slice(start, end).replace(/const stampStyle[\s\S]*$/, "") + "\n;({ marks: ATLAS.map((a) => [a[0], postmark(a)]), italy: tripsLine(ATLAS[0]), once: tripsLine(ATLAS.find((a) => a[0] === 'Slovenia')), SORTED })", {});
+  const mark = Object.fromEntries(out.marks);
+  assert.ok(mark.Italy.includes("9×"));
+  assert.ok(mark.Slovenia.includes("1×"));
+  for (const n of ["India", "Netherlands", "Switzerland", "Maldives"]) assert.equal(mark[n], "", n);
+  assert.equal(out.marks.filter((m) => m[1]).length, 30);
+  assert.equal(out.italy, "Nine trips, 2021 to 2026");
+  assert.equal(out.once, "One trip, 2025");
+  assert.equal(ATLAS[out.SORTED[0]][0], "Italy");
+  assert.equal(out.SORTED.length, 34);
+});
+
+test("the tab's colour line is not about hiking, and the last peak is Everest", () => {
+  const { ME } = vm.runInNewContext(src + "\n;({ ME })", {});
+  assert.ok(!/trail|hik|walk/i.test(ME.walk.like));
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  assert.ok(page.includes("the last peak is Everest.") && !page.includes("last peak is Everest Base Camp"));
+});
+
+test("the stamp details sit in the page, not in a bar stuck over the stamps", () => {
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  assert.ok(!/\.atlas-told \{[^}]*position: sticky/.test(page));
+  assert.ok(page.indexOf('id="atlas-told"') < page.indexOf('class="stamps"'));
+});
+
+test("the page has one 'Up and down' section and no separate dive list", () => {
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  assert.equal(page.split("<h2>Up and down</h2>").length, 2);
+  assert.ok(!page.includes("DIVES["));
+});
