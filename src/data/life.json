@@ -1,17 +1,17 @@
 {
- "counted": "20 December 2026",
+ "counted": "23 December 2026",
  "years": {
   "2026": {
    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-   "steps": [153210, 153978, 179527, 231423, 197653, 144417, 181315, 157201, 127413, 151608, 129991, 88025],
-   "stepDays": 346,
+   "steps": [153210, 153978, 179527, 231423, 197653, 144417, 181315, 157201, 127413, 151608, 129991, 97474],
+   "stepDays": 349,
    "tenKDays": 37,
    "biggestDay": {
     "steps": 35281,
     "month": "May"
    },
    "workouts": {
-    "strength": [7, 8, 7, 6, 6, 7, 11, 9, 10, 10, 8, 6],
+    "strength": [7, 8, 7, 6, 6, 7, 11, 9, 10, 10, 8, 7],
     "squash": [4, 8, 11, 7, 8, 0, 3, 3, 1, 5, 6, 3],
     "other": [0, 0, 2, 0, 1, 1, 5, 5, 3, 2, 2, 0]
    },
@@ -20,14 +20,14 @@
    "overHundredYears": 3,
    "lifts": [
     ["Deadlift", 85, 100, "kg", "February to April"],
-    ["Dumbbell bench press", 22, 27, "kg a hand", "January to November"],
+    ["Dumbbell bench press", 22, 30, "kg a hand", "January to December"],
     ["Split squat", 12, 24, "kg", "Doubled since January"],
     ["Single-leg deadlift", 20, 30, "kg a hand", "A new lift, in one week of November"],
     ["Leg press", 178, 198, "kg", "August to October"],
     ["Leg curl", 50, 55, "kg", "January to December"]
    ],
    "foodDays": [0, 0, 0, 0, 14, 17, 22, 31, 8, 15, 13, 2],
-   "weighIns": [0, 0, 0, 0, 0, 0, 17, 29, 14, 24, 26, 15],
+   "weighIns": [0, 0, 0, 0, 0, 0, 17, 29, 14, 24, 26, 17],
    "books": [
     ["Lonesome Dove", "Larry McMurtry", 5, "May"],
     ["A Wild Sheep Chase", "Haruki Murakami", 5, "July"],
