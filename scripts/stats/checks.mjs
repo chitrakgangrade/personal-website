@@ -53,6 +53,8 @@ function year(w, y, b) {
 }
 
 export function validateShipped(shipped) {
+  // A year may list no projects yet (2027 does), so a project key only has to exist in some year.
+  const known = new Set(Object.values(shipped.years ?? {}).flatMap((y) => Object.keys(y.projects ?? {})));
   is("shipped", isObj(shipped), "not an object");
   only("shipped", shipped, ["counted", "years"]);
   is("shipped.counted", typeof shipped.counted === "string" && /^\d{1,2} [A-Z][a-z]+ \d{4}$/.test(shipped.counted), "not a date");
@@ -62,7 +64,7 @@ export function validateShipped(shipped) {
     only(w, b, ["prs", "projects", "goal"]);
     is(`${w}.projects`, isObj(b.projects) && Object.values(b.projects).every((p) => isObj(p) && words(p.name) && int(p.count, 1000)), "wrong shape");
     if ("goal" in b) is(`${w}.goal`, int(b.goal, 10000), "not a count");
-    b.prs.forEach((r, i) => is(`${w}.prs[${i}]`, Array.isArray(r) && r.length === 4 && isDay(r[0]) && r[0].startsWith(`${y}-`) && r[1] in b.projects && (r[2] === 0 || r[2] === 1) && int(r[3], 1e7), "wrong row (unknown project, or not a date, flag and line count)"));
+    b.prs.forEach((r, i) => is(`${w}.prs[${i}]`, Array.isArray(r) && r.length === 4 && isDay(r[0]) && r[0].startsWith(`${y}-`) && known.has(r[1]) &&(r[2] === 0 || r[2] === 1) && int(r[3], 1e7), "wrong row (unknown project, or not a date, flag and line count)"));
   }
 }
 

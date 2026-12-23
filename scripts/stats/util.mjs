@@ -31,7 +31,7 @@ export function format(v, depth = 0) {
     if (v.every((x) => x === null || typeof x !== "object")) return `[${v.map((x) => JSON.stringify(x)).join(", ")}]`;
     return `[\n${v.map((x) => pad + format(x, depth + 1)).join(",\n")}\n${end}]`;
   }
-  if (v && typeof v === "object") return `{\n${Object.entries(v).map(([k, x]) => `${pad}${JSON.stringify(k)}: ${format(x, depth + 1)}`).join(",\n")}\n${end}}`;
+  if (v && typeof v === "object") return !Object.keys(v).length ? "{}" : `{\n${Object.entries(v).map(([k, x]) => `${pad}${JSON.stringify(k)}: ${format(x, depth + 1)}`).join(",\n")}\n${end}}`;
   return JSON.stringify(v);
 }
 

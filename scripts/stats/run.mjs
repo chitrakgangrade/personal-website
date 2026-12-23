@@ -28,7 +28,8 @@ function apply(life, shipped, year, name, values) {
 export async function runStats({ life, shipped, config, sources, env, fetchFn, today, acceptLower = [], log = () => {} }) {
   life = structuredClone(life); shipped = structuredClone(shipped);
   const cur = today.slice(0, 4), prev = String(+cur - 1);
-  life.years[cur] ??= blankYear();
+  life.years[cur] ??= {};
+  for (const [k, v] of Object.entries(blankYear())) life.years[cur][k] ??= v; // a new year starts counting from zero
   shipped.years[cur] ??= { prs: [], projects: structuredClone(shipped.years[prev]?.projects ?? {}) };
   life.sources ??= {};
 
