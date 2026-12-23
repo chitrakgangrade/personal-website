@@ -1,6 +1,6 @@
 ---
 // My year in numbers. Life numbers live in src/data/life.json (from my Notion logs, Garmin and my workout sheet),
-// building numbers in src/data/shipped.json (from GitHub). Both are written outside this repo.
+// building numbers in src/data/shipped.json (from GitHub). Both are rebuilt every night by scripts/stats-update.mjs.
 // Only counts go public: never body weight, what I ate, exact dates of trips, or money.
 import { getCollection } from "astro:content";
 import { withBase } from "../utils/url";
@@ -8,17 +8,28 @@ import life from "../data/life.json";
 import { MONTHS, fmt, board, all } from "../data/stats";
 import Bars from "../components/stats/Bars.astro";
 import Climb from "../components/stats/Climb.astro";
+import { lastUpdated } from "../../scripts/stats/util.mjs";
 
 const Y = life.years["2026"], G = life.years["2027"], code = all["2026"], next = all["2027"];
 const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
 const short = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
-const posts = (await getCollection("blog", ({ data }) => !data.draft)).filter((p) => p.data.date.getUTCFullYear() === 2026);
+const published = await getCollection("blog", ({ data }) => !data.draft);
+const posts = published.filter((p) => p.data.date.getUTCFullYear() === 2026);
+const updated = lastUpdated(life);
 const W = Y.workouts, workouts = sum(W.strength) + sum(W.squash) + sum(W.other);
 const steps = sum(Y.steps), food = sum(Y.foodDays), weighs = sum(Y.weighIns);
 const bestMonth = Y.steps.indexOf(Math.max(...Y.steps));
 const dim = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const avgRating = (Y.books.reduce((s, b) => s + (b[2] as number), 0) / Y.books.length).toFixed(1);
 const thisYear: Record<string, number> = { workouts, food, merges: code.n, posts: posts.length };
+// What 2027 has counted so far, read from the same nightly data as 2026.
+const W27 = G.workouts;
+const nextYear: Record<string, number> = {
+  merges: next?.n ?? 0,
+  workouts: W27 ? sum(W27.strength) + sum(W27.squash) + sum(W27.other) : 0,
+  food: sum(G.foodDays ?? []),
+  posts: published.filter((p) => p.data.date.getUTCFullYear() === 2027).length,
+};
 const initials = Y.months.map((m) => m[0]);
 ---
 
@@ -348,7 +359,7 @@ const initials = Y.months.map((m) => m[0]);
         <p class="note">Steps come from my Garmin watch. Workouts come from the sheet I keep with friends. Food and weigh-ins come from logs I keep in Notion, counted as days or sessions. A merged change is a pull request on GitHub, and it changed how something works if it touched any file that isn't a note.</p>
       </details>
 
-      <footer><span>Counted on {life.counted}</span><a href={withBase("/")}>Back to the front page</a></footer>
+      <footer><span>Last updated {updated}</span><a href={withBase("/")}>Back to the front page</a></footer>
     </main>
 
     <main class="wrap" data-panel="2027" hidden>
@@ -359,7 +370,7 @@ const initials = Y.months.map((m) => m[0]);
         <h2 id="targets">Targets<small>The line on each bar is where 2026 ended.</small></h2>
         <ul class="rows goals">
           {G.goals.map(([what, target, key]) => {
-            const done = key === "merges" ? next?.n ?? 0 : 0, before = thisYear[key as string] ?? 0;
+            const done = nextYear[key as string] ?? 0, before = thisYear[key as string] ?? 0;
             return (
               <li>
                 <span><b>{target}</b> {what}</span>
@@ -383,7 +394,7 @@ const initials = Y.months.map((m) => m[0]);
         <ol class="dots" aria-hidden="true">{Array.from({ length: 100 }, (_, i) => <li class={next?.dots[i] ?? ""} />)}</ol>
       </section>
 
-      <footer><span>Counted on {life.counted}</span><a href={withBase("/")}>Back to the front page</a></footer>
+      <footer><span>Last updated {updated}</span><a href={withBase("/")}>Back to the front page</a></footer>
     </main>
 
     <script is:inline>

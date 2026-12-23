@@ -1,5 +1,13 @@
 {
  "counted": "23 December 2026",
+ "sources": {
+  "garmin": "2026-12-23",
+  "workouts": "2026-12-23",
+  "notion-days": "2026-12-23",
+  "books": "2026-12-23",
+  "trips": "2026-12-23",
+  "github": "2026-12-23"
+ },
  "years": {
   "2026": {
    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -44,6 +52,23 @@
    "countriesEver": 35
   },
   "2027": {
+   "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+   "steps": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+   "stepDays": 0,
+   "tenKDays": 0,
+   "biggestDay": {
+    "steps": 0,
+    "month": ""
+   },
+   "workouts": {
+    "strength": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "squash": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "other": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "foodDays": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+   "weighIns": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+   "books": [],
+   "trips": [],
    "goals": [
     ["changes merged", 100, "merges"],
     ["workouts", 150, "workouts"],
