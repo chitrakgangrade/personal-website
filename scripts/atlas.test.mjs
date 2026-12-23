@@ -117,8 +117,8 @@ test("stamps carry a trip count, except home, Switzerland and the Maldives", () 
 test("the tab's colour line is not about hiking, and the last peak is Everest", () => {
   const { ME } = vm.runInNewContext(src + "\n;({ ME })", {});
   assert.ok(!/trail|hik|walk/i.test(ME.walk.like));
-  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
-  assert.ok(page.includes("the last peak is Everest.") && !page.includes("last peak is Everest Base Camp"));
+  const { HIKE } = vm.runInNewContext(src + "\n;({ HIKE })", {});
+  assert.ok(HIKE[2].includes("ends at Everest,"));
 });
 
 test("the stamp details sit in the page, not in a bar stuck over the stamps", () => {
@@ -127,9 +127,10 @@ test("the stamp details sit in the page, not in a bar stuck over the stamps", ()
   assert.ok(page.indexOf('id="atlas-told"') < page.indexOf('class="stamps"'));
 });
 
-test("the page has one 'Up and down' section and no separate dive list", () => {
+test("the page has one hiking section, one dive, and no separate dive list", () => {
   const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
-  assert.equal(page.split("<h2>Up and down</h2>").length, 2);
+  assert.equal(page.split("<h2>${HIKE[0]}</h2>").length, 2);
+  assert.equal(page.split('id="dive"').length, 2);
   assert.ok(!page.includes("DIVES["));
 });
 

@@ -90,14 +90,19 @@ const CHORES = {
 // Heights in metres. "at" is where along the drawing it sits. Scores are my own.
 // Only places I have been to and years I am sure of. Never a future date, or anything that says I'm away now.
 const DOT = 300; // metres to one dot
+const HIKE = ["I hike anyway", ["I have torn my ACL twice, and my trainer advises against all of this. I listen carefully, and then I go and look at another mountain."], `Tap a red ring. The drawing starts in Amsterdam and ends at Everest, and one dot is ${DOT} metres.`];
+// After the last climb, before the dive.
+const SAT = ["Then I sat down", "Lumbini, Nepal, 2025", [
+  "After Khopra I went to Lumbini, where the Buddha was born, and stayed in a South Korean monastery.",
+  "It was truly incredible. I recommend it highly, and it is not for everyone.",
+]];
 const HILLS = [
-  { at: .045, name: "Under water", where: "a little over 40 metres down", high: -40, line: "My deepest dive. On this drawing it is about an eighth of a dot, so further down you can go yourself." },
   { at: .145, name: "Amsterdam", where: "two metres below the sea", high: 0, score: 5, line: "Home. I gave one of the canals five out of five. It’s a canal, but I reviewed it anyway." },
-  { at: .24, name: "Vaalserberg", where: "322 metres", high: 322, line: "The small bump. It is the highest point in the European Netherlands, and there is a road to the top." },
+  { at: .24, name: "Vaalserberg", where: "322 metres", high: 322, line: "The highest point in the European Netherlands. Local training options end here." },
   { at: .335, name: "Bovec", where: "Slovenia, 434 metres", high: 434, score: 5, line: "I rented a bike and the shop chose the route. Nothing went wrong, because I wasn’t asked." },
   { at: .43, name: "Mühlbach", where: "Austria, 860 metres", high: 860, score: 4.5, line: "Dramatic mountains and almost nobody there. Half a point held back, in case there is a better one." },
   { at: .525, name: "Zermatt", where: "Switzerland, 1,608 metres", high: 1608, score: 5, line: "For the Indian restaurant. There is also a mountain." },
-  { at: .62, name: "Har Ki Dun", where: "India, about 3,566 metres", high: 3566, line: "2016. The first of the four big walks, and already twice as high as the restaurant." },
+  { at: .62, name: "Har Ki Dun", where: "India, about 3,566 metres", high: 3566, line: "2016. The first of the big ones, and already twice as high as the restaurant." },
   { at: .72, name: "Dayara Bugyal", where: "India, about 3,639 metres", high: 3639, line: "2021. A bugyal is a meadow. This one is higher than the highest point in Germany." },
   { at: .82, name: "Khayer Lake", where: "Nepal, about 4,660 metres", high: 4660, line: "2025. The walk goes to Khopra Ridge, at about 3,660 metres. The lake is another thousand up. I did both." },
   { at: .93, name: "Everest Base Camp", where: "Nepal, 5,364 metres", high: 5364, line: "2017. As high as I have been. It is called base camp because that is where other people start." },
@@ -157,7 +162,7 @@ const ATLAS = [
   ["Denmark", "Europe", 1, 2018, 2018, ["Copenhagen"], "about"],
   ["Belgium", "Europe", 1, 2018, 2018, ["Brussels", "Antwerp"]],
   ["Faroe Islands", "Europe", 1, 2018, 2018, []],
-  ["Nepal", "Asia", 2, 2017, 2025, ["Kathmandu", "Pokhara", "Everest Base Camp", "Khopra Ridge"], null, null, "Everest Base Camp in 2017, 5,364 metres. Khopra Ridge and Khayer Lake in 2025."],
+  ["Nepal", "Asia", 2, 2017, 2025, ["Kathmandu", "Pokhara", "Everest Base Camp", "Khopra Ridge", "Lumbini"], null, null, "Everest Base Camp in 2017, 5,364 metres. Khopra Ridge and Khayer Lake in 2025."],
   ["Thailand", "Asia", 2, 2017, 2025, ["Koh Tao", "Koh Lipe", "Chiang Mai", "Bangkok", "Khao Lak"], null, "Koh Tao for the advanced course and Koh Lipe in 2017. The Similan Islands in 2025."],
   ["Japan", "Asia", 2, 2018, 2025, ["Okinawa", "Tokyo", "Kyoto", "Osaka"], null, "Okinawa in 2018, straight in from the shore."],
   ["Sri Lanka", "Asia", 2, 2016, 2025, ["Kandy", "Mirissa", "Galle", "Badulla", "Colombo"]],
@@ -223,7 +228,7 @@ const MEMORY = {
   "Slovenia": "In Bovec I rented a bike and the shop chose the route. It made the trip, because I wasn’t asked.",
   "Switzerland": "Zermatt has the Matterhorn. I gave five stars to the Indian restaurant.",
   "Japan": "I collect goshuin, the stamps you get at shrines and temples. This page is that book, with worse calligraphy.",
-  "Nepal": "Two treks, eight years apart. One ended where other people start. The other ended at a lake.",
+  "Nepal": "After the second trek I stayed in a South Korean monastery in Lumbini. I recommend it highly, and it is not for everyone.",
   "Maldives": "I dived with fifteen to twenty nurse sharks.",
   "Indonesia": "A drift dive at Komodo, with sharks. I had learned to dive that spring.",
 };
