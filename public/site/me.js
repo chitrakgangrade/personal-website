@@ -104,30 +104,28 @@ const HILLS = [
 ];
 // The sea, the Netherlands, the Alps, the plains of India and then the Himalaya. The last peak is Everest, at 8,849.
 const RIDGE = [[0, 0], [.185, 0], [.215, 60], [.24, 322], [.258, 40], [.272, 20], [.285, 700], [.295, 1150], [.306, 900], [.322, 470], [.335, 434], [.345, 620], [.367, 2587], [.385, 1500], [.398, 1750], [.416, 900], [.43, 860], [.438, 1200], [.462, 2941], [.478, 2000], [.488, 2250], [.502, 1300], [.515, 1700], [.525, 1608], [.535, 2300], [.553, 4478], [.566, 3000], [.578, 900], [.59, 250], [.603, 2100], [.62, 3566], [.645, 6200], [.664, 4100], [.69, 2500], [.72, 3639], [.742, 6300], [.76, 3300], [.778, 1000], [.798, 3660], [.82, 4660], [.836, 7200], [.85, 8091], [.866, 5200], [.885, 2900], [.908, 4300], [.93, 5364], [.947, 7861], [.965, 8849], [.983, 7600], [1, 6400]];
-// The dive on the Travel page: you go down by scrolling. [from this many metres, line]. The colours go in the order they really do.
-// 13 and 27.5 metres and the minutes are from my log. The deepest is a little over 40.
+// The dive on the Travel page: you go down by scrolling, and the places I have dived go past in the order I dived them.
+// [shown from this many metres, place, where and when, line]. The metres only space the stops out. They are not how deep each place was.
 const DEEPEST = 40;
 const DIVE = [
-  [0, "This is the surface. Keep scrolling and you go down."],
-  [3, "Red is the first to go."],
-  [9, "Most of the orange has gone too. Nobody told the fish."],
-  [13, "Fulidhoo, in the Maldives. One dive there stopped at 13 metres and took 44 minutes."],
-  [18, "Yellow is next, which is awkward for this page."],
-  [23, "Almost everything is blue now."],
-  [27.5, "The deepest I went at Fulidhoo. The whole dive took half an hour."],
-  [31, "Green is fading as well. Blue is the one that stays."],
-  [40, "Forty metres and a bit. As deep as I have been. Then slowly back up."],
+  [0, "30+ dives", "Eight places, five countries", "They go past in the order I did them, not by how deep they were. Keep scrolling and you go down."],
+  [4, "Neil Island", "The Andamans, India, 2017", "Where I learned. I came back to the Andamans the next year and dived again, this time without an exam."],
+  [10, "Koh Tao", "Thailand, 2017", "The advanced course, a few months after the first one. Then straight on to Koh Lipe for more."],
+  [16, "Komodo", "Indonesia, 2017", "By way of Nusa Penida, off Bali. On land Komodo is known for its dragons. I went for the other half."],
+  [22, "Okinawa", "Japan, 2018", "No boat. You put everything on and walk into the sea."],
+  [28, "Fulidhoo", "The Maldives, 2021", "Three dives, to 13, 20 and 27.5 metres. I can be this exact because somebody made me fill in a form."],
+  [34, "Similan Islands", "Thailand, 2025", "From Khao Lak. The most recent ones, eight years after the first."],
+  [40, "40+ metres", "The deepest I have been", "Anything further down, I have only read about."],
 ];
-const DIVED = "Neil Island, Koh Tao, Koh Lipe, Nusa Penida, Komodo, Okinawa, Fulidhoo and the Similan Islands";
 // The colour of the water at each depth, from this page's yellow to the dark.
 const WATER = [[0, [255, 205, 31]], [3, [226, 196, 66]], [9, [122, 172, 126]], [14, [38, 128, 138]], [20, [20, 88, 124]], [27.5, [10, 58, 100]], [40, [5, 24, 56]]];
-// Five colours that come along. [name, colour, metres where it starts to fade, metres where it is gone]. Roughly right for clear water.
-const TINTS = [["Red", "#e5342b", 2, 8], ["Orange", "#ff7a1a", 7, 16], ["Yellow", "#ffe94a", 15, 30], ["Green", "#2fb457", 28, 58], ["Blue", "#2f7bf0", 999, 1000]];
-// What comes before the dive, for anyone who does not know I do this, or what water does to colour.
+// Five colours that come along, in the corner. [name, colour, metres where it starts to fade, metres where it is gone, what to say then]. Roughly right for clear water.
+const TINTS = [["Red", "#e5342b", 2, 8, "Red has gone"], ["Orange", "#ff7a1a", 7, 16, "Orange has gone too"], ["Yellow", "#ffe94a", 15, 30, "And yellow, which is awkward for this page"], ["Green", "#2fb457", 28, 58, ""], ["Blue", "#2f7bf0", 999, 1000, ""]];
+// What comes before the dive, for anyone who does not know I do this.
 const BEFORE = ["The other way is down", "I also dive.", [
-  "I learned off Neil Island, in the Andamans, in 2017. I did the advanced course on Koh Tao the same year, and by November I was in the water at Komodo.",
-  "Nobody on the beach mentions this, but water takes your colours away. Red goes in the first few metres, then orange, then yellow. Go far enough and whatever you are wearing is blue.",
-], "Five colours, all in good health. They are coming down with you."];
+  "I learned to dive in 2017, the same year I walked to Everest Base Camp. It seemed fair to try both directions.",
+  "That was more than thirty dives ago. Here are the places, on the way down.",
+], "Bring these five. Water takes colours away as you go deeper, and red is always the first to leave."];
 const AFTER = ["If you would rather stay dry", "Shadow Divers", "Robert Kurson", [
   "Two divers find a German submarine off New Jersey that no record can explain, and spend years working out which one it is.",
   "It is a true story, and I enjoyed it a lot. The wreck is about 70 metres down. That is about 30 metres further than I have been.",
