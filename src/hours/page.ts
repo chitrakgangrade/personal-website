@@ -1,6 +1,8 @@
 // Turns src/hours/hours.html into a finished page: the homepage, or a post's own page.
 // A post's page holds the whole post as plain HTML, for search engines, link previews and
 // people without JavaScript. With JavaScript it becomes the same page as the front.
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import html from "./hours.html?raw";
 import { withBase } from "../utils/url";
 
@@ -10,6 +12,14 @@ const swap = (page: string, from: string, to: string) => {
   if (!page.includes(from)) throw new Error(`hours.html no longer contains ${from}`);
   return page.replace(from, () => to);
 };
+
+// Browsers keep files for ten minutes. Right after an update, somebody could get the new page with an old script, and then nothing
+// showed at all. So each script's address changes when the script does. Scripts made during the build get the time of the build.
+const built = Date.now().toString(36);
+const freshScripts = (page: string) => page.replace(/(<script src="[^"]*?)(site\/[\w-]+\.js)"/g, (_, before, file) => {
+  const saved = `public/${file}`;
+  return `${before}${file}?v=${existsSync(saved) ? createHash("sha256").update(readFileSync(saved)).digest("hex").slice(0, 10) : built}"`;
+});
 
 export interface PostPart { slug: string; side: string; title: string; meta: string; body: string; published: Date }
 export interface Writing { title: string; line: string; url: string }
@@ -55,5 +65,5 @@ export function hoursPage(o: { site: URL; path: string; description: string; pos
     const list = o.writing.map((w) => `<li><a href="${w.url}"><b>${esc(w.title)}</b> <span class="dry">${esc(w.line)}</span></a></li>`).join("");
     page = swap(page, "</main>", `<noscript><section class="grid"><div class="about"><h2>Writing</h2></div><ul class="posts">${list}</ul></section></noscript>\n</main>`);
   }
-  return page;
+  return freshScripts(page);
 }
