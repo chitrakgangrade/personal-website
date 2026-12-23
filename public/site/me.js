@@ -90,22 +90,46 @@ const CHORES = {
 // Heights in metres. "at" is where along the drawing it sits. Scores are my own.
 // Only places I have been to and years I am sure of. Never a future date, or anything that says I'm away now.
 const DOT = 300; // metres to one dot
+const HIKE = ["I hike anyway", ["I have torn my ACL twice, and my trainer advises against all of this. I listen carefully, and then I go and look at another mountain."], `Tap a red ring. The drawing starts in Amsterdam and ends at Everest, and one dot is ${DOT} metres.`];
 const HILLS = [
-  { at: .045, name: "Under water", where: "the Maldives, 27.5 metres down", high: -27.5, line: "2021. My deepest dive on record. On this drawing it is less than a tenth of a dot, so it gets its own one below." },
   { at: .145, name: "Amsterdam", where: "two metres below the sea", high: 0, score: 5, line: "Home. I gave one of the canals five out of five. It’s a canal, but I reviewed it anyway." },
-  { at: .24, name: "Vaalserberg", where: "322 metres", high: 322, line: "The small bump. It is the highest point in the European Netherlands, and there is a road to the top." },
+  { at: .24, name: "Vaalserberg", where: "322 metres", high: 322, line: "The highest point in the European Netherlands. Local training options end here." },
   { at: .335, name: "Bovec", where: "Slovenia, 434 metres", high: 434, score: 5, line: "I rented a bike and the shop chose the route. Nothing went wrong, because I wasn’t asked." },
   { at: .43, name: "Mühlbach", where: "Austria, 860 metres", high: 860, score: 4.5, line: "Dramatic mountains and almost nobody there. Half a point held back, in case there is a better one." },
   { at: .525, name: "Zermatt", where: "Switzerland, 1,608 metres", high: 1608, score: 5, line: "For the Indian restaurant. There is also a mountain." },
-  { at: .62, name: "Har Ki Dun", where: "India, about 3,566 metres", high: 3566, line: "2016. The first of the four big walks, and already twice as high as the restaurant." },
+  { at: .62, name: "Har Ki Dun", where: "India, about 3,566 metres", high: 3566, line: "2016. The first of the big ones, and already twice as high as the restaurant." },
   { at: .72, name: "Dayara Bugyal", where: "India, about 3,639 metres", high: 3639, line: "2021. A bugyal is a meadow. This one is higher than the highest point in Germany." },
-  { at: .82, name: "Khayer Lake", where: "Nepal, about 4,660 metres", high: 4660, line: "2025. The walk goes to Khopra Ridge, at about 3,660 metres. The lake is another thousand up. I did both." },
+  { at: .82, name: "Khayer Lake", where: "Nepal, about 4,660 metres", high: 4660, line: "2025. The walk goes to Khopra Ridge, at about 3,660 metres. The lake is another thousand up. I did both. Afterwards I stayed in a South Korean monastery in Lumbini, to sit down." },
   { at: .93, name: "Everest Base Camp", where: "Nepal, 5,364 metres", high: 5364, line: "2017. As high as I have been. It is called base camp because that is where other people start." },
 ];
 // The sea, the Netherlands, the Alps, the plains of India and then the Himalaya. The last peak is Everest, at 8,849.
 const RIDGE = [[0, 0], [.185, 0], [.215, 60], [.24, 322], [.258, 40], [.272, 20], [.285, 700], [.295, 1150], [.306, 900], [.322, 470], [.335, 434], [.345, 620], [.367, 2587], [.385, 1500], [.398, 1750], [.416, 900], [.43, 860], [.438, 1200], [.462, 2941], [.478, 2000], [.488, 2250], [.502, 1300], [.515, 1700], [.525, 1608], [.535, 2300], [.553, 4478], [.566, 3000], [.578, 900], [.59, 250], [.603, 2100], [.62, 3566], [.645, 6200], [.664, 4100], [.69, 2500], [.72, 3639], [.742, 6300], [.76, 3300], [.778, 1000], [.798, 3660], [.82, 4660], [.836, 7200], [.85, 8091], [.866, 5200], [.885, 2900], [.908, 4300], [.93, 5364], [.947, 7861], [.965, 8849], [.983, 7600], [1, 6400]];
-// Metres and minutes are from my log. The shape in between is drawn.
-const LOG = [[13, 44], [27.5, 30], [20, 43]];
+// The dive on the Travel page: you go down by scrolling, and the places I have dived go past in the order I dived them.
+// [shown from this many metres, place, where and when, line]. The metres only space the stops out. They are not how deep each place was.
+const DEEPEST = 40;
+const DIVE = [
+  [0, "30+ dives", "Eight places, five countries", "They go past in the order I did them, not by how deep they were. Keep scrolling and you go down."],
+  [4, "Neil Island", "The Andamans, India, 2017", "Where I learned. I came back to the Andamans the next year and dived again, this time without an exam."],
+  [10, "Koh Tao", "Thailand, 2017", "The advanced course, a few months after the first one. Then straight on to Koh Lipe for more."],
+  [16, "Komodo", "Indonesia, 2017", "A drift dive, with sharks. The current carries you past them, whether or not you have finished looking. Nusa Penida, off Bali, came first."],
+  [22, "Okinawa", "Japan, 2018", "No boat. You put everything on and walk into the sea."],
+  [28, "Fulidhoo", "The Maldives, 2021", "Fifteen to twenty nurse sharks. It is hard to count politely. Three dives here, the deepest to 27.5 metres."],
+  [34, "Similan Islands", "Thailand, 2025", "From Khao Lak. The most recent ones, eight years after the first."],
+  [40, "40+ metres", "The deepest I have been", "Anything further down, I have only read about."],
+];
+// The colour of the water at each depth, from this page's yellow to the dark.
+const WATER = [[0, [255, 205, 31]], [3, [226, 196, 66]], [9, [122, 172, 126]], [14, [38, 128, 138]], [20, [20, 88, 124]], [27.5, [10, 58, 100]], [40, [5, 24, 56]]];
+// Five colours that come along, in the corner. [name, colour, metres where it starts to fade, metres where it is gone, what to say then]. Roughly right for clear water.
+const TINTS = [["Red", "#e5342b", 2, 8, "Red has gone"], ["Orange", "#ff7a1a", 7, 16, "Orange has gone too"], ["Yellow", "#ffe94a", 15, 30, "And yellow, which is awkward for this page"], ["Green", "#2fb457", 28, 58, ""], ["Blue", "#2f7bf0", 999, 1000, ""]];
+// What comes before the dive, for anyone who does not know I do this.
+const BEFORE = ["The other way is down", "I also dive.", [
+  "I learned to dive in 2017, the same year I walked to Everest Base Camp. It seemed fair to try both directions.",
+  "That was more than thirty dives ago. Here are the places, on the way down.",
+], "Bring these five. Water takes colours away as you go deeper, and red is always the first to leave."];
+const AFTER = ["If you would rather stay dry", "Shadow Divers", "Robert Kurson", [
+  "Two divers find a German submarine off New Jersey that no record can explain, and spend years working out which one it is.",
+  "It is a true story, and I enjoyed it a lot. The wreck is about 70 metres down. That is about 30 metres further than I have been.",
+]];
 // The atlas. [country, region, trips, first year, last year, cities, year note, where I dived, what I climbed]
 // The dives and the climbs live inside the country they happened in. Years only.
 // Years only, past trips only. A null year means I did not write it down. "about" years are not certain.
@@ -133,19 +157,19 @@ const ATLAS = [
   ["Denmark", "Europe", 1, 2018, 2018, ["Copenhagen"], "about"],
   ["Belgium", "Europe", 1, 2018, 2018, ["Brussels", "Antwerp"]],
   ["Faroe Islands", "Europe", 1, 2018, 2018, []],
-  ["Nepal", "Asia", 2, 2017, 2025, ["Kathmandu", "Pokhara", "Everest Base Camp", "Khopra Ridge"], null, null, "Everest Base Camp in 2017, 5,364 metres. Khopra Ridge and Khayer Lake in 2025."],
+  ["Nepal", "Asia", 2, 2017, 2025, ["Kathmandu", "Pokhara", "Everest Base Camp", "Khopra Ridge", "Lumbini"], null, null, "Everest Base Camp in 2017, 5,364 metres. Khopra Ridge and Khayer Lake in 2025."],
   ["Thailand", "Asia", 2, 2017, 2025, ["Koh Tao", "Koh Lipe", "Chiang Mai", "Bangkok", "Khao Lak"], null, "Koh Tao for the advanced course and Koh Lipe in 2017. The Similan Islands in 2025."],
   ["Japan", "Asia", 2, 2018, 2025, ["Okinawa", "Tokyo", "Kyoto", "Osaka"], null, "Okinawa in 2018, straight in from the shore."],
   ["Sri Lanka", "Asia", 2, 2016, 2025, ["Kandy", "Mirissa", "Galle", "Badulla", "Colombo"]],
-  ["Maldives", "Asia", 1, 2021, 2021, ["Fulidhoo"], null, "Fulidhoo in 2021. Three dives, and the deepest I have on record: 27.5 metres."],
+  ["Maldives", "Asia", 1, 2021, 2021, ["Fulidhoo"], null, "Fulidhoo in 2021. Three dives, the deepest to 27.5 metres."],
   ["Indonesia", "Asia", 1, 2017, 2017, ["Bali", "Nusa Penida", "Labuan Bajo", "Komodo"], null, "Nusa Penida and Komodo in 2017."],
   ["Malaysia", "Asia", 1, 2025, 2025, ["Langkawi", "Kuala Lumpur"]],
   ["Singapore", "Asia", 1, 2025, 2025, []],
   ["China", "Asia", 1, 2019, 2019, []],
   ["Taiwan", "Asia", 1, 2014, 2014, ["Taipei"]],
   ["United Arab Emirates", "Asia", 1, 2019, 2019, ["Dubai", "Abu Dhabi"], "about"],
-  ["United States", "North America", 4, 2013, 2025, ["New York", "San Francisco", "Chicago", "Seattle"]],
-  ["India", "Home", 0, 0, 0, ["Har Ki Dun", "Dayara Bugyal", "The Andamans", "Dharamshala", "Guwahati", "Mumbai", "Pune", "Bengaluru", "Mangaluru", "Chennai", "Coimbatore", "Tiruchirappalli", "Hyderabad", "New Delhi", "Jaipur", "Kumarakom"], null, "Neil Island in 2017, where I learned, and the Andamans again in 2018.", "Har Ki Dun in 2016, about 3,566 metres. Dayara Bugyal in 2021, about 3,639."],
+  ["United States", "North America", 5, 2013, 2025, ["New York", "San Francisco", "Chicago", "Seattle"]],
+  ["India", "Home", 0, 0, 0, ["Har Ki Dun", "Dayara Bugyal", "The Andamans", "Goa", "Dehradun", "Chandigarh", "Dharamshala", "Shillong", "Guwahati", "Mumbai", "Pune", "Bengaluru", "Mangaluru", "Chennai", "Coimbatore", "Tiruchirappalli", "Hyderabad", "New Delhi", "Jaipur", "Kumarakom"], null, "Neil Island in 2017, where I learned, and the Andamans again in 2018.", "Har Ki Dun in 2016, about 3,566 metres. Dayara Bugyal in 2021, about 3,639."],
   ["Netherlands", "Home", 0, 2017, 2026, ["Amsterdam"], "since about 2017"],
 ];
 // One small drawing per country, 9 dots across. "#" is a dot. One thing each, no flags.
@@ -199,8 +223,9 @@ const MEMORY = {
   "Slovenia": "In Bovec I rented a bike and the shop chose the route. It made the trip, because I wasn’t asked.",
   "Switzerland": "Zermatt has the Matterhorn. I gave five stars to the Indian restaurant.",
   "Japan": "I collect goshuin, the stamps you get at shrines and temples. This page is that book, with worse calligraphy.",
-  "Nepal": "Two treks, eight years apart. One ended where other people start. The other ended at a lake.",
-  "Indonesia": "I had learned to dive that spring. By November I was in the water at Komodo.",
+  "Nepal": "After the second trek I stayed in a South Korean monastery in Lumbini. I recommend it highly, and it is not for everyone.",
+  "Maldives": "I dived with fifteen to twenty nurse sharks.",
+  "Indonesia": "A drift dive at Komodo, with sharks. I had learned to dive that spring.",
 };
 // Why I went, in the order of the buttons. [button, countries, line]. Only reasons I have given myself. A country can have
 // several, or none yet. "back" and "dived" are worked out from the trips and the dives, so they keep themselves up to date.
