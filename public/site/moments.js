@@ -95,7 +95,7 @@ const MOMENTS = {
 const momentOf = (p) => {
   const { h, dow, mo, d } = p, weekend = dow === 0 || dow === 6;
   const lastSunday = dow === 0 && (mo === 3 || mo === 10) && d + 7 > 31; // clocks change on the last Sunday of March and October
-  if (mo === 1 && d === 1) return "newYear";
+  if (mo === 1 && d === 1 && h >= 8 && h < 22) return "newYear"; // the small hours stay asleep, whatever the date
   if (lastSunday && h < 6) return "clocks";
   if (dow === 6 && (mo === 3 || mo === 10) && d + 8 > 31 && h >= 22) return "clocks"; // Saturday night, the night before
   if (h < 4) return "sleep";

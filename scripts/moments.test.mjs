@@ -17,6 +17,15 @@ test("each part of the day and week gives its own moment", () => {
     [at(2027, 3, 28, 2, 30), "clocks"], [at(2027, 3, 27, 23), "clocks"], [at(2026, 10, 25, 3), "clocks"], [at(2027, 3, 21, 3), "sleep"], [at(2027, 3, 28, 9), "weekend"]];
   for (const [p, key] of want) assert.equal(momentOf(p), key, JSON.stringify(p));
 });
+test("1 January keeps the night: 4 am says asleep, the day gets the New Year lines", () => {
+  assert.equal(momentOf(at(2027, 1, 1, 0, 30)), "sleep");
+  assert.equal(momentOf(at(2027, 1, 1, 4, 25)), "lying");
+  assert.equal(momentOf(at(2027, 1, 1, 7)), "dawn");
+  assert.equal(momentOf(at(2027, 1, 1, 8)), "newYear");
+  assert.equal(momentOf(at(2027, 1, 1, 21, 59)), "newYear");
+  assert.equal(momentOf(at(2027, 1, 1, 23)), "night");
+  assert.match(momentLine(at(2027, 1, 1, 4, 25), 0), /asleep/i);
+});
 test("every moment has at least 4 lines, and rare ones at least 3", () => {
   for (const [k, v] of Object.entries(MOMENTS)) assert.ok(v.lines.length >= ([ "friday", "sunday", "newYear", "clocks" ].includes(k) ? 3 : 4), k);
   for (let h = 0; h < 24; h++) for (const d of [21, 25, 26, 27]) assert.ok(MOMENTS[momentOf(at(2026, 12, d, h))], `${d} ${h}`);
