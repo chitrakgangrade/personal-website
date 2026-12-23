@@ -69,11 +69,15 @@ test("every country has a drawing, made of dots on a 9-wide grid", () => {
   }
 });
 
-test("the near-and-far chart has every country except the two homes, with a distance", () => {
-  const { DIST } = vm.runInNewContext(src + "\n;({ DIST })", {});
-  const away = ATLAS.filter((a) => a[1] !== "Home").map((a) => a[0]).sort();
-  assert.equal(Object.keys(DIST).sort().join(), away.join());
-  assert.equal(away.length, 33);
+test("every reason points at countries on the map and has a line, and the distance chart is gone", () => {
+  const { REASONS } = vm.runInNewContext(src + "\n;({ REASONS })", {});
+  for (const [key, [name, where, line]] of Object.entries(REASONS)) {
+    assert.ok(name && line && line.length <= 110, key);
+    if (where) for (const c of where) assert.ok(ATLAS.some((a) => a[0] === c), `${key}: ${c}`);
+    else assert.ok(["back", "dived"].includes(key), key);
+  }
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  assert.ok(!/orbit|ORBIT|DIST\b/.test(page + src));
 });
 
 test("the tab no longer talks about hills, walks or hiking in its intro", () => {
@@ -89,9 +93,7 @@ test("the page script parses, and the stamp helpers draw every country", () => {
   // Run only the helpers that draw stamps, against the real data.
   const start = page.indexOf("const glyph = "), end = page.indexOf("const EXHIBIT = {");
   assert.ok(start > 0 && end > start);
-  const out = vm.runInNewContext(src + "\n" + page.slice(start, end) + "\n;({ ORBIT, ORBIT_TOP, svgs: ATLAS.map((a, i) => glyph(a) + stampStyle(a, i)) })", {});
-  assert.equal(out.ORBIT.length, 33);
-  assert.equal(out.ORBIT_TOP, 9);
+  const out = vm.runInNewContext(src + "\n" + page.slice(start, end) + "\n;({ svgs: ATLAS.map((a, i) => glyph(a) + stampStyle(a, i)) })", {});
   assert.ok(out.svgs.every((s) => s.includes("<circle") && !s.includes("undefined") && !s.includes("NaN")));
 });
 

@@ -202,8 +202,18 @@ const MEMORY = {
   "Nepal": "Two treks, eight years apart. One ended where other people start. The other ended at a lake.",
   "Indonesia": "I had learned to dive that spring. By November I was in the water at Komodo.",
 };
-// Roughly how far each is from Amsterdam in a straight line, in km, to its best-known city. Home is left out.
-const DIST = { "Belgium": 170, "United Kingdom": 360, "France": 430, "Germany": 600, "Switzerland": 620, "Denmark": 620, "Czech Republic": 700, "Ireland": 750, "Norway": 900, "Austria": 900, "Slovenia": 1000, "Hungary": 1100, "Croatia": 1100, "Italy": 1300, "Spain": 1500, "Finland": 1500, "Faroe Islands": 1700, "Portugal": 1900, "Iceland": 1900, "Russia": 2150, "Greece": 2200, "United Arab Emirates": 5200, "United States": 6000, "Nepal": 6700, "China": 7800, "Maldives": 8000, "Sri Lanka": 8200, "Thailand": 9200, "Japan": 9300, "Taiwan": 9500, "Singapore": 10400, "Malaysia": 10500, "Indonesia": 11500 };
+// Why I went, in the order of the buttons. [button, countries, line]. Only reasons I have given myself. A country can have
+// several, or none yet. "back" and "dived" are worked out from the trips and the dives, so they keep themselves up to date.
+const REASONS = {
+  back: ["Going back", null, "Italy and the UK, nine times each. At some point it stops being a holiday and becomes a habit."],
+  up: ["Mountains", ["Nepal", "India", "Austria", "Slovenia", "Switzerland", "France"], "I live two metres below the sea. Almost anywhere else counts as up."],
+  dived: ["Under water", null, "Nobody has ever sent me a meeting request at twenty metres."],
+  food: ["Food", ["Italy", "Switzerland"], "A truffle pasta in Verona, and an Indian restaurant below the Matterhorn."],
+  cricket: ["Cricket", ["United Kingdom"], "Several Test matches. Five days each, if it doesn’t rain, and it’s England."],
+  train: ["One long train", ["Russia"], "The Trans-Siberian, as far as Lake Baikal."],
+  lights: ["Northern lights", ["Finland"], "They don’t take bookings."],
+  goshuin: ["Shrine stamps", ["Japan"], "Goshuin, one from each shrine or temple. This whole page is an imitation."],
+};
 // The name that fits under a stamp.
 const SHORT = { "United Kingdom": "UK", "United Arab Emirates": "UAE", "United States": "USA", "Czech Republic": "Czechia", "Faroe Islands": "Faroes", "Netherlands": "Home, NL", "India": "Home, India" };
 const VISIT = ["One day in Amsterdam", "For when you come over. I have given every one of these five out of five.", [
