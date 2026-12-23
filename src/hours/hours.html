@@ -392,13 +392,13 @@ footer a { white-space: nowrap; }
     rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === "#") out += `<circle cx="${x + .5}" cy="${y + .5}" r="${(.3 + .16 * level).toFixed(2)}"/>`; }));
     return `<svg class="glyph${again ? " again" : ""}" viewBox="0 0 9 ${h}" aria-hidden="true" style="--h:${h};opacity:${again ? .4 : (.55 + .45 * level).toFixed(2)}">${out}</svg>`;
   };
-  // A trip count is shown only where I have one: not for home, and not for the two places in UNCOUNTED.
+  // A trip count is shown only where I have one: not for home, and not for a place in UNCOUNTED.
   const counted = (a) => a[1] !== "Home" && a[2] > 0 && !UNCOUNTED.includes(a[0]);
   const postmark = (a) => counted(a) ? `<i class="pm" aria-hidden="true">${a[2]}×</i>` : "";
   const NUMWORD = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
   // "Nine trips, 2021 to 2026". Counts above nine stay as figures.
   const tripsLine = (a) => {
-    const w = NUMWORD[a[2]] || String(a[2]), span = a[3] === null ? "year not written down" : (a[6] === "about" ? "about " : "") + (a[3] === a[4] ? a[3] : `${a[3]} to ${a[4]}`);
+    const w = NUMWORD[a[2]] || String(a[2]), span = a[3] === null ? "year not written down" : a[6] && a[6] !== "about" ? a[6] : (a[6] === "about" ? "about " : "") + (a[3] === a[4] ? a[3] : `${a[3]} to ${a[4]}`);
     return `${w} ${a[2] === 1 ? "trip" : "trips"}, ${span}`;
   };
   // Most visited first. Places with no count, and home, go last, in their usual order.

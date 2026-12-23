@@ -117,14 +117,14 @@ const ATLAS = [
   ["Spain", "Europe", 8, 2022, 2026, ["Barcelona", "Gran Canaria", "Benalmádena", "Ibiza", "Mallorca", "Alicante", "Altea", "Madrid", "Seville", "Granada", "Córdoba"]],
   ["France", "Europe", 5, 2021, 2024, ["Paris", "Chamonix"]],
   ["Germany", "Europe", 3, 2022, 2023, ["Munich", "Cologne", "Berlin"]],
-  ["Finland", "Europe", 3, 2021, 2022, ["Helsinki"]],
+  ["Finland", "Europe", 1, 2021, 2022, ["Lapland"], "2021 or 2022"],
   ["Portugal", "Europe", 2, 2022, 2025, ["Lisbon", "Faro", "Albufeira"]],
   ["Ireland", "Europe", 2, 2023, 2025, ["Dublin", "Cork"]],
   ["Czech Republic", "Europe", 2, 2018, 2020, ["Prague", "Brno"]],
   ["Austria", "Europe", 1, 2026, 2026, ["Salzburg", "Mühlbach"]],
   ["Slovenia", "Europe", 1, 2025, 2025, ["Bovec"]],
   ["Croatia", "Europe", 1, 2025, 2025, ["Zadar"]],
-  ["Switzerland", "Europe", 1, 2025, 2025, ["Geneva", "Zermatt"]],
+  ["Switzerland", "Europe", 3, 2025, 2025, ["Geneva", "Zermatt", "Interlaken", "Lucerne", "Rigi"], "one of them in 2025"],
   ["Iceland", "Europe", 1, 2025, 2025, ["Reykjavík area"]],
   ["Norway", "Europe", 1, 2019, 2019, ["Bergen"]],
   ["Greece", "Europe", 1, 2019, 2019, ["Athens"]],
@@ -149,8 +149,8 @@ const ATLAS = [
   ["Netherlands", "Home", 0, 2017, 2026, ["Amsterdam"], "since about 2017"],
 ];
 // One small drawing per country, 9 dots across. "#" is a dot. One thing each, no flags.
-// Two countries have no trip count I trust, so their stamps show years and no number.
-const UNCOUNTED = ["Switzerland", "Maldives"];
+// This country has no trip count I trust, so its stamp shows years and no number.
+const UNCOUNTED = ["Maldives"];
 const MOTIF = {
   "Italy": [".....##..", "....###..", "....##...", "...###...", "...##....", "..###....", "..##.....", ".#####..."],
   "United Kingdom": ["....#....", "..#####..", ".#######.", "#########", "....#....", "....#....", "....#....", "..#.#....", "...##...."],
@@ -194,7 +194,7 @@ const MEMORY = {
   "Italy": "In Verona a kitchen rebuilt its truffle pasta without meat for me. It was the highlight of the trip, which is hard on Verona.",
   "United Kingdom": "I have been to several Test matches. A sport that takes five days and stops for tea understands me.",
   "Russia": "The Trans-Siberian, as far as Lake Baikal. The train goes on for days after that. I got off at the water.",
-  "Finland": "I saw the northern lights. I have not gone looking for them since. We both know it happened.",
+  "Finland": "One trip to Lapland, and the northern lights turned up. I have not gone back to ask for more.",
   "Austria": "Mühlbach. Dramatic mountains and almost nobody there. I now compare every holiday to it, which is not fair on the holidays.",
   "Slovenia": "In Bovec I rented a bike and the shop chose the route. It made the trip, because I wasn’t asked.",
   "Switzerland": "Zermatt has the Matterhorn. I gave five stars to the Indian restaurant.",

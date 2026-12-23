@@ -104,8 +104,8 @@ test("stamps carry a trip count, except home, Switzerland and the Maldives", () 
   const mark = Object.fromEntries(out.marks);
   assert.ok(mark.Italy.includes("9×"));
   assert.ok(mark.Slovenia.includes("1×"));
-  for (const n of ["India", "Netherlands", "Switzerland", "Maldives"]) assert.equal(mark[n], "", n);
-  assert.equal(out.marks.filter((m) => m[1]).length, 31);
+  for (const n of ["India", "Netherlands", "Maldives"]) assert.equal(mark[n], "", n);
+  assert.equal(out.marks.filter((m) => m[1]).length, 32);
   assert.equal(out.italy, "Nine trips, 2021 to 2026");
   assert.equal(out.once, "One trip, 2025");
   assert.equal(ATLAS[out.SORTED[0]][0], "Italy");
