@@ -111,9 +111,9 @@ const DIVE = [
   [0, "30+ dives", "Eight places, five countries", "They go past in the order I did them, not by how deep they were. Keep scrolling and you go down."],
   [4, "Neil Island", "The Andamans, India, 2017", "Where I learned. I came back to the Andamans the next year and dived again, this time without an exam."],
   [10, "Koh Tao", "Thailand, 2017", "The advanced course, a few months after the first one. Then straight on to Koh Lipe for more."],
-  [16, "Komodo", "Indonesia, 2017", "By way of Nusa Penida, off Bali. On land Komodo is known for its dragons. I went for the other half."],
+  [16, "Komodo", "Indonesia, 2017", "A drift dive, with sharks. The current carries you past them, whether or not you have finished looking. Nusa Penida, off Bali, came first."],
   [22, "Okinawa", "Japan, 2018", "No boat. You put everything on and walk into the sea."],
-  [28, "Fulidhoo", "The Maldives, 2021", "Three dives, to 13, 20 and 27.5 metres. I can be this exact because somebody made me fill in a form."],
+  [28, "Fulidhoo", "The Maldives, 2021", "Fifteen to twenty nurse sharks. It is hard to count politely. Three dives here, the deepest to 27.5 metres."],
   [34, "Similan Islands", "Thailand, 2025", "From Khao Lak. The most recent ones, eight years after the first."],
   [40, "40+ metres", "The deepest I have been", "Anything further down, I have only read about."],
 ];
@@ -224,7 +224,8 @@ const MEMORY = {
   "Switzerland": "Zermatt has the Matterhorn. I gave five stars to the Indian restaurant.",
   "Japan": "I collect goshuin, the stamps you get at shrines and temples. This page is that book, with worse calligraphy.",
   "Nepal": "Two treks, eight years apart. One ended where other people start. The other ended at a lake.",
-  "Indonesia": "I had learned to dive that spring. By November I was in the water at Komodo.",
+  "Maldives": "I dived with fifteen to twenty nurse sharks.",
+  "Indonesia": "A drift dive at Komodo, with sharks. I had learned to dive that spring.",
 };
 // Why I went, in the order of the buttons. [button, countries, line]. Only reasons I have given myself. A country can have
 // several, or none yet. "back" and "dived" are worked out from the trips and the dives, so they keep themselves up to date.
