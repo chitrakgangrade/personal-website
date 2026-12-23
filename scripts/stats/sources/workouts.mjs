@@ -10,7 +10,7 @@ async function tab(id, name, fetchFn) {
 
 export default {
   name: "workouts",
-  async read({ year, today, env, fetchFn, config, yearBlock }) {
+  async read({ year, env, fetchFn, config, yearBlock }) {
     const [id] = need(env, "WORKOUT_SHEET_ID");
     const w = config.workouts, l = config.lifts;
     const done = table(await tab(id, w.tab, fetchFn), [w.dateColumn, w.typeColumn]).map((r) => [sheetDay(r[w.dateColumn]), r[w.typeColumn]]);

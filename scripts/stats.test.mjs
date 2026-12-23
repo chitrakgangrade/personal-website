@@ -38,7 +38,7 @@ function fixture() {
 }
 
 const src = (name, values, extra = {}) => ({ name, daily: extra.daily, async read() { if (extra.throws) throw extra.throws; return { asOf: extra.asOf ?? null, values, evidence: extra.evidence }; } });
-const good = (today = "2026-12-24") => [
+const good = () => [
   src("garmin", { steps: [150, 250, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], stepDays: 3, tenKDays: 1, biggestDay: { steps: 250, month: "February" } }, { daily: true, asOf: "2026-12-23" }),
   src("workouts", { workouts: { strength: [2, ...z().slice(1)], squash: z(), other: z() } }),
   src("notion-days", { foodDays: [6, ...z().slice(1)], weighIns: [5, ...z().slice(1)] }),
