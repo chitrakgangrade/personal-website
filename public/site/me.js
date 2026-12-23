@@ -22,7 +22,7 @@ const ME = {
   },
   walk: {
     slug: "travel", name: "Travel", doing: "out for a walk", colour: "yellow", like: "a tram in Lisbon",
-    say: "34 countries so far, and Italy nine times, which says something about Italy",
+    say: "35 countries so far, and Italy nine times, which says something about Italy",
     about: ["I like a new place, and I like going back even more. Italy, the UK and Spain make up 26 of my trips.", "Some trips are an hour on a plane. A few are a long way up or down, and they are at the bottom of the page."],
     position: "I like holidays with no plan. I plan them carefully.",
     led: ["HIGHEST POINT NEARBY: A BRIDGE.", "YUZU IS THE BEST CITRUS. THIS IS NOT UP FOR DISCUSSION."],
@@ -129,6 +129,7 @@ const ATLAS = [
   ["Norway", "Europe", 1, 2019, 2019, ["Bergen"]],
   ["Greece", "Europe", 1, 2019, 2019, ["Athens"]],
   ["Hungary", "Europe", 1, 2019, 2019, ["Budapest"]],
+  ["Russia", "Europe", 1, 2017, 2017, []],
   ["Denmark", "Europe", 1, 2018, 2018, ["Copenhagen"], "about"],
   ["Belgium", "Europe", 1, null, null, ["Brussels", "Antwerp"]],
   ["Faroe Islands", "Europe", 1, null, null, []],
@@ -165,6 +166,7 @@ const MOTIF = {
   "Croatia": ["....#....", "....##...", "....###..", "....####.", "....#....", "#########", ".#######."],
   "Switzerland": ["....#....", "....##...", "...###...", "...####..", "..#####..", ".#######.", "#########"],
   "Iceland": ["....#....", "...#.#...", "....#....", "...#.#...", "..#####..", ".#######."],
+  "Russia": ["....#....", "...###...", "..#####..", ".#######.", ".#######.", "..#####..", "...###...", "..#####..", "..#####.."],
   "Norway": ["..#...#..", ".###.###.", "#########", "##.###.##", "#########"],
   "Greece": ["....#....", "..#####..", "#########", ".#.#.#.#.", ".#.#.#.#.", ".#.#.#.#.", "#########"],
   "Hungary": ["....#....", "....#....", "...###...", "..#####..", "#.#####.#", "#########", "#.#.#.#.#", "#########"],
@@ -186,8 +188,21 @@ const MOTIF = {
   "India": ["....#....", "...###...", "##.###.##", ".#######.", "..#####..", "#########", "#.#.#.#.#"],
   "Netherlands": [".##...##.", "..#...#..", "..#####..", ".##.#.##.", "#..###..#", "#..#.#..#", ".##...##."],
 };
+// What I remember, or why I keep going. The first thing you read when a stamp opens. Only things I have said myself:
+// a country without one shows its places and nothing made up.
+const MEMORY = {
+  "Italy": "In Verona a kitchen rebuilt its truffle pasta without meat for me. It was the highlight of the trip, which is hard on Verona.",
+  "United Kingdom": "I have been to several Test matches. A sport that takes five days and stops for tea understands me.",
+  "Finland": "I saw the northern lights. I have not gone looking for them since. We both know it happened.",
+  "Austria": "Mühlbach. Dramatic mountains and almost nobody there. I now compare every holiday to it, which is not fair on the holidays.",
+  "Slovenia": "In Bovec I rented a bike and the shop chose the route. It made the trip, because I wasn’t asked.",
+  "Switzerland": "Zermatt has the Matterhorn. I gave five stars to the Indian restaurant.",
+  "Japan": "I collect goshuin, the stamps you get at shrines and temples. This page is that book, with worse calligraphy.",
+  "Nepal": "Two treks, eight years apart. One ended where other people start. The other ended at a lake.",
+  "Indonesia": "I had learned to dive that spring. By November I was in the water at Komodo.",
+};
 // Roughly how far each is from Amsterdam in a straight line, in km, to its best-known city. Home is left out.
-const DIST = { "Belgium": 170, "United Kingdom": 360, "France": 430, "Germany": 600, "Switzerland": 620, "Denmark": 620, "Czech Republic": 700, "Ireland": 750, "Norway": 900, "Austria": 900, "Slovenia": 1000, "Hungary": 1100, "Croatia": 1100, "Italy": 1300, "Spain": 1500, "Finland": 1500, "Faroe Islands": 1700, "Portugal": 1900, "Iceland": 1900, "Greece": 2200, "United Arab Emirates": 5200, "United States": 6000, "Nepal": 6700, "China": 7800, "Maldives": 8000, "Sri Lanka": 8200, "Thailand": 9200, "Japan": 9300, "Taiwan": 9500, "Singapore": 10400, "Malaysia": 10500, "Indonesia": 11500 };
+const DIST = { "Belgium": 170, "United Kingdom": 360, "France": 430, "Germany": 600, "Switzerland": 620, "Denmark": 620, "Czech Republic": 700, "Ireland": 750, "Norway": 900, "Austria": 900, "Slovenia": 1000, "Hungary": 1100, "Croatia": 1100, "Italy": 1300, "Spain": 1500, "Finland": 1500, "Faroe Islands": 1700, "Portugal": 1900, "Iceland": 1900, "Russia": 2150, "Greece": 2200, "United Arab Emirates": 5200, "United States": 6000, "Nepal": 6700, "China": 7800, "Maldives": 8000, "Sri Lanka": 8200, "Thailand": 9200, "Japan": 9300, "Taiwan": 9500, "Singapore": 10400, "Malaysia": 10500, "Indonesia": 11500 };
 // The name that fits under a stamp.
 const SHORT = { "United Kingdom": "UK", "United Arab Emirates": "UAE", "United States": "USA", "Czech Republic": "Czechia", "Faroe Islands": "Faroes", "Netherlands": "Home, NL", "India": "Home, India" };
 const VISIT = ["One day in Amsterdam", "For when you come over. I have given every one of these five out of five.", [
