@@ -91,7 +91,7 @@ const CHORES = {
 // Only places I have been to and years I am sure of. Never a future date, or anything that says I'm away now.
 const DOT = 300; // metres to one dot
 const HILLS = [
-  { at: .045, name: "Under water", where: "the Maldives, 27.5 metres down", high: -27.5, line: "2021. My deepest dive on record. On this drawing it is less than a tenth of a dot, so further down you can go yourself." },
+  { at: .045, name: "Under water", where: "a little over 40 metres down", high: -40, line: "My deepest dive. On this drawing it is about an eighth of a dot, so further down you can go yourself." },
   { at: .145, name: "Amsterdam", where: "two metres below the sea", high: 0, score: 5, line: "Home. I gave one of the canals five out of five. It’s a canal, but I reviewed it anyway." },
   { at: .24, name: "Vaalserberg", where: "322 metres", high: 322, line: "The small bump. It is the highest point in the European Netherlands, and there is a road to the top." },
   { at: .335, name: "Bovec", where: "Slovenia, 434 metres", high: 434, score: 5, line: "I rented a bike and the shop chose the route. Nothing went wrong, because I wasn’t asked." },
@@ -105,20 +105,33 @@ const HILLS = [
 // The sea, the Netherlands, the Alps, the plains of India and then the Himalaya. The last peak is Everest, at 8,849.
 const RIDGE = [[0, 0], [.185, 0], [.215, 60], [.24, 322], [.258, 40], [.272, 20], [.285, 700], [.295, 1150], [.306, 900], [.322, 470], [.335, 434], [.345, 620], [.367, 2587], [.385, 1500], [.398, 1750], [.416, 900], [.43, 860], [.438, 1200], [.462, 2941], [.478, 2000], [.488, 2250], [.502, 1300], [.515, 1700], [.525, 1608], [.535, 2300], [.553, 4478], [.566, 3000], [.578, 900], [.59, 250], [.603, 2100], [.62, 3566], [.645, 6200], [.664, 4100], [.69, 2500], [.72, 3639], [.742, 6300], [.76, 3300], [.778, 1000], [.798, 3660], [.82, 4660], [.836, 7200], [.85, 8091], [.866, 5200], [.885, 2900], [.908, 4300], [.93, 5364], [.947, 7861], [.965, 8849], [.983, 7600], [1, 6400]];
 // The dive on the Travel page: you go down by scrolling. [from this many metres, line]. The colours go in the order they really do.
-// 13 and 27.5 metres and the minutes are from my log.
-const DEEPEST = 27.5;
+// 13 and 27.5 metres and the minutes are from my log. The deepest is a little over 40.
+const DEEPEST = 40;
 const DIVE = [
-  [0, "Breathe in. Home is already two metres below the sea, so it’s a head start."],
-  [3, "Red is the first colour to go."],
+  [0, "This is the surface. Keep scrolling and you go down."],
+  [3, "Red is the first to go."],
   [9, "Most of the orange has gone too. Nobody told the fish."],
   [13, "Fulidhoo, in the Maldives. One dive there stopped at 13 metres and took 44 minutes."],
   [18, "Yellow is next, which is awkward for this page."],
-  [24, "Everything is blue now, and very quiet."],
-  [27.5, "As deep as I have on record. Half an hour, then slowly back up."],
+  [23, "Almost everything is blue now."],
+  [27.5, "The deepest I went at Fulidhoo. The whole dive took half an hour."],
+  [31, "Green is fading as well. Blue is the one that stays."],
+  [40, "Forty metres and a bit. As deep as I have been. Then slowly back up."],
 ];
 const DIVED = "Neil Island, Koh Tao, Koh Lipe, Nusa Penida, Komodo, Okinawa, Fulidhoo and the Similan Islands";
 // The colour of the water at each depth, from this page's yellow to the dark.
-const WATER = [[0, [255, 205, 31]], [3, [226, 196, 66]], [9, [122, 172, 126]], [14, [38, 128, 138]], [20, [20, 88, 124]], [27.5, [8, 40, 80]]];
+const WATER = [[0, [255, 205, 31]], [3, [226, 196, 66]], [9, [122, 172, 126]], [14, [38, 128, 138]], [20, [20, 88, 124]], [27.5, [10, 58, 100]], [40, [5, 24, 56]]];
+// Five colours that come along. [name, colour, metres where it starts to fade, metres where it is gone]. Roughly right for clear water.
+const TINTS = [["Red", "#e5342b", 2, 8], ["Orange", "#ff7a1a", 7, 16], ["Yellow", "#ffe94a", 15, 30], ["Green", "#2fb457", 28, 58], ["Blue", "#2f7bf0", 999, 1000]];
+// What comes before the dive, for anyone who does not know I do this, or what water does to colour.
+const BEFORE = ["The other way is down", "I also dive.", [
+  "I learned off Neil Island, in the Andamans, in 2017. I did the advanced course on Koh Tao the same year, and by November I was in the water at Komodo.",
+  "Nobody on the beach mentions this, but water takes your colours away. Red goes in the first few metres, then orange, then yellow. Go far enough and whatever you are wearing is blue.",
+], "Five colours, all in good health. They are coming down with you."];
+const AFTER = ["If you would rather stay dry", "Shadow Divers", "Robert Kurson", [
+  "Two divers find a German submarine off New Jersey that no record can explain, and spend years working out which one it is.",
+  "It is a true story, and I enjoyed it a lot. The wreck is about 70 metres down. That is about 30 metres further than I have been.",
+]];
 // The atlas. [country, region, trips, first year, last year, cities, year note, where I dived, what I climbed]
 // The dives and the climbs live inside the country they happened in. Years only.
 // Years only, past trips only. A null year means I did not write it down. "about" years are not certain.
@@ -150,7 +163,7 @@ const ATLAS = [
   ["Thailand", "Asia", 2, 2017, 2025, ["Koh Tao", "Koh Lipe", "Chiang Mai", "Bangkok", "Khao Lak"], null, "Koh Tao for the advanced course and Koh Lipe in 2017. The Similan Islands in 2025."],
   ["Japan", "Asia", 2, 2018, 2025, ["Okinawa", "Tokyo", "Kyoto", "Osaka"], null, "Okinawa in 2018, straight in from the shore."],
   ["Sri Lanka", "Asia", 2, 2016, 2025, ["Kandy", "Mirissa", "Galle", "Badulla", "Colombo"]],
-  ["Maldives", "Asia", 1, 2021, 2021, ["Fulidhoo"], null, "Fulidhoo in 2021. Three dives, and the deepest I have on record: 27.5 metres."],
+  ["Maldives", "Asia", 1, 2021, 2021, ["Fulidhoo"], null, "Fulidhoo in 2021. Three dives, the deepest to 27.5 metres."],
   ["Indonesia", "Asia", 1, 2017, 2017, ["Bali", "Nusa Penida", "Labuan Bajo", "Komodo"], null, "Nusa Penida and Komodo in 2017."],
   ["Malaysia", "Asia", 1, 2025, 2025, ["Langkawi", "Kuala Lumpur"]],
   ["Singapore", "Asia", 1, 2025, 2025, []],
