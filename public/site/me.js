@@ -22,7 +22,7 @@ const ME = {
   },
   walk: {
     slug: "travel", name: "Travel", doing: "out for a walk", colour: "yellow", like: "a tram in Lisbon",
-    say: "34 countries so far, and Italy nine times, which says something about Italy",
+    say: "35 countries so far, and Italy nine times, which says something about Italy",
     about: ["I like a new place, and I like going back even more. Italy, the UK and Spain make up 26 of my trips.", "Some trips are an hour on a plane. A few are a long way up or down, and they are at the bottom of the page."],
     position: "I like holidays with no plan. I plan them carefully.",
     led: ["HIGHEST POINT NEARBY: A BRIDGE.", "YUZU IS THE BEST CITRUS. THIS IS NOT UP FOR DISCUSSION."],
@@ -117,21 +117,22 @@ const ATLAS = [
   ["Spain", "Europe", 8, 2022, 2026, ["Barcelona", "Gran Canaria", "Benalmádena", "Ibiza", "Mallorca", "Alicante", "Altea", "Madrid", "Seville", "Granada", "Córdoba"]],
   ["France", "Europe", 5, 2021, 2024, ["Paris", "Chamonix"]],
   ["Germany", "Europe", 3, 2022, 2023, ["Munich", "Cologne", "Berlin"]],
-  ["Finland", "Europe", 3, 2021, 2022, ["Helsinki"]],
+  ["Finland", "Europe", 1, 2021, 2021, ["Lapland"]],
   ["Portugal", "Europe", 2, 2022, 2025, ["Lisbon", "Faro", "Albufeira"]],
   ["Ireland", "Europe", 2, 2023, 2025, ["Dublin", "Cork"]],
   ["Czech Republic", "Europe", 2, 2018, 2020, ["Prague", "Brno"]],
   ["Austria", "Europe", 1, 2026, 2026, ["Salzburg", "Mühlbach"]],
   ["Slovenia", "Europe", 1, 2025, 2025, ["Bovec"]],
   ["Croatia", "Europe", 1, 2025, 2025, ["Zadar"]],
-  ["Switzerland", "Europe", 1, 2025, 2025, ["Geneva", "Zermatt"]],
+  ["Switzerland", "Europe", 3, 2025, 2025, ["Geneva", "Zermatt", "Interlaken", "Lucerne", "Rigi"], "one of them in 2025"],
   ["Iceland", "Europe", 1, 2025, 2025, ["Reykjavík area"]],
   ["Norway", "Europe", 1, 2019, 2019, ["Bergen"]],
   ["Greece", "Europe", 1, 2019, 2019, ["Athens"]],
   ["Hungary", "Europe", 1, 2019, 2019, ["Budapest"]],
+  ["Russia", "Europe", 1, 2017, 2017, ["The Trans-Siberian railway", "Lake Baikal"]],
   ["Denmark", "Europe", 1, 2018, 2018, ["Copenhagen"], "about"],
-  ["Belgium", "Europe", 1, null, null, ["Brussels", "Antwerp"]],
-  ["Faroe Islands", "Europe", 1, null, null, []],
+  ["Belgium", "Europe", 1, 2018, 2018, ["Brussels", "Antwerp"]],
+  ["Faroe Islands", "Europe", 1, 2018, 2018, []],
   ["Nepal", "Asia", 2, 2017, 2025, ["Kathmandu", "Pokhara", "Everest Base Camp", "Khopra Ridge"], null, null, "Everest Base Camp in 2017, 5,364 metres. Khopra Ridge and Khayer Lake in 2025."],
   ["Thailand", "Asia", 2, 2017, 2025, ["Koh Tao", "Koh Lipe", "Chiang Mai", "Bangkok", "Khao Lak"], null, "Koh Tao for the advanced course and Koh Lipe in 2017. The Similan Islands in 2025."],
   ["Japan", "Asia", 2, 2018, 2025, ["Okinawa", "Tokyo", "Kyoto", "Osaka"], null, "Okinawa in 2018, straight in from the shore."],
@@ -148,8 +149,8 @@ const ATLAS = [
   ["Netherlands", "Home", 0, 2017, 2026, ["Amsterdam"], "since about 2017"],
 ];
 // One small drawing per country, 9 dots across. "#" is a dot. One thing each, no flags.
-// Two countries have no trip count I trust, so their stamps show years and no number.
-const UNCOUNTED = ["Switzerland", "Maldives"];
+// This country has no trip count I trust, so its stamp shows years and no number.
+const UNCOUNTED = ["Maldives"];
 const MOTIF = {
   "Italy": [".....##..", "....###..", "....##...", "...###...", "...##....", "..###....", "..##.....", ".#####..."],
   "United Kingdom": ["....#....", "..#####..", ".#######.", "#########", "....#....", "....#....", "....#....", "..#.#....", "...##...."],
@@ -165,6 +166,7 @@ const MOTIF = {
   "Croatia": ["....#....", "....##...", "....###..", "....####.", "....#....", "#########", ".#######."],
   "Switzerland": ["....#....", "....##...", "...###...", "...####..", "..#####..", ".#######.", "#########"],
   "Iceland": ["....#....", "...#.#...", "....#....", "...#.#...", "..#####..", ".#######."],
+  "Russia": ["....#....", "...###...", "..#####..", ".#######.", ".#######.", "..#####..", "...###...", "..#####..", "..#####.."],
   "Norway": ["..#...#..", ".###.###.", "#########", "##.###.##", "#########"],
   "Greece": ["....#....", "..#####..", "#########", ".#.#.#.#.", ".#.#.#.#.", ".#.#.#.#.", "#########"],
   "Hungary": ["....#....", "....#....", "...###...", "..#####..", "#.#####.#", "#########", "#.#.#.#.#", "#########"],
@@ -186,8 +188,32 @@ const MOTIF = {
   "India": ["....#....", "...###...", "##.###.##", ".#######.", "..#####..", "#########", "#.#.#.#.#"],
   "Netherlands": [".##...##.", "..#...#..", "..#####..", ".##.#.##.", "#..###..#", "#..#.#..#", ".##...##."],
 };
-// Roughly how far each is from Amsterdam in a straight line, in km, to its best-known city. Home is left out.
-const DIST = { "Belgium": 170, "United Kingdom": 360, "France": 430, "Germany": 600, "Switzerland": 620, "Denmark": 620, "Czech Republic": 700, "Ireland": 750, "Norway": 900, "Austria": 900, "Slovenia": 1000, "Hungary": 1100, "Croatia": 1100, "Italy": 1300, "Spain": 1500, "Finland": 1500, "Faroe Islands": 1700, "Portugal": 1900, "Iceland": 1900, "Greece": 2200, "United Arab Emirates": 5200, "United States": 6000, "Nepal": 6700, "China": 7800, "Maldives": 8000, "Sri Lanka": 8200, "Thailand": 9200, "Japan": 9300, "Taiwan": 9500, "Singapore": 10400, "Malaysia": 10500, "Indonesia": 11500 };
+// What I remember, or why I keep going. The first thing you read when a stamp opens. Only things I have said myself:
+// a country without one shows its places and nothing made up.
+const MEMORY = {
+  "Italy": "In Verona a kitchen rebuilt its truffle pasta without meat for me. It was the highlight of the trip, which is hard on Verona.",
+  "United Kingdom": "I have been to several Test matches. A sport that takes five days and stops for tea understands me.",
+  "Russia": "The Trans-Siberian, as far as Lake Baikal. The train goes on for days after that. I got off at the water.",
+  "Finland": "One trip to Lapland, and the northern lights turned up. I have not gone back to ask for more.",
+  "Austria": "Mühlbach. Dramatic mountains and almost nobody there. I now compare every holiday to it, which is not fair on the holidays.",
+  "Slovenia": "In Bovec I rented a bike and the shop chose the route. It made the trip, because I wasn’t asked.",
+  "Switzerland": "Zermatt has the Matterhorn. I gave five stars to the Indian restaurant.",
+  "Japan": "I collect goshuin, the stamps you get at shrines and temples. This page is that book, with worse calligraphy.",
+  "Nepal": "Two treks, eight years apart. One ended where other people start. The other ended at a lake.",
+  "Indonesia": "I had learned to dive that spring. By November I was in the water at Komodo.",
+};
+// Why I went, in the order of the buttons. [button, countries, line]. Only reasons I have given myself. A country can have
+// several, or none yet. "back" and "dived" are worked out from the trips and the dives, so they keep themselves up to date.
+const REASONS = {
+  back: ["Going back", null, "Italy and the UK, nine times each. At some point it stops being a holiday and becomes a habit."],
+  up: ["Mountains", ["Nepal", "India", "Austria", "Slovenia", "Switzerland", "France"], "I live two metres below the sea. Almost anywhere else counts as up."],
+  dived: ["Under water", null, "Nobody has ever sent me a meeting request at twenty metres."],
+  food: ["Food", ["Italy", "Switzerland"], "A truffle pasta in Verona, and an Indian restaurant below the Matterhorn."],
+  cricket: ["Cricket", ["United Kingdom"], "Several Test matches. Five days each, if it doesn’t rain, and it’s England."],
+  train: ["One long train", ["Russia"], "The Trans-Siberian, as far as Lake Baikal."],
+  lights: ["Northern lights", ["Finland"], "They don’t take bookings."],
+  goshuin: ["Shrine stamps", ["Japan"], "Goshuin, one from each shrine or temple. This whole page is an imitation."],
+};
 // The name that fits under a stamp.
 const SHORT = { "United Kingdom": "UK", "United Arab Emirates": "UAE", "United States": "USA", "Czech Republic": "Czechia", "Faroe Islands": "Faroes", "Netherlands": "Home, NL", "India": "Home, India" };
 const VISIT = ["One day in Amsterdam", "For when you come over. I have given every one of these five out of five.", [
