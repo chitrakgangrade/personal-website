@@ -1,0 +1,23 @@
+{
+  "garmin": { "path": "daily-steps.json" },
+  "workouts": {
+    "tab": "Workouts",
+    "dateColumn": "Date",
+    "typeColumn": "Type",
+    "strength": ["Strength", "Gym", "Weights"],
+    "squash": ["Squash", "Padel"]
+  },
+  "lifts": { "tab": "Lifts", "dateColumn": "Date", "liftColumn": "Lift", "weightColumn": "Weight" },
+  "food": { "dateColumn": "Date" },
+  "weighIns": { "dateColumn": "Date" },
+  "books": {},
+  "trips": { "countryColumn": "Country", "startColumn": "Start date", "endColumn": "End date", "whereColumn": "Places" },
+  "github": {
+    "repos": {
+      "chitrakgangrade/personal-website": "site",
+      "chitrakgangrade/personal-blog": "blog",
+      "chitrakgangrade/warren": "bot",
+      "chitrakgangrade/autopilot": "autopilot"
+    }
+  }
+}
