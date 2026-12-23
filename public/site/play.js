@@ -7,7 +7,7 @@ const STANDS = { world: [-122, -14, 148, 66], europe: [-24, 35, 33, 67.5], asia:
 // how: "home" goes out from home and back, "line" goes from one place to the next. No months. Order inside a year is as good as my records.
 const SCENES = [
   [2013, "world", "home", "The first one", "New York, for a student conference. So technically I was studying.", [["United States", "New York", -74, 40.7]]],
-  [2014, "world", "home", "Then the other direction", "Taipei, for another conference. Still studying.", [["Taiwan", "Taipei", 121.5, 25]]],
+  [2014, "world", "home", "Then the other direction", "Taipei, for another conference. Then New York again, for the same one.", [["Taiwan", "Taipei", 121.5, 25], ["United States", "New York", -74, 40.7]]],
   [2016, "asia", "home", "The first big hike", "Har Ki Dun, at about 3,566 metres. Then Sri Lanka, from the hills down to the coast.", [["India", "Har Ki Dun", 78.4, 31.1], ["Sri Lanka", "Sri Lanka", 80.6, 7.1]]],
   [2017, "asia", "line", "The first sabbatical", "I learned to dive, walked to Everest Base Camp, took a very long train and met some sharks.", [["India", "Neil Island", 93.05, 11.83], ["Nepal", "Everest Base Camp", 86.85, 28], ["Russia", "Lake Baikal", 104.9, 51.8], ["Thailand", "Koh Tao", 99.84, 10.1], ["Thailand", "Koh Lipe", 99.3, 6.49], ["Indonesia", "Nusa Penida", 115.55, -8.73], ["Indonesia", "Komodo", 119.5, -8.55]]],
   [2018, "world", "home", "Amsterdam is home now", "It has a very good airport.", [["India", "The Andamans", 92.75, 11.65], ["Japan", "Okinawa", 127.7, 26.3], ["United States", "New York", -74, 40.7]]],
@@ -18,7 +18,7 @@ const SCENES = [
   [2021, "europe", "home", "Out again", "Rome, Paris, and the northern lights in Lapland.", [["Italy", "Rome", 12.5, 41.9], ["France", "Paris", 2.35, 48.85], ["Finland", "Lapland", 25.7, 66.5]]],
   [2021, "asia", "home", "A long way up, and down", "Dayara Bugyal, at about 3,639 metres. Then Fulidhoo, with fifteen to twenty nurse sharks.", [["India", "Dayara Bugyal", 78.55, 30.85], ["Maldives", "Fulidhoo", 73.4, 3.68]]],
   [2022, "europe", "home", "The start of a habit", "Germany, Portugal, and the first of eight trips to Spain.", [["Germany", "Germany", 11.6, 48.1], ["Portugal", "Portugal", -9.1, 38.7], ["Spain", "Spain", 2.17, 41.4]]],
-  [2023, "india", "line", "Working from India", "One laptop, seven places. Two of the weeks were in Goa.", [["India", "Shillong", 91.88, 25.57], ["India", "Mumbai", 72.87, 19.07], ["India", "Goa", 73.7, 15.69], ["India", "Bengaluru", 77.6, 12.97], ["India", "Dehradun", 78.03, 30.32], ["India", "Chandigarh", 76.78, 30.73], ["India", "Dharamshala", 76.32, 32.22]]],
+  [2023, "india", "line", "The long way across India", "Seven places, and two of the weeks were in Goa.", [["India", "Shillong", 91.88, 25.57], ["India", "Mumbai", 72.87, 19.07], ["India", "Goa", 73.7, 15.69], ["India", "Bengaluru", 77.6, 12.97], ["India", "Dehradun", 78.03, 30.32], ["India", "Chandigarh", 76.78, 30.73], ["India", "Dharamshala", 76.32, 32.22]]],
   [2023, "europe", "home", "Next door again", "Dublin, the UK, Madrid and Berlin.", [["Ireland", "Dublin", -6.26, 53.35], ["United Kingdom", "UK", -0.1, 51.5], ["Spain", "Madrid", -3.7, 40.4], ["Germany", "Berlin", 13.4, 52.5]]],
   [2024, "europe", "home", "France, for the fifth time", "Nobody told me I was a regular.", [["France", "France", 2.35, 48.85]]],
   [2024, "asia", "home", "And back to India", "Guwahati and Mangaluru, which are not near each other.", [["India", "Guwahati", 91.7, 26.15], ["India", "Mangaluru", 74.85, 12.9]]],

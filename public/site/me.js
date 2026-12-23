@@ -168,7 +168,7 @@ const ATLAS = [
   ["China", "Asia", 1, 2019, 2019, []],
   ["Taiwan", "Asia", 1, 2014, 2014, ["Taipei"]],
   ["United Arab Emirates", "Asia", 1, 2019, 2019, ["Dubai", "Abu Dhabi"], "about"],
-  ["United States", "North America", 4, 2013, 2025, ["New York", "San Francisco", "Chicago", "Seattle"]],
+  ["United States", "North America", 5, 2013, 2025, ["New York", "San Francisco", "Chicago", "Seattle"]],
   ["India", "Home", 0, 0, 0, ["Har Ki Dun", "Dayara Bugyal", "The Andamans", "Goa", "Dehradun", "Chandigarh", "Dharamshala", "Shillong", "Guwahati", "Mumbai", "Pune", "Bengaluru", "Mangaluru", "Chennai", "Coimbatore", "Tiruchirappalli", "Hyderabad", "New Delhi", "Jaipur", "Kumarakom"], null, "Neil Island in 2017, where I learned, and the Andamans again in 2018.", "Har Ki Dun in 2016, about 3,566 metres. Dayara Bugyal in 2021, about 3,639."],
   ["Netherlands", "Home", 0, 2017, 2026, ["Amsterdam"], "since about 2017"],
 ];
