@@ -1,0 +1,216 @@
+{
+  "counted": "2026-12-24",
+  "since": "2026-12-07",
+  "days": {
+    "2026-12-07": {
+      "me": {
+        "input": 4,
+        "output": 665,
+        "cacheWrite": 13213,
+        "cacheRead": 47670
+      },
+      "team": {
+        "input": 0,
+        "output": 0,
+        "cacheWrite": 0,
+        "cacheRead": 0
+      }
+    },
+    "2026-12-09": {
+      "me": {
+        "input": 774,
+        "output": 554101,
+        "cacheWrite": 2554438,
+        "cacheRead": 44440305
+      },
+      "team": {
+        "input": 0,
+        "output": 0,
+        "cacheWrite": 0,
+        "cacheRead": 0
+      }
+    },
+    "2026-12-10": {
+      "me": {
+        "input": 414,
+        "output": 391813,
+        "cacheWrite": 1602564,
+        "cacheRead": 33215012
+      },
+      "team": {
+        "input": 0,
+        "output": 0,
+        "cacheWrite": 0,
+        "cacheRead": 0
+      }
+    },
+    "2026-12-11": {
+      "me": {
+        "input": 1144,
+        "output": 847386,
+        "cacheWrite": 4339745,
+        "cacheRead": 88780256
+      },
+      "team": {
+        "input": 544,
+        "output": 5909,
+        "cacheWrite": 832630,
+        "cacheRead": 3509065
+      }
+    },
+    "2026-12-12": {
+      "me": {
+        "input": 638,
+        "output": 252094,
+        "cacheWrite": 780592,
+        "cacheRead": 37023075
+      },
+      "team": {
+        "input": 2754,
+        "output": 31336,
+        "cacheWrite": 4174254,
+        "cacheRead": 19637470
+      }
+    },
+    "2026-12-13": {
+      "me": {
+        "input": 360,
+        "output": 338423,
+        "cacheWrite": 1607558,
+        "cacheRead": 30268472
+      },
+      "team": {
+        "input": 1890,
+        "output": 22572,
+        "cacheWrite": 2783935,
+        "cacheRead": 15436916
+      }
+    },
+    "2026-12-14": {
+      "me": {
+        "input": 18,
+        "output": 2610,
+        "cacheWrite": 279444,
+        "cacheRead": 2077204
+      },
+      "team": {
+        "input": 0,
+        "output": 0,
+        "cacheWrite": 0,
+        "cacheRead": 0
+      }
+    },
+    "2026-12-16": {
+      "me": {
+        "input": 0,
+        "output": 0,
+        "cacheWrite": 0,
+        "cacheRead": 0
+      },
+      "team": {
+        "input": 856,
+        "output": 10457,
+        "cacheWrite": 1443826,
+        "cacheRead": 7784939
+      }
+    },
+    "2026-12-17": {
+      "me": {
+        "input": 16,
+        "output": 4933,
+        "cacheWrite": 288723,
+        "cacheRead": 2129557
+      },
+      "team": {
+        "input": 1732,
+        "output": 20338,
+        "cacheWrite": 2961697,
+        "cacheRead": 16546812
+      }
+    },
+    "2026-12-18": {
+      "me": {
+        "input": 0,
+        "output": 0,
+        "cacheWrite": 0,
+        "cacheRead": 0
+      },
+      "team": {
+        "input": 50,
+        "output": 693,
+        "cacheWrite": 83261,
+        "cacheRead": 480669
+      }
+    },
+    "2026-12-20": {
+      "me": {
+        "input": 35205,
+        "output": 331680,
+        "cacheWrite": 1829321,
+        "cacheRead": 49988002
+      },
+      "team": {
+        "input": 992,
+        "output": 11327,
+        "cacheWrite": 1529988,
+        "cacheRead": 9274019
+      }
+    },
+    "2026-12-21": {
+      "me": {
+        "input": 20807,
+        "output": 168099,
+        "cacheWrite": 696443,
+        "cacheRead": 26933537
+      },
+      "team": {
+        "input": 1604,
+        "output": 20536,
+        "cacheWrite": 2565947,
+        "cacheRead": 15574095
+      }
+    },
+    "2026-12-22": {
+      "me": {
+        "input": 0,
+        "output": 0,
+        "cacheWrite": 0,
+        "cacheRead": 0
+      },
+      "team": {
+        "input": 9092,
+        "output": 99688,
+        "cacheWrite": 18229533,
+        "cacheRead": 79433702
+      }
+    },
+    "2026-12-23": {
+      "me": {
+        "input": 0,
+        "output": 0,
+        "cacheWrite": 0,
+        "cacheRead": 0
+      },
+      "team": {
+        "input": 2004,
+        "output": 20090,
+        "cacheWrite": 5115199,
+        "cacheRead": 21473142
+      }
+    },
+    "2026-12-24": {
+      "me": {
+        "input": 1078,
+        "output": 147654,
+        "cacheWrite": 398317,
+        "cacheRead": 36047650
+      },
+      "team": {
+        "input": 17422,
+        "output": 200000,
+        "cacheWrite": 36553070,
+        "cacheRead": 145860607
+      }
+    }
+  }
+}

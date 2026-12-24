@@ -105,6 +105,33 @@ One-time setup, about 5 minutes:
 If a run goes red, open it: a 401 means the token or sharing needs renewing. If no sync pull request has appeared
 for 8 days while I'm reading, check the Actions tab.
 
+## AI usage numbers
+
+The "Working with AI" section on `/stats` reads `src/data/ai.json`, written by `scripts/ai-snapshot.mjs`. It saves four
+counts per day per bucket: input, output, cache writes and cache reads. No costs, model names, project names or prompts
+are read or saved. A stored day is never lowered, so the record survives logs being cleaned up. The section stays hidden
+while the file has no days.
+
+- **Me** comes from a pinned `ccusage` (`npx ccusage@20.1.4 claude daily --instances --json --offline`). Projects whose name
+  contains `autopilot` are skipped there.
+- **My team of agents** comes from Autopilot's own run logs, `logs/<run>/*.jsonl`, because every agent runs with session
+  saving off and ccusage can't see them. Each reply's usage counts once (by message id), and a day is the day the log file
+  was last written. The folder is `~/Claude/autopilot/logs`; set `AUTOPILOT_LOGS` or pass the folder as the first argument to change it.
+
+The snapshot script only writes the file. Publishing is `scripts/ai-publish.sh`: it resets its clone to `origin/main`,
+runs the snapshot, and commits and pushes `src/data/ai.json` to `main` only when it changed. It stops if any other file
+changed. Decided by Chitrak on 24 Dec 2026: publish nightly, straight to `main`.
+
+**Installed on the Mac (24 Dec 2026):** a clone used only for this job at `~/Claude/automation/website-ai-usage`, and
+`~/Library/LaunchAgents/com.chitrak.website-ai-usage.plist` (from `scripts/ai-snapshot.plist`), every night at 02:00.
+The log is `~/Library/Logs/website-ai-usage.log`. Run it by hand with
+`launchctl kickstart gui/$(id -u)/com.chitrak.website-ai-usage`. Turn it off with
+`launchctl bootout gui/$(id -u)/com.chitrak.website-ai-usage`.
+
+A "run logs not found" message means the logs folder is somewhere else. A "ccusage output" or "run log" message means a
+format changed: check it by hand, then adjust `parseUsage` or `parseRunLog`. The Mac must be awake at 02:00 (the
+keep-awake job does that while Chitrak is logged in).
+
 ## The stats page updates itself
 
 `/stats` reads two files, `src/data/life.json` and `src/data/shipped.json`. `scripts/stats-update.mjs` rebuilds them
