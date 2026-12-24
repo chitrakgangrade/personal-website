@@ -661,17 +661,18 @@ footer a { white-space: nowrap; }
   $("exhibit").addEventListener("keydown", (e) => { if (e.target.id !== "day") return; const by = { ArrowRight: 6, ArrowLeft: -6, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (by) { e.preventDefault(); tellTime(spot + by); } });
   // One quiet minute. The cover lives outside #exhibit, so the page turning at 18:00 can't rebuild it mid-minute.
   const quiet = { timer: 0, left: 0, from: null };
-  const hush = (done) => {
+  const rest = (done) => {
+
     clearInterval(quiet.timer); quiet.timer = 0;
     const cover = $("quiet"); if (!cover.classList.contains("on")) return;
-    if (done) { $("quiet-say").textContent = QUIET.end; if ($("quiet-after")) $("quiet-after").textContent = QUIET.end; quiet.timer = setTimeout(() => hush(false), 3500); return; }
+    if (done) { $("quiet-say").textContent = QUIET.end; if ($("quiet-after")) $("quiet-after").textContent = QUIET.end; quiet.timer = setTimeout(() => rest(false), 3500); return; }
     clearTimeout(quiet.timer); quiet.timer = 0; cover.classList.remove("on"); (quiet.from?.isConnected ? quiet.from : null)?.focus({ preventScroll: true });
   };
-  const tick = () => { $("quiet-say").innerHTML = `${quiet.left} <small>${QUIET.stop}</small>`; if (!quiet.left--) hush(true); };
-  $("exhibit").addEventListener("click", (e) => { const b = e.target.closest("[data-hush]"); if (!b) return; clearTimeout(quiet.timer); quiet.from = b; quiet.left = QUIET.seconds; if ($("quiet-after")) $("quiet-after").textContent = ""; $("quiet").classList.add("on"); $("quiet").focus({ preventScroll: true }); tick(); quiet.timer = setInterval(tick, 1000); });
-  $("quiet").addEventListener("click", () => hush(false));
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && $("quiet").classList.contains("on")) hush(false); });
-  addEventListener("hashchange", () => hush(false));
+  const quietTick = () => { $("quiet-say").innerHTML = `${quiet.left} <small>${QUIET.stop}</small>`; if (!quiet.left--) rest(true); };
+  $("exhibit").addEventListener("click", (e) => { const b = e.target.closest("[data-hush]"); if (!b) return; clearTimeout(quiet.timer); quiet.from = b; quiet.left = QUIET.seconds; if ($("quiet-after")) $("quiet-after").textContent = ""; $("quiet").classList.add("on"); $("quiet").focus({ preventScroll: true }); quietTick(); quiet.timer = setInterval(quietTick, 1000); });
+  $("quiet").addEventListener("click", () => rest(false));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && $("quiet").classList.contains("on")) rest(false); });
+  addEventListener("hashchange", () => rest(false));
   let wideNow = innerWidth; addEventListener("resize", () => { if (innerWidth !== wideNow) { wideNow = innerWidth; alps(); sea(); } });
 
   // Some things wait until somebody is there to see them.

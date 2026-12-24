@@ -13,11 +13,11 @@ test("it is on the Reading side only, and starts only on a press", () => {
   const read = page.slice(page.indexOf("    read: () =>"), page.indexOf("  const SIFT"));
   assert.ok(read.includes("data-hush"));
   for (const side of ["work: () =>", "make: () =>", "walk: () =>"]) assert.ok(!page.slice(page.indexOf(side), page.indexOf("    read: () =>")).includes("data-hush"), side);
-  assert.ok(!/\.quiet-dot\s*\{[^}]*animation/.test(style), "the dot is still until the cover is on");
+  assert.ok(!/(?<!on )\.quiet-dot\s*\{[^}]*animation/.test(style), "the dot is still until the cover is on");
   assert.ok(/\.quiet\.on \.quiet-dot\s*\{[^}]*animation/.test(style));
 });
 test("Escape, a press and a page change all end it, and reduced motion stops the dot", () => {
-  assert.ok(/key === "Escape"/.test(page) && page.includes('$("quiet").addEventListener("click"') && page.includes('addEventListener("hashchange", () => hush(false))'));
+  assert.ok(/key === "Escape"/.test(page) && page.includes('$("quiet").addEventListener("click"') && page.includes('addEventListener("hashchange", () => rest(false))'));
   assert.ok(/prefers-reduced-motion: reduce\) \{ \.quiet-dot, \.quiet\.on \.quiet-dot \{[^}]*animation: none/.test(style));
 });
 test("it asks the network for nothing", () => {
