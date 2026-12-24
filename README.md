@@ -105,6 +105,30 @@ One-time setup, about 5 minutes:
 If a run goes red, open it: a 401 means the token or sharing needs renewing. If no sync pull request has appeared
 for 8 days while I'm reading, check the Actions tab.
 
+## AI usage numbers
+
+The "Working with AI" section on `/stats` reads `src/data/ai.json`, written every night by
+`scripts/ai-snapshot.mjs`. It runs a pinned `ccusage` (`npx ccusage@20.1.4 claude daily --instances --json --offline`),
+splits projects into me and my team of agents (a project name containing `autopilot` is the team, set by
+`TEAM_WORD` at the top of the script), and saves four counts per day per bucket: input, output, cache writes
+and cache reads. No costs, model names, project names or prompts are read or saved. A stored day is never lowered,
+so the record survives Claude Code cleaning up its logs. The section stays hidden while the file has no days.
+
+One-time setup on the Mac that runs the job:
+
+1. Check `~/.claude/settings.json` has `"cleanupPeriodDays": 3650`. Without it, Claude Code deletes logs after
+   30 days and the first nightly run only sees what is left.
+2. Run `node scripts/ai-snapshot.mjs` once by hand from the repo folder, on `main`. It writes the file, commits only
+   `src/data/ai.json` as "Update AI usage counts" and pushes to `main`. The first real run is what makes the section appear.
+3. Copy `scripts/ai-snapshot.plist` to `~/Library/LaunchAgents/com.personal-website.ai-snapshot.plist`, replace `REPO`
+   with this folder's full path and `NODE` with the output of `which node`, then run
+   `launchctl load ~/Library/LaunchAgents/com.personal-website.ai-snapshot.plist`. It runs at 02:00.
+
+If a night goes red, read `/tmp/ai-snapshot.log`. The page keeps the last numbers and its "Updated" date shows the gap.
+"main refused the push" means the git login or branch protection on that Mac needs fixing; the job never opens a
+pull request. A "ccusage output" message means the pinned version's output changed: check it by hand, then adjust
+`parseUsage` and bump the pin together.
+
 ## Before anything goes public
 
 Every score shown is 4 out of 5 or better. Nothing about money, health, family plans,
