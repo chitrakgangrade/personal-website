@@ -5,11 +5,9 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import html from "./hours.html?raw";
 import { withBase } from "../utils/url";
+import { engageHtml } from "./engage.js";
 
 const SITE = "Chitrak Gangrade";
-// Where the "Reply by email" line under each post sends mail. PLACEHOLDER: replace with the real address, here only.
-export const REPLY_TO = "reply@example.com";
-export const replyHref = (title: string) => `mailto:${REPLY_TO}?subject=${encodeURIComponent(`Re: ${title}`)}`;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const swap = (page: string, from: string, to: string) => {
   if (!page.includes(from)) throw new Error(`hours.html no longer contains ${from}`);
@@ -30,7 +28,7 @@ export interface Writing { title: string; line: string; url: string }
 export function hoursPage(o: { site: URL; path: string; description: string; post?: PostPart; writing?: Writing[] }): string {
   const url = new URL(withBase(o.path), o.site).href, title = o.post ? `${o.post.title} | ${SITE}` : SITE;
   const head = [
-    "<!-- Fonts, scripts and pictures all come from this site. No cookies, no trackers. Spotify is only asked once you press play. -->",
+    "<!-- Fonts, scripts and pictures all come from this site. No cookies, no trackers. Spotify is only asked once you press play, and comments (giscus) only once you press Leave a comment. -->",
     `<meta name="description" content="${esc(o.description)}">`,
     `<link rel="canonical" href="${url}">`,
     `<link rel="icon" type="image/svg+xml" href="${withBase("/favicon.svg")}">`,
@@ -50,7 +48,7 @@ export function hoursPage(o: { site: URL; path: string; description: string; pos
     ...(o.post ? [`<meta property="article:published_time" content="${o.post.published.toISOString()}">`] : []),
     `<meta name="twitter:card" content="summary_large_image">`,
   ].join("\n");
-  let page = html.replaceAll("{{BASE}}", withBase("/")).replaceAll("{{REPLY_TO}}", REPLY_TO);
+  let page = html.replaceAll("{{BASE}}", withBase("/")).replaceAll("{{ENGAGE}}", engageHtml());
   page = swap(page, "{{HEAD}}", head);
   page = swap(page, "<title>Chitrak Gangrade</title>", `<title>${esc(title)}</title>`);
   if (o.post) {
@@ -61,7 +59,6 @@ export function hoursPage(o: { site: URL; path: string; description: string; pos
     page = swap(page, '<h1 class="wrap title" id="title" tabindex="-1" hidden></h1>', `<h1 class="wrap title" id="title" tabindex="-1">${esc(p.title)}</h1>`);
     page = swap(page, '<div id="front">', '<div id="front" hidden>');
     page = swap(page, '<article id="post" hidden>', '<article id="post">');
-    page = swap(page, `<a href="mailto:${REPLY_TO}" data-to="${REPLY_TO}">`, `<a href="${replyHref(p.title)}" data-to="${REPLY_TO}">`);
     page = swap(page, '<p class="soft" id="meta"></p>', `<p class="soft" id="meta">${esc(p.meta)}</p>`);
     page = swap(page, '<div class="prose" id="prose"></div>', `<div class="prose" id="prose">${p.body}</div>`);
   }
