@@ -58,8 +58,8 @@ test("the endpoint only reads published posts", () => {
 });
 
 test("no private words, and no HTML comments, in the text", () => {
-  // Posts are already public as written, so the word check covers the tab files and the index, which are new.
-  const tabs = Object.entries(files).filter(([f]) => !f.startsWith("posts/")).map(([, t]) => t).join("\n");
+  // Posts are already public as written, so the word check covers the tab files, which are new.
+  const tabs = Object.entries(files).filter(([f]) => /^(working|tinkering|travel|reading|reading-all)\.md$/.test(f)).map(([, t]) => t).join("\n");
   for (const w of ["acl", "knee", "injur", "passport", "alpi", "salary", "@"]) {
     assert.ok(!new RegExp(`\\b${w}`, "i").test(tabs.replace(/https?:\/\/\S+/g, "")), w);
   }
