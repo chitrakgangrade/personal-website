@@ -327,7 +327,7 @@ footer { margin-top: clamp(64px, 8vw, 112px); }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 8px 84px; }
 footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 footer a { white-space: nowrap; }
-/* For AI: a small card that says what it is, with the real logos on the buttons. */
+/* For AI: the quiet footer note, plus the header menu below. */
 /* For AI: one quiet line at the top, and a smaller note in the footer. Plain text links in the page's own type, no boxes. */
 .forai { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; font-size: 14px; line-height: 1.4; }
 .forai svg { flex: none; width: 15px; height: 15px; vertical-align: -3px; margin-right: 5px; }
@@ -335,8 +335,17 @@ footer a { white-space: nowrap; }
 .forai .btn { padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); white-space: nowrap; }
 .forai .btn:hover, .forai .btn:focus-visible { text-decoration-color: currentColor; }
 .forai .aimsg { min-height: 1.4em; }
-.aitop { padding-block: 0 2px; }
-.aitop .forai { color: var(--soft); }
+/* The top control: a small button on the name's row, in the page's own ink, opening a short menu. */
+header { position: relative; z-index: 6; }
+.aimenu { position: relative; order: 3; margin-block: -8px; }
+.aibtn { display: flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; padding: 0 6px; justify-content: center; color: var(--soft); font: inherit; font-size: 14px; background: none; border: 0; cursor: pointer; }
+.aibtn svg { width: 16px; height: 16px; }
+.aibtn:hover, .aibtn[aria-expanded="true"], .aibtn:focus-visible { color: var(--ink); }
+.aipop { position: absolute; top: calc(100% - 4px); right: 0; z-index: 7; min-width: 210px; padding: 6px 0; background: var(--bg); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 10px; box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 12%, transparent); }
+.aiitem { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 16px; font: inherit; font-size: 15px; color: inherit; background: none; border: 0; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.aiitem:hover, .aiitem:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.aimsg-top { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 720px) { header .wrap > #home { order: 1; } header .wrap > .aimenu { order: 2; } header .wrap > #sides { order: 3; flex-basis: 100%; } }
 footer .forai { flex-basis: 100%; order: -1; max-width: 620px; margin-bottom: clamp(16px, 2.4vw, 28px); color: var(--soft); text-wrap: pretty; }
 footer .forai p { flex-basis: 100%; }
 
@@ -808,25 +817,49 @@ footer .forai p { flex-basis: 100%; }
     const get = () => fetch(TEXT + "all.txt").then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
     // The same three actions appear twice: a short line at the top, where people look first, and a slightly longer note in the footer.
     const actions = `<button type="button" class="btn copyai">Copy for Claude</button><a class="btn" href="https://claude.ai/new?q=${encodeURIComponent(ask)}" target="_blank" rel="noopener">Open in Claude</a><a class="btn" href="https://chatgpt.com/?q=${encodeURIComponent(ask)}" target="_blank" rel="noopener">Open in ChatGPT</a>`;
+    const copy = async (say) => {
+      try {
+        // Safari only allows the copy if it starts inside the click, so the text is handed over as a promise.
+        if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ "text/plain": get().then((t) => new Blob([t], { type: "text/plain" })) })]);
+        else await navigator.clipboard.writeText(await get());
+        say("Copied. Paste it into your chat.");
+      } catch { say("Couldn't copy. The text is at " + TEXT + "all.txt"); }
+    };
     const make = (html, label) => {
       const el = document.createElement("div");
       el.className = "forai"; el.setAttribute("aria-label", label); el.setAttribute("role", "group");
       el.innerHTML = html + `<span class="aimsg" role="status"></span>`;
-      el.querySelector(".copyai").addEventListener("click", async () => {
-        const msg = el.querySelector(".aimsg"), say = (t) => { msg.textContent = t; setTimeout(() => { msg.textContent = ""; }, 3500); };
-        try {
-          // Safari only allows the copy if it starts inside the click, so the text is handed over as a promise.
-          if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ "text/plain": get().then((t) => new Blob([t], { type: "text/plain" })) })]);
-          else await navigator.clipboard.writeText(await get());
-          say("Copied. Paste it into your chat.");
-        } catch { say("Couldn't copy. The text is at " + TEXT + "all.txt"); }
+      el.querySelector(".copyai").addEventListener("click", () => {
+        const msg = el.querySelector(".aimsg");
+        copy((t) => { msg.textContent = t; setTimeout(() => { msg.textContent = ""; }, 3500); });
       });
       return el;
     };
-    const top = document.createElement("div");
-    top.className = "wrap aitop";
-    top.append(make(`<b>${spark}Using an AI?</b>${actions}`, "For AI assistants, at the top"));
-    $("board").before(top);
+    // At the top there is only a small button on the name's row, which adds no height. It opens a short menu.
+    const bar = document.createElement("div");
+    bar.className = "aimenu";
+    bar.innerHTML = `<button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI">${page}<span class="aibtn-t" aria-hidden="true">AI</span></button>`
+      + `<div class="aipop" id="aimenu-list" role="group" aria-label="Use this site with an AI" hidden><button type="button" class="aiitem copyai">Copy for Claude</button><a class="aiitem" href="https://claude.ai/new?q=${encodeURIComponent(ask)}" target="_blank" rel="noopener">Open in Claude</a><a class="aiitem" href="https://chatgpt.com/?q=${encodeURIComponent(ask)}" target="_blank" rel="noopener">Open in ChatGPT</a><a class="aiitem" href="${TEXT}index.txt">Text version</a></div>`
+      + `<span class="aimsg-top" role="status"></span>`;
+    document.querySelector("header .wrap").append(bar);
+    {
+      const btn = bar.querySelector(".aibtn"), pop = bar.querySelector(".aipop"), note = bar.querySelector(".aimsg-top"), tx = bar.querySelector(".aibtn-t");
+      const shut = (back) => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); if (back) btn.focus({ preventScroll: true }); };
+      const items = () => [...pop.querySelectorAll(".aiitem")];
+      btn.addEventListener("click", () => { const open = pop.hidden; pop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) items()[0].focus({ preventScroll: true }); });
+      document.addEventListener("pointerdown", (e) => { if (!pop.hidden && !bar.contains(e.target)) shut(false); });
+      bar.addEventListener("keydown", (e) => {
+        if (pop.hidden) return;
+        if (e.key === "Escape") { e.preventDefault(); shut(true); return; }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { const l = items(), i = l.indexOf(document.activeElement); e.preventDefault(); l[(i + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length].focus(); }
+      });
+      // Tabbing out of the menu closes it too.
+      bar.addEventListener("focusout", (e) => { if (!pop.hidden && e.relatedTarget && !bar.contains(e.relatedTarget)) shut(false); });
+      pop.addEventListener("click", (e) => { if (e.target.closest(".aiitem")) shut(e.target.closest(".copyai") !== null); });
+      pop.querySelector(".copyai").addEventListener("click", () => copy((t) => {
+        note.textContent = t; tx.textContent = t.startsWith("Copied") ? "Copied" : "Failed"; setTimeout(() => { note.textContent = ""; tx.textContent = "AI"; }, 3500);
+      }));
+    }
     $("links").after(make(`<p><b>${spark}Asking an AI about me?</b> This whole site, the tabs and every post, is also plain text, made from the same data you're reading. Nothing is tracked.</p>${actions}<a class="btn" href="${TEXT}index.txt">${page}Text version</a><a class="btn" href="${TEXT}all.txt">All in one file</a>`, "For AI assistants"));
   }
 

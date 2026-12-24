@@ -82,8 +82,14 @@ test("the page has the two buttons and the text link", () => {
   assert.ok(page.includes("Open in ChatGPT") && page.includes("https://chatgpt.com/?q="));
   // Logos are drawn inline, so no image or font is fetched for them.
   assert.ok(!/forai[^`]*<img/.test(page));
-  // One quiet line sits above the big heading, where people look first, and the footer keeps a smaller note.
-  assert.ok(page.includes('top.className = "wrap aitop"') && page.includes('$("board").before(top)'));
+  // At the top there is one small button in the header row, which opens a menu; the footer keeps a smaller note.
+  assert.ok(!page.includes("aitop") && !page.includes("Using an AI?"), "no line above the heading");
+  assert.ok(page.includes('document.querySelector("header .wrap").append(bar)'));
+  assert.ok(page.includes('aria-haspopup="true"') && page.includes('aria-expanded="false"') && page.includes('aria-label="Use this site with an AI"'));
+  for (const t of ["Copy for Claude", "Open in Claude", "Open in ChatGPT", "Text version"]) assert.ok(new RegExp(`class="aiitem[^"]*"[^>]*>${t}<`).test(page), t);
+  assert.ok(page.includes('e.key === "Escape"') && page.includes('document.addEventListener("pointerdown"'), "closes on Escape and outside tap");
+  assert.ok(/\.aibtn \{[^}]*min-height: 44px/.test(page) && /\.aiitem \{[^}]*min-height: 44px/.test(page), "44 px tap targets");
+  assert.ok(/\.aibtn \{[^}]*color: var\(--soft\)/.test(page) && !/\.aibtn \{[^}]*#d97757/.test(page), "page ink, not orange");
   assert.ok(page.includes('$("links").after(make('));
   assert.ok(!/footer \.forai \{[^}]*border:/.test(page), "the footer note is not a boxed card");
   const head = readFileSync(new URL("../src/hours/page.ts", import.meta.url), "utf8");
