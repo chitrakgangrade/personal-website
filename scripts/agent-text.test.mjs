@@ -86,7 +86,11 @@ test("the page has the two buttons and the text link", () => {
   assert.ok(!page.includes("aitop") && !page.includes("Using an AI?"), "no line above the heading");
   assert.ok(page.includes('document.querySelector("header .wrap").append(bar)'));
   assert.ok(page.includes('aria-haspopup="true"') && page.includes('aria-expanded="false"') && page.includes('aria-label="Use this site with an AI"'));
-  for (const t of ["Copy for Claude", "Open in Claude", "Open in ChatGPT", "Text version"]) assert.ok(new RegExp(`class="aiitem[^"]*"[^>]*>${t}<`).test(page), t);
+  for (const t of ["Copy for Claude", "Open in Claude", "Open in ChatGPT", "Text version"]) assert.ok(new RegExp(`class="aiitem[^"]*"[^>]*>\\$\\{(claudeMark|openaiMark|page)\\}${t}<`).test(page), t);
+  // Every menu row carries an icon: the Claude mark on both Claude rows, the OpenAI mark on ChatGPT, the page icon on the text link.
+  assert.ok(/class="aiitem copyai">\$\{claudeMark\}Copy/.test(page) && /\$\{claudeMark\}Open in Claude/.test(page) && /\$\{openaiMark\}Open in ChatGPT/.test(page) && /\$\{page\}Text version<\/a><\/div>/.test(page));
+  assert.ok(/const (claudeMark|openaiMark) = `<svg[^`]*fill="currentColor"/.test(page) && !/const (claudeMark|openaiMark)[^\n]*#d97757/.test(page), "logos are inline and in the page ink");
+  assert.ok(/\.aiitem svg \{[^}]*width: 18px; height: 18px/.test(page), "icons share one size");
   assert.ok(page.includes('e.key === "Escape"') && page.includes('document.addEventListener("pointerdown"'), "closes on Escape and outside tap");
   assert.ok(/\.aibtn \{[^}]*min-height: 44px/.test(page) && /\.aiitem \{[^}]*min-height: 44px/.test(page), "44 px tap targets");
   assert.ok(/\.aibtn \{[^}]*color: var\(--soft\)/.test(page) && !/\.aibtn \{[^}]*#d97757/.test(page), "page ink, not orange");
