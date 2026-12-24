@@ -31,6 +31,10 @@ const nextYear: Record<string, number> = {
   posts: published.filter((p) => p.data.date.getUTCFullYear() === 2027).length,
 };
 const initials = Y.months.map((m) => m[0]);
+// Sleep: averages are weighted by nights recorded, and a month with no nights never counts as zero.
+const S = Y.sleep, sleepNights = sum(S.nights), sleepSeven = sum(S.sevenPlus);
+const sleepAvg = (S.avg.reduce((s, a, i) => s + a * S.nights[i], 0) / sleepNights).toFixed(2);
+const sleepBest = S.avg.indexOf(Math.max(...S.avg));
 ---
 
 <html lang="en">
@@ -285,6 +289,26 @@ const initials = Y.months.map((m) => m[0]);
         </ul>
       </section>
 
+      <section class="part" aria-labelledby="sleeping">
+        <h2 id="sleeping">Sleeping<small>Hours from my Garmin watch, averaged by month. Nights it missed are left out, not counted as zero.</small></h2>
+        <ul class="facts">
+          <li><b>{sleepAvg}</b><span>hours a night on average, over {sleepNights} recorded nights</span></li>
+          <li><b>{sleepSeven}</b><span>of those nights were 7 hours or more</span></li>
+        </ul>
+        <div class="grid2">
+          <div>
+            <h3>Average hours each month</h3>
+            <p class="soft">{MONTHS[sleepBest]} was the best. Every month lands within an hour of seven, which is less dramatic than it sounds. December is still going.</p>
+            <Bars labels={initials} series={[{ cls: "", values: S.avg }]} tips={S.avg.map((a, i) => `${MONTHS[i]}: ${a.toFixed(2)} hours, from ${S.nights[i]} nights`)} peakText={(n) => n.toFixed(1)} />
+          </div>
+          <div>
+            <h3>Nights of 7 hours or more</h3>
+            <p class="soft">Out of the nights the watch recorded.</p>
+            <Bars labels={initials} series={[{ cls: "mid", values: S.sevenPlus }]} tips={S.sevenPlus.map((d, i) => `${MONTHS[i]}: ${d} of ${S.nights[i]} nights`)} peakText={String} />
+          </div>
+        </div>
+      </section>
+
       <section class="part" aria-labelledby="habits">
         <h2 id="habits">Habits<small>Counted as days.</small></h2>
         <div class="grid2">
@@ -356,7 +380,7 @@ const initials = Y.months.map((m) => m[0]);
             <tbody>{Y.months.map((_, i) => <tr><td>{MONTHS[i]}</td><td>{fmt(Y.steps[i])}</td><td>{W.strength[i]}</td><td>{W.squash[i]}</td><td>{W.other[i]}</td><td>{Y.foodDays[i]}</td><td>{Y.weighIns[i]}</td></tr>)}</tbody>
           </table>
         </div>
-        <p class="note">Steps come from my Garmin watch. Workouts come from the sheet I keep with friends. Food and weigh-ins come from logs I keep in Notion, counted as days or sessions. A merged change is a pull request on GitHub, and it changed how something works if it touched any file that isn't a note.</p>
+        <p class="note">Steps come from my Garmin watch. Workouts come from the sheet I keep with friends. Sleep hours come from the same watch, as a monthly average over the nights it recorded; one night in January looked like a recording error, so I left it out. Food and weigh-ins come from logs I keep in Notion, counted as days or sessions. A merged change is a pull request on GitHub, and it changed how something works if it touched any file that isn't a note.</p>
       </details>
 
       <footer><span>Last updated {updated}</span><a href={withBase("/")}>Back to the front page</a></footer>
