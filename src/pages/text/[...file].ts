@@ -1,4 +1,5 @@
 // The text version of the site, written at build time: /text/index.txt, one .md per tab and per post, and all.txt for the Copy button.
+import { pathToFileURL } from "node:url";
 import type { APIRoute, GetStaticPaths } from "astro";
 import { buildTexts, loadSiteData } from "../../utils/agent-text.mjs";
 import { getPosts, monthYear } from "../../utils/posts";
@@ -11,7 +12,7 @@ async function texts(site: URL) {
     { label: "GitHub", url: "https://github.com/chitrakgangrade" },
     { label: "LinkedIn", url: "https://linkedin.com/in/chitrak-gangrade" },
   ];
-  return buildTexts(loadSiteData(), posts, { base: `${siteUrl}text/`, siteUrl, links });
+  return buildTexts(loadSiteData(pathToFileURL(`${process.cwd()}/`)),posts, { base: `${siteUrl}text/`, siteUrl, links });
 }
 
 export const getStaticPaths = (async () => {

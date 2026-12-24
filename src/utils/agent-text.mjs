@@ -99,6 +99,7 @@ function postText(p, url) {
  * `posts` is published posts only: { id, title, date (text), description, body }.
  */
 export function buildTexts(d, posts, { base, siteUrl, links }) {
+  /** @type {Record<string, string>} */
   const files = {
     "working.md": working(d), "tinkering.md": tinkering(d), "travel.md": travel(d), "reading.md": reading(d, base),
     "reading-all.md": readingAll(d),

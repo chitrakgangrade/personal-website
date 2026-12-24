@@ -50,6 +50,7 @@ A preview is still public, so the privacy check below applies before the pull re
 | `src/hours/page.ts` | Turns it into the front page or a post's own page. |
 | `src/hours/content.js` | Shared by every version. The post list is written into it at build time. |
 | `public/site/me.js` | Every word on the four sides, and the exhibits' data. |
+| `src/utils/agent-text.mjs`, `src/pages/text/` | The text version of the site (`/text/index.txt`, one `.md` per tab and post, `all.txt` for the "Copy for Claude" button). Built from `me.js`, `reading.js` and published posts, so it can't drift. |
 | `public/site/songs.js` | The music for each side: Spotify song codes or a public playlist link. |
 | `public/site/*.html` | The four other versions, linked from "Other versions". |
 | `public/site/fonts/` | Mona Sans, Recursive and Geist, self-hosted. |
