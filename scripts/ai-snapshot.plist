@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Runs the AI usage snapshot every night at 02:00. Replace REPO with the full path to this repo's folder and NODE with the
-     output of `which node`. Don't install it until the publishing design is agreed. Install steps are in the README, under "AI usage numbers". -->
+<!-- Runs scripts/ai-publish.sh every night at 02:00. Replace CLONE with the full path to a clone used only for this job.
+     Install steps are in the README, under "AI usage numbers". -->
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>com.personal-website.ai-snapshot</string>
+  <key>Label</key><string>com.chitrak.website-ai-usage</string>
   <key>ProgramArguments</key>
   <array>
-    <string>NODE</string>
-    <string>REPO/scripts/ai-snapshot.mjs</string>
+    <string>/bin/sh</string>
+    <string>CLONE/scripts/ai-publish.sh</string>
   </array>
-  <key>WorkingDirectory</key><string>REPO</string>
+  <key>WorkingDirectory</key><string>CLONE</string>
   <key>EnvironmentVariables</key>
   <dict>
-    <key>PATH</key><string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
   </dict>
   <key>StartCalendarInterval</key>
   <dict>
     <key>Hour</key><integer>2</integer>
     <key>Minute</key><integer>0</integer>
   </dict>
-  <key>StandardOutPath</key><string>/tmp/ai-snapshot.log</string>
-  <key>StandardErrorPath</key><string>/tmp/ai-snapshot.log</string>
+  <key>StandardOutPath</key><string>HOME/Library/Logs/website-ai-usage.log</string>
+  <key>StandardErrorPath</key><string>HOME/Library/Logs/website-ai-usage.log</string>
 </dict>
 </plist>

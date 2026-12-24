@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import html from "./hours.html?raw";
 import { withBase } from "../utils/url";
 import { engageHtml } from "./engage.js";
+import { iconLinks } from "../utils/icon-links";
 
 const SITE = "Chitrak Gangrade";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -31,10 +32,10 @@ export function hoursPage(o: { site: URL; path: string; description: string; pos
     "<!-- Fonts, scripts and pictures all come from this site. No cookies, no trackers. Spotify is only asked once you press play, and comments (giscus) only once you press Leave a comment. -->",
     `<meta name="description" content="${esc(o.description)}">`,
     `<link rel="canonical" href="${url}">`,
-    `<link rel="icon" type="image/svg+xml" href="${withBase("/favicon.svg")}">`,
-    `<link rel="icon" type="image/png" sizes="32x32" href="${withBase("/favicon-32x32.png")}">`,
-    `<link rel="apple-touch-icon" sizes="180x180" href="${withBase("/apple-touch-icon.png")}">`,
+    iconLinks(),
+    `<script src="${withBase("/site/tab-icon.js")}" defer></script>`,
     `<link rel="alternate" type="application/rss+xml" title="${SITE}" href="${withBase("/rss.xml")}">`,
+    `<link rel="alternate" type="text/plain" title="Text version of this site" href="${withBase("/text/index.txt")}">`,
     `<link rel="sitemap" href="${withBase("/sitemap-index.xml")}">`,
     `<meta property="og:type" content="${o.post ? "article" : "website"}">`,
     `<meta property="og:title" content="${esc(o.post ? o.post.title : SITE)}">`,

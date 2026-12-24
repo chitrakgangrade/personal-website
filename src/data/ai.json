@@ -200,16 +200,16 @@
     },
     "2026-12-24": {
       "me": {
-        "input": 812,
-        "output": 60419,
-        "cacheWrite": 224295,
-        "cacheRead": 11666319
+        "input": 1078,
+        "output": 147654,
+        "cacheWrite": 398317,
+        "cacheRead": 36047650
       },
       "team": {
-        "input": 16306,
-        "output": 188903,
-        "cacheWrite": 34156070,
-        "cacheRead": 134486541
+        "input": 17422,
+        "output": 200000,
+        "cacheWrite": 36553070,
+        "cacheRead": 145860607
       }
     }
   }
