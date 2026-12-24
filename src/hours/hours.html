@@ -9,7 +9,15 @@
 // The colour follows what I am probably doing in Amsterdam right now. Set before anything is drawn.
 const FACES = ["work", "make", "walk", "read"];
 const amsterdam = (o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", ...o }).format(new Date());
-const faceNow = () => { const h = +amsterdam({ hour: "2-digit", minute: "2-digit" }).slice(0, 2); return h >= 22 || h < 8 ? "read" : /Sat|Sun/.test(amsterdam({ weekday: "short" })) ? "walk" : h < 18 ? "work" : "make"; };
+// The wall clock in Amsterdam. "?clock=2026-12-25T04:25" shows the page as it would look then; it only changes the words and the colour.
+const wallNow = () => {
+  const set = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/.exec(new URLSearchParams(location.search).get("clock") ?? "");
+  const p = set ? { y: +set[1], mo: +set[2], d: +set[3], h: +set[4] % 24, m: +set[5] % 60 } : Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, +x.value]));
+  const q = set ? p : { y: p.year, mo: p.month, d: p.day, h: p.hour % 24, m: p.minute };
+  q.dow = new Date(Date.UTC(q.y, q.mo - 1, q.d)).getUTCDay(); // 0 is Sunday
+  return q;
+};
+const faceNow = () => { const { h, dow } = wallNow(); return h >= 22 || h < 8 ? "read" : dow === 0 || dow === 6 ? "walk" : h < 18 ? "work" : "make"; };
 document.documentElement.dataset.face = { working: "work", tinkering: "make", travel: "walk", travelling: "walk", walking: "walk", reading: "read" }[location.hash.slice(1)] ?? document.documentElement.dataset.start ?? faceNow();
 </script>
 <link rel="stylesheet" href="{{BASE}}site/fonts/fonts.css">
@@ -68,6 +76,7 @@ a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
 section.grid, .aside { margin-top: clamp(72px, 9vw, 128px); }
 .about { max-width: 25em; }
 .about p + p { margin-top: .75em; }
+#note { min-height: 4lh; } /* room for the longest line, so the page below doesn't jump */
 h2 { font-weight: 640; }
 .lead { font-size: clamp(22px, 16px + .75vw, 27px); line-height: 1.36; letter-spacing: -.019em; font-weight: 500; text-wrap: pretty; }
 .lead + .lead { margin-top: .7em; }
@@ -426,6 +435,7 @@ footer a { white-space: nowrap; }
 <script src="{{BASE}}site/content.js"></script>
 <script src="{{BASE}}site/posts.js"></script>
 <script src="{{BASE}}site/me.js"></script>
+<script src="{{BASE}}site/moments.js"></script>
 <script src="{{BASE}}site/reading.js"></script>
 <script src="{{BASE}}site/songs.js"></script>
 <script>
@@ -678,10 +688,13 @@ footer a { white-space: nowrap; }
   // Some things wait until somebody is there to see them.
   const eye = new IntersectionObserver((list) => { for (const x of list) if (x.isIntersecting) { x.target.classList.add("seen"); eye.unobserve(x.target); if (x.target.id === "range") grow(); } }, { rootMargin: "0px 0px -22% 0px" });
 
+  // One line is picked per moment of the day, when the page opens, and kept so the words don't change while someone reads.
+  const chosen = {};
   const note = () => {
-    const now = faceNow(), s = ME[face], day = amsterdam({ weekday: "long" }), early = +amsterdam({ hour: "2-digit", minute: "2-digit" }).slice(0, 2) < 12, Colour = s.colour[0].toUpperCase() + s.colour.slice(1);
-    const when = { work: `It’s ${day} in Amsterdam`, make: `It’s ${day} evening in Amsterdam`, walk: `It’s ${day} in Amsterdam`, read: `It’s ${early ? "early" : "late"} in Amsterdam` }[now];
-    return face === now ? `${when}, so I’m probably ${s.doing ?? s.name.toLowerCase()}. The page is ${s.colour}, like ${s.like}.` : `${Colour}, like ${s.like}. ${when}, so I’m probably ${ME[now].doing ?? ME[now].name.toLowerCase()}, but have a look around.`;
+    const p = wallNow(), key = momentOf(p), now = MOMENTS[key].face, s = ME[face], Colour = s.colour[0].toUpperCase() + s.colour.slice(1);
+    chosen[key] ??= Math.floor(Math.random() * MOMENTS[key].lines.length);
+    const line = momentLine(p, chosen[key]);
+    return face === now ? `${line} The page is ${s.colour}, like ${s.like}.` : `${Colour}, like ${s.like}. ${line} Have a look around.`;
   };
   const inWords = (text, tail = "") => { const w = text.split(" "), last = w.pop(); return w.map((x) => `<span class="w">${x}</span>`).join(" ") + ` <span class="keep"><span class="w">${last}</span>${tail}</span>`; };
   const reviews = () => `My review of ${BOOKS.filter((b) => b[6]).map((b) => `<a href="#${b[6]}">${b[0]}</a>`).join(", ")}`; // near the top, because the one under the shelf is easy to miss
