@@ -6,6 +6,8 @@ import { getCollection } from "astro:content";
 import { withBase } from "../utils/url";
 import life from "../data/life.json";
 import { MONTHS, fmt, board, all } from "../data/stats";
+import ai from "../data/ai.json";
+import { aiView, shortNum } from "../data/ai-view.mjs";
 import Bars from "../components/stats/Bars.astro";
 import Climb from "../components/stats/Climb.astro";
 import { lastUpdated } from "../../scripts/stats/util.mjs";
@@ -31,6 +33,7 @@ const nextYear: Record<string, number> = {
   posts: published.filter((p) => p.data.date.getUTCFullYear() === 2027).length,
 };
 const initials = Y.months.map((m) => m[0]);
+const A = aiView(ai); // null until the first nightly snapshot, and then the section is left out
 // Sleep: averages are weighted by nights recorded, and a month with no nights never counts as zero.
 const S = Y.sleep, sleepNights = sum(S.nights), sleepSeven = sum(S.sevenPlus);
 const sleepAvg = (S.avg.reduce((s, a, i) => s + a * S.nights[i], 0) / sleepNights).toFixed(2);
@@ -124,7 +127,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       .col.on i:not(.pop):not(.paper) { background: var(--soft); }
       .col.on i.pop, .col.on i.paper { filter: brightness(1.08); }
       .col b { position: absolute; left: 50%; transform: translateX(-50%); font-size: 15px; font-weight: 640; white-space: nowrap; }
-      .axis { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(3px, .7vw, 10px); margin-top: 8px; font-size: 13px; color: var(--soft); text-align: center; }
+      .axis { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(3px, .7vw, 10px); margin-top: 8px; font-size: 13px; color: var(--soft); text-align: center; white-space: nowrap; }
       .tip { position: absolute; top: -24px; pointer-events: none; background: var(--ink); color: var(--bg); padding: 7px 12px; border-radius: 10px; font-size: 15px; line-height: 1.3; white-space: nowrap; transform: translateX(-50%); opacity: 0; transition: opacity 160ms; z-index: 2; }
       .tip.shown { opacity: 1; }
       .key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; list-style: none; font-size: 16px; }
@@ -337,6 +340,26 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
         <Climb steps={code.climb.steps} lanes={code.climb.lanes} daily={!!code.climb.zoom} before={code.climb.before} beforeMonths={code.climb.beforeMonths} />
       </section>
 
+      {A && (
+        <section class="part" aria-labelledby="ai">
+          <h2 id="ai">Working with AI<small>Claude Code, counted from {A.since}. Updated {A.counted}. It builds up from there.</small></h2>
+          <ul class="facts">
+            <li><b>{shortNum(A.facts.total)}</b><span>tokens in total</span></li>
+            <li><b>{A.facts.share}%</b><span>of them from my team of agents</span></li>
+            <li><b>{shortNum(A.facts.busy)}</b><span>tokens on my busiest day, {A.facts.busyDay}</span></li>
+            <li><b>{A.facts.days}</b><span>days counted</span></li>
+          </ul>
+          <h3 class="climb-title">Day by day</h3>
+          <p class="soft">Me on the bottom, my team of agents on top.</p>
+          <Bars labels={A.labels} series={[{ cls: "", values: A.me }, { cls: "pop", values: A.team }]} tips={A.tips} peakText={shortNum} />
+          <ul class="key">
+            <li><i></i>Me</li>
+            <li><i class="pop"></i>My team of agents</li>
+          </ul>
+          <p class="note">Tokens here means what went in, what came out and what was saved to the cache. Text re-read from the cache is left out of these numbers, because it runs many times bigger and would drown everything else. It is in the table below.</p>
+        </section>
+      )}
+
       <section class="part" aria-labelledby="reading">
         <h2 id="reading">Reading and writing</h2>
         <div class="grid2">
@@ -379,7 +402,14 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
             <thead><tr><th>Month</th><th>Steps</th><th>Strength</th><th>Squash</th><th>Other</th><th>Food logged</th><th>Weigh-ins</th></tr></thead>
             <tbody>{Y.months.map((_, i) => <tr><td>{MONTHS[i]}</td><td>{fmt(Y.steps[i])}</td><td>{W.strength[i]}</td><td>{W.squash[i]}</td><td>{W.other[i]}</td><td>{Y.foodDays[i]}</td><td>{Y.weighIns[i]}</td></tr>)}</tbody>
           </table>
+          {A && (
+            <table>
+              <thead><tr><th>Month (Claude Code)</th><th>Me</th><th>My team</th><th>Total</th><th>Re-read from cache</th></tr></thead>
+              <tbody>{A.months.map((m) => <tr><td>{m.name}</td><td>{fmt(m.me)}</td><td>{fmt(m.team)}</td><td>{fmt(m.me + m.team)}</td><td>{fmt(m.cache)}</td></tr>)}</tbody>
+            </table>
+          )}
         </div>
+        {A && <p class="note">Claude Code tokens come from my own computer's logs, saved every night. They are counts only.</p>}
         <p class="note">Steps come from my Garmin watch. Workouts come from the sheet I keep with friends. Sleep hours come from the same watch, as a monthly average over the nights it recorded; one night in January looked like a recording error, so I left it out. Food and weigh-ins come from logs I keep in Notion, counted as days or sessions. A merged change is a pull request on GitHub, and it changed how something works if it touched any file that isn't a note.</p>
       </details>
 
