@@ -39,6 +39,11 @@ test("the stats page links to all four sides by their real slugs", () => {
   assert.match(stats, /class="sidelinks"/);
 });
 
+test("the stats header marks Stats as the current page, in the loud style", () => {
+  assert.match(stats, /<a href=\{withBase\("\/stats\/"\)\} aria-current="page">Stats<\/a>/);
+  assert.match(stats, /\.sidelinks a\[aria-current\] \{[^}]*font-weight: 640/);
+});
+
 test("each stats section that a side links to links back to that side", () => {
   for (const [id, slug] of [["moving", "working"], ["building", "tinkering"], ["reading", "reading"], ["places", "travel"]]) {
     const part = stats.slice(stats.indexOf(`<h2 id="${id}"`));

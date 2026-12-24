@@ -78,6 +78,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       .sidelinks { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 2.2vw, 26px); margin-left: 12px; }
       header .sidelinks a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-weight: 450; }
       header .sidelinks a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; }
+      header .sidelinks a[aria-current] { color: var(--ink); font-weight: 640; text-decoration: none; cursor: default; }
       .back { margin-top: 2px; font-size: 16px; }
       .back a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
       .back a:hover { color: var(--ink); }
@@ -245,6 +246,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       <a href={withBase("/")}>Chitrak Gangrade</a>
       <nav class="sidelinks" aria-label="Parts of me">
         {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}>{name}</a>)}
+        <a href={withBase("/stats/")} aria-current="page">Stats</a>
       </nav>
       <div class="years" role="group" aria-label="Year">
         <button type="button" data-year="2026" aria-pressed="true">2026</button>
