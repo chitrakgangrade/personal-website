@@ -27,7 +27,8 @@ Three rules:
    still on the front.
 2. Tricks are rewards for looking, never the main thing.
 3. Everything comes from this site: fonts, scripts, pictures. No cookies, no
-   trackers. Spotify is only asked for once somebody presses play.
+   trackers. Spotify is only asked for once somebody presses play, and comments
+   (giscus) only once somebody presses "Leave a comment".
 
 ## Running it
 
@@ -169,6 +170,20 @@ One-time setup (the first version is a pull request, so nothing publishes withou
    hand-saved numbers. Because that can lower a total, run it with `accept_lower: all` this once.
 7. After merging, set the repository variable `STATS_AUTO_PUBLISH` to `true`. From then on it publishes only those two files, only when the checks pass.
    It needs to be allowed to push to `main`. If `main` is protected, leave the variable unset and it stays in pull-request mode.
+
+## Email sign-up and comments under posts
+
+Both live in `src/hours/engage.js` and each shows only once its settings are
+filled in (empty settings hide it, so nothing broken ever shows).
+
+- **Sign-up (Kit):** set `KIT_FORM_ID` to the form's number (Kit > the form >
+  Embed > HTML; it is in the form's `action` address). The form posts straight
+  to Kit, no script.
+- **Comments (giscus, stored in GitHub Discussions):** turn on Discussions for
+  the repo, install the giscus app, then copy `repoId` and `categoryId` from
+  https://giscus.app into `GISCUS`. Each post gets its own thread. Readers need
+  a GitHub account to comment. The giscus script loads only after a reader
+  presses "Leave a comment".
 
 ## Before anything goes public
 
