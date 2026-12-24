@@ -348,6 +348,10 @@ footer a { white-space: nowrap; }
 .prose blockquote { margin-inline: 0; padding-left: 1.1em; border-left: 2px solid var(--on); }
 .prose code { font-size: .9em; }
 .prose pre, .prose table { display: block; overflow-x: auto; }
+/* "Reply by email" under each post: quiet text, uses the page's own colours. */
+.postreply { margin-top: clamp(32px, 4vw, 52px); padding-top: 18px; border-top: 1px solid var(--line); max-width: 37em; font-size: 17px; }
+.postreply a { color: var(--soft); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; display: inline-flex; align-items: center; min-height: 44px; }
+.postreply a:hover, .postreply a:focus-visible { color: var(--ink); }
 
 /* The other versions */
 .themes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 24px; padding: 16px 0; border-top: 1px solid var(--line); }
@@ -402,7 +406,7 @@ footer a { white-space: nowrap; }
     <p class="aside" id="write"></p>
   </div>
   <section id="themes" hidden><div class="grid"><div class="about"><p>I liked parts of all of them and could only ship one. The others are still here, if you want to try them on.</p></div><ul class="themes" id="tlist"></ul></div></section>
-  <article id="post" hidden><div class="grid"><p class="soft" id="meta"></p><div><div class="prose" id="prose"></div></div></div></article>
+  <article id="post" hidden><div class="grid"><p class="soft" id="meta"></p><div><div class="prose" id="prose"></div><p class="postreply" id="postreply"><a href="mailto:{{REPLY_TO}}" data-to="{{REPLY_TO}}">Reply by email</a></p></div></div></article>
 </main>
 <footer><div class="wrap"><span class="soft">Amsterdam</span><nav id="links"></nav></div></footer>
 <div id="tail" aria-hidden="true"></div>
@@ -693,6 +697,7 @@ footer a { white-space: nowrap; }
     if (p) {
       const q = POSTS[(to.i + 1) % POSTS.length]; next = ABOUT[slug(q)];
       $("title").innerHTML = inWords(p.title); $("meta").textContent = `${p.date}. ${p.min} min.`; $("prose").innerHTML = BODY[slug(p)]; document.title = p.title;
+      const mail = $("postreply").firstChild; mail.href = `mailto:${mail.dataset.to}?subject=${encodeURIComponent("Re: " + p.title)}`;
       $("rise").href = "#" + slug(q); $("then").innerHTML = `<small>Next</small>${q.title}`;
       for (const a of $("prose").querySelectorAll('a[href^="http"]')) { a.target = "_blank"; a.rel = "noopener"; }
     }
