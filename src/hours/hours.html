@@ -393,7 +393,7 @@ footer a { white-space: nowrap; }
 </head>
 <body>
 <div class="band" id="band">
-  <header><div class="wrap"><a href="#" id="home">Chitrak Gangrade</a><nav id="sides" aria-label="Parts of me"></nav></div></header>
+  <header><div class="wrap"><a href="{{BASE}}" id="home">Chitrak Gangrade</a><nav id="sides" aria-label="Parts of me"></nav></div></header>
   <div class="board" id="board"><canvas id="glass" aria-hidden="true"></canvas><div class="wrap"><h1 class="say" id="say" tabindex="-1"></h1></div></div>
   <h1 class="wrap title" id="title" tabindex="-1" hidden></h1>
 </div>
@@ -431,6 +431,18 @@ footer a { white-space: nowrap; }
 {
   const $ = (id) => document.getElementById(id);
   const slug = (p) => p.url.split("/").at(-2);
+  // ---------- addresses ----------
+  // Every post and every side has its own address, because apps that show a preview of a shared link never see what comes after a "#".
+  // key() says which part of the site a link goes to: "" is the front, null is somewhere else. addr() is the way back.
+  const KEYS = new Set([...FACES.map((f) => ME[f].slug), ...POSTS.map(slug), "themes", "projects"]);
+  const key = (u) => {
+    if (u.origin !== location.origin || !u.pathname.startsWith(HOME)) return null;
+    const p = u.pathname.slice(HOME.length).replace(/^blog\//, "").replace(/\/$/, ""), h = u.hash.slice(1).replace(/^(walking|travelling)$/, "travel");
+    if (p && !KEYS.has(p)) return null;
+    return h ? (KEYS.has(h) ? h : null) : p; // an older link, like "#reading", still works
+  };
+  const addr = (k) => !k ? HOME : k === "themes" ? HOME + "#themes" : k === "projects" ? HOME + "tinkering/" : POSTS.some((p) => slug(p) === k) ? `${HOME}blog/${k}/` : `${HOME}${k}/`;
+  const at = () => key(new URL(location.href)) ?? key(new URL(location.pathname, location.origin)) ?? "";
   const n = daysLate();
   const after = (f) => FACES[(FACES.indexOf(f) + 1) % 4];
   const C = { work: "--pink", make: "--green", walk: "--yellow", read: "--blue" };
@@ -481,11 +493,11 @@ footer a { white-space: nowrap; }
       `<section class="big"><div class="bighead"><h2>${HIKE[0]}</h2></div>${HIKE[1].map((t) => `<p class="lead hike">${t}</p>`).join("")}<p class="soft hike">${HIKE[2]}</p><div class="range watch" id="range"><canvas id="alps" aria-hidden="true"></canvas>${HILLS.map((h, i) => `<button type="button" class="peg" data-hill="${i}" style="left:${h.at * 100}%" aria-label="${h.name}"><i></i></button>`).join("")}</div><div class="hill" id="hill" role="status"></div><div class="names" aria-hidden="true">${HILLS.map((h, i) => `<button type="button" tabindex="-1" data-hill="${i}">${h.name}</button>`).join("")}</div>` +
       `</section>` + part(BEFORE[0], `<p class="soft">${BEFORE[1]}</p>`, BEFORE[2].map((t) => `<p class="lead">${t}</p>`).join("") + `<ul class="tints">${TINTS.map(([n, c]) => `<li><i style="--c:${c}"></i>${n}</li>`).join("")}</ul><p class="soft">${BEFORE[3]}</p>`, "before") +
       `<section class="dive" id="dive" role="img" aria-label="A dive, from the surface to a little over ${DEEPEST} metres, past the places I have dived. ${DIVE.map(([, a, b, c]) => `${a}. ${b}. ${c}`).join(" ")}"><div class="deep" aria-hidden="true"><div class="ruler"></div><p class="gauge"><b id="metres">0</b> m</p><div class="wrap"><div id="reef"></div><div class="tints">${TINTS.map(([, c]) => `<i style="--c:${c}"></i>`).join("")}</div><p class="gone" id="gone"></p></div></div></section>` +
-      part(AFTER[0], `<p class="soft">A book for the sofa.</p>`, `<p class="lead"><b>${AFTER[1]}</b>, by ${AFTER[2]}</p>${AFTER[3].map((t) => `<p>${t}</p>`).join("")}<p><a href="https://www.goodreads.com/book/show/35448424-shadow-divers" target="_blank" rel="noopener">See it on Goodreads</a>, or <a href="#reading">look at the rest of my shelf</a>.</p>`, "after") +
+      part(AFTER[0], `<p class="soft">A book for the sofa.</p>`, `<p class="lead"><b>${AFTER[1]}</b>, by ${AFTER[2]}</p>${AFTER[3].map((t) => `<p>${t}</p>`).join("")}<p><a href="https://www.goodreads.com/book/show/35448424-shadow-divers" target="_blank" rel="noopener">See it on Goodreads</a>, or <a href="{{BASE}}reading/">look at the rest of my shelf</a>.</p>`, "after") +
       part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<ul class="visit">${VISIT[2].map(([t, n, l]) => `<li><span class="soft">${t}</span><p><a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a><br>${l}</p></li>`).join("")}</ul>`),
     read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div>${SIFT()}<div class="shelf" id="shelf">${BOOKS.map(([t, by, n, c], i) => `<button type="button" class="book${n > 900 ? " fat" : n > 450 ? " wide" : ""}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .97, .78, 1, .98, .9, .74, .97, .88, .82, .9, .95, .86, 1, .91][i % 16]};--c:${SPINE[c][0]};--bi:${SPINE[c][1]};--d:${Math.min(i, 15) * 22}ms" aria-label="${t}, by ${by}"><span>${t}</span></button>`).join("")}</div><div class="told book-told" id="book" role="status"></div></section>` +
       part(TABLE[0], `<p class="soft">${TABLE[1]}</p>`, `<ul class="table">${TABLE[2].map(([t, by, url]) => `<li>${url ? `<a href="${url}" target="_blank" rel="noopener"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}</span></li>`).join("")}</ul>`, "table") +
-      part(LAST[0], "", `<ul class="table">${LAST[1].map(([t, by, score, review]) => `<li>${review ? `<a href="#${review}"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}${score ? `, ${score} out of 5` : ""}</span></li>`).join("")}</ul>`, "table"),
+      part(LAST[0], "", `<ul class="table">${LAST[1].map(([t, by, score, review]) => `<li>${review ? `<a href="${addr(review)}"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}${score ? `, ${score} out of 5` : ""}</span></li>`).join("")}</ul>`, "table"),
   };
   const SIFT = () => {
     const pick = (id, label, list) => `<select id="${id}" data-sift aria-label="${label}">${list.map(([v, x]) => `<option value="${v}">${x}</option>`).join("")}</select>`;
@@ -602,7 +614,7 @@ footer a { white-space: nowrap; }
   const open1 = (i, fresh) => {
     book = i; const [t, by, n, , , year, review, about, why, score] = BOOKS[i];
     for (const b of $("shelf").children) b.setAttribute("aria-pressed", String(+b.dataset.book === i));
-    $("book").innerHTML = `<div><b>${t}</b><span class="soft">${by}, ${n.toLocaleString("en")} pages</span></div><div>${lamps(score)}${year || review ? `<p class="lead">${[year && `Read in ${year}.`, review && `<a href="#${review}">Read my review</a>`].filter(Boolean).join(" ")}</p>` : ""}${about ? `<p class="about">${about}</p>` : ""}${why ? `<p class="about"><b>Why I’d recommend it:</b> ${why}</p>` : ""}</div>`;
+    $("book").innerHTML = `<div><b>${t}</b><span class="soft">${by}, ${n.toLocaleString("en")} pages</span></div><div>${lamps(score)}${year || review ? `<p class="lead">${[year && `Read in ${year}.`, review && `<a href="${addr(review)}">Read my review</a>`].filter(Boolean).join(" ")}</p>` : ""}${about ? `<p class="about">${about}</p>` : ""}${why ? `<p class="about"><b>Why I’d recommend it:</b> ${why}</p>` : ""}</div>`;
     if (fresh) { light($("book")); const b = $("shelf").children[i], sh = $("shelf"); if (sh.scrollWidth > sh.clientWidth + 2) sh.scrollTo({ left: b.offsetLeft - (sh.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? "instant" : "smooth" }); }
   };
   // The filters and the search. Nothing typed here leaves the page.
@@ -671,7 +683,7 @@ footer a { white-space: nowrap; }
     return face === now ? `${line} The page is ${s.colour}, like ${s.like}.` : `${Colour}, like ${s.like}. ${line} Have a look around.`;
   };
   const inWords = (text, tail = "") => { const w = text.split(" "), last = w.pop(); return w.map((x) => `<span class="w">${x}</span>`).join(" ") + ` <span class="keep"><span class="w">${last}</span>${tail}</span>`; };
-  const reviews = () => `My review of ${BOOKS.filter((b) => b[6]).map((b) => `<a href="#${b[6]}">${b[0]}</a>`).join(", ")}`; // near the top, because the one under the shelf is easy to miss
+  const reviews = () => `My review of ${BOOKS.filter((b) => b[6]).map((b) => `<a href="${addr(b[6])}">${b[0]}</a>`).join(", ")}`; // near the top, because the one under the shelf is easy to miss
   // One quiet line per side, pointing at the part of the stats page that is about it.
   const COUNTED = {
     work: `I count the rest of my days too: <a href="{{BASE}}stats/#moving">steps, sleep, habits</a>.`,
@@ -681,10 +693,10 @@ footer a { white-space: nowrap; }
   };
   const dress = () => {
     const s = ME[face], next = after(face);
-    $("say").innerHTML = inWords(s.say, `<a class="stop" id="stop" data-dot href="#${ME[next].slug}" aria-label="Full stop. Next: ${ME[next].name.toLowerCase()}."></a>`);
+    $("say").innerHTML = inWords(s.say, `<a class="stop" id="stop" data-dot href="${addr(ME[next].slug)}" aria-label="Full stop. Next: ${ME[next].name.toLowerCase()}."></a>`);
     $("note").textContent = note(); $("count").innerHTML = COUNTED[face]; $("lead").innerHTML = [...s.about, ...(face === "read" ? [reviews()] : [])].map((p) => `<p class="lead">${p}</p>`).join("");
     $("exhibit").innerHTML = EXHIBIT[face](); $("position").textContent = s.position; WIRE[face]();
-    $("posts").innerHTML = [...POSTS].sort((a, b) => (ABOUT[slug(b)] === face) - (ABOUT[slug(a)] === face)).map((p) => `<li${ABOUT[slug(p)] === face ? ' class="own"' : ""}><a href="#${slug(p)}">${dot(ABOUT[slug(p)])}<b>${p.title}</b><span class="soft year">${p.date.split(" ")[1]}</span><span class="dry">${p.line}</span></a></li>`).join("");
+    $("posts").innerHTML = [...POSTS].sort((a, b) => (ABOUT[slug(b)] === face) - (ABOUT[slug(a)] === face)).map((p) => `<li${ABOUT[slug(p)] === face ? ' class="own"' : ""}><a href="${addr(slug(p))}">${dot(ABOUT[slug(p)])}<b>${p.title}</b><span class="soft year">${p.date.split(" ")[1]}</span><span class="dry">${p.line}</span></a></li>`).join("");
     $("late").textContent = n ? `If these were quarterly returns, the next one would be ${n} days late.` : "";
     $("write").innerHTML = `${s.write[0]} <a href="${LINKS[1].url}" target="_blank" rel="noopener">${s.write[1]}</a>.`;
     for (const el of document.querySelectorAll(".watch")) eye.observe(el);
@@ -702,21 +714,23 @@ footer a { white-space: nowrap; }
   // ---------- going places ----------
   const middle = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 }; };
   const place = () => {
-    const h = location.hash.slice(1).replace(/^(walking|travelling)$/, "travel"), i = POSTS.findIndex((p) => slug(p) === h), side = FACES.find((f) => ME[f].slug === h);
+    const h = at(), i = POSTS.findIndex((p) => slug(p) === h), side = FACES.find((f) => ME[f].slug === h);
     return i >= 0 ? { kind: "post", i, face: ABOUT[h] } : h === "themes" ? { kind: "versions", face } : { kind: "side", face: side ?? (h === "projects" ? "make" : faceNow()) };
   };
   const draw = (to, back) => {
-    here = to; face = to.face; root.dataset.face = face; sleep(); $("bar").content = getComputedStyle(root).getPropertyValue("--bg").trim();
+    here = to; face = to.face; root.dataset.face = face; sleep();
+    // Phones share this address, not the one in the bar, so it has to keep up.
+    document.querySelector('link[rel="canonical"]').href = document.querySelector('meta[property="og:url"]').content = location.origin + addr(at()).split("#")[0]; $("bar").content = getComputedStyle(root).getPropertyValue("--bg").trim();
     const side = to.kind === "side", p = to.kind === "post" && POSTS[to.i];
     document.body.classList.toggle("reading", !side);
     board.hidden = $("front").hidden = !side; $("title").hidden = side; $("post").hidden = !p; $("themes").hidden = to.kind !== "versions"; $("rise").hidden = to.kind === "versions";
-    $("sides").innerHTML = FACES.map((f) => `<a href="#${ME[f].slug}"${side && f === face ? ' aria-current="page"' : ""}>${dot(f)}${ME[f].name}</a>`).join("");
+    $("sides").innerHTML = FACES.map((f) => `<a href="${addr(ME[f].slug)}"${side && f === face ? ' aria-current="page"' : ""}>${dot(f)}${ME[f].name}</a>`).join("");
     let next = after(face);
-    if (side) { dress(); $("rise").href = "#" + ME[next].slug; $("then").textContent = ME[face].then; document.title = `Chitrak Gangrade, ${ME[face].name.toLowerCase()}`; }
+    if (side) { dress(); $("rise").href = addr(ME[next].slug); $("then").textContent = ME[face].then; document.title = `Chitrak Gangrade, ${ME[face].name.toLowerCase()}`; }
     if (p) {
       const q = POSTS[(to.i + 1) % POSTS.length]; next = ABOUT[slug(q)];
       $("title").innerHTML = inWords(p.title); $("meta").textContent = `${p.date}. ${p.min} min.`; $("prose").innerHTML = BODY[slug(p)]; document.title = p.title;
-      $("rise").href = "#" + slug(q); $("then").innerHTML = `<small>Next</small>${q.title}`;
+      $("rise").href = addr(slug(q)); $("then").innerHTML = `<small>Next</small>${q.title}`;
       for (const a of $("prose").querySelectorAll('a[href^="http"]')) { a.target = "_blank"; a.rel = "noopener"; }
     }
     if (to.kind === "versions") { $("title").innerHTML = inWords("Five versions of the same site"); drawVersions(); }
@@ -734,20 +748,24 @@ footer a { white-space: nowrap; }
     growing = document.startViewTransition(() => { draw(to, back); if (!back) arrive(430); $(to.kind === "side" ? "say" : "title").focus({ preventScroll: true }); });
     growing.finished.finally(() => { growing = null; root.classList.remove("closing"); }).catch(() => {});
     growing.ready.then(() => {
-      const home = back ? document.querySelector(`#posts [href="#${slug(POSTS[left.i])}"] .of`) : null, d = home ? middle(home) : from ?? middle(document.querySelector(`#sides [href="#${ME[to.face].slug}"] .of`));
+      const home = back ? document.querySelector(`#posts [href="${addr(slug(POSTS[left.i]))}"] .of`) : null, d = home ? middle(home) : from ?? middle(document.querySelector(`#sides [href="${addr(ME[to.face].slug)}"] .of`));
       const far = Math.hypot(Math.max(d.x, innerWidth - d.x), Math.max(d.y, innerHeight - d.y)), small = `circle(${d.r}px at ${d.x}px ${d.y}px)`, big = `circle(${far}px at ${d.x}px ${d.y}px)`;
       root.animate({ clipPath: back ? [big, small] : [small, big] }, { duration: back ? 820 : 1050, easing: "cubic-bezier(.62, 0, .16, 1)", fill: "both", pseudoElement: `::view-transition-${back ? "old" : "new"}(root)` });
     }).catch(() => {});
   };
   addEventListener("click", (e) => {
-    const a = e.target.closest?.('a[href^="#"]'); if (!a) return;
+    const a = e.target.closest?.("a[href]"), to = a && key(new URL(a.href)); if (to == null || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
     const d = a.id === "rise" ? $("sun") : a.matches("[data-dot]") ? a : a.querySelector("[data-dot]");
     origin = { ...(d ? middle(d) : e.detail ? { x: e.clientX, y: e.clientY, r: 0 } : { ...middle(a), r: 0 }), at: performance.now() };
     if (here.kind === "side") keepY = scrollY;
-    if ((a.getAttribute("href") === (location.hash || "#"))) { e.preventDefault(); move(place()); }
+    e.preventDefault(); if (to !== at()) history.pushState(null, "", addr(to)); move(place());
   }, true);
-  const route = () => { if (!location.hash.startsWith("#user-content")) move(place()); };
-  history.scrollRestoration = "manual"; addEventListener("hashchange", route);
+  const route = () => { // footnotes look after themselves
+    if (location.hash.startsWith("#user-content")) return;
+    if (location.hash && key(new URL(location.href)) !== null) history.replaceState(null, "", addr(at()));
+    move(place());
+  };
+  history.scrollRestoration = "manual"; addEventListener("popstate", route);
 
   // ---------- the next colour, coming up ----------
   // You scroll to the end of one side and you are at the start of the next. Posts wait to be pressed.
@@ -771,7 +789,7 @@ footer a { white-space: nowrap; }
   };
   const turn = () => {
     const to = { kind: "side", face: after(face) }, ghost = $("then").cloneNode(true); ghost.removeAttribute("id"); ghost.classList.add("ghost"); ghost.style.color = INK[to.face]; document.body.append(ghost);
-    history.replaceState(null, "", "#" + ME[to.face].slug); draw(to); arrive(120, true);
+    history.replaceState(null, "", addr(ME[to.face].slug)); draw(to); arrive(120, true);
     ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "ease-in-out", fill: "forwards" }).finished.finally(() => ghost.remove());
     $("say").focus({ preventScroll: true });
     // A flick of the trackpad keeps going for a moment. It should not carry on down the new page.
@@ -782,7 +800,7 @@ footer a { white-space: nowrap; }
   addEventListener("scroll", () => { moved = performance.now(); $("dock").classList.toggle("away", scrollY > 90 || here.kind !== "side"); if (!due2) due2 = requestAnimationFrame(up); }, { passive: true }); addEventListener("resize", up);
   $("rise").addEventListener("focus", () => { if ($("rise").matches(":focus-visible") && !calm.matches) scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }); });
 
-  $("links").innerHTML = `<a href="{{BASE}}stats/">Stats</a>` + LINKS.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("") + `<a href="#themes">Other versions</a>`;
+  $("links").innerHTML = `<a href="{{BASE}}stats/">Stats</a>` + LINKS.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("") + `<a href="${addr("themes")}">Other versions</a>`;
 
   // ---------- music ----------
   // Nothing is fetched from Spotify until somebody asks for it. Where Spotify is not allowed in, the button is an ordinary link.
@@ -841,7 +859,7 @@ footer a { white-space: nowrap; }
   const ledSize = () => { const w = led.clientWidth, r = Math.min(3, devicePixelRatio || 1); if (!w) return; cell = w * r / COLS; dots.width = Math.round(w * r); dots.height = Math.round(cell * ROWS); dots.style.aspectRatio = `${COLS} / ${ROWS}`; ledDraw(); };
   new ResizeObserver(ledSize).observe(led);
   // At 18:00 the page goes home by itself, if you have not gone anywhere first.
-  setInterval(() => { clock(); if (!location.hash && here.kind === "side" && faceNow() !== face && scrollY < 200 && !growing && !document.hidden) { origin = { ...middle($("stop")), at: performance.now() }; move(place()); } }, 5000);
+  setInterval(() => { clock(); if (!at() && here.kind === "side" && faceNow() !== face && scrollY < 200 && !growing && !document.hidden) { origin = { ...middle($("stop")), at: performance.now() }; move(place()); } }, 5000);
 
   // ---------- versions ----------
   const G = { D: ["11110", "10001", "10001", "10001", "10001", "10001", "11110"], I: ["111", "010", "010", "010", "010", "010", "111"], S: ["01111", "10000", "10000", "01110", "00001", "00001", "11110"], P: ["11110", "10001", "10001", "11110", "10000", "10000", "10000"], L: ["10000", "10000", "10000", "10000", "10000", "10000", "11111"], A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"], Y: ["10001", "10001", "01010", "00100", "00100", "00100", "00100"] };
@@ -933,8 +951,7 @@ footer a { white-space: nowrap; }
   document.addEventListener("pointerleave", () => { if (awake) { inside = false; mx = my = -1e4; tick(); } });
   let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; sleep(); } });
 
-  // A post’s own address opens the page with that post in it. From there on it is the same page as the front.
-  if (document.body.dataset.post && !location.hash) history.replaceState(null, "", HOME + "#" + document.body.dataset.post);
+  // A post’s own address opens the page with that post in it, and a side’s with that side. From there on it is one page.
   route();
 }
 </script>
