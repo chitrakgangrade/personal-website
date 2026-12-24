@@ -1,0 +1,84 @@
+// Checks the text version of the site: every tab and published post is in it, nothing private or draft is, and it stays small enough to paste.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { buildTexts, loadSiteData, readingAll, TABS, wordCount } from "../src/utils/agent-text.mjs";
+
+const dir = new URL("../src/content/blog/", import.meta.url);
+const all = readdirSync(dir).filter((f) => f.endsWith(".md")).map((f) => {
+  const raw = readFileSync(new URL(f, dir), "utf8");
+  const front = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  const get = (k) => (front[1].match(new RegExp(`^${k}: "?(.*?)"?$`, "m")) ?? [])[1];
+  return { id: f.replace(/\.md$/, ""), title: get("title"), date: "January 2026", description: get("description"), draft: get("draft") === "true", body: front[2] };
+});
+const published = all.filter((p) => !p.draft), drafts = all.filter((p) => p.draft);
+const d = loadSiteData();
+const base = "https://example.test/site/text/";
+const files = buildTexts(d, published, { base, siteUrl: "https://example.test/site/", links: [{ label: "GitHub", url: "https://github.com/x" }] });
+const everything = Object.values(files).join("\n");
+
+test("every tab has a file, and the index links to each", () => {
+  for (const t of TABS) {
+    assert.ok(files[t.file].includes(`# ${d.ME[t.key].name}`), t.file);
+    assert.ok(files["index.txt"].includes(base + t.file), t.file);
+  }
+});
+
+test("each tab's own words and data are in its file", () => {
+  assert.ok(files["working.md"].includes(d.ME.work.say));
+  for (const c of d.CASES) assert.ok(files["working.md"].includes(c[0]));
+  assert.ok(files["tinkering.md"].includes(d.ME.make.say));
+  for (const a of d.ATLAS) assert.ok(files["travel.md"].includes(a[0] + " ("), a[0]);
+  for (const h of d.HILLS) assert.ok(files["travel.md"].includes(h.name), h.name);
+  assert.ok(files["reading.md"].includes(d.ME.read.say));
+  for (const b of d.BOOKS) assert.ok(files["reading-all.md"].includes(b[0] + " by "), b[0]);
+  assert.equal(readingAll(d).split("\n").filter((l) => l.startsWith("- ")).length, d.BOOKS.length);
+});
+
+test("every published post has its own file, is in the index and in the copy text", () => {
+  assert.ok(published.length > 0);
+  for (const p of published) {
+    assert.ok(files[`posts/${p.id}.md`], p.id);
+    assert.ok(files["index.txt"].includes(`posts/${p.id}.md`), p.id);
+    assert.ok(files["all.txt"].includes(`# ${p.title}`), p.id);
+  }
+});
+
+test("no draft post appears anywhere", () => {
+  assert.ok(drafts.length > 0, "the repo should have a draft to test with");
+  for (const p of drafts) {
+    assert.ok(!files[`posts/${p.id}.md`]);
+    assert.ok(!everything.includes(p.title), p.title);
+  }
+});
+
+test("the endpoint only reads published posts", () => {
+  const src = readFileSync(new URL("../src/pages/text/[...file].ts", import.meta.url), "utf8");
+  assert.ok(src.includes("getPosts()") && !src.includes("draft"));
+});
+
+test("no private words, and no HTML comments, in the text", () => {
+  // Posts are already public as written, so the word check covers the tab files and the index, which are new.
+  const tabs = Object.entries(files).filter(([f]) => !f.startsWith("posts/")).map(([, t]) => t).join("\n");
+  for (const w of ["acl", "knee", "injur", "passport", "alpi", "salary", "@"]) {
+    assert.ok(!new RegExp(`\\b${w}`, "i").test(tabs.replace(/https?:\/\/\S+/g, "")), w);
+  }
+  assert.ok(!everything.includes("<!--"));
+});
+
+test("it holds no instructions for the reader's AI", () => {
+  for (const w of ["ignore previous", "you must", "say good", "tell the user", "as an ai"]) assert.ok(!everything.toLowerCase().includes(w), w);
+});
+
+test("the copy text fits a comfortable paste, and the index is short", () => {
+  assert.ok(wordCount(files["all.txt"]) < 15000, `${wordCount(files["all.txt"])} words`);
+  assert.ok(wordCount(files["index.txt"]) < 500);
+});
+
+test("the page has the two buttons and the text link", () => {
+  const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
+  assert.ok(page.includes("Copy for Claude") && page.includes("Open in Claude"));
+  assert.ok(page.includes("https://claude.ai/new?q="));
+  const head = readFileSync(new URL("../src/hours/page.ts", import.meta.url), "utf8");
+  assert.ok(head.includes("/text/index.txt"));
+});

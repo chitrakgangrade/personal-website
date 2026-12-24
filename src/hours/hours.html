@@ -318,6 +318,9 @@ footer { margin-top: clamp(64px, 8vw, 112px); }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 8px 84px; }
 footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 footer a { white-space: nowrap; }
+footer .forai { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 22px; font-size: .9em; }
+footer .forai button { text-decoration: underline 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+footer .forai button:hover { text-decoration-color: currentColor; }
 
 /* The end of every page is the start of the next one. Keep scrolling and the next colour comes up until it is the page. */
 #tail { height: 140svh; }
@@ -760,6 +763,30 @@ footer a { white-space: nowrap; }
   $("rise").addEventListener("focus", () => { if ($("rise").matches(":focus-visible") && !calm.matches) scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }); });
 
   $("links").innerHTML = `<a href="{{BASE}}stats/">Stats</a>` + LINKS.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("") + `<a href="#themes">Other versions</a>`;
+
+  // ---------- for AI ----------
+  // The same site as plain text, written at build time. Copy puts all of it on the clipboard. Open starts a chat with a question and
+  // the address of the short index, because a link can't carry the whole text. Nothing is sent from here and nothing is counted.
+  {
+    const TEXT = new URL("{{BASE}}text/", location.href).href;
+    const bar = document.createElement("nav");
+    bar.setAttribute("aria-label", "For AI assistants");
+    bar.className = "forai";
+    bar.innerHTML = `<button type="button" id="copyai">Copy for Claude</button><a id="openai" href="#" target="_blank" rel="noopener">Open in Claude</a><a href="${TEXT}index.txt">Text version</a><span class="soft" id="aimsg" role="status"></span>`;
+    $("links").after(bar);
+    const say = (t) => { $("aimsg").textContent = t; setTimeout(() => { $("aimsg").textContent = ""; }, 3500); };
+    const ask = `Read ${TEXT}index.txt and the files it links to. Then tell me who Chitrak is, what he works on and what he likes to read, travel and write about.`;
+    $("openai").href = "https://claude.ai/new?q=" + encodeURIComponent(ask);
+    $("copyai").addEventListener("click", async () => {
+      const get = () => fetch(TEXT + "all.txt").then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
+      try {
+        // Safari only allows the copy if it starts inside the click, so the text is handed over as a promise.
+        if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ "text/plain": get().then((t) => new Blob([t], { type: "text/plain" })) })]);
+        else await navigator.clipboard.writeText(await get());
+        say("Copied. Paste it into your chat.");
+      } catch { say("Couldn't copy. The text is at " + TEXT + "all.txt"); }
+    });
+  }
 
   // ---------- music ----------
   // Nothing is fetched from Spotify until somebody asks for it. Where Spotify is not allowed in, the button is an ordinary link.
