@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Runs the AI usage snapshot every night at 02:00. Replace REPO with the full path to this repo's folder and NODE with the
-     output of `which node`. Install steps are in the README, under "AI usage numbers". -->
+     output of `which node`. Don't install it until the publishing design is agreed. Install steps are in the README, under "AI usage numbers". -->
 <plist version="1.0">
 <dict>
   <key>Label</key><string>com.personal-website.ai-snapshot</string>

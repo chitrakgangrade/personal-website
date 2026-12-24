@@ -2,9 +2,13 @@
 // Everything here uses made-up ccusage output. No network, no real logs.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { parseUsage, merge, toJson, FILE } from "./ai-snapshot.mjs";
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { parseUsage, parseRunLog, readTeamDays, combine, merge, toJson, FILE } from "./ai-snapshot.mjs";
 import { aiView } from "../src/data/ai-view.mjs";
+
+const zeros = { input: 0, output: 0, cacheWrite: 0, cacheRead: 0 };
 
 const row = (date, i, o, w, r, extra = {}) => ({ date, inputTokens: i, outputTokens: o, cacheCreationTokens: w, cacheReadTokens: r, ...extra });
 const fake = () => ({
@@ -14,11 +18,43 @@ const fake = () => ({
   },
 });
 
-test("projects with 'autopilot' in the name count as team, the rest as me", () => {
+test("ccusage gives me only: Autopilot projects are skipped there, so nothing is counted twice", () => {
   const d = parseUsage(fake());
-  assert.deepEqual(d["2026-12-01"].team, { input: 10, output: 20, cacheWrite: 30, cacheRead: 400 });
   assert.deepEqual(d["2026-12-01"].me, { input: 1, output: 2, cacheWrite: 3, cacheRead: 40 });
-  assert.equal(d["2026-12-02"].team.input, 0);
+  assert.equal(d["2026-12-01"].team.input, 0);
+});
+
+const ev = (id, i, o, w, r) => JSON.stringify({ type: "assistant", message: { id, usage: { input_tokens: i, output_tokens: o, cache_creation_input_tokens: w, cache_read_input_tokens: r } } });
+
+test("a run log counts each reply once, even when a streamed reply repeats", () => {
+  const log = [ev("a", 1, 2, 3, 4), ev("a", 1, 9, 3, 4), ev("b", 10, 10, 10, 10), "not json", ""].join("\n");
+  assert.deepEqual(parseRunLog(log), { input: 11, output: 19, cacheWrite: 13, cacheRead: 14 });
+});
+
+test("a run log with no replies falls back to its result line; one with no usage counts zero", () => {
+  const res = JSON.stringify({ type: "result", total_cost_usd: 1.5, usage: { input_tokens: 5, output_tokens: 6 } });
+  assert.deepEqual(parseRunLog(res), { input: 5, output: 6, cacheWrite: 0, cacheRead: 0 });
+  assert.deepEqual(parseRunLog('{"type":"system"}'), { input: 0, output: 0, cacheWrite: 0, cacheRead: 0 });
+  assert.throws(() => parseRunLog(ev("a", "7", 1, 1, 1)));
+});
+
+test("team days come from logs/<run>/*.jsonl, and combine puts them beside mine", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ai-logs-"));
+  mkdirSync(join(dir, "run-1"));
+  writeFileSync(join(dir, "run-1", "a.jsonl"), ev("a", 100, 200, 300, 4000));
+  writeFileSync(join(dir, "run-1", "notes.txt"), "ignored");
+  const team = readTeamDays(dir);
+  const [date] = Object.keys(team);
+  assert.deepEqual(team[date], { input: 100, output: 200, cacheWrite: 300, cacheRead: 4000 });
+  const both = combine({ [date]: { me: { input: 1, output: 1, cacheWrite: 1, cacheRead: 1 }, team: zeros } }, team);
+  assert.equal(both[date].me.input, 1);
+  assert.equal(both[date].team.input, 100);
+  assert.doesNotMatch(toJson(merge({ days: {} }, both, date)), /run-1|jsonl|a\.jsonl/);
+});
+
+test("a missing logs folder, or nothing at all, is an error and not an empty team", () => {
+  assert.throws(() => readTeamDays(join(tmpdir(), "no-such-autopilot-logs")), /logs not found/);
+  assert.throws(() => combine({}, {}), /no days/);
 });
 
 test("cost fields and project names never reach the saved file", () => {
@@ -46,7 +82,6 @@ test("bad or empty ccusage output throws, so nothing is written", () => {
   assert.throws(() => parseUsage(null));
   assert.throws(() => parseUsage({}));
   assert.throws(() => parseUsage({ daily: [] }));
-  assert.throws(() => parseUsage({ projects: {} }));
   assert.throws(() => parseUsage({ projects: { p: "x" } }));
   assert.throws(() => parseUsage({ projects: { p: [row("2026-12-01", "7", 1, 1, 1)] } }));
   assert.throws(() => parseUsage({ projects: { p: [row("2026-12-01", 1.5, 1, 1, 1)] } }));
@@ -74,12 +109,9 @@ test("the page shows nothing when the file has no days", () => {
 });
 
 test("page numbers equal the sums in the file", () => {
-  const stored = merge({ days: {} }, parseUsage({
-    projects: {
-      a: [row("2026-11-30", 100, 100, 100, 5000), row("2026-12-02", 10, 10, 10, 50)],
-      "x-autopilot": [row("2026-12-02", 300, 300, 300, 7000)],
-    },
-  }), "2026-12-03");
+  const stored = merge({ days: {} }, combine(parseUsage({
+    projects: { a: [row("2026-11-30", 100, 100, 100, 5000), row("2026-12-02", 10, 10, 10, 50)] },
+  }), { "2026-12-02": { input: 300, output: 300, cacheWrite: 300, cacheRead: 7000 } }), "2026-12-03");
   const v = aiView(stored);
   assert.equal(v.facts.total, 300 + 30 + 900);
   assert.equal(v.facts.share, Math.round((900 / 1230) * 100));
