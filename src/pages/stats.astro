@@ -4,6 +4,7 @@
 // Only counts go public: never body weight, what I ate, exact dates of trips, or money.
 import { getCollection } from "astro:content";
 import { withBase } from "../utils/url";
+import { iconLinks } from "../utils/icon-links";
 import life from "../data/life.json";
 import { MONTHS, fmt, board, all } from "../data/stats";
 import Bars from "../components/stats/Bars.astro";
@@ -39,7 +40,7 @@ const initials = Y.months.map((m) => m[0]);
     <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content="Chitrak Gangrade" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
+    <Fragment set:html={iconLinks()} />
     <link rel="alternate" type="application/rss+xml" title="Chitrak Gangrade" href={withBase("/rss.xml")} />
     <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
     <style is:inline>

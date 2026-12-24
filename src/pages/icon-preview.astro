@@ -1,0 +1,74 @@
+---
+// Three tab icon options at real size, next to fake tabs in a light and a dark browser strip.
+// Not linked from anywhere and kept out of search engines and the sitemap.
+import { withBase } from "../utils/url";
+import { iconLinks } from "../utils/icon-links";
+import { FACE_COLOURS, iconSvg } from "../utils/tab-icon.js";
+
+const pink = FACE_COLOURS.work;
+const options = [
+  { name: "1. A “C” of dots", note: "Fixed. Dark C on pink, the site’s front colour.", svg: (c: string) => iconSvg({ square: c, dot: "#35061a" }), colours: Object.values(FACE_COLOURS).slice(0, 1) },
+  { name: "2. One bold dot", note: "Takes the colour of the open tab.", svg: (c: string) => iconSvg({ dot: c, shape: "dot" }), colours: Object.values(FACE_COLOURS) },
+  { name: "3. A “C” in the tab’s colour", note: "Recommended. Takes the colour of the open tab; pink when fixed (bookmarks, phones, Safari).", svg: (c: string) => iconSvg({ dot: c }), colours: Object.values(FACE_COLOURS) },
+];
+const sizes = [16, 32, 180];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tab icon options | Chitrak Gangrade</title>
+    <meta name="robots" content="noindex" />
+    <Fragment set:html={iconLinks()} />
+    <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
+    <style is:inline>
+      :root { color-scheme: light; }
+      body { margin: 0; background: #fff3f6; color: #35061a; font: 450 17px/1.5 "Mona Sans", system-ui, sans-serif; }
+      main { width: min(1000px, 100%); margin: 0 auto; padding: 40px clamp(20px, 4vw, 48px) 80px; }
+      h1 { font-size: 36px; letter-spacing: -.03em; margin: 0 0 8px; }
+      h2 { font-size: 22px; letter-spacing: -.02em; margin: 40px 0 4px; }
+      p { margin: 0 0 12px; }
+      .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end; margin: 16px 0; }
+      .row figure { margin: 0; display: grid; gap: 6px; justify-items: start; }
+      figcaption { font-size: 13px; color: #6e2540; }
+      .strip { display: flex; gap: 6px; padding: 8px 8px 0; border-radius: 10px 10px 0 0; margin-top: 8px; }
+      .strip.light { background: #dee1e6; }
+      .strip.dark { background: #202124; }
+      .tab { display: flex; align-items: center; gap: 8px; padding: 8px 12px; min-width: 150px; border-radius: 8px 8px 0 0; font: 12px system-ui, sans-serif; }
+      .light .tab { background: #fff; color: #202124; }
+      .light .tab.other { background: transparent; color: #5f6368; }
+      .dark .tab { background: #35363a; color: #e8eaed; }
+      .dark .tab.other { background: transparent; color: #9aa0a6; }
+      .tab svg { width: 16px; height: 16px; flex: none; }
+      .big { display: flex; gap: 20px; align-items: flex-end; margin-top: 16px; }
+      .big svg.s32 { width: 32px; height: 32px; }
+      .big svg.s180 { width: 180px; height: 180px; border-radius: 40px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Tab icon options</h1>
+      <p>Each shown at 16, 32 and 180 px, and in a light and a dark browser strip. The tab icon on this page is the chosen one (option 3).</p>
+      {options.map((o) => (
+        <section>
+          <h2>{o.name}</h2>
+          <p>{o.note}</p>
+          <div class="big">
+            {sizes.map((s) => (<figure style="margin:0"><Fragment set:html={o.svg(o.colours[0] ?? pink).replace("<svg ", `<svg class="s${s}" width="${s}" height="${s}" `)} /><figcaption>{s} px</figcaption></figure>))}
+          </div>
+          {["light", "dark"].map((mode) => (
+            <div class={`strip ${mode}`}>
+              {o.colours.map((c, i) => (
+                <div class={i === 0 ? "tab" : "tab other"}>
+                  <Fragment set:html={o.svg(c)} />
+                  <span>{i === 0 ? "Chitrak Gangrade" : ["Working", "Tinkering", "Travel", "Reading"][i]}</span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </section>
+      ))}
+    </main>
+  </body>
+</html>
