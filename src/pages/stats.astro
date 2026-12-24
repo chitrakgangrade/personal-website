@@ -224,6 +224,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       th:first-child, td:first-child { text-align: left; padding-left: 0; }
       .scroll { overflow-x: auto; }
       .note { color: var(--soft); margin-top: 16px; max-width: 44em; font-size: 16px; }
+      footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
       footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin-top: clamp(64px, 8vw, 112px); padding-bottom: 56px; color: var(--soft); }
       [hidden] { display: none !important; }
       @media (max-width: 700px) { body { font-size: 17px; } }
@@ -414,7 +415,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
         <p class="note">Steps come from my Garmin watch. Workouts come from the sheet I keep with friends. Sleep hours come from the same watch, as a monthly average over the nights it recorded; one night in January looked like a recording error, so I left it out. Food and weigh-ins come from logs I keep in Notion, counted as days or sessions. A merged change is a pull request on GitHub, and it changed how something works if it touched any file that isn't a note.</p>
       </details>
 
-      <footer><span>Last updated {updated}</span><a href={withBase("/")}>Back to the front page</a></footer>
+      <footer><span>Last updated {updated}</span><nav><a href={withBase("/")}>Back to the front page</a></nav></footer>
     </main>
 
     <main class="wrap" data-panel="2027" hidden>
@@ -449,7 +450,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
         <ol class="dots" aria-hidden="true">{Array.from({ length: 100 }, (_, i) => <li class={next?.dots[i] ?? ""} />)}</ol>
       </section>
 
-      <footer><span>Last updated {updated}</span><a href={withBase("/")}>Back to the front page</a></footer>
+      <footer><span>Last updated {updated}</span><nav><a href={withBase("/")}>Back to the front page</a></nav></footer>
     </main>
 
     <script is:inline>

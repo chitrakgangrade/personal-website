@@ -7,10 +7,26 @@ const shell = read("../src/hours/hours.html");
 
 test("it lasts a minute and says only what is known", () => {
   assert.equal(QUIET.seconds, 60);
-  assert.ok(/Transcendental Meditation/.test(QUIET.intro));
+  const steps = QUIET.steps.map(([, t]) => t).join(" ");
+  assert.ok(/Transcendental Meditation/.test(steps) && /course/.test(steps) && /monastery in Lumbini/.test(steps));
+  assert.ok(steps.includes("Truly incredible. I would recommend it highly, but also not for everyone."), "his own words on the monastery");
   assert.ok(QUIET.books.some(([t]) => t === "Why Buddhism Is True"));
+  assert.ok(QUIET.steps.every(([when]) => ["Now", "2025"].includes(when)), "only dates he has given");
   const text = JSON.stringify(QUIET).toLowerCase();
-  for (const w of ["since 20", "every day", "daily", "streak", "health", "stress", "lumbini", "monastery", "mantra", "technique"]) assert.ok(!text.includes(w), w);
+  for (const w of ["since 20", "every day", "daily", "streak", "health", "stress", "mantra", "technique", "benefit", "calm", "peace"]) assert.ok(!text.includes(w), w);
+});
+
+test("the words can be reached during the minute and stay until closed", () => {
+  assert.ok(/class="q-link q-skip"/.test(script) && QUIET.skip === "Skip to the words");
+  assert.ok(/stopPropagation\(\); finish\(\)/.test(script), "skipping must not also close the cover");
+  assert.ok(/classList\.contains\("done"\)\) close\(\)/.test(script), "a stray tap does not close the words");
+  assert.ok(/class="q-link q-back"/.test(script));
+});
+
+test("the end screen is one left-aligned column", () => {
+  assert.ok(/\.q-cover\.done \{[^}]*text-align: left/.test(script));
+  assert.ok(/\.q-cover\.done \.q-in \{[^}]*justify-items: start/.test(script));
+  assert.ok(/\.q-cover\.done \.q-dot \{[^}]*width: 14px/.test(script), "no big empty gap above the words");
 });
 
 test("how it helps and what I think stay out until they are written", () => {
@@ -47,7 +63,7 @@ test("the count is not read out every second", () => {
 const run = (footers) => {
   const listeners = {}, appended = [];
   let pending = null;
-  const el = () => ({ className: "", style: {}, classList: { add() {}, remove() {} }, append(x) { appended.push(x); }, addEventListener() {}, setAttribute() {}, querySelector() { return { textContent: "" }; }, insertAdjacentHTML() {}, focus() {}, remove() {}, set innerHTML(v) {}, get offsetWidth() { return 0; } });
+  const el = () => ({ className: "", style: {}, classList: { add() {}, remove() {} }, append(x) { appended.push(x); }, addEventListener() {}, setAttribute() {}, querySelector() { return { textContent: "", addEventListener() {}, remove() {} }; }, insertAdjacentHTML() {}, focus() {}, remove() {}, set innerHTML(v) {}, get offsetWidth() { return 0; } });
   let opened = 0;
   const body = { ...el(), append() { opened++; }, style: {}, tagName: "BODY" };
   const feet = footers.map(() => ({ querySelector: () => null, append(x) { appended.push(x); } }));
@@ -67,7 +83,10 @@ test("typing the word om opens it, but words that only contain om do not", () =>
 test("a visible labelled mark goes in every footer, so a curious visitor can find it", () => {
   assert.equal(QUIET.mark, "Take a minute");
   assert.equal(run([1, 2, 3]).marks(), 3);
-  assert.ok(/\.q-dot-btn \{[^}]*opacity: \.7/.test(script));
+  // Styled as a footer link: same size, colour and underline as the links beside it, no dimming.
+  const rule = script.match(/\.q-link \{[^}]*\}/)[0];
+  assert.ok(/color: inherit/.test(rule) && /font: inherit/.test(rule) && /text-decoration: underline/.test(rule) && /padding: 0/.test(rule));
+  assert.ok(!/opacity|vertical-align|margin: 0 0 0/.test(rule));
 });
 
 test("it asks the network for nothing", () => {

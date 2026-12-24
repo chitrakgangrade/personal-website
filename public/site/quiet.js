@@ -1,13 +1,21 @@
-// One quiet minute, an easter egg on every page. Type "om", or press the small dot in the footer.
+// One quiet minute, an easter egg on every page. Type "om", or press "Take a minute" in the footer.
 // The page goes still, one dot breathes for sixty seconds, then a few words about why. Nothing starts by itself, nothing is fetched.
-// Empty fields in WORDS are skipped on purpose: they are filled in only when Chitrak has written them.
+// Empty fields in QUIET are skipped on purpose: "helps" and "thoughts" show only once they are written.
 const QUIET = {
   label: "One quiet minute",
   mark: "Take a minute",
   seconds: 60,
   stop: "Press anywhere, or Escape, to come back.",
+  skip: "Skip to the words",
+  close: "Back to the page",
   end: "That was the minute. It was in the diary, naturally.",
-  intro: "I do Transcendental Meditation, and I do quite a lot of it. I finished a meditation course during my 2025 break.",
+  why: "Why is this on a site about work, walking and books? Because it is a real part of my days, and a site that left it out would be a poor likeness.",
+  // The journey, in order. Only things already said in public.
+  steps: [
+    ["Now", "I do Transcendental Meditation, and I do quite a bit of it."],
+    ["2025", "I finished a meditation course during my break."],
+    ["2025", "After the Khopra trek in Nepal I stayed in a South Korean monastery in Lumbini. “Truly incredible. I would recommend it highly, but also not for everyone.”"],
+  ],
   helps: "",
   thoughts: "",
   books: [["Why Buddhism Is True", "Robert Wright", "I’d put this in life changing categories for me. It’s not really about Buddhism."]],
@@ -16,25 +24,33 @@ const QUIET = {
   if (typeof document === "undefined" || window.__quiet) return;
   window.__quiet = true;
   const css = `
-.q-dot-btn { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 0 18px; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; opacity: .7; cursor: pointer; transition: opacity 200ms; }
-.q-dot-btn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
-.q-dot-btn:hover, .q-dot-btn:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.q-link { display: inline; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.q-link:hover, .q-link:focus-visible { text-decoration-color: currentColor; }
 .q-cover { position: fixed; inset: 0; z-index: 2147483000; display: flex; overflow-y: auto; padding: 24px; box-sizing: border-box; text-align: center; cursor: pointer; opacity: 0; transition: opacity 900ms; font-family: inherit; font-size: 18px; line-height: 1.5; }
 .q-cover.on { opacity: 1; }
 .q-cover:focus { outline: none; }
-.q-in { margin: auto; display: grid; justify-items: center; gap: 32px; max-width: 34em; }
+.q-in { margin: auto; display: grid; justify-items: center; gap: 32px; width: 100%; max-width: 34em; }
 .q-dot { width: min(46vmin, 320px); aspect-ratio: 1; border-radius: 50%; background: currentColor; transform: scale(.3); }
 .q-cover.on .q-dot { animation: q-breathe 10s ease-in-out infinite; }
-.q-cover.done .q-dot { animation: none; transform: scale(.3); transition: transform 1200ms; }
-@keyframes q-breathe { 0%, 100% { transform: scale(.3); } 50% { transform: scale(1); } }
 .q-say { margin: 0; min-height: 3.2em; font-size: clamp(20px, 16px + .8vw, 26px); line-height: 1.3; letter-spacing: -.02em; font-weight: 560; text-wrap: balance; }
 .q-say small { display: block; margin-top: 6px; font-size: 16px; font-weight: 450; }
-.q-note { display: grid; gap: 12px; font-size: 18px; line-height: 1.5; text-align: left; text-wrap: pretty; }
-.q-note p { margin: 0; }
+/* After the minute: one left-aligned column, small dot, even spacing. */
+.q-cover.done { text-align: left; cursor: default; }
+.q-cover.done .q-in { justify-items: start; margin: max(6vh, 16px) auto auto; gap: 20px; }
+.q-cover.done .q-dot { width: 14px; animation: none; transform: none; }
+.q-cover.done .q-say { min-height: 0; }
+.q-note { display: grid; gap: 16px; font-size: 18px; line-height: 1.5; text-wrap: pretty; }
+.q-note p, .q-note ol { margin: 0; }
+.q-note ol { padding: 0; list-style: none; display: grid; gap: 12px; }
 .q-note b { font-weight: 620; }
-@media (prefers-reduced-motion: reduce) { .q-cover { transition: none; } .q-dot, .q-cover.on .q-dot { transform: scale(.65); animation: none; } }`;
+.q-note .q-when { display: block; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+.q-skip, .q-back { font-size: 16px; }
+@keyframes q-breathe { 0%, 100% { transform: scale(.3); } 50% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .q-cover { transition: none; } .q-dot, .q-cover.on .q-dot { transform: scale(.65); animation: none; } .q-cover.done .q-dot { transform: none; } }`;
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const notes = () => [QUIET.intro, QUIET.helps, QUIET.thoughts].filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join("") +
+  const notes = () => `<p><b>${esc(QUIET.why)}</b></p>` +
+    (QUIET.steps.length ? `<ol>${QUIET.steps.map(([when, t]) => `<li><span class="q-when">${esc(when)}</span>${esc(t)}</li>`).join("")}</ol>` : "") +
+    [QUIET.helps, QUIET.thoughts].filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join("") +
     (QUIET.books.length ? `<p>${QUIET.books.map(([t, by, why]) => `<b>${esc(t)}</b>, by ${esc(by)}. ${esc(why)}`).join("</p><p>")}</p>` : "");
 
   const styled = () => { if (document.getElementById("q-css")) return; const s = document.createElement("style"); s.id = "q-css"; s.textContent = css; document.head.append(s); };
@@ -52,11 +68,15 @@ const QUIET = {
     setTimeout(() => gone.remove(), 950);
     (from?.isConnected ? from : null)?.focus({ preventScroll: true });
   };
+  // Ends the count and shows the words. They stay until the visitor closes them.
   const finish = () => {
+    if (!cover || cover.classList.contains("done")) return;
     stop();
     cover.classList.add("done");
     cover.querySelector(".q-say").textContent = QUIET.end;
-    cover.querySelector(".q-in").insertAdjacentHTML("beforeend", `<div class="q-note">${notes()}</div>`);
+    cover.querySelector(".q-skip")?.remove();
+    cover.querySelector(".q-in").insertAdjacentHTML("beforeend", `<div class="q-note">${notes()}</div><button type="button" class="q-link q-back">${QUIET.close}</button>`);
+    cover.querySelector(".q-back").addEventListener("click", close);
     cover.querySelector(".q-live").textContent = QUIET.end;
   };
   const tick = () => {
@@ -72,15 +92,17 @@ const QUIET = {
     cover.className = "q-cover"; cover.tabIndex = -1; cover.setAttribute("role", "dialog"); cover.setAttribute("aria-modal", "true"); cover.setAttribute("aria-label", QUIET.label);
     cover.style.background = bg; cover.style.color = ink;
     // The count is for the eyes only. A screen reader hears the start and the end, not sixty numbers.
-    cover.innerHTML = `<div class="q-in"><div class="q-dot" aria-hidden="true"></div><p class="q-say" aria-hidden="true"></p><p class="q-live" role="status" style="position:absolute;left:-9999px">${QUIET.label}. ${QUIET.stop}</p></div>`;
-    cover.addEventListener("click", close);
+    cover.innerHTML = `<div class="q-in"><div class="q-dot" aria-hidden="true"></div><p class="q-say" aria-hidden="true"></p><button type="button" class="q-link q-skip">${QUIET.skip}</button><p class="q-live" role="status" style="position:absolute;left:-9999px">${QUIET.label}. ${QUIET.stop}</p></div>`;
+    // A press leaves during the count. Once the words show, only the button or Escape closes, so a stray tap doesn't lose them.
+    cover.addEventListener("click", () => { if (!cover.classList.contains("done")) close(); });
+    cover.querySelector(".q-skip").addEventListener("click", (e) => { e.stopPropagation(); finish(); });
     document.body.append(cover);
     cover.offsetWidth; // so the fade has a start
     cover.classList.add("on"); cover.focus({ preventScroll: true });
     left = QUIET.seconds; tick(); timer = setInterval(tick, 1000);
   };
 
-  // Find: a small labelled mark at the end of every footer (and under the text on the 404 page), plus typing the word "om".
+  // Find: a labelled link-style mark in every footer (under the text on the 404 page), plus typing the word "om".
   // The typed word only counts when it stands alone: any other key, a pause, or a longer word (from, some) resets it.
   let typed = "", at = 0, wait = 0;
   addEventListener("keydown", (e) => {
@@ -99,12 +121,22 @@ const QUIET = {
   addEventListener("hashchange", close);
   const mark = () => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "q-dot-btn"; b.textContent = QUIET.mark; b.title = QUIET.label;
+    b.type = "button"; b.className = "q-link"; b.textContent = QUIET.mark; b.title = QUIET.label;
     b.addEventListener("click", () => open(b));
     return b;
   };
   styled();
   const feet = document.querySelectorAll("footer");
-  if (feet.length) feet.forEach((f) => (f.querySelector("span") || f).append(mark()));
-  else (document.querySelector("main") || document.body).append(mark());
+  if (feet.length) feet.forEach((f) => {
+    // It sits with the footer links, as one of them. The front page fills its links in later, so put it back if they are rewritten.
+    const nav = f.querySelector("nav") || f;
+    const b = mark();
+    nav.append(b);
+    if (typeof MutationObserver !== "undefined" && nav !== f) new MutationObserver(() => { if (b.parentNode !== nav) nav.append(b); }).observe(nav, { childList: true });
+  });
+  else {
+    const p = document.createElement("p");
+    p.append(mark());
+    (document.querySelector("main") || document.body).append(p);
+  }
 })();
