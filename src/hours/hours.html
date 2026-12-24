@@ -318,9 +318,21 @@ footer { margin-top: clamp(64px, 8vw, 112px); }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 8px 84px; }
 footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 footer a { white-space: nowrap; }
-footer .forai { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 22px; font-size: .9em; }
-footer .forai button { text-decoration: underline 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
-footer .forai button:hover { text-decoration-color: currentColor; }
+/* For AI: a small card that says what it is, with the real logos on the buttons. */
+footer .forai { flex-basis: 100%; order: -1; display: grid; gap: 14px; max-width: 620px; padding: clamp(18px, 2.4vw, 26px); margin-bottom: clamp(20px, 3vw, 40px); border: 1.5px solid var(--ink); border-radius: 18px; background: var(--paper); font-size: 16px; line-height: 1.45; }
+footer .forai h2 { display: flex; align-items: center; gap: 10px; font-size: clamp(20px, 16px + .8vw, 25px); line-height: 1.2; letter-spacing: -.024em; font-weight: 620; }
+footer .forai h2 svg { flex: none; width: 1.15em; height: 1.15em; }
+footer .forai p { color: var(--soft); text-wrap: pretty; }
+footer .forai .row { display: flex; flex-wrap: wrap; gap: 8px; }
+footer .forai .btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 15px 8px 11px; border: 1.5px solid var(--ink); border-radius: 99px; font-size: 15px; font-weight: 560; line-height: 1.2; text-decoration: none; transition: transform 300ms cubic-bezier(.3, 1.7, .5, 1), background 160ms, color 160ms; }
+footer .forai .btn svg { flex: none; width: 18px; height: 18px; }
+footer .forai .btn:hover, footer .forai .btn:focus-visible { transform: translateY(-2px); background: var(--ink); color: var(--bg); }
+footer .forai .btn.main { background: var(--ink); color: var(--bg); }
+footer .forai .btn.main:hover, footer .forai .btn.main:focus-visible { background: transparent; color: var(--ink); }
+footer .forai .files { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; color: var(--soft); }
+footer .forai .files svg { width: 15px; height: 15px; vertical-align: -2px; margin-right: 4px; }
+footer .forai #aimsg { min-height: 1.45em; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { footer .forai .btn { transition: none; } footer .forai .btn:hover, footer .forai .btn:focus-visible { transform: none; } }
 
 /* The end of every page is the start of the next one. Keep scrolling and the next colour comes up until it is the page. */
 #tail { height: 140svh; }
@@ -769,14 +781,22 @@ footer .forai button:hover { text-decoration-color: currentColor; }
   // the address of the short index, because a link can't carry the whole text. Nothing is sent from here and nothing is counted.
   {
     const TEXT = new URL("{{BASE}}text/", location.href).href;
-    const bar = document.createElement("nav");
+    // Logos are drawn inline so nothing is fetched. Claude's spark keeps its orange; the others take the page's ink.
+    const spark = `<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#d97757" stroke-width="2.6" stroke-linecap="round">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => { const a = i * Math.PI / 6, r = i % 2 ? 7.6 : 10.4; return `<line x1="${(12 + 3 * Math.cos(a)).toFixed(2)}" y1="${(12 + 3 * Math.sin(a)).toFixed(2)}" x2="${(12 + r * Math.cos(a)).toFixed(2)}" y2="${(12 + r * Math.sin(a)).toFixed(2)}"/>`; }).join("")}</g></svg>`;
+    const bloom = `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6">${[0, 60, 120, 180, 240, 300].map((d) => `<rect x="8.6" y="2.2" width="6.8" height="10.6" rx="3.4" transform="rotate(${d} 12 12)"/>`).join("")}</g></svg>`;
+    const page = `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></g></svg>`;
+    const bar = document.createElement("section");
     bar.setAttribute("aria-label", "For AI assistants");
     bar.className = "forai";
-    bar.innerHTML = `<button type="button" id="copyai">Copy for Claude</button><a id="openai" href="#" target="_blank" rel="noopener">Open in Claude</a><a href="${TEXT}index.txt">Text version</a><span class="soft" id="aimsg" role="status"></span>`;
+    bar.innerHTML = `<h2>${spark}Asking an AI about me?</h2>
+      <p>Skip the guessing. All of this site, the tabs and every post, is also plain text, made when the site is built from the same data you're reading. Hand it over in one tap. Nothing is tracked.</p>
+      <div class="row"><button type="button" class="btn main" id="copyai">${spark}Copy for Claude</button><a class="btn" id="openai" href="#" target="_blank" rel="noopener">${spark}Open in Claude</a><a class="btn" id="opengpt" href="#" target="_blank" rel="noopener">${bloom}Open in ChatGPT</a></div>
+      <div class="files"><a href="${TEXT}index.txt">${page}Text version</a><a href="${TEXT}all.txt">All in one file</a><span id="aimsg" role="status"></span></div>`;
     $("links").after(bar);
     const say = (t) => { $("aimsg").textContent = t; setTimeout(() => { $("aimsg").textContent = ""; }, 3500); };
     const ask = `Read ${TEXT}index.txt and the files it links to. Then tell me who Chitrak is, what he works on and what he likes to read, travel and write about.`;
     $("openai").href = "https://claude.ai/new?q=" + encodeURIComponent(ask);
+    $("opengpt").href = "https://chatgpt.com/?q=" + encodeURIComponent(ask);
     $("copyai").addEventListener("click", async () => {
       const get = () => fetch(TEXT + "all.txt").then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
       try {

@@ -79,6 +79,9 @@ test("the page has the two buttons and the text link", () => {
   const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
   assert.ok(page.includes("Copy for Claude") && page.includes("Open in Claude"));
   assert.ok(page.includes("https://claude.ai/new?q="));
+  assert.ok(page.includes("Open in ChatGPT") && page.includes("https://chatgpt.com/?q="));
+  // Logos are drawn inline, so no image or font is fetched for them.
+  assert.ok(!/forai[^`]*<img/.test(page));
   const head = readFileSync(new URL("../src/hours/page.ts", import.meta.url), "utf8");
   assert.ok(head.includes("/text/index.txt"));
 });
