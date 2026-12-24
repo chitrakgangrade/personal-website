@@ -105,6 +105,27 @@ One-time setup, about 5 minutes:
 If a run goes red, open it: a 401 means the token or sharing needs renewing. If no sync pull request has appeared
 for 8 days while I'm reading, check the Actions tab.
 
+## AI usage numbers
+
+The "Working with AI" section on `/stats` reads `src/data/ai.json`, written by `scripts/ai-snapshot.mjs`. It saves four
+counts per day per bucket: input, output, cache writes and cache reads. No costs, model names, project names or prompts
+are read or saved. A stored day is never lowered, so the record survives logs being cleaned up. The section stays hidden
+while the file has no days.
+
+- **Me** comes from a pinned `ccusage` (`npx ccusage@20.1.4 claude daily --instances --json --offline`). Projects whose name
+  contains `autopilot` are skipped there.
+- **My team of agents** comes from Autopilot's own run logs, `logs/<run>/*.jsonl`, because every agent runs with session
+  saving off and ccusage can't see them. Each reply's usage counts once (by message id), and a day is the day the log file
+  was last written. The folder is `~/Claude/autopilot/logs`; set `AUTOPILOT_LOGS` or pass the folder as the first argument to change it.
+
+The script only writes the file. It does not commit or push. Publishing it (nightly push to `main`, or a pull request) is
+not decided yet.
+
+To fill the file once, on the Mac that has both: check `~/.claude/settings.json` has `"cleanupPeriodDays": 3650`, run
+`node scripts/ai-snapshot.mjs`, then commit `src/data/ai.json` on the branch. A "run logs not found" message means the
+logs folder is somewhere else. A "ccusage output" or "run log" message means a format changed: check it by hand,
+then adjust `parseUsage` or `parseRunLog`. `scripts/ai-snapshot.plist` can run it nightly at 02:00 once the publishing design is agreed.
+
 ## The stats page updates itself
 
 `/stats` reads two files, `src/data/life.json` and `src/data/shipped.json`. `scripts/stats-update.mjs` rebuilds them
