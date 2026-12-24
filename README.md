@@ -106,6 +106,50 @@ One-time setup, about 5 minutes:
 If a run goes red, open it: a 401 means the token or sharing needs renewing. If no sync pull request has appeared
 for 8 days while I'm reading, check the Actions tab.
 
+## The stats page updates itself
+
+`/stats` reads two files, `src/data/life.json` and `src/data/shipped.json`. `scripts/stats-update.mjs` rebuilds them
+every night (06:30 UTC) and the footer says when. Each source is one small file in `scripts/stats/sources/`:
+
+| Source | Fills in | Comes from |
+| --- | --- | --- |
+| `garmin` | steps, step days, 10,000-step days, biggest day | `daily-steps.json` (date and steps only), pushed by the Garmin sync to a private repo |
+| `workouts` | workouts by month and kind, the two weights on each lift | the shared workout sheet, read as CSV |
+| `notion-days` | days of food logged, mornings on the scale | two Notion logs, date column only |
+| `books` | books finished and rated this year | the Books list, same columns as the reading lists |
+| `trips` | countries visited this year | Travel History, only trips that have ended |
+| `github` | merged changes | pull requests merged this year in the repos in `scripts/stats-config.json` |
+
+What it never touches: the squash ranking, the "when" text on lifts, `projects`, the 2027 goals, and `countriesEver`
+(that comes from the atlas). Each source writes only its own fields.
+
+- **A source fails:** it keeps its old numbers and its old date. If a source's date is two days old, the run ends red.
+  Garmin counts as failed if its latest day is older than yesterday.
+- **Checks before anything is written:** only known fields and types, no digits in place names, no email-like or
+  web-address text, no trip that hasn't ended, no source writing a field it doesn't own. A year total going down holds that
+  source and ends the run red. The run then builds the site, runs the tests and stops if any file besides the two data files changed.
+- **The log** names sources and pass or fail, never numbers. The run logs of this repository are public.
+- **Year switch:** on the first run of a new year, the old year gets one last pass and is marked `frozen`. A frozen year is never
+  written again. If a source fails that night, the year stays open and tries again the next night.
+- **Try it:** `node scripts/stats-update.mjs --dry-run` says which files would change, without writing. `--today 2027-01-01` pretends it's that day.
+  Without the keys below, every source says "Not set up yet" and keeps its numbers.
+
+One-time setup (the first version is a pull request, so nothing publishes without a merge):
+
+1. Move `scripts/stats-update.workflow.yml` to `.github/workflows/stats-update.yml`.
+2. **Garmin:** have the Garmin sync push `daily-steps.json` to a private repo, as `{"2026-12-22": 8123, ...}`.
+   Create a read-only fine-grained token for that repo. Secret `GARMIN_TOKEN`, variable `GARMIN_DATA_REPO` (`owner/name`).
+3. **Workout sheet:** variable `WORKOUT_SHEET_ID`. Set the tab and column names in `scripts/stats-config.json`.
+   The sheet must allow "anyone with the link can view".
+4. **Notion:** share the Food log, Weigh-in log, Travel History and Books with the integration used for the reading lists
+   (`NOTION_TOKEN`). Variables `NOTION_FOOD_DATABASE_ID`, `NOTION_WEIGHIN_DATABASE_ID`, `NOTION_TRAVEL_DATABASE_ID`, `BOOKS_DATABASE_ID`.
+   Check the column names under `food`, `weighIns` and `trips` in `scripts/stats-config.json`.
+5. **GitHub:** a read-only token for the private repos, secret `STATS_GITHUB_TOKEN`. Check the repo to project map in `scripts/stats-config.json`.
+6. Run the workflow once from the Actions tab and read the pull request it opens. The first run will probably differ from the
+   hand-saved numbers. Because that can lower a total, run it with `accept_lower: all` this once.
+7. After merging, set the repository variable `STATS_AUTO_PUBLISH` to `true`. From then on it publishes only those two files, only when the checks pass.
+   It needs to be allowed to push to `main`. If `main` is protected, leave the variable unset and it stays in pull-request mode.
+
 ## Before anything goes public
 
 Every score shown is 4 out of 5 or better. Nothing about money, health, family plans,
