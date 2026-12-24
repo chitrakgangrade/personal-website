@@ -299,19 +299,6 @@ h2 { font-weight: 640; }
 .book-told b { display: block; font-size: clamp(24px, 18px + 1.1vw, 32px); line-height: 1.15; letter-spacing: -.025em; font-weight: 620; }
 .table li { padding: 7px 0; }
 
-/* One quiet minute. Nothing runs until it is pressed; then one dot breathes for sixty seconds. */
-.hush-go { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 22px 0 16px; border-radius: 99px; background: var(--ink); color: var(--bg); font-weight: 600; }
-.hush-go i { width: 14px; height: 14px; border-radius: 50%; background: var(--bg); }
-.quiet { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; justify-items: center; gap: 36px; padding: 24px; background: var(--bg); color: var(--ink); text-align: center; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 900ms, visibility 0s 900ms; }
-.quiet.on { opacity: 1; visibility: visible; transition: opacity 900ms; }
-.quiet:focus { outline: none; }
-.quiet-dot { width: min(46vmin, 320px); aspect-ratio: 1; border-radius: 50%; background: var(--ink); transform: scale(.3); }
-.quiet.on .quiet-dot { animation: breathe 10s ease-in-out infinite; }
-@keyframes breathe { 0%, 100% { transform: scale(.3); } 50% { transform: scale(1); } }
-.quiet-say { min-height: 3.2em; font-size: clamp(20px, 16px + .8vw, 26px); line-height: 1.3; letter-spacing: -.02em; font-weight: 560; max-width: 20em; text-wrap: balance; }
-.quiet-say small { display: block; margin-top: 6px; font-size: 16px; font-weight: 450; }
-@media (prefers-reduced-motion: reduce) { .quiet-dot, .quiet.on .quiet-dot { transform: scale(.65); animation: none; } }
-
 /* Music stays out of the way until it is asked for. While it plays, Spotify's own card is on show, as Spotify asks. */
 #dock { position: fixed; z-index: 5; right: clamp(12px, 2vw, 24px); bottom: calc(14px + env(safe-area-inset-bottom)); display: grid; justify-items: end; gap: 6px; view-transition-name: dock; }
 #tune { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 99px; background: var(--bg); border: 1.5px solid var(--ink); font-size: 16px; text-decoration: none; transition: background 260ms, color 260ms; }
@@ -429,7 +416,6 @@ footer a { white-space: nowrap; }
 <footer><div class="wrap"><span class="soft">Amsterdam</span><nav id="links"></nav></div></footer>
 <div id="tail" aria-hidden="true"></div>
 <a class="rise" id="rise"><span class="sun" id="sun"></span><span class="then" id="then"></span></a>
-<div class="quiet" id="quiet" role="dialog" aria-modal="true" aria-label="One quiet minute" tabindex="-1"><div class="quiet-dot" aria-hidden="true"></div><p class="quiet-say" id="quiet-say" role="status"></p></div>
 <div id="dock"><a id="tune" target="_blank" rel="noopener"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg><span><b id="tunename"></b></span></a><button type="button" id="hush" hidden>Stop the music</button><div id="card" hidden><div id="spot"></div></div></div>
 
 <script src="{{BASE}}site/content.js"></script>
@@ -438,6 +424,7 @@ footer a { white-space: nowrap; }
 <script src="{{BASE}}site/moments.js"></script>
 <script src="{{BASE}}site/reading.js"></script>
 <script src="{{BASE}}site/songs.js"></script>
+<script src="{{BASE}}site/quiet.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -496,8 +483,7 @@ footer a { white-space: nowrap; }
       part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<ul class="visit">${VISIT[2].map(([t, n, l]) => `<li><span class="soft">${t}</span><p><a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a><br>${l}</p></li>`).join("")}</ul>`),
     read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div>${SIFT()}<div class="shelf" id="shelf">${BOOKS.map(([t, by, n, c], i) => `<button type="button" class="book${n > 900 ? " fat" : n > 450 ? " wide" : ""}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .97, .78, 1, .98, .9, .74, .97, .88, .82, .9, .95, .86, 1, .91][i % 16]};--c:${SPINE[c][0]};--bi:${SPINE[c][1]};--d:${Math.min(i, 15) * 22}ms" aria-label="${t}, by ${by}"><span>${t}</span></button>`).join("")}</div><div class="told book-told" id="book" role="status"></div></section>` +
       part(TABLE[0], `<p class="soft">${TABLE[1]}</p>`, `<ul class="table">${TABLE[2].map(([t, by, url]) => `<li>${url ? `<a href="${url}" target="_blank" rel="noopener"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}</span></li>`).join("")}</ul>`, "table") +
-      part(LAST[0], "", `<ul class="table">${LAST[1].map(([t, by, score, review]) => `<li>${review ? `<a href="#${review}"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}${score ? `, ${score} out of 5` : ""}</span></li>`).join("")}</ul>`, "table") +
-      part(QUIET.head, "", `<p class="lead">${QUIET.note}</p><p><button type="button" class="hush-go" data-hush><i></i>${QUIET.go}</button></p><p class="soft" id="quiet-after" role="status"></p>`),
+      part(LAST[0], "", `<ul class="table">${LAST[1].map(([t, by, score, review]) => `<li>${review ? `<a href="#${review}"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}${score ? `, ${score} out of 5` : ""}</span></li>`).join("")}</ul>`, "table"),
   };
   const SIFT = () => {
     const pick = (id, label, list) => `<select id="${id}" data-sift aria-label="${label}">${list.map(([v, x]) => `<option value="${v}">${x}</option>`).join("")}</select>`;
@@ -669,20 +655,6 @@ footer a { white-space: nowrap; }
   $("exhibit").addEventListener("input", (e) => { if (e.target.id === "year") { year = +e.target.value; atlasDraw(); } if (e.target.id === "hunt") { clearTimeout(sift.t); sift.t = setTimeout(() => $("hunt") && sift(true), 220); } });
   for (const t of ["pointermove", "pointerdown"]) $("exhibit").addEventListener(t, (e) => { if (e.target.closest("#day")) tellTime(nearest(e)); });
   $("exhibit").addEventListener("keydown", (e) => { if (e.target.id !== "day") return; const by = { ArrowRight: 6, ArrowLeft: -6, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (by) { e.preventDefault(); tellTime(spot + by); } });
-  // One quiet minute. The cover lives outside #exhibit, so the page turning at 18:00 can't rebuild it mid-minute.
-  const quiet = { timer: 0, left: 0, from: null };
-  const rest = (done) => {
-
-    clearInterval(quiet.timer); quiet.timer = 0;
-    const cover = $("quiet"); if (!cover.classList.contains("on")) return;
-    if (done) { $("quiet-say").textContent = QUIET.end; if ($("quiet-after")) $("quiet-after").textContent = QUIET.end; quiet.timer = setTimeout(() => rest(false), 3500); return; }
-    clearTimeout(quiet.timer); quiet.timer = 0; cover.classList.remove("on"); (quiet.from?.isConnected ? quiet.from : null)?.focus({ preventScroll: true });
-  };
-  const quietTick = () => { $("quiet-say").innerHTML = `${quiet.left} <small>${QUIET.stop}</small>`; if (!quiet.left--) rest(true); };
-  $("exhibit").addEventListener("click", (e) => { const b = e.target.closest("[data-hush]"); if (!b) return; clearTimeout(quiet.timer); quiet.from = b; quiet.left = QUIET.seconds; if ($("quiet-after")) $("quiet-after").textContent = ""; $("quiet").classList.add("on"); $("quiet").focus({ preventScroll: true }); quietTick(); quiet.timer = setInterval(quietTick, 1000); });
-  $("quiet").addEventListener("click", () => rest(false));
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && $("quiet").classList.contains("on")) rest(false); });
-  addEventListener("hashchange", () => rest(false));
   let wideNow = innerWidth; addEventListener("resize", () => { if (innerWidth !== wideNow) { wideNow = innerWidth; alps(); sea(); } });
 
   // Some things wait until somebody is there to see them.

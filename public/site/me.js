@@ -250,8 +250,6 @@ const VISIT = ["One day in Amsterdam", "For when you come over. I have given eve
 ]];
 
 // ---------- Reading ----------
-// The quiet minute: heading, the line beside it, the button, seconds, the line when it ends, and how to leave early.
-const QUIET = { head: "One quiet minute", note: "I meditate. It is hard to show, so here is a minute of it.", go: "Take the minute", seconds: 60, end: "That was the minute. It was in the diary, naturally.", stop: "Press anywhere, or Escape, to come back." };
 // Books I have read and scored three or more. In order: title, author, page count, colour, mood buttons it answers to, the year I
 // read it (null when I don't have a date), the address of my review (null if there is none), what it is about, why I'd recommend it,
 // my score out of five, the kind of book, and words the search looks for.

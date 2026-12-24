@@ -30,5 +30,6 @@ import { withBase } from "../utils/url";
     <script is:inline>
       try { document.getElementById("path").textContent = decodeURI(location.pathname).replace(/^\/personal-website/, ""); } catch {}
     </script>
+    <script is:inline src={withBase("/site/quiet.js")}></script>
   </body>
 </html>
