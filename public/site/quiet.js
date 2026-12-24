@@ -3,6 +3,7 @@
 // Empty fields in WORDS are skipped on purpose: they are filled in only when Chitrak has written them.
 const QUIET = {
   label: "One quiet minute",
+  mark: "Take a minute",
   seconds: 60,
   stop: "Press anywhere, or Escape, to come back.",
   end: "That was the minute. It was in the diary, naturally.",
@@ -15,8 +16,9 @@ const QUIET = {
   if (typeof document === "undefined" || window.__quiet) return;
   window.__quiet = true;
   const css = `
-.q-dot-btn { display: inline-block; width: 22px; height: 22px; margin: 0 0 -6px 6px; padding: 7px; border: 0; background: currentColor; background-clip: content-box; border-radius: 50%; opacity: .38; cursor: pointer; vertical-align: baseline; transition: opacity 200ms; }
-.q-dot-btn:hover, .q-dot-btn:focus-visible { opacity: .9; }
+.q-dot-btn { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 0 18px; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; opacity: .7; cursor: pointer; transition: opacity 200ms; }
+.q-dot-btn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.q-dot-btn:hover, .q-dot-btn:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .q-cover { position: fixed; inset: 0; z-index: 2147483000; display: flex; overflow-y: auto; padding: 24px; box-sizing: border-box; text-align: center; cursor: pointer; opacity: 0; transition: opacity 900ms; font-family: inherit; font-size: 18px; line-height: 1.5; }
 .q-cover.on { opacity: 1; }
 .q-cover:focus { outline: none; }
@@ -78,24 +80,31 @@ const QUIET = {
     left = QUIET.seconds; tick(); timer = setInterval(tick, 1000);
   };
 
-  // Find: typing "om" away from any field, and a small dot at the end of the footer's first line.
-  let typed = "", at = 0;
+  // Find: a small labelled mark at the end of every footer (and under the text on the 404 page), plus typing the word "om".
+  // The typed word only counts when it stands alone: any other key, a pause, or a longer word (from, some) resets it.
+  let typed = "", at = 0, wait = 0;
   addEventListener("keydown", (e) => {
     if (e.key === "Escape") return close();
     if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
     const t = e.target;
     if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
     const now = Date.now();
-    typed = (now - at < 1500 ? typed : "") + e.key.toLowerCase(); at = now;
-    if (typed.endsWith("om")) { typed = ""; open(); }
+    const k = e.key.toLowerCase();
+    typed = /[a-z]/.test(k) ? (now - at < 1500 ? typed : "") + k : "";
+    at = now;
+    clearTimeout(wait);
+    // Wait a beat, so "omg" or "omen" does not open it: only "om" and then a pause does.
+    if (typed === "om") wait = setTimeout(() => { if (typed === "om") { typed = ""; open(); } }, 600);
   });
   addEventListener("hashchange", close);
-  const place = document.querySelector("footer span");
-  if (place) {
+  const mark = () => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "q-dot-btn"; b.setAttribute("aria-label", QUIET.label);
+    b.type = "button"; b.className = "q-dot-btn"; b.textContent = QUIET.mark; b.title = QUIET.label;
     b.addEventListener("click", () => open(b));
-    styled();
-    place.append(b);
-  }
+    return b;
+  };
+  styled();
+  const feet = document.querySelectorAll("footer");
+  if (feet.length) feet.forEach((f) => (f.querySelector("span") || f).append(mark()));
+  else (document.querySelector("main") || document.body).append(mark());
 })();
