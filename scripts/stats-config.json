@@ -17,7 +17,14 @@
       "chitrakgangrade/personal-website": "site",
       "chitrakgangrade/personal-blog": "blog",
       "chitrakgangrade/warren": "bot",
-      "chitrakgangrade/autopilot": "autopilot"
+      "chitrakgangrade/autopilot": "autopilot",
+      "chitrakgangrade/fitness-dashboard-source": "fitness",
+      "chitrakgangrade/garmin-fitness": "fitness",
+      "chitrakgangrade/colour-me-book": "paper",
+      "chitrakgangrade/travelshoppr": "paper",
+      "chitrakgangrade/triangle-keychain": "paper",
+      "chitrakgangrade/weekly-brief": "other",
+      "chitrakgangrade/whatsapp-listener": "whatsapp"
     }
   }
 }
