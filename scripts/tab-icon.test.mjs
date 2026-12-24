@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { FACE_COLOURS, iconSvg } from "../src/utils/tab-icon.js";
+import { CG_ROWS, FACE_COLOURS, PITCH, R, X0, Y0, iconSvg } from "../src/utils/tab-icon.js";
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 
@@ -36,6 +36,19 @@ test("phone icon is 180 px and drawn edge to edge, with no rounded corners to le
   assert.equal(b.readUInt32BE(16), 180);
   // resvg writes RGBA; the square is drawn edge to edge, so check the SVG used for it has no rounded corners.
   assert.ok(!iconSvg({ dot: "#fff", round: false }).includes("rx="));
+});
+
+test("the icon spells CG, and the colour-changing script draws the same dots", () => {
+  assert.equal(CG_ROWS.length, 5);
+  for (const r of CG_ROWS) assert.equal(r.length, 7);
+  const js = read("public/site/tab-icon.js");
+  assert.ok(js.includes(JSON.stringify(CG_ROWS).replace(/,/g, ", ")), "rows");
+  for (const n of [PITCH, X0, Y0, R]) assert.ok(js.includes(String(n)), String(n));
+  assert.equal(iconSvg({ dot: "#fff" }).match(/<circle/g).length, CG_ROWS.join("").split("X").length - 1);
+  // Dots must not touch each other, or they blur into a blob.
+  assert.ok(2 * R < PITCH);
+  // The committed SVG is what the code draws now.
+  assert.equal(read("public/favicon-v2.svg").trim(), iconSvg({ dot: FACE_COLOURS.work }));
 });
 
 test("the colour-changing script knows the same four colours as the icon", () => {

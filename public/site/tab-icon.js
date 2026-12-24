@@ -2,7 +2,7 @@
 // bookmarks, history and phones, and for browsers that ignore a changing icon.
 (() => {
   const COLOURS = { work: "#ffa9c2", make: "#3fcf8a", walk: "#ffcd1f", read: "#4f74e3" };
-  const AT = [14, 32, 50], C = [[0, 0], [1, 0], [2, 0], [0, 1], [0, 2], [1, 2], [2, 2]];
+  const ROWS = ["XXX.XXX", "X...X..", "X...X.X", "X...X.X", "XXX.XXX"], PITCH = 8.5, X0 = 6.5, Y0 = 15, R = 3.7;
   const root = document.documentElement;
   const link = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
   if (!link) return;
@@ -11,7 +11,7 @@
   const draw = () => {
     const colour = COLOURS[root.dataset.face];
     if (!colour) return;
-    const dots = C.map(([x, y]) => `<circle cx="${AT[x]}" cy="${AT[y]}" r="7" fill="${colour}"/>`).join("");
+    const dots = ROWS.flatMap((row, y) => [...row].map((ch, x) => (ch === "X" ? `<circle cx="${X0 + x * PITCH}" cy="${Y0 + y * PITCH}" r="${R}" fill="${colour}"/>` : ""))).join("");
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#16130f"/>${dots}</svg>`;
     link.href = "data:image/svg+xml," + encodeURIComponent(svg);
   };
