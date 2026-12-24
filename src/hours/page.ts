@@ -35,7 +35,7 @@ export function hoursPage(o: { site: URL; path: string; description: string; pos
     `<link rel="apple-touch-icon" sizes="180x180" href="${withBase("/apple-touch-icon.png")}">`,
     `<link rel="alternate" type="application/rss+xml" title="${SITE}" href="${withBase("/rss.xml")}">`,
     `<link rel="alternate" type="text/plain" title="Text version of this site" href="${withBase("/text/index.txt")}">`,
-    `<link rel="sitemap"href="${withBase("/sitemap-index.xml")}">`,
+    `<link rel="sitemap" href="${withBase("/sitemap-index.xml")}">`,
     `<meta property="og:type" content="${o.post ? "article" : "website"}">`,
     `<meta property="og:title" content="${esc(o.post ? o.post.title : SITE)}">`,
     `<meta property="og:description" content="${esc(o.description)}">`,

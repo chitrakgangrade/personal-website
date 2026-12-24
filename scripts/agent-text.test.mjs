@@ -82,6 +82,10 @@ test("the page has the two buttons and the text link", () => {
   assert.ok(page.includes("Open in ChatGPT") && page.includes("https://chatgpt.com/?q="));
   // Logos are drawn inline, so no image or font is fetched for them.
   assert.ok(!/forai[^`]*<img/.test(page));
+  // One quiet line sits above the big heading, where people look first, and the footer keeps a smaller note.
+  assert.ok(page.includes('top.className = "wrap aitop"') && page.includes('$("board").before(top)'));
+  assert.ok(page.includes('$("links").after(make('));
+  assert.ok(!/footer \.forai \{[^}]*border:/.test(page), "the footer note is not a boxed card");
   const head = readFileSync(new URL("../src/hours/page.ts", import.meta.url), "utf8");
   assert.ok(head.includes("/text/index.txt"));
 });
