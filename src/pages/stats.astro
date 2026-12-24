@@ -13,6 +13,9 @@ import Bars from "../components/stats/Bars.astro";
 import Climb from "../components/stats/Climb.astro";
 import { lastUpdated } from "../../scripts/stats/util.mjs";
 
+// The four sides of the front page. A test checks these against public/site/me.js.
+const SIDES = [["working", "Working"], ["tinkering", "Tinkering"], ["travel", "Travel"], ["reading", "Reading"]];
+const back = (slug: string) => SIDES.find((s) => s[0] === slug)!;
 const Y = life.years["2026"], G = life.years["2027"], code = all["2026"], next = all["2027"];
 const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
 const short = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
@@ -70,9 +73,16 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
       :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
       .wrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4.4vw, 64px); }
-      header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 18px; }
+      header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; padding-block: 18px; }
       header a { text-decoration: none; font-weight: 640; padding: 6px 0; }
-      .years { display: flex; gap: 8px; }
+      .sidelinks { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 2.2vw, 26px); margin-left: 12px; }
+      header .sidelinks a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-weight: 450; }
+      header .sidelinks a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; }
+      .back { margin-top: 2px; font-size: 16px; }
+      .back a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
+      .back a:hover { color: var(--ink); }
+      .years { display: flex; gap: 8px; margin-left: auto; }
+      @media (max-width: 700px) { .sidelinks { order: 3; flex-basis: 100%; margin-left: 0; gap: 0 14px; } }
       .years button { border: 1.5px solid var(--ink); border-radius: 99px; min-height: 44px; padding: 0 18px; transition: background 260ms, color 260ms; }
       .years button:hover, .years [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
       h1 { font-size: clamp(34px, 22px + 3.5vw, 74px); font-weight: 640; line-height: 1.06; letter-spacing: -.036em; text-wrap: balance; max-width: 15em; padding-block: clamp(32px, 5.4vw, 80px) 24px; }
@@ -233,6 +243,9 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
   <body>
     <header class="wrap">
       <a href={withBase("/")}>Chitrak Gangrade</a>
+      <nav class="sidelinks" aria-label="Parts of me">
+        {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}>{name}</a>)}
+      </nav>
       <div class="years" role="group" aria-label="Year">
         <button type="button" data-year="2026" aria-pressed="true">2026</button>
         <button type="button" data-year="2027" aria-pressed="false">2027</button>
@@ -254,6 +267,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
 
       <section class="part" aria-labelledby="moving">
         <h2 id="moving">Moving<small>Steps from my Garmin watch, workouts from the sheet I keep with friends.</small></h2>
+        <p class="back"><a href={withBase("/") + "#" + back("working")[0]}>Back to the {back("working")[1]} side</a></p>
         <div class="grid2">
           <div>
             <h3>Steps each month</h3>
@@ -331,6 +345,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
 
       <section class="part" aria-labelledby="building">
         <h2 id="building">Building<small>Changes merged into my own projects on GitHub, added up as they land.</small></h2>
+        <p class="back"><a href={withBase("/") + "#" + back("tinkering")[0]}>Back to the {back("tinkering")[1]} side</a></p>
         <ul class="facts">
           <li><b>{code.n}</b><span>changes merged</span></li>
           <li><b>{code.code}</b><span>changed how something works</span></li>
@@ -363,6 +378,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
 
       <section class="part" aria-labelledby="reading">
         <h2 id="reading">Reading and writing</h2>
+        <p class="back"><a href={withBase("/") + "#" + back("reading")[0]}>Back to the {back("reading")[1]} side</a></p>
         <div class="grid2">
           <div>
             <h3>{Y.books.length} books</h3>
@@ -385,6 +401,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
 
       <section class="part" aria-labelledby="places">
         <h2 id="places">Going places<small>Trips show up here once I'm home.</small></h2>
+        <p class="back"><a href={withBase("/") + "#" + back("travel")[0]}>Back to the {back("travel")[1]} side</a></p>
         <div class="grid2">
           <ul class="rows">
             {Y.trips.map(([c, m, where]) => <li><span><b>{c}</b><br /><span class="soft">{where}</span></span><span class="soft">{m}</span></li>)}

@@ -47,7 +47,13 @@ h1:focus { outline: none; }
 .wrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4.4vw, 64px); }
 .soft { color: var(--soft); }
 
-header .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; padding-block: 18px; }
+header .wrap { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 0; column-gap: 0; padding-block: 18px; }
+#sides { margin-left: auto; }
+#statslink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-weight: 450; }
+#statslink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+#statslink[aria-current] { color: var(--ink); font-weight: 640; text-decoration: none; cursor: default; }
+#home { margin-right: 20px; }
+@media (max-width: 700px) { #statslink { order: 1; margin-left: auto; } #sides { order: 2; flex-basis: 100%; margin-left: 0; } }
 header a { text-decoration: none; white-space: nowrap; }
 #home { font-weight: 640; padding: 6px 0; }
 #sides { display: flex; gap: clamp(14px, 2.2vw, 30px); }
@@ -325,7 +331,9 @@ h2 { font-weight: 640; }
 
 footer { margin-top: clamp(64px, 8vw, 112px); }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 8px 84px; }
-footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
+footer .left { display: flex; flex-wrap: wrap; gap: 2px 18px; align-items: baseline; }
+footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
 footer a { white-space: nowrap; }
 
 /* The end of every page is the start of the next one. Keep scrolling and the next colour comes up until it is the page. */
@@ -393,7 +401,7 @@ footer a { white-space: nowrap; }
 </head>
 <body>
 <div class="band" id="band">
-  <header><div class="wrap"><a href="#" id="home">Chitrak Gangrade</a><nav id="sides" aria-label="Parts of me"></nav></div></header>
+  <header><div class="wrap"><a href="#" id="home">Chitrak Gangrade</a><nav id="sides" aria-label="Parts of me"></nav><a href="{{BASE}}stats/" id="statslink">Stats</a></div></header>
   <div class="board" id="board"><canvas id="glass" aria-hidden="true"></canvas><div class="wrap"><h1 class="say" id="say" tabindex="-1"></h1></div></div>
   <h1 class="wrap title" id="title" tabindex="-1" hidden></h1>
 </div>
@@ -416,7 +424,7 @@ footer a { white-space: nowrap; }
   <section id="themes" hidden><div class="grid"><div class="about"><p>I liked parts of all of them and could only ship one. The others are still here, if you want to try them on.</p></div><ul class="themes" id="tlist"></ul></div></section>
   <article id="post" hidden><div class="grid"><p class="soft" id="meta"></p><div><div class="prose" id="prose"></div><p class="soft" id="postcount">I count how much I write, too. <a href="{{BASE}}stats/#reading">It’s on the stats page</a>.</p></div></div></article>
 </main>
-<footer><div class="wrap"><span class="soft">Amsterdam</span><nav id="links"></nav></div></footer>
+<footer><div class="wrap"><div class="left"><span class="soft">Amsterdam</span><span class="soft">A few things here react when you press them.</span></div><nav id="links"></nav></div></footer>
 <div id="tail" aria-hidden="true"></div>
 <a class="rise" id="rise"><span class="sun" id="sun"></span><span class="then" id="then"></span></a>
 <div id="dock"><a id="tune" target="_blank" rel="noopener"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg><span><b id="tunename"></b></span></a><button type="button" id="hush" hidden>Stop the music</button><div id="card" hidden><div id="spot"></div></div></div>
@@ -782,7 +790,7 @@ footer a { white-space: nowrap; }
   addEventListener("scroll", () => { moved = performance.now(); $("dock").classList.toggle("away", scrollY > 90 || here.kind !== "side"); if (!due2) due2 = requestAnimationFrame(up); }, { passive: true }); addEventListener("resize", up);
   $("rise").addEventListener("focus", () => { if ($("rise").matches(":focus-visible") && !calm.matches) scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }); });
 
-  $("links").innerHTML = `<a href="{{BASE}}stats/">Stats</a>` + LINKS.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("") + `<a href="#themes">Other versions</a>`;
+  $("links").innerHTML = `<a href="{{BASE}}stats/">Stats</a><a href="{{BASE}}rss.xml">RSS</a>` + LINKS.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("") + `<a href="#themes">Other versions</a>`;
 
   // ---------- music ----------
   // Nothing is fetched from Spotify until somebody asks for it. Where Spotify is not allowed in, the button is an ordinary link.
