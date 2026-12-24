@@ -5,7 +5,6 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import html from "./hours.html?raw";
 import { withBase } from "../utils/url";
-import { all, latest, data, fmt, times } from "../data/stats";
 
 const SITE = "Chitrak Gangrade";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -21,13 +20,6 @@ const freshScripts = (page: string) => page.replace(/(<script src="[^"]*?)(site\
   const saved = `public/${file}`;
   return `${before}${file}?v=${existsSync(saved) ? createHash("sha256").update(readFileSync(saved)).digest("hex").slice(0, 10) : built}"`;
 });
-
-// The line on the front page that leads to /stats/. The count comes from the same data as that page, so they agree.
-// The goal belongs to the following year, so it is only mentioned when there is one.
-const statsLine = (href: string) => {
-  const goal = data[String(+latest + 1)]?.goal;
-  return `${times(all[latest].n, "pull request", "pull requests")} merged in ${latest}${goal ? `, against a goal of ${fmt(goal)} next year` : ""}. <a href="${href}">See the rest</a>.`;
-};
 
 export interface PostPart { slug: string; side: string; title: string; meta: string; body: string; published: Date }
 export interface Writing { title: string; line: string; url: string }
@@ -57,7 +49,6 @@ export function hoursPage(o: { site: URL; path: string; description: string; pos
   ].join("\n");
   let page = html.replaceAll("{{BASE}}", withBase("/"));
   page = swap(page, "{{HEAD}}", head);
-  page = swap(page, "{{STATS}}", statsLine(withBase("/stats/")));
   page = swap(page, "<title>Chitrak Gangrade</title>", `<title>${esc(title)}</title>`);
   if (o.post) {
     const p = o.post;

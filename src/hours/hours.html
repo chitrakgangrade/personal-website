@@ -377,6 +377,8 @@ footer a { white-space: nowrap; }
 .closing::view-transition-new(root) { z-index: 0; }
 .closing::view-transition-old(root) { z-index: 1; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::details-content { transition-duration: 1ms !important; transition-delay: 0s !important; animation: none !important; } }
+#count { font-size: 15px; line-height: 1.45; }
+#postcount { font-size: 15px; margin-top: 2.4em; }
 .dived li { display: grid; grid-template-columns: 4em minmax(0, 1fr); gap: 0 20px; padding: 7px 0; }
 </style>
 </head>
@@ -393,17 +395,17 @@ footer a { white-space: nowrap; }
       <div class="about">
         <button type="button" class="led" id="led"><canvas id="dots"></canvas></button>
         <p id="note" class="soft" role="status"></p>
+        <p id="count" class="soft"></p>
       </div>
       <div id="lead"></div>
     </div>
     <div id="exhibit"></div>
     <p class="aside" id="position"></p>
-    <p class="aside" id="stats">{{STATS}}</p>
     <section class="grid"><div class="about"><h2>Writing</h2><p class="soft" id="late"></p></div><ul class="posts" id="posts"></ul></section>
     <p class="aside" id="write"></p>
   </div>
   <section id="themes" hidden><div class="grid"><div class="about"><p>I liked parts of all of them and could only ship one. The others are still here, if you want to try them on.</p></div><ul class="themes" id="tlist"></ul></div></section>
-  <article id="post" hidden><div class="grid"><p class="soft" id="meta"></p><div><div class="prose" id="prose"></div></div></div></article>
+  <article id="post" hidden><div class="grid"><p class="soft" id="meta"></p><div><div class="prose" id="prose"></div><p class="soft" id="postcount">I count how much I write, too. <a href="{{BASE}}stats/#reading">It’s on the stats page</a>.</p></div></div></article>
 </main>
 <footer><div class="wrap"><span class="soft">Amsterdam</span><nav id="links"></nav></div></footer>
 <div id="tail" aria-hidden="true"></div>
@@ -657,10 +659,17 @@ footer a { white-space: nowrap; }
   };
   const inWords = (text, tail = "") => { const w = text.split(" "), last = w.pop(); return w.map((x) => `<span class="w">${x}</span>`).join(" ") + ` <span class="keep"><span class="w">${last}</span>${tail}</span>`; };
   const reviews = () => `My review of ${BOOKS.filter((b) => b[6]).map((b) => `<a href="#${b[6]}">${b[0]}</a>`).join(", ")}`; // near the top, because the one under the shelf is easy to miss
+  // One quiet line per side, pointing at the part of the stats page that is about it.
+  const COUNTED = {
+    work: `I count the rest of my days too: <a href="{{BASE}}stats/#moving">steps, sleep, habits</a>.`,
+    make: `Every change I merge is counted, <a href="{{BASE}}stats/#building">one dot each</a>.`,
+    walk: `The trips are counted <a href="{{BASE}}stats/#places">on the stats page</a>.`,
+    read: `Books and posts are counted <a href="{{BASE}}stats/#reading">here</a>, for the record.`,
+  };
   const dress = () => {
     const s = ME[face], next = after(face);
     $("say").innerHTML = inWords(s.say, `<a class="stop" id="stop" data-dot href="#${ME[next].slug}" aria-label="Full stop. Next: ${ME[next].name.toLowerCase()}."></a>`);
-    $("note").textContent = note(); $("lead").innerHTML = [...s.about, ...(face === "read" ? [reviews()] : [])].map((p) => `<p class="lead">${p}</p>`).join("");
+    $("note").textContent = note(); $("count").innerHTML = COUNTED[face]; $("lead").innerHTML = [...s.about, ...(face === "read" ? [reviews()] : [])].map((p) => `<p class="lead">${p}</p>`).join("");
     $("exhibit").innerHTML = EXHIBIT[face](); $("position").textContent = s.position; WIRE[face]();
     $("posts").innerHTML = [...POSTS].sort((a, b) => (ABOUT[slug(b)] === face) - (ABOUT[slug(a)] === face)).map((p) => `<li${ABOUT[slug(p)] === face ? ' class="own"' : ""}><a href="#${slug(p)}">${dot(ABOUT[slug(p)])}<b>${p.title}</b><span class="soft year">${p.date.split(" ")[1]}</span><span class="dry">${p.line}</span></a></li>`).join("");
     $("late").textContent = n ? `If these were quarterly returns, the next one would be ${n} days late.` : "";
