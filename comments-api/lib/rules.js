@@ -11,7 +11,7 @@ export function containsBlocked(text, words) {
 
 // Anything that looks like a link, with or without the "http". Links are never clickable on the page either.
 const TLDS = "com|net|org|io|co|in|me|ly|xyz|info|biz|ru|cn|app|dev|shop|top|site|online|link|click|club|live|store|tk|cc|us|uk|de";
-const LINKISH = new RegExp(`https?:|www\\.|\\b[a-z0-9-]+\\s?\\.\\s?(?:${TLDS})\\b`, "i");
+const LINKISH = new RegExp(`https?:|www\\.|\\b[a-z0-9-]+\\.(?:${TLDS})\\b`, "i");
 export const hasLink = (text) => LINKISH.test(String(text));
 
 // Returns { ok: true, name, text } with the cleaned values, or { ok: false, error } with a plain message for the reader.
