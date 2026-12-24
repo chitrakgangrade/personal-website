@@ -29,7 +29,7 @@ export interface Writing { title: string; line: string; url: string }
 export function hoursPage(o: { site: URL; path: string; description: string; post?: PostPart; writing?: Writing[] }): string {
   const url = new URL(withBase(o.path), o.site).href, title = o.post ? `${o.post.title} | ${SITE}` : SITE;
   const head = [
-    "<!-- Fonts, scripts and pictures all come from this site. No cookies, no trackers. Spotify is only asked once you press play, and comments (giscus) only once you press Leave a comment. -->",
+    "<!-- Fonts, scripts and pictures all come from this site. No cookies, no trackers. Spotify is only asked once you press play. Under a post, comments are the one other thing asked for, from this site's own small comments service. -->",
     `<meta name="description" content="${esc(o.description)}">`,
     `<link rel="canonical" href="${url}">`,
     iconLinks(),

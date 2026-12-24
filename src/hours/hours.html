@@ -386,11 +386,22 @@ footer .forai p { flex-basis: 100%; }
 .engage form { display: flex; flex-wrap: wrap; gap: 10px; }
 .engage input[type="email"] { flex: 1 1 14em; min-width: 0; min-height: 44px; font: inherit; color: var(--ink); background: transparent; border: 1.5px solid var(--ink); border-radius: 99px; padding: 6px 18px; }
 .engage input::placeholder { color: var(--soft); opacity: 1; }
-.engage form button, .engage .more { min-height: 44px; }
-.engage form button { border: 1.5px solid var(--ink); border-radius: 99px; padding: 6px 20px; }
-.engage .more { margin-top: 6px; color: var(--soft); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.engage .more:hover, .engage .more:focus-visible { color: var(--ink); }
-.engage #comments { margin-top: 14px; }
+.engage form button { min-height: 44px; border: 1.5px solid var(--ink); border-radius: 99px; padding: 6px 20px; }
+.engage form button:disabled { opacity: .5; }
+.engage .talkbox { margin-top: 28px; }
+.engage h2 { font: inherit; font-weight: 700; margin: 0 0 8px; }
+.engage .notes { list-style: none; margin: 0 0 22px; padding: 0; }
+.engage .notes li { padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.engage .notes p { margin: 4px 0 0; white-space: pre-wrap; }
+.engage form.talk { display: block; }
+.engage .talk input[name="name"], .engage .talk textarea { display: block; width: 100%; box-sizing: border-box; margin: 0 0 10px; font: inherit; color: var(--ink); background: transparent; border: 1.5px solid var(--ink); }
+.engage .talk input[name="name"] { min-height: 44px; border-radius: 99px; padding: 6px 18px; }
+.engage .talk textarea { border-radius: 18px; padding: 10px 18px; resize: vertical; }
+.engage .talk .row { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.engage .talk .soft { margin: 0 0 4px; font-size: 15px; }
+.engage .talk .status { min-height: 1.4em; margin: 0; font-size: 15px; }
+.engage .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.engage input:focus-visible, .engage textarea:focus-visible, .engage button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* The other versions */
 .themes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 24px; padding: 16px 0; border-top: 1px solid var(--line); }
@@ -461,6 +472,7 @@ footer .forai p { flex-basis: 100%; }
 <script src="{{BASE}}site/moments.js"></script>
 <script src="{{BASE}}site/reading.js"></script>
 <script src="{{BASE}}site/songs.js"></script>
+<script src="{{BASE}}site/engage.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -739,14 +751,6 @@ footer .forai p { flex-basis: 100%; }
     const h = location.hash.slice(1).replace(/^(walking|travelling)$/, "travel"), i = POSTS.findIndex((p) => slug(p) === h), side = FACES.find((f) => ME[f].slug === h);
     return i >= 0 ? { kind: "post", i, face: ABOUT[h] } : h === "themes" ? { kind: "versions", face } : { kind: "side", face: side ?? (h === "projects" ? "make" : faceNow()) };
   };
-  // Comments (giscus, kept in GitHub Discussions) are fetched only after "Leave a comment" is pressed.
-  $("more")?.addEventListener("click", (e) => {
-    const eng = $("engage"), d = eng.dataset, s = document.createElement("script");
-    s.src = "https://giscus.app/client.js"; s.async = true; s.crossOrigin = "anonymous";
-    Object.entries({ repo: d.repo, repoId: d.repoId, category: d.category, categoryId: d.categoryId, mapping: "specific", term: d.term || document.body.dataset.post, reactionsEnabled: "0", emitMetadata: "0", inputPosition: "top", theme: root.dataset.face === "read" ? "dark" : "light", lang: "en", loading: "lazy" })
-      .forEach(([k, v]) => s.setAttribute("data-" + k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase()), v));
-    $("comments").replaceChildren(s); e.currentTarget.hidden = true;
-  });
   const draw = (to, back) => {
     here = to; face = to.face; root.dataset.face = face; sleep(); $("bar").content = getComputedStyle(root).getPropertyValue("--bg").trim();
     const side = to.kind === "side", p = to.kind === "post" && POSTS[to.i];
@@ -758,8 +762,7 @@ footer .forai p { flex-basis: 100%; }
     if (p) {
       const q = POSTS[(to.i + 1) % POSTS.length]; next = ABOUT[slug(q)];
       $("title").innerHTML = inWords(p.title); $("meta").textContent = `${p.date}. ${p.min} min.`; $("prose").innerHTML = BODY[slug(p)]; document.title = p.title;
-      const eng = $("engage"); // comments load only when asked for, so nothing from outside is fetched by just reading
-      if (eng) { eng.dataset.term = slug(p); $("comments")?.replaceChildren(); const more = $("more"); if (more) more.hidden = false; }
+      window.engage?.show(slug(p)); // comments arrive after the post is showing; if they can't, the post is unaffected
       $("rise").href = "#" + slug(q); $("then").innerHTML = `<small>Next</small>${q.title}`;
       for (const a of $("prose").querySelectorAll('a[href^="http"]')) { a.target = "_blank"; a.rel = "noopener"; }
     }
