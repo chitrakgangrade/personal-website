@@ -6,7 +6,7 @@ const QUIET = {
   mark: "Take a minute",
   seconds: 60,
   stop: "Press anywhere, or Escape, to come back.",
-  skip: "Skip to the words",
+  more: "Read more",
   close: "Back to the page",
   end: "That was the minute. It was in the diary, naturally.",
   why: "Why is this on a site about work, walking and books? Because it is a real part of my days, and a site that left it out would be a poor likeness.",
@@ -44,7 +44,12 @@ const QUIET = {
 .q-note ol { padding: 0; list-style: none; display: grid; gap: 12px; }
 .q-note b { font-weight: 620; }
 .q-note .q-when { display: block; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
-.q-skip, .q-back { font-size: 16px; }
+.q-back { font-size: 16px; }
+/* A quiet peek under the count: two lines that fade out, and a link. A fixed height, so nothing jumps. */
+.q-peek { display: block; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; line-height: 1.45; text-align: inherit; cursor: pointer; width: 100%; max-width: 26em; }
+.q-peek-text { display: block; height: 2.9em; overflow: hidden; opacity: .8; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+.q-peek-more { display: inline-block; margin-top: 2px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.q-peek:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
 @keyframes q-breathe { 0%, 100% { transform: scale(.3); } 50% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .q-cover { transition: none; } .q-dot, .q-cover.on .q-dot { transform: scale(.65); animation: none; } .q-cover.done .q-dot { transform: none; } }`;
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -74,7 +79,7 @@ const QUIET = {
     stop();
     cover.classList.add("done");
     cover.querySelector(".q-say").textContent = QUIET.end;
-    cover.querySelector(".q-skip")?.remove();
+    cover.querySelector(".q-peek")?.remove();
     cover.querySelector(".q-in").insertAdjacentHTML("beforeend", `<div class="q-note">${notes()}</div><button type="button" class="q-link q-back">${QUIET.close}</button>`);
     cover.querySelector(".q-back").addEventListener("click", close);
     cover.querySelector(".q-live").textContent = QUIET.end;
@@ -92,10 +97,10 @@ const QUIET = {
     cover.className = "q-cover"; cover.tabIndex = -1; cover.setAttribute("role", "dialog"); cover.setAttribute("aria-modal", "true"); cover.setAttribute("aria-label", QUIET.label);
     cover.style.background = bg; cover.style.color = ink;
     // The count is for the eyes only. A screen reader hears the start and the end, not sixty numbers.
-    cover.innerHTML = `<div class="q-in"><div class="q-dot" aria-hidden="true"></div><p class="q-say" aria-hidden="true"></p><button type="button" class="q-link q-skip">${QUIET.skip}</button><p class="q-live" role="status" style="position:absolute;left:-9999px">${QUIET.label}. ${QUIET.stop}</p></div>`;
+    cover.innerHTML = `<div class="q-in"><div class="q-dot" aria-hidden="true"></div><p class="q-say" aria-hidden="true"></p><button type="button" class="q-peek"><span class="q-peek-text">${esc(QUIET.why)}</span><span class="q-peek-more">${QUIET.more}</span></button><p class="q-live" role="status" style="position:absolute;left:-9999px">${QUIET.label}. ${QUIET.stop}</p></div>`;
     // A press leaves during the count. Once the words show, only the button or Escape closes, so a stray tap doesn't lose them.
     cover.addEventListener("click", () => { if (!cover.classList.contains("done")) close(); });
-    cover.querySelector(".q-skip").addEventListener("click", (e) => { e.stopPropagation(); finish(); });
+    cover.querySelector(".q-peek").addEventListener("click", (e) => { e.stopPropagation(); finish(); });
     document.body.append(cover);
     cover.offsetWidth; // so the fade has a start
     cover.classList.add("on"); cover.focus({ preventScroll: true });

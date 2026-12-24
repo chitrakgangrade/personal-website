@@ -17,8 +17,12 @@ test("it lasts a minute and says only what is known", () => {
 });
 
 test("the words can be reached during the minute and stay until closed", () => {
-  assert.ok(/class="q-link q-skip"/.test(script) && QUIET.skip === "Skip to the words");
-  assert.ok(/stopPropagation\(\); finish\(\)/.test(script), "skipping must not also close the cover");
+  assert.ok(!/q-skip|Skip to the words/.test(script), "the skip button is gone");
+  assert.ok(/class="q-peek"/.test(script) && QUIET.more === "Read more", "a peek with a read-more link");
+  assert.ok(script.includes("esc(QUIET.why)") && /\.q-peek-text \{[^}]*mask-image/.test(script), "the peek shows the first words and fades out");
+  assert.ok(/\.q-peek-text \{[^}]*height: /.test(script), "fixed height, so nothing jumps");
+  assert.ok(/q-peek"\)\.addEventListener\("click", \(e\) => \{ e\.stopPropagation\(\); finish\(\)/.test(script), "tapping the peek opens the text and does not close the cover");
+  assert.ok(/button type="button" class="q-peek"/.test(script), "a real button, so the keyboard works");
   assert.ok(/classList\.contains\("done"\)\) close\(\)/.test(script), "a stray tap does not close the words");
   assert.ok(/class="q-link q-back"/.test(script));
 });
