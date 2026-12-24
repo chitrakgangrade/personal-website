@@ -118,13 +118,19 @@ while the file has no days.
   saving off and ccusage can't see them. Each reply's usage counts once (by message id), and a day is the day the log file
   was last written. The folder is `~/Claude/autopilot/logs`; set `AUTOPILOT_LOGS` or pass the folder as the first argument to change it.
 
-The script only writes the file. It does not commit or push. Publishing it (nightly push to `main`, or a pull request) is
-not decided yet.
+The snapshot script only writes the file. Publishing is `scripts/ai-publish.sh`: it resets its clone to `origin/main`,
+runs the snapshot, and commits and pushes `src/data/ai.json` to `main` only when it changed. It stops if any other file
+changed. Decided by Chitrak on 24 Dec 2026: publish nightly, straight to `main`.
 
-To fill the file once, on the Mac that has both: check `~/.claude/settings.json` has `"cleanupPeriodDays": 3650`, run
-`node scripts/ai-snapshot.mjs`, then commit `src/data/ai.json` on the branch. A "run logs not found" message means the
-logs folder is somewhere else. A "ccusage output" or "run log" message means a format changed: check it by hand,
-then adjust `parseUsage` or `parseRunLog`. `scripts/ai-snapshot.plist` can run it nightly at 02:00 once the publishing design is agreed.
+**Installed on the Mac (24 Dec 2026):** a clone used only for this job at `~/Claude/automation/website-ai-usage`, and
+`~/Library/LaunchAgents/com.chitrak.website-ai-usage.plist` (from `scripts/ai-snapshot.plist`), every night at 02:00.
+The log is `~/Library/Logs/website-ai-usage.log`. Run it by hand with
+`launchctl kickstart gui/$(id -u)/com.chitrak.website-ai-usage`. Turn it off with
+`launchctl bootout gui/$(id -u)/com.chitrak.website-ai-usage`.
+
+A "run logs not found" message means the logs folder is somewhere else. A "ccusage output" or "run log" message means a
+format changed: check it by hand, then adjust `parseUsage` or `parseRunLog`. The Mac must be awake at 02:00 (the
+keep-awake job does that while Chitrak is logged in).
 
 ## The stats page updates itself
 
