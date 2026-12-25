@@ -25,7 +25,7 @@ test("the new pieces sit after the chore tracker and before the big line, and th
   const make = html.match(/make: \(\) => `<section class="big" aria-label="Games">[\s\S]*?\n    walk:/)[0];
   const order = ["aria-label=\"Games\"", "One day, ten minutes to a dot", "CHORES.head", "WORKBITS()"].map((s) => make.indexOf(s));
   assert.ok(order.every((n) => n >= 0) && order.every((n, i) => !i || n > order[i - 1]), order.join());
-  assert.ok(html.indexOf('<div id="exhibit"></div>') < html.indexOf('id="position"') && html.indexOf('id="position"') < html.indexOf("<h2>Writing</h2>"));
+  assert.ok(html.indexOf('<div id="exhibit"></div>') < html.indexOf('id="position"') && html.indexOf('id="position"') < html.search(/<h2[^>]*>Writing<\/h2>/));
 });
 
 test("the page's own script still parses, and the pieces draw without errors", () => {
