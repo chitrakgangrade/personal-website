@@ -63,26 +63,57 @@ const VERDICTS = [
 const JOB = ["What this has to do with my job", "Someone books a room, then adds breakfast, a bicycle and a late checkout. In one country that is one thing. In the next it is four, each with its own rate, and one of the rates changed on Monday.", "The software has to know all this before the guest has finished typing their name."];
 
 // ---------- Tinkering ----------
-// The games: address, name, one line, who can play, and what the picture shows.
-const GAMES = [
-  ["97", "97", "Snakes and ladders about karma. You make the snakes yourself, one small shortcut at a time.", "Alone, or up to four", "A snake winding through the number 97, with a cheerful child standing on top"],
-  ["bingo", "Bingo for two", "Send someone the link and play from two phones. It works from two sofas too.", "Two players", "A bingo card with one line crossed out"],
+// Everything I have made. The Tinkering page is this list, and each thing has a page of its own at /tinkering/<slug>/.
+// STATES: the heading of each group, its note, and the words on the thing's own page.
+// To add something: add one entry here. "state" says where it is: "try" (anyone can), "home" (it runs, for me) or "desk" (not finished).
+// line: one sentence for the list. what: what it is. why: how it started. wrong: what is still wrong with it. show: what you see or press on its page (public/site/things.js).
+// go: a button, as [words, address]. post: a blog post about it. card: a picture on the list, for one thing at a time.
+const STATES = {
+  try: ["Things you can try", "Finished, in the sense that I have stopped for now.", "You can try it"],
+  home: ["Running quietly at home", "These work. They only have to work for me, which helps.", "Runs at home"],
+  desk: ["Still on the desk", "Not finished. I walk past them every day.", "Still on the desk"],
+};
+const THINGS = [
+  { slug: "97", name: "97", state: "try", since: "December 2026", line: "Snakes and ladders about karma. You make the snakes yourself.", card: ["play/97/card.webp", "A snake winding through the number 97, with a cheerful child standing on top"], show: "picture", go: ["Play it", "play/97/"],
+    what: "You get one life, eleven rolls and a lot of small shortcuts. Each one moves you ahead and feeds the snake at square 97.",
+    why: "Snakes and Ladders began in India as a game about karma. At some point the karma was taken out, to make it suitable for children. I have put it back.",
+    wrong: "If you are always good, you lose. I’m told this is realistic." },
+  { slug: "bingo", name: "Bingo for two", state: "try", since: "November 2026", line: "Send someone the link and play from two phones.", card: ["play/bingo/card.webp", "A bingo card with one line crossed out"], show: "picture", go: ["Play it", "play/bingo/"],
+    what: "One of you starts a game and sends the link. You take turns calling numbers, and nobody needs an account.",
+    why: "I wanted to play bingo with one other person. It turns out that nearly all bingo is designed for a hall.",
+    wrong: "It works from two sofas too, which I don’t recommend." },
+  { slug: "this-website", name: "This website", state: "try", since: "August 2026", line: "It changes colour with my day. Nobody asked it to.", show: "hours", go: ["See its numbers", "stats/"],
+    what: "Pink while I work, green in the evening, yellow at the weekend and blue at night. Move the clock to see the rest of the day.",
+    why: "I needed one page with my name on it. That was in August.",
+    wrong: "I have changed it more often than I have written for it." },
+  { slug: "chore-tracker", name: "A chore tracker I talk to", state: "home", since: "August 2026", line: "I tell it what I cleaned, and it remembers when.", show: "chores", post: ["the-chore-tracker-i-never-open", "The Chore Tracker I Never Open"],
+    what: "I type what I did, in ordinary words, and it works out the dates. This is a small copy. The chores are real. I made up the dates, for my own protection.",
+    why: "Nobody could say when the extractor fan was last cleaned. It seemed easier to write a program than to clean it.",
+    wrong: "It has not picked up a mop yet." },
+  { slug: "news-bot", name: "A news bot on WhatsApp", state: "home", since: "December 2026", line: "It reads the news about a few companies, so I don’t have to keep checking.", show: "news",
+    what: "When a company I follow has news, I get a short message that says what happened and how much it matters.",
+    why: "I was checking the news several times a day, mostly to confirm that there was none.",
+    wrong: "In a quiet week it says nothing, and then I check whether it’s broken." },
+  { slug: "morning-message", name: "A message about my morning", state: "home", since: "July 2026", line: "At 06:20 it tells me how I slept.", show: "morning",
+    what: "My watch counts all night. At six a program collects the numbers, and twenty minutes later it sends me a verdict.",
+    why: "I used to wake up and decide for myself how I felt. It wasn’t very accurate.",
+    wrong: "On some days I feel fine until I read it." },
+  { slug: "a-team-of-programs", name: "A team of programs", state: "home", since: "December 2026", line: "I write one sentence, and they build it and ask me for a yes.", show: "team",
+    what: "An idea goes on a board as a sentence or two. A few programs then pass it along, and it comes back to me at the end.",
+    why: "I had more ideas than evenings.",
+    wrong: "They once invented a week of work that nobody had asked for. I recognised the style." },
+  { slug: "colouring-book", name: "A colouring book", state: "desk", since: "December 2026", line: "A photo goes in and a page to colour comes out.", show: "duck",
+    what: "It turns a photo into numbered shapes, so you find out what it is while you colour it. This one I drew myself, which is why the program exists.",
+    why: "Every colouring book has the same lion in it. I thought it could be your own dog.",
+    wrong: "It does well on a toy, and badly on a dog in a fur coat." },
+  { slug: "triangle-keychain", name: "A triangle for my keys", state: "desk", since: "December 2026", line: "It has three sides. Two are for complaining.", show: "triangle", post: ["courage-to-be-happy-review", "The Courage to Be Happy, and the Triangle I Want in My Pocket"],
+    what: "Two sides say what people usually say when something goes wrong. The third one has the only useful question.",
+    why: "It comes from a book I liked. I wanted to carry it around, and the book doesn’t fit on a key ring.",
+    wrong: "My printer can’t draw walls this thin. We are both being stubborn about it." },
 ];
-const GAMESNOTE = "These save nobody any time. They run here in the browser, with nothing to install.";
-// Minutes of the day: from, to, who is busy ("run" is a program, "me" is me), what is going on.
-const DAY = [
-  [0, 480, "", "This page is blue. I’m asleep, or telling people I was reading."],
-  [480, 490, "run", "This page turns pink by itself. I’ve started work."],
-  [490, 1080, "", "I’m at work, looking after much larger programs."],
-  [1080, 1090, "run", "This page turns green by itself. I’m home."],
-  [1090, 1320, "me", "I’m at home, improving something that was already working."],
-  [1320, 1330, "run", "This page turns blue by itself. I’m reading."],
-  [1330, 1440, "", "I’m reading. The page gets some time to itself."],
-];
-const DAYNOTE = "A normal weekday. Move along it to see who is doing what. The three lit dots are this page changing colour on its own. The 23 dark ones are me, improving it anyway.";
 // A small copy of the chore tracker. The chores are real, the dates are not.
 const CHORES = {
-  head: "A chore tracker I talk to", note: "This is a small working copy. The chores are real. I made up the dates, for my own protection.",
+  head: "A chore tracker I talk to",
   // name, how often, days until it is due (minus is late), days after doing it, quick
   list: [["Bathroom mats", "weekly", -3, 7, 1], ["Spider webs", "weekly", -1, 7, 1], ["Stove top", "every two weeks", 0, 14, 1], ["Mop the house", "every two weeks", 2, 14, 0], ["Extractor fan", "every three months", -40, 90, 0], ["Smoke detectors", "once a year", 210, 365, 0]],
   say: [

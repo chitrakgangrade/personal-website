@@ -135,39 +135,17 @@ h2 { font-weight: 640; }
 .go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 99px; background: var(--ink); color: var(--bg); font-weight: 560; transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
 .go:hover { transform: scale(1.04); }
 
-/* Tinkering. The games: each picture opens one. */
-.games { display: grid; gap: 40px clamp(20px, 2.6vw, 36px); }
-@media (min-width: 700px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.game { display: block; color: inherit; text-decoration: none; }
-.game img { display: block; width: 100%; height: auto; aspect-ratio: 40 / 21; border-radius: 14px; transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
-@media (hover: hover) { .game:hover img { transform: scale(1.02) rotate(-.4deg); } .game:hover b { text-decoration: underline; text-underline-offset: 4px; } }
-.game b { display: block; margin: 16px 0 4px; font-size: clamp(20px, 16px + .6vw, 25px); line-height: 1.2; letter-spacing: -.02em; font-weight: 620; }
-.game span { display: block; max-width: 30em; text-wrap: pretty; } .game .soft { margin-top: 4px; }
-/* 144 dots, ten minutes each. */
-.day { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: clamp(5px, .9vw, 13px); touch-action: pan-y; cursor: pointer; border-radius: 8px; }
-.day i { grid-column: var(--h); grid-row: var(--m); aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--ink) 15%, transparent); transition: transform 360ms cubic-bezier(.3, 1.7, .5, 1), box-shadow 200ms; }
-.day .me { background: var(--ink); }
-.day .run { background: var(--on); }
-.day .at { transform: scale(1.28); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
-.ticks { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 12px; color: var(--soft); font-size: 15px; }
-.ticks span { white-space: nowrap; }
+/* Tinkering. A list of things, in three groups, with the same rows as Writing. */
+.things + .things { margin-top: clamp(64px, 8vw, 112px); }
+.at-state { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink); align-self: start; margin-top: calc(.625 * clamp(21px, 1.8vw, 25px) - 7px); } .at-state.try { background: var(--ink); } .at-state.home { background: var(--on); }
+.things .posts li { border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); } .things .posts a, .things .shown + .posts li:first-child a { padding: 16px 0; }
+.shown { display: block; margin-bottom: 6px; } .shown img { display: block; width: 100%; height: auto; border-radius: 14px; }
+/* The panel that tells you about one book or place. */
 .told { display: grid; gap: 10px clamp(20px, 3vw, 44px); align-items: center; margin-top: clamp(22px, 2.6vw, 34px); min-height: 4.2em; }
 @media (min-width: 700px) { .told { grid-template-columns: 176px minmax(0, 1fr); } }
 .told svg { display: block; height: 42px; width: auto; fill: currentColor; }
 
 /* The chore tracker, small enough to try. */
-.says { display: grid; gap: 8px; justify-items: start; margin-bottom: 22px; }
-.says button { text-align: start; border: 1.5px solid var(--ink); border-radius: 20px 20px 20px 5px; padding: 9px 17px; line-height: 1.35; transition: background 260ms, color 260ms; }
-.says button:hover, .says [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.reply { min-height: 1.55em; margin-bottom: 14px; font-weight: 600; }
-.chores li { display: grid; grid-template-columns: 15px minmax(0, 1.1fr) minmax(0, 1fr) 7em; gap: 0 16px; align-items: center; padding: 8px 0; transition: opacity 420ms; }
-.law .hit { background: var(--on); }
-.law .lamp:not(.hit) { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
-.chores .lamp { transition: background 420ms, box-shadow 420ms, transform 520ms cubic-bezier(.3, 1.8, .5, 1); background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
-.chores .late .lamp { background: var(--ink); }
-.chores .done .lamp { background: var(--on); transform: scale(1.2); box-shadow: none; }
-.chores.some li:not(.pickd) { opacity: .38; }
-.chores span:last-child { text-align: end; }
 
 /* Travelling. The sea on the left, the Himalaya on the right, to scale. */
 .range { position: relative; margin-inline: calc(50% - 50vw); overflow: clip; }
@@ -281,7 +259,7 @@ h2 { font-weight: 640; }
 @media (prefers-reduced-motion: reduce) { .seal, .glyph { transition: none !important; } .stamp:hover .seal { transform: rotate(var(--rot)); } }
 
 .visit li { display: grid; grid-template-columns: 8.2em minmax(0, 1fr); gap: 0 20px; padding: 10px 0; }
-.visit li:first-child, .table li:first-child, .chores li:first-child { padding-top: 0; }
+.visit li:first-child, .table li:first-child { padding-top: 0; }
 
 .visit a, .table b { font-weight: 620; }
 
@@ -340,6 +318,8 @@ h2 { font-weight: 640; }
 .posts .own b { font-size: clamp(30px, 18px + 2vw, 46px); line-height: 1.08; letter-spacing: -.034em; font-weight: 620; }
 .posts .own .of { margin-top: calc(.54 * clamp(30px, 18px + 2vw, 46px) - 7px); }
 .posts .own .dry { font-size: 18px; }
+/* On Tinkering the things come first, so its posts are the size of any other row. */
+[data-face="make"] .posts .own { padding-bottom: 0; } [data-face="make"] .posts .own b { font-size: clamp(21px, 1.8vw, 25px); line-height: 1.25; letter-spacing: -.022em; font-weight: 580; } [data-face="make"] .posts .own .of { margin-top: calc(.625 * clamp(21px, 1.8vw, 25px) - 7px); } [data-face="make"] .posts .own .dry { font-size: 17px; }
 .posts .dry { grid-column: 2 / -1; font-size: 17px; color: var(--soft); text-wrap: pretty; }
 .posts a:hover b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
 .posts .allposts a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; color: var(--soft); font-size: 17px; }
@@ -556,9 +536,7 @@ footer .forai p { flex-basis: 100%; }
   const EXHIBIT = {
     work: () => `<section class="big" aria-label="Five cases"><div class="bighead"><h2>You decide</h2><span class="lamps seen" id="tally"></span></div><p class="ask" id="ask" tabindex="-1"></p><div class="judge"><div class="picks" id="picks"></div><div class="ruling" id="ruling" role="status"></div></div></section>` +
       part(JOB[0], "", JOB.slice(1).map((p) => `<p class="lead">${p}</p>`).join("")),
-    make: () => `<section class="big" aria-label="Games"><div class="bighead"><h2>Games</h2><p>${GAMESNOTE}</p></div><div class="games">${GAMES.map(([slug, name, line, who, alt]) => `<a class="game" href="{{BASE}}play/${slug}/"><img src="{{BASE}}play/${slug}/card.webp" width="960" height="504" alt="${alt}" loading="lazy" decoding="async"><b>${name}</b><span>${line}</span><span class="soft">${who}</span></a>`).join("")}</div></section>` +
-      `<section class="big"><div class="bighead"><h2>One day, ten minutes to a dot</h2><p>${DAYNOTE}</p></div><div class="day" id="day" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="143">${Array.from({ length: 144 }, (_, i) => { const h = Math.floor(i / 6), m = i % 6, who = DAY.find((d) => i * 10 < d[1])[2]; return `<i class="${who}" style="--h:${h + 1};--m:${m + 1};--h2:${h % 12 + 1};--m2:${m + 1 + (h > 11 ? 7 : 0)}"></i>`; }).join("")}</div><div class="ticks" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span></div><div class="told"><div id="told-at" aria-hidden="true"></div><p class="lead" id="told"></p></div></section>` +
-      part(CHORES.head, `<p class="soft">${CHORES.note}</p>`, `<div class="says" id="says">${CHORES.say.map(([t], i) => `<button type="button" data-say="${i}">${t}</button>`).join("")}</div><p class="reply" id="reply" role="status"></p><ul class="chores" id="chores"></ul>`),
+    make: () => Object.entries(STATES).map(([state, [head, note]]) => { const of = THINGS.filter((t) => t.state === state), [first, alt] = (state === "try" && of[0]?.card) || []; return `<section class="grid things"><div class="about"><h2>${head}</h2><p class="soft">${note}</p></div><div>${first ? `<a class="shown" href="{{BASE}}tinkering/${of[0].slug}/" tabindex="-1" aria-hidden="true"><img src="{{BASE}}${first}" width="960" height="504" alt="${alt}" decoding="async"></a>` : ""}<ul class="posts">${of.map((t) => `<li><a href="{{BASE}}tinkering/${t.slug}/"><i class="at-state ${state}" aria-hidden="true"></i><b>${t.name}</b><span class="soft year">${t.since}</span><span class="dry">${t.line}</span></a></li>`).join("")}</ul></div></section>`; }).join(""),
     walk: () => `<section class="big atlas"><div class="bighead"><h2>Everywhere, so far</h2><p>${ATLAS.length} countries, counting the one I live in and the one I come from. A stamp for each. The number is how many times I went. The darker the ink, the more often I went back.</p></div><button type="button" class="watchit" id="watchit"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg>Play it, year by year</button><div class="atlas-bar"><label>Year <input type="range" id="year" min="${ATLAS_YEARS[0]}" max="${ATLAS_YEARS[1] + 1}" value="${ATLAS_YEARS[1] + 1}" aria-describedby="yearsay"><output id="yearsay" role="status"></output></label><div class="moods" role="group" aria-labelledby="whysay"><span class="whysay" id="whysay">Why I went</span><button type="button" data-kept="all" aria-pressed="true">Everything</button>${Object.entries(REASONS).map(([k, [name]]) => `<button type="button" data-kept="${k}" aria-pressed="false">${name}</button>`).join("")}</div><div class="moods" role="group" aria-label="Order"><button type="button" data-sort="year" aria-pressed="true">By year</button><button type="button" data-sort="most" aria-pressed="false">Most visited</button></div></div>` +
       `<div class="atlas-told" id="atlas-told" role="status"></div>` +
       `<div class="stamps">${ATLAS.map((a, i) => `<button type="button" class="stamp" data-stamp="${i}" aria-pressed="false" aria-label="${a[0]}${a[1] === "Home" ? ", home" : counted(a) ? ", " + tripsLine(a) : ""}" style="${stampStyle(a, i)}"><span class="seal sh${(i * 7 + 3) % 5}">${glyph(a)}${a[2] >= 5 ? glyph(a, "again") : ""}</span>${postmark(a)}<b>${SHORT[a[0]] ?? a[0]}</b></button>`).join("")}</div>` +
@@ -605,30 +583,7 @@ footer .forai p { flex-basis: 100%; }
     if (pick !== null) $("ruling").querySelector("button").focus({ preventScroll: true });
   };
 
-  // ---------- tinkering: the day, and the chores ----------
-  let spot = -1;
-  const tellTime = (i) => {
-    i = Math.max(0, Math.min(143, i)); if (i === spot && $("told").textContent) return; const dots = $("day").children; dots[spot]?.classList.remove("at"); dots[i].classList.add("at"); spot = i;
-    const line = DAY.find((d) => i * 10 < d[1])[3]; $("told-at").innerHTML = lit(hhmm(i * 10)); $("told").textContent = line; $("day").setAttribute("aria-valuenow", i); $("day").setAttribute("aria-valuetext", `${hhmm(i * 10)}. ${line}`);
-  };
-  const nearest = (e) => { let best = 0, far = 1e9; [...$("day").children].forEach((d, i) => { const b = d.getBoundingClientRect(), x = Math.hypot(b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY); if (x < far) { far = x; best = i; } }); return best; };
-  const nowDot = () => { const [h, m] = amsterdam({ hour: "2-digit", minute: "2-digit" }).split(":").map(Number); return h * 6 + Math.floor(m / 10); };
-  const chores = { left: [], pick: null };
-  const sayDue = (d) => (d < -1 ? `${-d} days late` : d === -1 ? "1 day late" : d === 0 ? "today" : `in ${d} days`);
-  const drawChores = (done = []) => {
-    $("chores").classList.toggle("some", !!chores.pick);
-    $("chores").innerHTML = CHORES.list.map(([t, how], i) => { const d = chores.left[i]; return `<li class="${d <= 0 ? "late" : ""}${chores.pick?.includes(i) ? " pickd" : ""}"><i class="lamp"></i><span>${t}</span><span class="soft how">${how}</span><span>${sayDue(d)}</span></li>`; }).join("");
-    done.forEach((i, k) => setTimeout(() => { const li = $("chores")?.children[i]; if (!li) return; chores.left[i] = CHORES.list[i][3]; li.className = "done"; li.lastElementChild.textContent = "done today"; }, calm.matches ? 0 : 260 + k * 340));
-  };
-  const hearChore = (n) => {
-    const [, kind, which, reply] = CHORES.say[n]; let text = reply; for (const b of $("says").children) b.setAttribute("aria-pressed", String(+b.dataset.say === n));
-    if (kind === "done") { chores.left = CHORES.list.map((c) => c[2]); chores.pick = null; drawChores(which); }
-    if (kind === "quick") { const q = CHORES.list.map((c, i) => i).filter((i) => CHORES.list[i][4] && chores.left[i] <= 0); chores.pick = q.length ? q : [4]; const names = q.map((i) => CHORES.list[i][0].toLowerCase()); text = q.length > 1 ? `${NUM[q.length]} quick ones: ${names.slice(0, -1).join(", ")} and ${names.at(-1)}.` : q.length ? `Just the ${names[0]}. You have done the rest.` : "The quick ones are done. There is still the extractor fan."; drawChores(); }
-    if (kind === "ask") { chores.pick = which; drawChores(); }
-    $("reply").textContent = text; if (!calm.matches) $("reply").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: 180, fill: "backwards" });
-  };
-
-  // ---------- travelling: from under the sea to the Himalaya ----------
+    // ---------- travelling: from under the sea to the Himalaya ----------
   let hill = HILLS.length - 1, rising = 0, risen = 0;
   const height = (x) => { let k = 1; while (k < RIDGE.length - 1 && RIDGE[k][0] < x) k++; const [a, ya] = RIDGE[k - 1], [b, yb] = RIDGE[k], t = Math.max(0, Math.min(1, (x - a) / (b - a))), base = ya + (yb - ya) * t, wild = Math.min(1, Math.max(0, base - 500) / 900) * Math.sin(Math.PI * t) ** 2; return base + wild * (190 * Math.sin(x * 211) + 120 * Math.sin(x * 97 + 2)); };
   const alps = () => {
@@ -729,19 +684,17 @@ footer .forai p { flex-basis: 100%; }
 
   const WIRE = {
     work: () => hear(),
-    make: () => { spot = -1; tellTime(nowDot()); chores.left = CHORES.list.map((c) => c[2]); chores.pick = null; drawChores(); $("reply").textContent = "Press one. I usually just type it."; },
+    make: () => {},
     walk: () => { atlasDraw(); risen = calm.matches ? 1 : 0; alps(); sea(); climb(hill); $("hill").classList.add("seen"); },
     read: () => { mood = null; scored = false; book = BOOKS.findIndex((b) => b[6]); sift(); open1(book); $("book").classList.add("seen"); },
   };
   $("exhibit").addEventListener("click", (e) => {
     const d = (n) => e.target.closest(`[data-${n}]`); let b; if ((b = e.target.closest("#watchit"))) return watch(b);
     if ((b = d("pick")) && !b.hasAttribute("aria-disabled")) rule(+b.dataset.pick); else if (d("next")) { game.i++; hear(true); } else if (d("again")) { game.i = 0; game.got = []; hear(true); }
-    else if ((b = d("say"))) hearChore(+b.dataset.say); else if ((b = d("hill"))) climb(+b.dataset.hill, true); else if ((b = d("stamp"))) { stamp = +b.dataset.stamp === stamp ? -1 : +b.dataset.stamp; atlasDraw(); if (stamp >= 0) { atlasTell(true); $("atlas-told").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" }); } } else if ((b = d("kept"))) { kept = b.dataset.kept === kept ? "all" : b.dataset.kept; stamp = -1; atlasDraw(); atlasTell(true); } else if ((b = d("sort"))) { order = b.dataset.sort; atlasDraw(); } else if ((b = d("book"))) open1(+b.dataset.book, true); else if ((b = d("mood"))) feel(b.dataset.mood); else if (d("clear")) { startOver(); $("hunt").focus({ preventScroll: true }); }
+    else if ((b = d("hill"))) climb(+b.dataset.hill, true); else if ((b = d("stamp"))) { stamp = +b.dataset.stamp === stamp ? -1 : +b.dataset.stamp; atlasDraw(); if (stamp >= 0) { atlasTell(true); $("atlas-told").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" }); } } else if ((b = d("kept"))) { kept = b.dataset.kept === kept ? "all" : b.dataset.kept; stamp = -1; atlasDraw(); atlasTell(true); } else if ((b = d("sort"))) { order = b.dataset.sort; atlasDraw(); } else if ((b = d("book"))) open1(+b.dataset.book, true); else if ((b = d("mood"))) feel(b.dataset.mood); else if (d("clear")) { startOver(); $("hunt").focus({ preventScroll: true }); }
   });
   $("exhibit").addEventListener("change", (e) => { if (!e.target.matches("[data-sift]")) return; if (e.target.id === "stars") scored = true; sift(); });
   $("exhibit").addEventListener("input", (e) => { if (e.target.id === "year") { year = +e.target.value; atlasDraw(); } if (e.target.id === "hunt") { clearTimeout(sift.t); sift.t = setTimeout(() => $("hunt") && sift(true), 220); } });
-  for (const t of ["pointermove", "pointerdown"]) $("exhibit").addEventListener(t, (e) => { if (e.target.closest("#day")) tellTime(nearest(e)); });
-  $("exhibit").addEventListener("keydown", (e) => { if (e.target.id !== "day") return; const by = { ArrowRight: 6, ArrowLeft: -6, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (by) { e.preventDefault(); tellTime(spot + by); } });
   let wideNow = innerWidth; addEventListener("resize", () => { if (innerWidth !== wideNow) { wideNow = innerWidth; alps(); sea(); } });
 
   // Some things wait until somebody is there to see them.
