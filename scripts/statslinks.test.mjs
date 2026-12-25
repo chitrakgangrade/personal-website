@@ -36,14 +36,35 @@ test("the stats page links to all four sides by their real slugs", () => {
   assert.equal(slugs.length, 4);
   const listed = [...stats.matchAll(/\["(\w+)", "(\w+)"\]/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(listed, slugs);
-  assert.match(stats, /class="sidelinks"/);
+  assert.match(stats, /<nav id="sides"/);
 });
 
-test("the stats header has the four sides and no Stats item, so they stay on one row", () => {
-  const nav = stats.slice(stats.indexOf('<nav class="sidelinks"'), stats.indexOf("</nav>"));
-  assert.ok(nav.includes("SIDES.map"));
-  assert.ok(!/>Stats</.test(nav) && !nav.includes("aria-current"));
-  assert.ok(!stats.includes(".sidelinks a[aria-current]"));
+test("the stats header matches the front page: name, dotted sides, Stats as current page, AI menu", () => {
+  const head = stats.slice(stats.indexOf("<header>"), stats.indexOf("</header>"));
+  assert.match(head, /id="home"/);
+  const nav = head.slice(head.indexOf('<nav id="sides"'), head.indexOf("</nav>"));
+  assert.ok(nav.includes("SIDES.map") && nav.includes('class="of"'), "sides carry their dots");
+  assert.match(head, /id="statslink" aria-current="page">Stats<\/a>/);
+  for (const t of ["Copy for Claude", "Open in Claude", "Open in ChatGPT", "Text version"]) assert.ok(head.includes(t), t);
+  // Same sizes and spacing as the front page: these rules are copied, so compare them.
+  for (const rule of ["#sides a { display: flex; align-items: center; gap: 7px; padding: 6px 0; }", "width: 14px; height: 14px; border-radius: 50%;", "#home { margin-right: 20px;"]) {
+    assert.ok(stats.includes(rule) && hours.includes(rule), rule);
+  }
+  assert.ok(!head.includes('class="years"'), "the year buttons are not in the header");
+});
+
+test("the year buttons sit under each year's title, and the dots use the front page colours", () => {
+  for (const year of ["2026", "2027"]) {
+    const main = stats.slice(stats.indexOf(`data-panel="${year}"`));
+    const upToSection = main.slice(0, main.indexOf("<section"));
+    assert.ok(upToSection.includes('class="years"'), `${year} has its year buttons under the title`);
+  }
+  for (const [slug, v] of [["working", "--pink"], ["tinkering", "--green"], ["travel", "--yellow"], ["reading", "--blue"]]) assert.ok(stats.includes(`${slug}: "${v}"`));
+});
+
+test("the AI menu icons on the stats page are the same shapes as on the front page", async () => {
+  const { claudeMark, openaiMark, pageMark } = await import("../src/utils/ai-marks.mjs");
+  for (const m of [claudeMark, openaiMark, pageMark]) assert.ok(hours.includes(m), "icon differs from hours.html");
 });
 
 test("the footer AI note is one line with only Text version and All in one file", () => {
@@ -53,11 +74,13 @@ test("the footer AI note is one line with only Text version and All in one file"
   for (const gone of ["Copy for Claude", "Open in Claude", "Open in ChatGPT", "Asking an AI"]) assert.ok(!line.includes(gone), gone);
 });
 
-test("each stats section that a side links to links back to that side", () => {
-  for (const [id, slug] of [["moving", "working"], ["building", "tinkering"], ["reading", "reading"], ["places", "travel"]]) {
-    const part = stats.slice(stats.indexOf(`<h2 id="${id}"`));
-    const next = part.slice(0, part.indexOf("</section>"));
-    assert.ok(next.includes(`back("${slug}")`), `${id} has no way back to ${slug}`);
+test("no 'Back to the … side' links; sections link out only with a reason to go", () => {
+  assert.ok(!/Back to the \{/.test(stats) && !stats.includes('class="back"'));
+  const section = (id) => { const p = stats.slice(stats.indexOf(`<h2 id="${id}"`)); return p.slice(0, p.indexOf("</section>")); };
+  assert.ok(!section("moving").includes('class="more"'), "Moving has no link");
+  for (const [id, slug, words] of [["building", "tinkering", "Check out what I have built"], ["reading", "reading", "See the bookshelf"], ["places", "travel", "See the stamps"]]) {
+    const next = section(id);
+    assert.ok(next.includes(`back("${slug}")`) && next.includes(`>${words}</a>`), `${id}: ${words}`);
     assert.ok(slugs.some((s) => s[0] === slug));
   }
 });

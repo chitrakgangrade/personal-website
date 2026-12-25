@@ -9,6 +9,7 @@ import life from "../data/life.json";
 import { MONTHS, fmt, board, all } from "../data/stats";
 import ai from "../data/ai.json";
 import { aiView, shortNum } from "../data/ai-view.mjs";
+import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
 import Bars from "../components/stats/Bars.astro";
 import Climb from "../components/stats/Climb.astro";
 import { lastUpdated } from "../../scripts/stats/util.mjs";
@@ -16,6 +17,10 @@ import { lastUpdated } from "../../scripts/stats/util.mjs";
 // The four sides of the front page. A test checks these against public/site/me.js.
 const SIDES = [["working", "Working"], ["tinkering", "Tinkering"], ["travel", "Travel"], ["reading", "Reading"]];
 const back = (slug: string) => SIDES.find((s) => s[0] === slug)!;
+// The dot colour of each side, as on the front page.
+const DOT: Record<string, string> = { working: "--pink", tinkering: "--green", travel: "--yellow", reading: "--blue" };
+// The AI menu in the header is the front page's menu: the same four items.
+const askText = `Read ${new URL(withBase("/text/index.txt"), Astro.site).href} and the files it links to. Then tell me who Chitrak is, what he works on and what he likes to read, travel and write about.`;
 const Y = life.years["2026"], G = life.years["2027"], code = all["2026"], next = all["2027"];
 const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
 const short = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
@@ -73,16 +78,32 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
       :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
       .wrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4.4vw, 64px); }
-      header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; padding-block: 18px; }
-      header a { text-decoration: none; font-weight: 640; padding: 6px 0; }
-      .sidelinks { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 2.2vw, 26px); margin-left: 12px; }
-      header .sidelinks a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-weight: 450; }
-      header .sidelinks a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; }
-      .back { margin-top: 2px; font-size: 16px; }
-      .back a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
-      .back a:hover { color: var(--ink); }
-      .years { display: flex; gap: 8px; margin-left: auto; }
-      @media (max-width: 700px) { .sidelinks { order: 3; flex-basis: 100%; margin-left: 0; gap: 0 14px; } }
+      /* The header is the front page's header: name, the four sides with their dots, Stats (here the current page) and the AI menu. */
+      header { position: relative; z-index: 6; }
+      header .wrap { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 0; column-gap: 0; padding-block: 18px; }
+      header a { text-decoration: none; white-space: nowrap; }
+      #home { margin-right: 20px; font-weight: 640; padding: 6px 0; }
+      #sides { margin-left: auto; display: flex; gap: clamp(14px, 2.2vw, 30px); }
+      #sides a { display: flex; align-items: center; gap: 7px; padding: 6px 0; }
+      #sides a:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+      .of { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
+      a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
+      #statslink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 640; cursor: default; }
+      .aimenu { position: relative; order: 3; margin-block: -8px; }
+      .aibtn { display: flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; padding: 0 6px; justify-content: center; color: var(--soft); font-size: 14px; }
+      .aibtn svg { width: 16px; height: 16px; }
+      .aibtn:hover, .aibtn[aria-expanded="true"], .aibtn:focus-visible { color: var(--ink); }
+      .aipop { position: absolute; top: calc(100% - 4px); right: 0; z-index: 7; min-width: 210px; padding: 6px 0; background: var(--bg); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 10px; box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 12%, transparent); }
+      .aiitem { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 16px; font-size: 15px; color: inherit; text-align: left; text-decoration: none; white-space: nowrap; }
+      .aiitem svg { flex: none; width: 18px; height: 18px; margin-right: 12px; }
+      .aiitem:hover, .aiitem:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+      .aimsg-top { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      @media (max-width: 720px) { header .wrap > #home { order: 1; } header .wrap > .aimenu { order: 2; } header .wrap > #sides { order: 3; flex-basis: 100%; } }
+      @media (max-width: 700px) { #statslink { order: 1; margin-left: auto; } #sides { margin-left: 0; } }
+      .more { margin-top: 2px; font-size: 16px; }
+      .more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
+      .more a:hover { color: var(--ink); }
+      .years { display: flex; gap: 8px; margin-top: 28px; }
       .years button { border: 1.5px solid var(--ink); border-radius: 99px; min-height: 44px; padding: 0 18px; transition: background 260ms, color 260ms; }
       .years button:hover, .years [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
       h1 { font-size: clamp(34px, 22px + 3.5vw, 74px); font-weight: 640; line-height: 1.06; letter-spacing: -.036em; text-wrap: balance; max-width: 15em; padding-block: clamp(32px, 5.4vw, 80px) 24px; }
@@ -242,19 +263,31 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
     </style>
   </head>
   <body>
-    <header class="wrap">
-      <a href={withBase("/")}>Chitrak Gangrade</a>
-      <nav class="sidelinks" aria-label="Parts of me">
-        {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}>{name}</a>)}      </nav>
-      <div class="years" role="group" aria-label="Year">
-        <button type="button" data-year="2026" aria-pressed="true">2026</button>
-        <button type="button" data-year="2027" aria-pressed="false">2027</button>
+    <header><div class="wrap">
+      <a href={withBase("/")} id="home">Chitrak Gangrade</a>
+      <nav id="sides" aria-label="Parts of me">
+        {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
+      </nav>
+      <a href={withBase("/stats/")} id="statslink" aria-current="page">Stats</a>
+      <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
+        <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>
+        <div class="aipop" id="aimenu-list" role="group" aria-label="Use this site with an AI" hidden>
+          <button type="button" class="aiitem copyai"><Fragment set:html={claudeMark} />Copy for Claude</button>
+          <a class="aiitem" href={`https://claude.ai/new?q=${encodeURIComponent(askText)}`} target="_blank" rel="noopener"><Fragment set:html={claudeMark} />Open in Claude</a>
+          <a class="aiitem" href={`https://chatgpt.com/?q=${encodeURIComponent(askText)}`} target="_blank" rel="noopener"><Fragment set:html={openaiMark} />Open in ChatGPT</a>
+          <a class="aiitem" href={withBase("/text/index.txt")}><Fragment set:html={pageMark} />Text version</a>
+        </div>
+        <span class="aimsg-top" role="status"></span>
       </div>
-    </header>
+    </div></header>
 
     <main class="wrap" data-panel="2026">
       <h1>I finish more things when I have to count them<i></i></h1>
       <p class="intro">So here is my 2026, counted: what I walked, lifted, logged, built, read, and where I went.</p>
+      <div class="years" role="group" aria-label="Year">
+        <button type="button" data-year="2026" aria-pressed="true">2026</button>
+        <button type="button" data-year="2027" aria-pressed="false">2027</button>
+      </div>
 
       <ul class="hero">
         <li><b>{short(steps)}</b><span>steps</span></li>
@@ -267,7 +300,6 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
 
       <section class="part" aria-labelledby="moving">
         <h2 id="moving">Moving<small>Steps from my Garmin watch, workouts from the sheet I keep with friends.</small></h2>
-        <p class="back"><a href={withBase("/") + "#" + back("working")[0]}>Back to the {back("working")[1]} side</a></p>
         <div class="grid2">
           <div>
             <h3>Steps each month</h3>
@@ -345,7 +377,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
 
       <section class="part" aria-labelledby="building">
         <h2 id="building">Building<small>Changes merged into my own projects on GitHub, added up as they land.</small></h2>
-        <p class="back"><a href={withBase("/") + "#" + back("tinkering")[0]}>Back to the {back("tinkering")[1]} side</a></p>
+        <p class="more"><a href={withBase("/") + "#" + back("tinkering")[0]}>Check out what I have built</a></p>
         <ul class="facts">
           <li><b>{code.n}</b><span>changes merged</span></li>
           <li><b>{code.code}</b><span>changed how something works</span></li>
@@ -378,7 +410,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
 
       <section class="part" aria-labelledby="reading">
         <h2 id="reading">Reading and writing</h2>
-        <p class="back"><a href={withBase("/") + "#" + back("reading")[0]}>Back to the {back("reading")[1]} side</a></p>
+        <p class="more"><a href={withBase("/") + "#" + back("reading")[0]}>See the bookshelf</a></p>
         <div class="grid2">
           <div>
             <h3>{Y.books.length} books</h3>
@@ -401,7 +433,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
 
       <section class="part" aria-labelledby="places">
         <h2 id="places">Going places<small>Trips show up here once I'm home.</small></h2>
-        <p class="back"><a href={withBase("/") + "#" + back("travel")[0]}>Back to the {back("travel")[1]} side</a></p>
+        <p class="more"><a href={withBase("/") + "#" + back("travel")[0]}>See the stamps</a></p>
         <div class="grid2">
           <ul class="rows">
             {Y.trips.map(([c, m, where]) => <li><span><b>{c}</b><br /><span class="soft">{where}</span></span><span class="soft">{m}</span></li>)}
@@ -437,6 +469,10 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
     <main class="wrap" data-panel="2027" hidden>
       <h1>The plan for 2027<i></i></h1>
       <p class="intro">The same counting, with targets this time. It all starts on 1 January.</p>
+      <div class="years" role="group" aria-label="Year">
+        <button type="button" data-year="2026" aria-pressed="false">2026</button>
+        <button type="button" data-year="2027" aria-pressed="true">2027</button>
+      </div>
 
       <section class="part" aria-labelledby="targets">
         <h2 id="targets">Targets<small>The line on each bar is where 2026 ended.</small></h2>
@@ -470,7 +506,37 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
     </main>
 
     <script is:inline>
-      document.querySelector(".years").addEventListener("click", (e) => {
+      // The AI menu, as on the front page: copy the whole text, open in a chat, or read the plain text. Nothing is sent from here.
+      {
+        const bar = document.getElementById("aimenu"), btn = bar.querySelector(".aibtn"), pop = bar.querySelector(".aipop"), note = bar.querySelector(".aimsg-top"), tx = bar.querySelector(".aibtn-t");
+        const TEXT = new URL(bar.dataset.text, location.href).href;
+        const get = () => fetch(TEXT + "all.txt").then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
+        const copy = async () => {
+          let say;
+          try {
+            // Safari only allows the copy if it starts inside the click, so the text is handed over as a promise.
+            if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ "text/plain": get().then((t) => new Blob([t], { type: "text/plain" })) })]);
+            else await navigator.clipboard.writeText(await get());
+            say = "Copied. Paste it into your chat.";
+          } catch { say = "Couldn't copy. The text is at " + TEXT + "all.txt"; }
+          note.textContent = say; tx.textContent = say.startsWith("Copied") ? "Copied" : "Failed";
+          setTimeout(() => { note.textContent = ""; tx.textContent = "AI"; }, 3500);
+        };
+        const items = () => [...pop.querySelectorAll(".aiitem")];
+        const shut = (back) => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); if (back) btn.focus({ preventScroll: true }); };
+        btn.addEventListener("click", () => { const open = pop.hidden; pop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) items()[0].focus({ preventScroll: true }); });
+        document.addEventListener("pointerdown", (e) => { if (!pop.hidden && !bar.contains(e.target)) shut(false); });
+        bar.addEventListener("keydown", (e) => {
+          if (pop.hidden) return;
+          if (e.key === "Escape") { e.preventDefault(); shut(true); return; }
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") { const l = items(), i = l.indexOf(document.activeElement); e.preventDefault(); l[(i + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length].focus(); }
+        });
+        bar.addEventListener("focusout", (e) => { if (!pop.hidden && e.relatedTarget && !bar.contains(e.relatedTarget)) shut(false); });
+        pop.addEventListener("click", (e) => { if (e.target.closest(".aiitem")) shut(e.target.closest(".copyai") !== null); });
+        pop.querySelector(".copyai").addEventListener("click", copy);
+      }
+      // One year switch sits under each year's title, so a click anywhere on either is handled here.
+      document.addEventListener("click", (e) => {
         const y = e.target.dataset?.year; if (!y) return;
         for (const b of document.querySelectorAll("[data-year]")) b.setAttribute("aria-pressed", String(b.dataset.year === y));
         for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.dataset.panel !== y;
