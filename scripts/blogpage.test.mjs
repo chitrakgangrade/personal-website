@@ -9,9 +9,9 @@ const stats = read("src/pages/stats.astro");
 const blog = read("src/pages/blog/index.astro");
 
 test("every header has a Blog link right after Stats", () => {
-  assert.match(hours, /id="statslink">Stats<\/a><a href="\{\{BASE\}\}blog\/" id="bloglink">Blog<\/a>/);
-  assert.match(stats, /id="statslink"[^>]*>Stats<\/a>\s*<a href=\{withBase\("\/blog\/"\)\} id="bloglink">Blog<\/a>/);
-  assert.match(blog, /id="statslink">Stats<\/a>\s*<a href=\{withBase\("\/blog\/"\)\} id="bloglink" aria-current="page">Blog<\/a>/);
+  assert.match(hours, /id="statslink">Stats<\/a><a href="\{\{BASE\}\}blog\/" id="bloglink"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
+  assert.match(stats, /id="statslink"[^>]*>Stats<\/a>\s*<a href=\{withBase\("\/blog\/"\)\} id="bloglink"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
+  assert.match(blog, /id="statslink">Stats<\/a>\s*<a href=\{withBase\("\/blog\/"\)\} id="bloglink" aria-current="page"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
 });
 
 test("the Blog link is styled like Stats and sits in the same row on phones", () => {
@@ -66,4 +66,20 @@ test("the sitemap keeps /blog/ and every published post has a side that the page
     const side = /^side: (\w+)/m.exec(text)?.[1] ?? "read"; // the schema default
     assert.ok(["work", "make", "walk", "read"].includes(side), f);
   }
+});
+
+test("the front page's script leaves the Blog link to the browser, and still handles posts and sides itself", () => {
+  const part = hours.slice(hours.indexOf("  const KEYS ="), hours.indexOf("  const addr = "));
+  const key = new Function("FACES", "ME", "POSTS", "slug", "HOME", "location", `${part}; return key;`)(["work"], { work: { slug: "working" } }, [{ url: "/blog/one/" }], (p) => p.url.split("/").at(-2), "/site/", { origin: "https://x.y" });
+  const to = (p) => key(new URL(p, "https://x.y"));
+  assert.equal(to("/site/blog/"), null);
+  assert.equal(to("/site/blog"), null);
+  assert.equal(to("/site/blog/one/"), "one");
+  assert.equal(to("/site/working/"), "working");
+  assert.equal(to("/site/"), "");
+});
+
+test("the Blog page has its own colour, and every header shows it", () => {
+  for (const src of [hours, stats, blog]) assert.ok(src.includes("--violet: #b9a2ff"));
+  assert.ok(blog.includes("--bg: #b9a2ff"));
 });

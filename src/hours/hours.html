@@ -27,7 +27,7 @@ document.documentElement.dataset.face = { working: "work", tinkering: "make", tr
    that is still up, yellow is a Lisbon tram, blue is a Hiroshige sky.
    A dot is how you get anywhere: it always wears the colour of where it goes,
    and it gets there by growing. */
-:root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; color-scheme: light; --slow: cubic-bezier(.6, 0, .15, 1); }
+:root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; color-scheme: light; --slow: cubic-bezier(.6, 0, .15, 1); }
 :root, [data-face="work"] { --bg: var(--pink); --ink: #35061a; --soft: #6e2540; --next: var(--green); --on: #d3003f; --paper: #fff3f6; --line: #35061a33; }
 [data-face="make"] { --bg: var(--green); --ink: #04291a; --soft: #0a4a30; --next: var(--yellow); --on: #f4fff9; --paper: #eefaf3; --line: #04291a33; }
 [data-face="walk"] { --bg: var(--yellow); --ink: #271c00; --soft: #5c4700; --next: var(--blue); --on: #d42a00; --paper: #fffae6; --line: #271c0033; }
@@ -52,7 +52,7 @@ header .wrap { display: flex; flex-wrap: wrap; justify-content: flex-start; alig
 #statslink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-weight: 450; }
 #statslink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
 #statslink[aria-current] { color: var(--ink); font-weight: 640; text-decoration: none; cursor: default; }
-#bloglink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-weight: 450; }
+#bloglink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; gap: 7px; color: var(--soft); font-weight: 450; }
 #bloglink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
 #bloglink[aria-current] { color: var(--ink); font-weight: 640; text-decoration: none; cursor: default; }
 #home { margin-right: 20px; }
@@ -65,6 +65,7 @@ header a { text-decoration: none; white-space: nowrap; }
 #sides a[aria-current] { font-weight: 640; text-decoration: none; cursor: default; }
 /* Narrow phones: slightly smaller names and dots so the four sides keep visible gaps on their row. */
 @media (max-width: 480px) { #sides { gap: 10px; } #sides a { font-size: 16px; gap: 5px; } #sides .of { width: 11px; height: 11px; } }
+@media (max-width: 480px) { #bloglink { gap: 5px; margin-left: 12px; } #bloglink .of { width: 11px; height: 11px; } }
 .of { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
 a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
 [aria-current] > .of { transform: none !important; }
@@ -461,7 +462,7 @@ footer .forai p { flex-basis: 100%; }
 </head>
 <body>
 <div class="band" id="band">
-  <header><div class="wrap"><a href="{{BASE}}" id="home">Chitrak Gangrade</a><nav id="sides" aria-label="Parts of me"></nav><a href="{{BASE}}stats/" id="statslink">Stats</a><a href="{{BASE}}blog/" id="bloglink">Blog</a></div></header>
+  <header><div class="wrap"><a href="{{BASE}}" id="home">Chitrak Gangrade</a><nav id="sides" aria-label="Parts of me"></nav><a href="{{BASE}}stats/" id="statslink">Stats</a><a href="{{BASE}}blog/" id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a></div></header>
   <div class="board" id="board"><canvas id="glass" aria-hidden="true"></canvas><div class="wrap"><h1 class="say" id="say" tabindex="-1"></h1></div></div>
   <h1 class="wrap title" id="title" tabindex="-1" hidden></h1>
 </div>
@@ -478,7 +479,7 @@ footer .forai p { flex-basis: 100%; }
     </div>
     <div id="exhibit"></div>
     <p class="aside" id="position"></p>
-    <section class="grid"><div class="about"><h2>Writing</h2><p class="soft" id="late"></p></div><ul class="posts" id="posts"></ul></section>
+    <section class="grid"><div class="about"><h2 id="writing">Writing</h2><p class="soft" id="late"></p></div><ul class="posts" id="posts"></ul></section>
     <p class="aside" id="write"></p>
   </div>
   <section id="themes" hidden><div class="grid"><div class="about"><p>I liked parts of all of them and could only ship one. The others are still here, if you want to try them on.</p></div><ul class="themes" id="tlist"></ul></div></section>
@@ -507,6 +508,7 @@ footer .forai p { flex-basis: 100%; }
   const KEYS = new Set([...FACES.map((f) => ME[f].slug), ...POSTS.map(slug), "themes", "projects"]);
   const key = (u) => {
     if (u.origin !== location.origin || !u.pathname.startsWith(HOME)) return null;
+    if (/^blog\/?$/.test(u.pathname.slice(HOME.length))) return null; // the Blog page is a page of its own, so the browser opens it
     const p = u.pathname.slice(HOME.length).replace(/^blog\//, "").replace(/\/$/, ""), h = u.hash.slice(1).replace(/^(walking|travelling)$/, "travel");
     if (p && !KEYS.has(p)) return null;
     return h ? (KEYS.has(h) ? h : null) : p; // an older link, like "#reading", still works
@@ -767,6 +769,7 @@ footer .forai p { flex-basis: 100%; }
     $("say").innerHTML = inWords(s.say, `<a class="stop" id="stop" data-dot href="${addr(ME[next].slug)}" aria-label="Full stop. Next: ${ME[next].name.toLowerCase()}."></a>`);
     $("note").textContent = note(); $("count").innerHTML = COUNTED[face]; $("lead").innerHTML = [...s.about, ...(face === "read" ? [reviews()] : [])].map((p) => `<p class="lead">${p}</p>`).join("");
     $("exhibit").innerHTML = EXHIBIT[face](); $("position").textContent = s.position; WIRE[face]();
+    $("writing").hidden = !POSTS.some((p) => ABOUT[slug(p)] === face); // no heading over an empty list
     // Only this side's posts here; every post is on the Blog page, one link away.
     $("posts").innerHTML = POSTS.filter((p) => ABOUT[slug(p)] === face).map((p) => `<li class="own"><a href="${addr(slug(p))}">${dot(ABOUT[slug(p)])}<b>${p.title}</b><span class="soft year">${p.date.split(" ")[1]}</span><span class="dry">${p.line}</span></a></li>`).join("")
       + `<li class="allposts"><a href="{{BASE}}blog/">All posts</a></li>`;
