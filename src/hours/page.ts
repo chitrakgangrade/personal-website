@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import html from "./hours.html?raw";
 import { withBase } from "../utils/url";
+import { engageHtml } from "./engage.js";
 import { iconLinks } from "../utils/icon-links";
 
 const SITE = "Chitrak Gangrade";
@@ -28,7 +29,7 @@ export interface Writing { title: string; line: string; url: string }
 export function hoursPage(o: { site: URL; path: string; description: string; post?: PostPart; writing?: Writing[] }): string {
   const url = new URL(withBase(o.path), o.site).href, title = o.post ? `${o.post.title} | ${SITE}` : SITE;
   const head = [
-    "<!-- Fonts, scripts and pictures all come from this site. No cookies, no trackers. Spotify is only asked once you press play. -->",
+    "<!-- Fonts, scripts and pictures all come from this site. No cookies, no trackers. Spotify is only asked once you press play. Under a post, comments are the one other thing asked for, from this site's own small comments service. -->",
     `<meta name="description" content="${esc(o.description)}">`,
     `<link rel="canonical" href="${url}">`,
     iconLinks(),
@@ -48,7 +49,7 @@ export function hoursPage(o: { site: URL; path: string; description: string; pos
     ...(o.post ? [`<meta property="article:published_time" content="${o.post.published.toISOString()}">`] : []),
     `<meta name="twitter:card" content="summary_large_image">`,
   ].join("\n");
-  let page = html.replaceAll("{{BASE}}", withBase("/"));
+  let page = html.replaceAll("{{BASE}}", withBase("/")).replaceAll("{{ENGAGE}}", engageHtml());
   page = swap(page, "{{HEAD}}", head);
   page = swap(page, "<title>Chitrak Gangrade</title>", `<title>${esc(title)}</title>`);
   if (o.post) {
