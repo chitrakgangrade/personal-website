@@ -1,4 +1,5 @@
 ---
+// data-face on <html> stops content.js from adding its "back" button.
 // The Blog page: every published post, newest first. Same header as the stats page, with Blog as the current page.
 import { withBase } from "../../utils/url";
 import { iconLinks } from "../../utils/icon-links";
@@ -17,7 +18,6 @@ const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "E
 const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "post" : "posts"}`;
 ---
 
-{/* data-face: content.js adds a "back" button to pages without one */}
 <html lang="en" data-face="blog">
   <head>
     <meta charset="utf-8" />
