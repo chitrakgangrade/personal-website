@@ -55,3 +55,11 @@ test("four players can finish a game, and the same choices give the same game on
 test("both games have a picture for shared links and keep everything on this site", () => {
   for (const g of ["97", "bingo"]) { const html = readFileSync(`public/play/${g}/index.html`, "utf8"); assert.match(html, /og:image" content="[^"]+og\.png"/); assert.ok(existsSync(`public/play/${g}/og.png`)); assert.doesNotMatch(html, /<script src="http|fonts\.googleapis/); for (const [, f] of html.matchAll(/<script src="([^"?]+)/g)) assert.ok(existsSync(`public/play/${g}/${f}`), f); }
 });
+
+test("the Tinkering page lists every game, and each picture exists", () => {
+  const { GAMES } = vm.runInNewContext(readFileSync("public/site/me.js", "utf8") + "\n;({ GAMES })", {});
+  assert.equal(GAMES.length, 2); for (const [slug, ...rest] of GAMES) { assert.ok(rest.length === 4 && rest.every(Boolean), slug); for (const f of ["index.html", "card.webp"]) assert.ok(existsSync(`public/play/${slug}/${f}`), `${slug}/${f}`); }
+});
+test("the daily life never uses the darkest deck", () => {
+  const f = vm.runInNewContext("(" + readFileSync(at + "game.js", "utf8").match(/dayLevel = (\(d\) => \([^;]+\));/)[1] + ")"); for (let d = 20812; d < 21200; d++) assert.ok([1, 2].includes(f(d)));
+});

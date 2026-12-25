@@ -214,8 +214,8 @@
     set(l); $("dark").oninput = (e) => set(+e.target.value, 1); sheet.querySelectorAll("[data-l]").forEach((b) => { b.onclick = () => set(+b.dataset.l, 1); }); find(".on").onclick = () => done(l);
   });
 
-  // ---------- today's life: the same dice and the same dilemmas for everybody, once a day ----------
-  const DAY = "karma-97-day", today = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }, FIRST = 20812, dayLevel = (d) => (d % 3) + 1;
+  // ---------- today's life: the same dice and the same dilemmas for everybody, once a day. Only the two milder decks ----------
+  const DAY = "karma-97-day", today = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }, FIRST = 20812, dayLevel = (d) => (d % 2 ? 1 : 2);
   function dayDone(r) {
     show(`<div class="words"><p class="tab">Life no. ${r.day - FIRST + 1}</p><h2 class="big">${r.title}</h2><p class="marks" aria-label="${r.marks.length} events">${r.marks.join("")}</p><ul class="sum"><li><span>Today's deck</span><b>${LEVELS[dayLevel(r.day) - 1][0]}</b></li><li><span>Days in a row</span><b>${r.row}</b></li></ul><p>Everybody gets the same dice and the same dilemmas today. Send it to someone who thinks they're a better person.</p>${untold((r.rest ?? []).filter(([id]) => exists(id)))}<div class="two"><button class="btn on" id="copy">Share today's life</button><button class="btn" id="stop">Done</button></div></div>`, "over");
     copies(`97, life no. ${r.day - FIRST + 1} (${LEVELS[dayLevel(r.day) - 1][0]})\n${r.marks.join("")}\n${r.title.replace(/\.$/, "")}.\n${SHARE}`); $("stop").onclick = () => location.reload(); opens(() => dayDone(r), "Back");
