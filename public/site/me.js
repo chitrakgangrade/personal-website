@@ -14,7 +14,7 @@ const ME = {
   make: {
     slug: "tinkering", name: "Tinkering", colour: "green", like: "a server that is still up",
     say: "I automate small jobs at home, which has turned into a large job",
-    about: ["In the evenings I write small programs that save me two minutes a day. So far they have cost me the evenings.", "This is a normal weekday. Move along it to see who is doing what."],
+    about: ["In the evenings I write small programs that save me two minutes a day. So far they have cost me the evenings."],
     position: "Any chore done twice deserves a program. The program deserves more time than the chore.",
     led: ["SAVING TWO MINUTES A DAY. IT TOOK ALL WEEKEND.", "NOTHING IS ON FIRE. CHECKING AGAIN."],
     write: ["If you have automated something that did not need it,", "show me"],
@@ -63,6 +63,12 @@ const VERDICTS = [
 const JOB = ["What this has to do with my job", "Someone books a room, then adds breakfast, a bicycle and a late checkout. In one country that is one thing. In the next it is four, each with its own rate, and one of the rates changed on Monday.", "The software has to know all this before the guest has finished typing their name."];
 
 // ---------- Tinkering ----------
+// The games: address, name, one line, who can play, and what the picture shows.
+const GAMES = [
+  ["97", "97", "Snakes and ladders about karma. You make the snakes yourself, one small shortcut at a time.", "Alone, or up to four", "A snake winding through the number 97, with a cheerful child standing on top"],
+  ["bingo", "Bingo for two", "Send someone the link and play from two phones. It works from two sofas too.", "Two players", "A bingo card with one line crossed out"],
+];
+const GAMESNOTE = "These save nobody any time. They run here in the browser, with nothing to install.";
 // Minutes of the day: from, to, who is busy ("run" is a program, "me" is me), what is going on.
 const DAY = [
   [0, 480, "", "This page is blue. I’m asleep, or telling people I was reading."],
@@ -73,7 +79,7 @@ const DAY = [
   [1320, 1330, "run", "This page turns blue by itself. I’m reading."],
   [1330, 1440, "", "I’m reading. The page gets some time to itself."],
 ];
-const DAYNOTE = "The three lit dots are this page changing colour on its own. The 23 dark ones are me, improving it anyway.";
+const DAYNOTE = "A normal weekday. Move along it to see who is doing what. The three lit dots are this page changing colour on its own. The 23 dark ones are me, improving it anyway.";
 // A small copy of the chore tracker. The chores are real, the dates are not.
 const CHORES = {
   head: "A chore tracker I talk to", note: "This is a small working copy. The chores are real. I made up the dates, for my own protection.",
