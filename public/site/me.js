@@ -80,6 +80,17 @@ const DAY = [
   [1330, 1440, "", "I’m reading. The page gets some time to itself."],
 ];
 const DAYNOTE = "A normal weekday. Move along it to see who is doing what. The three lit dots are this page changing colour on its own. The 23 dark ones are me, improving it anyway.";
+// What I am working on, in four short pieces. Each ends with what is still wrong.
+const WORKING = {
+  flow: {
+    head: "How I work now", note: "An idea goes through a small team of programs. Press a dot to see who has it.",
+    steps: [["Idea", "I write one or two sentences on a board."], ["Spec", "A program checks it is worth doing, and may say no."], ["Design", "If it has a screen, another one draws it."], ["Build", "Another writes the code and opens a pull request."], ["Test", "A fourth tries to break it, and says what it did not check."], ["Merge?", "Only I can press this one. It is the only dot that waits for me."]],
+    wrong: "It has been known to invent work nobody asked for. I have said so, firmly.",
+  },
+  colour: { head: "Colouring book", note: "A photo goes in, a colouring page comes out, all on your own device.", wrong: "It does well on a toy and badly on a dog in a fur coat.", toy: "A toy duck, as a picture", page: "The same duck, as a page to colour", toToy: "Show the toy", toPage: "Show the page", aside: "A made-up toy, drawn for this page. Not a photo of anyone." },
+  keys: { head: "Triangle keychain", note: "One tag, three phrases. Turn it and the next one faces you.", lines: ["Poor me", "That bad person", "What do I do now?"], turn: "Turn it", wrong: "It has not been printed yet. I am designing walls thinner than my printer can draw." },
+  bot: { head: "A news bot on WhatsApp", note: "It tells me when a company I follow has news, in plain words.", tag: "An example, made up", msg: ["Company X reported today.", "Sales were a little up and the plan is unchanged.", "Nothing for you to do."], wrong: "In a quiet week, it is very quiet." },
+};
 // A small copy of the chore tracker. The chores are real, the dates are not.
 const CHORES = {
   head: "A chore tracker I talk to", note: "This is a small working copy. The chores are real. I made up the dates, for my own protection.",

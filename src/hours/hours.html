@@ -165,6 +165,33 @@ h2 { font-weight: 640; }
 .chores.some li:not(.pickd) { opacity: .38; }
 .chores span:last-child { text-align: end; }
 
+/* Tinkering. What I am working on: four small pieces, each in its own form. */
+.flow { display: flex; gap: 4px; margin: 0 0 18px -10px; padding: 0; list-style: none; }
+.flow button { display: grid; place-items: center; width: 44px; height: 44px; }
+.flow button i { width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 16%, transparent); transition: background 260ms, transform 420ms cubic-bezier(.3, 1.8, .5, 1); }
+.flow button.last i { background: none; box-shadow: inset 0 0 0 2px var(--ink); }
+.flow button[aria-pressed="true"] i { background: var(--ink); transform: scale(1.3); }
+.flow button.last[aria-pressed="true"] i { background: var(--on); box-shadow: 0 0 0 2px var(--ink); }
+.flowsay { min-height: 3.1em; }
+.flowsay b { font-weight: 620; }
+.flip { display: grid; gap: 18px; justify-items: start; }
+.flip svg, .turn svg { display: block; width: min(100%, 300px); height: auto; }
+.flip .toy, .flip .page { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.flip .toy .f { fill: var(--ink); stroke: none; }
+.flip .toy .p { fill: color-mix(in srgb, var(--ink) 18%, transparent); }
+.flip .page text { fill: var(--ink); stroke: none; font: 600 16px "Mona Sans", sans-serif; text-anchor: middle; }
+.flip [data-show="toy"] .page, .flip [data-show="page"] .toy { display: none; }
+.pill { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1.5px solid var(--ink); border-radius: 99px; font-weight: 560; transition: background 260ms, color 260ms; }
+.pill:hover { background: var(--ink); color: var(--bg); }
+.turn { display: grid; gap: 18px; justify-items: start; }
+.turn .tri { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.turn text { fill: var(--ink); font: 650 22px "Mona Sans", sans-serif; text-anchor: middle; }
+.turn .spin { transition: transform 520ms cubic-bezier(.3, 1.4, .5, 1); transform-origin: 150px 120px; }
+.chat { max-width: 21em; display: grid; gap: 8px; justify-items: start; }
+.chat p { margin: 0; padding: 12px 17px; background: var(--ink); color: var(--bg); border-radius: 20px 20px 20px 5px; line-height: 1.4; }
+.chat .mark { background: none; color: var(--soft); padding: 0; font-size: 15px; }
+.wrong { margin-top: 20px; color: var(--soft); max-width: 30em; text-wrap: pretty; }
+
 /* Travelling. The sea on the left, the Himalaya on the right, to scale. */
 .range { position: relative; margin-inline: calc(50% - 50vw); overflow: clip; }
 .range canvas { display: block; width: 100%; }
@@ -546,12 +573,22 @@ footer .forai p { flex-basis: 100%; }
   const BY_YEAR = ATLAS.map((a, i) => i).sort((x, y) => { const at = ([, where, , from]) => (where === "Home" ? 9999 : from ?? 9998); return at(ATLAS[x]) - at(ATLAS[y]) || x - y; });
   // Each stamp sits a little crooked, like a used passport page. Every stamp keeps its tilt, so the page looks the same each visit.
   const stampStyle = (a, i) => `--rot:${(((i * 37) % 7) - 3) * 1.1}deg;--dx:${((i * 13) % 7) - 3}px;--dy:${(((i * 5) % 5) - 2) * 2}px;--d:${a[3] ? Math.max(0, a[3] - ATLAS_YEARS[0]) * 28 : 0}ms`;
+  // What I am working on: how I work, the colouring book, the keychain, and the news bot.
+  const WORKBITS = () => {
+    const W = WORKING, head = (h, n) => `<div class="bighead"><h2>${h}</h2><p>${n}</p></div>`, wrong = (t) => `<p class="wrong">${t}</p>`;
+    const step = (i) => `<b>${W.flow.steps[i][0]}.</b> ${W.flow.steps[i][1]}`;
+    const flow = `<section class="big" aria-label="${W.flow.head}">${head(W.flow.head, W.flow.note)}<div class="flow" role="group" aria-label="Steps">${W.flow.steps.map(([n], i) => `<button type="button" data-flow="${i}" class="${i === 5 ? "last" : ""}" aria-pressed="${i === 0}" aria-label="${n}"><i></i></button>`).join("")}</div><p class="lead flowsay" id="flowsay" role="status">${step(0)}</p>${wrong(W.flow.wrong)}</section>`;
+    const colour = `<section class="big" aria-label="${W.colour.head}">${head(W.colour.head, W.colour.note)}<div class="flip" id="flip" data-show="toy"><svg viewBox="0 0 300 240" role="img" aria-label="${W.colour.toy}, and as a page to colour"><g class="toy"><ellipse class="p" cx="140" cy="160" rx="95" ry="62"/><circle class="p" cx="215" cy="85" r="44"/><path class="f" d="M252 82l34 10-34 14z"/><circle class="f" cx="226" cy="76" r="5"/></g><g class="page"><ellipse cx="140" cy="160" rx="95" ry="62"/><circle cx="215" cy="85" r="44"/><path d="M252 82l34 10-34 14z"/><circle cx="226" cy="72" r="5"/><text x="130" y="166">1</text><text x="205" y="98">2</text><text x="266" y="98" font-size="12">3</text></g></svg><button type="button" class="pill" data-flip aria-pressed="false">${W.colour.toPage}</button><p class="soft">${W.colour.aside}</p></div>${wrong(W.colour.wrong)}</section>`;
+    const keys = `<section class="big" aria-label="${W.keys.head}">${head(W.keys.head, W.keys.note)}<div class="turn" id="turn" data-turned="0"><svg viewBox="0 0 300 240" role="img" aria-label="A triangle tag"><g class="spin" id="spin"><path class="tri" d="M150 20 270 220H30z"/><circle cx="150" cy="20" r="9" fill="var(--ink)"/><circle cx="270" cy="220" r="9" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="30" cy="220" r="9" fill="none" stroke="var(--ink)" stroke-width="3"/></g></svg><p class="lead" id="turnsay" role="status">${W.keys.lines[0]}</p><button type="button" class="pill" data-turn>${W.keys.turn}</button></div>${wrong(W.keys.wrong)}</section>`;
+    const bot = `<section class="big" aria-label="${W.bot.head}">${head(W.bot.head, W.bot.note)}<div class="chat">${W.bot.msg.map((m) => `<p>${m}</p>`).join("")}<p class="mark">${W.bot.tag}</p></div>${wrong(W.bot.wrong)}</section>`;
+    return flow + colour + keys + bot;
+  };
   const EXHIBIT = {
     work: () => `<section class="big" aria-label="Five cases"><div class="bighead"><h2>You decide</h2><span class="lamps seen" id="tally"></span></div><p class="ask" id="ask" tabindex="-1"></p><div class="judge"><div class="picks" id="picks"></div><div class="ruling" id="ruling" role="status"></div></div></section>` +
       part(JOB[0], "", JOB.slice(1).map((p) => `<p class="lead">${p}</p>`).join("")),
     make: () => `<section class="big" aria-label="Games"><div class="bighead"><h2>Games</h2><p>${GAMESNOTE}</p></div><div class="games">${GAMES.map(([slug, name, line, who, alt]) => `<a class="game" href="{{BASE}}play/${slug}/"><img src="{{BASE}}play/${slug}/card.webp" width="960" height="504" alt="${alt}" loading="lazy" decoding="async"><b>${name}</b><span>${line}</span><span class="soft">${who}</span></a>`).join("")}</div></section>` +
       `<section class="big"><div class="bighead"><h2>One day, ten minutes to a dot</h2><p>${DAYNOTE}</p></div><div class="day" id="day" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="143">${Array.from({ length: 144 }, (_, i) => { const h = Math.floor(i / 6), m = i % 6, who = DAY.find((d) => i * 10 < d[1])[2]; return `<i class="${who}" style="--h:${h + 1};--m:${m + 1};--h2:${h % 12 + 1};--m2:${m + 1 + (h > 11 ? 7 : 0)}"></i>`; }).join("")}</div><div class="ticks" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span></div><div class="told"><div id="told-at" aria-hidden="true"></div><p class="lead" id="told"></p></div></section>` +
-      part(CHORES.head, `<p class="soft">${CHORES.note}</p>`, `<div class="says" id="says">${CHORES.say.map(([t], i) => `<button type="button" data-say="${i}">${t}</button>`).join("")}</div><p class="reply" id="reply" role="status"></p><ul class="chores" id="chores"></ul>`),
+      part(CHORES.head, `<p class="soft">${CHORES.note}</p>`, `<div class="says" id="says">${CHORES.say.map(([t], i) => `<button type="button" data-say="${i}">${t}</button>`).join("")}</div><p class="reply" id="reply" role="status"></p><ul class="chores" id="chores"></ul>`) + WORKBITS(),
     walk: () => `<section class="big atlas"><div class="bighead"><h2>Everywhere, so far</h2><p>${ATLAS.length} countries, counting the one I live in and the one I come from. A stamp for each. The number is how many times I went. The darker the ink, the more often I went back.</p></div><button type="button" class="watchit" id="watchit"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg>Play it, year by year</button><div class="atlas-bar"><label>Year <input type="range" id="year" min="${ATLAS_YEARS[0]}" max="${ATLAS_YEARS[1] + 1}" value="${ATLAS_YEARS[1] + 1}" aria-describedby="yearsay"><output id="yearsay" role="status"></output></label><div class="moods" role="group" aria-labelledby="whysay"><span class="whysay" id="whysay">Why I went</span><button type="button" data-kept="all" aria-pressed="true">Everything</button>${Object.entries(REASONS).map(([k, [name]]) => `<button type="button" data-kept="${k}" aria-pressed="false">${name}</button>`).join("")}</div><div class="moods" role="group" aria-label="Order"><button type="button" data-sort="year" aria-pressed="true">By year</button><button type="button" data-sort="most" aria-pressed="false">Most visited</button></div></div>` +
       `<div class="atlas-told" id="atlas-told" role="status"></div>` +
       `<div class="stamps">${ATLAS.map((a, i) => `<button type="button" class="stamp" data-stamp="${i}" aria-pressed="false" aria-label="${a[0]}${a[1] === "Home" ? ", home" : counted(a) ? ", " + tripsLine(a) : ""}" style="${stampStyle(a, i)}"><span class="seal sh${(i * 7 + 3) % 5}">${glyph(a)}${a[2] >= 5 ? glyph(a, "again") : ""}</span>${postmark(a)}<b>${SHORT[a[0]] ?? a[0]}</b></button>`).join("")}</div>` +
@@ -731,7 +768,14 @@ footer .forai p { flex-basis: 100%; }
     if ((b = d("pick")) && !b.hasAttribute("aria-disabled")) rule(+b.dataset.pick); else if (d("next")) { game.i++; hear(true); } else if (d("again")) { game.i = 0; game.got = []; hear(true); }
     else if ((b = d("say"))) hearChore(+b.dataset.say); else if ((b = d("hill"))) climb(+b.dataset.hill, true); else if ((b = d("stamp"))) { stamp = +b.dataset.stamp === stamp ? -1 : +b.dataset.stamp; atlasDraw(); if (stamp >= 0) { atlasTell(true); $("atlas-told").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" }); } } else if ((b = d("kept"))) { kept = b.dataset.kept === kept ? "all" : b.dataset.kept; stamp = -1; atlasDraw(); atlasTell(true); } else if ((b = d("sort"))) { order = b.dataset.sort; atlasDraw(); } else if ((b = d("book"))) open1(+b.dataset.book, true); else if ((b = d("mood"))) feel(b.dataset.mood); else if (d("clear")) { startOver(); $("hunt").focus({ preventScroll: true }); }
   });
-  $("exhibit").addEventListener("change", (e) => { if (!e.target.matches("[data-sift]")) return; if (e.target.id === "stars") scored = true; sift(); });
+  // The four small pieces about my work: each press changes one thing, instantly or with a short turn.
+  $("exhibit").addEventListener("click", (e) => {
+    let b;
+    if ((b = e.target.closest("[data-flow]"))) { const i = +b.dataset.flow; for (const x of b.parentElement.children) x.setAttribute("aria-pressed", String(x === b)); $("flowsay").innerHTML = `<b>${WORKING.flow.steps[i][0]}.</b> ${WORKING.flow.steps[i][1]}`; }
+    else if ((b = e.target.closest("[data-flip]"))) { const f = $("flip"), page = f.dataset.show === "toy"; f.dataset.show = page ? "page" : "toy"; b.textContent = page ? WORKING.colour.toToy : WORKING.colour.toPage; b.setAttribute("aria-pressed", String(page)); }
+    else if ((b = e.target.closest("[data-turn]"))) { const t = $("turn"), turned = +t.dataset.turned + 1, n = turned % 3; t.dataset.turned = turned; $("turnsay").textContent = WORKING.keys.lines[n]; $("spin").style.transition = calm.matches ? "none" : ""; $("spin").style.transform = `rotate(${turned * -120}deg)`; }
+  });
+  $("exhibit").addEventListener("change",(e) => { if (!e.target.matches("[data-sift]")) return; if (e.target.id === "stars") scored = true; sift(); });
   $("exhibit").addEventListener("input", (e) => { if (e.target.id === "year") { year = +e.target.value; atlasDraw(); } if (e.target.id === "hunt") { clearTimeout(sift.t); sift.t = setTimeout(() => $("hunt") && sift(true), 220); } });
   for (const t of ["pointermove", "pointerdown"]) $("exhibit").addEventListener(t, (e) => { if (e.target.closest("#day")) tellTime(nearest(e)); });
   $("exhibit").addEventListener("keydown", (e) => { if (e.target.id !== "day") return; const by = { ArrowRight: 6, ArrowLeft: -6, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (by) { e.preventDefault(); tellTime(spot + by); } });
