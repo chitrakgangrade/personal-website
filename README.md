@@ -250,3 +250,17 @@ Spoilers, mostly so future me doesn't delete them as dead code.
 | Any bad address | Nothing to declare. |
 | The end of a post | Press the last dot. |
 | Other versions | Four earlier designs, kept running. |
+
+The footer says "A few things here react when you press them." It is the only hint, and it is static. Any new trick goes in this table and gets no banner, badge or label.
+
+## Where to find what
+
+| Page | How you get there |
+| --- | --- |
+| The four sides (`#working`, `#tinkering`, `#travel`, `#reading`) | The header, the dots, or the full stop of a headline. |
+| Posts | The list on each side. |
+| Stats (`stats/`) | "Stats" in the header of the front page, sides and posts (on the stats page it is the current page), "Stats" in the footer, and a soft line on each side. |
+| Text version of the site | "Text version" and "All in one file" in the footer, plus the AI menu at the top. |
+| Stats, back to a side | The stats header is the front page's header (name, four sides with dots, Stats as the current page, the AI menu); the 2026/2027 buttons sit under the page title. Three sections link out where there is a reason: "Check out what I have built" (Tinkering), "See the bookshelf" (Reading), "See the stamps" (Travel). |
+| RSS (`rss.xml`) | "RSS" in the footer. |
+| Other versions | "Other versions" in the footer. |
