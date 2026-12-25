@@ -60,6 +60,8 @@ header a { text-decoration: none; white-space: nowrap; }
 #sides a { display: flex; align-items: center; gap: 7px; padding: 6px 0; }
 #sides a:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
 #sides a[aria-current] { font-weight: 640; text-decoration: none; cursor: default; }
+/* Narrow phones: slightly smaller names and dots so the four sides keep visible gaps on their row. */
+@media (max-width: 480px) { #sides { gap: 10px; } #sides a { font-size: 16px; gap: 5px; } #sides .of { width: 11px; height: 11px; } }
 .of { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
 a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
 [aria-current] > .of { transform: none !important; }

@@ -101,6 +101,8 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       .aimsg-top { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       @media (max-width: 720px) { header .wrap > #home { order: 1; } header .wrap > .aimenu { order: 2; } header .wrap > #sides { order: 3; flex-basis: 100%; } }
       @media (max-width: 700px) { #statslink { order: 1; margin-left: auto; } #sides { margin-left: 0; } }
+      /* Narrow phones: slightly smaller names and dots so the four sides keep visible gaps on their row. */
+      @media (max-width: 480px) { #sides { gap: 10px; } #sides a { font-size: 16px; gap: 5px; } #sides .of { width: 11px; height: 11px; } }
       .more { margin-top: 2px; font-size: 16px; }
       .more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
       .more a:hover { color: var(--ink); }

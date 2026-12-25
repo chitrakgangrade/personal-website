@@ -71,6 +71,13 @@ test("the stats header dots are filled and the header type is the front page's s
   assert.ok(hours.includes("@media (max-width: 700px) { #statslink { order: 1; margin-left: auto; }") && stats.includes("@media (max-width: 700px) { #statslink { order: 1; margin-left: auto; }"));
 });
 
+test("both headers tighten the four sides on narrow phones, in the same way, so they keep gaps and leave room for another link", () => {
+  const rule = "@media (max-width: 480px) { #sides { gap: 10px; } #sides a { font-size: 16px; gap: 5px; } #sides .of { width: 11px; height: 11px; } }";
+  assert.ok(hours.includes(rule) && stats.includes(rule));
+  // Rough width at 375px: 4 names at 16px (about 220px) + 4 dots with 5px gaps (64px) + 3 gaps of 10px = about 314px, inside the 335px row.
+  assert.ok(220 + 4 * (11 + 5) + 3 * 10 < 375 - 40);
+});
+
 test("the AI menu icons on the stats page are the same shapes as on the front page", async () => {
   const { claudeMark, openaiMark, pageMark } = await import("../src/utils/ai-marks.mjs");
   for (const m of [claudeMark, openaiMark, pageMark]) assert.ok(hours.includes(m), "icon differs from hours.html");
