@@ -175,18 +175,18 @@ h2 { font-weight: 640; }
 .flowsay { min-height: 3.1em; }
 .flowsay b { font-weight: 620; }
 .flip { display: grid; gap: 18px; justify-items: start; }
-.flip svg, .turn svg { display: block; width: min(100%, 300px); height: auto; }
-.flip .toy, .flip .page { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.flip .toy .f { fill: var(--ink); stroke: none; }
-.flip .toy .p { fill: color-mix(in srgb, var(--ink) 18%, transparent); }
-.flip .page text { fill: var(--ink); stroke: none; font: 600 16px "Mona Sans", sans-serif; text-anchor: middle; }
-.flip [data-show="toy"] .page, .flip [data-show="page"] .toy { display: none; }
+.turn svg { display: block; width: min(100%, 300px); height: auto; }
+.flip .two { position: relative; width: min(100%, 420px); border-radius: 10px; overflow: hidden; background: #fff; }
+.flip img { display: block; width: 100%; height: auto; }
+.flip .drawn { position: absolute; inset: 0; clip-path: inset(0 0 0 100%); transition: clip-path 900ms var(--slow); }
+.flip[data-show="page"] .drawn { clip-path: inset(0); }
+@media (prefers-reduced-motion: reduce) { .flip .drawn, .flow button i { transition: none; } }
 .pill { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1.5px solid var(--ink); border-radius: 99px; font-weight: 560; transition: background 260ms, color 260ms; }
 .pill:hover { background: var(--ink); color: var(--bg); }
 .turn { display: grid; gap: 18px; justify-items: start; }
 .turn .tri { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
-.turn text { fill: var(--ink); font: 650 22px "Mona Sans", sans-serif; text-anchor: middle; }
-.turn .spin { transition: transform 520ms cubic-bezier(.3, 1.4, .5, 1); transform-origin: 150px 120px; }
+.turn text { fill: var(--ink); font: 640 17px "Mona Sans", sans-serif; text-anchor: middle; }
+.turn .spin { transition: transform 520ms cubic-bezier(.3, 1.4, .5, 1); transform-origin: 150px 140px; }
 .chat { max-width: 21em; display: grid; gap: 8px; justify-items: start; }
 .chat p { margin: 0; padding: 12px 17px; background: var(--ink); color: var(--bg); border-radius: 20px 20px 20px 5px; line-height: 1.4; }
 .chat .mark { background: none; color: var(--soft); padding: 0; font-size: 15px; }
@@ -578,8 +578,8 @@ footer .forai p { flex-basis: 100%; }
     const W = WORKING, head = (h, n) => `<div class="bighead"><h2>${h}</h2><p>${n}</p></div>`, wrong = (t) => `<p class="wrong">${t}</p>`;
     const step = (i) => `<b>${W.flow.steps[i][0]}.</b> ${W.flow.steps[i][1]}`;
     const flow = `<section class="big" aria-label="${W.flow.head}">${head(W.flow.head, W.flow.note)}<div class="flow" role="group" aria-label="Steps">${W.flow.steps.map(([n], i) => `<button type="button" data-flow="${i}" class="${i === 5 ? "last" : ""}" aria-pressed="${i === 0}" aria-label="${n}"><i></i></button>`).join("")}</div><p class="lead flowsay" id="flowsay" role="status">${step(0)}</p>${wrong(W.flow.wrong)}</section>`;
-    const colour = `<section class="big" aria-label="${W.colour.head}">${head(W.colour.head, W.colour.note)}<div class="flip" id="flip" data-show="toy"><svg viewBox="0 0 300 240" role="img" aria-label="${W.colour.toy}, and as a page to colour"><g class="toy"><ellipse class="p" cx="140" cy="160" rx="95" ry="62"/><circle class="p" cx="215" cy="85" r="44"/><path class="f" d="M252 82l34 10-34 14z"/><circle class="f" cx="226" cy="76" r="5"/></g><g class="page"><ellipse cx="140" cy="160" rx="95" ry="62"/><circle cx="215" cy="85" r="44"/><path d="M252 82l34 10-34 14z"/><circle cx="226" cy="72" r="5"/><text x="130" y="166">1</text><text x="205" y="98">2</text><text x="266" y="98" font-size="12">3</text></g></svg><button type="button" class="pill" data-flip aria-pressed="false">${W.colour.toPage}</button><p class="soft">${W.colour.aside}</p></div>${wrong(W.colour.wrong)}</section>`;
-    const keys = `<section class="big" aria-label="${W.keys.head}">${head(W.keys.head, W.keys.note)}<div class="turn" id="turn" data-turned="0"><svg viewBox="0 0 300 240" role="img" aria-label="A triangle tag"><g class="spin" id="spin"><path class="tri" d="M150 20 270 220H30z"/><circle cx="150" cy="20" r="9" fill="var(--ink)"/><circle cx="270" cy="220" r="9" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="30" cy="220" r="9" fill="none" stroke="var(--ink)" stroke-width="3"/></g></svg><p class="lead" id="turnsay" role="status">${W.keys.lines[0]}</p><button type="button" class="pill" data-turn>${W.keys.turn}</button></div>${wrong(W.keys.wrong)}</section>`;
+    const colour = `<section class="big" aria-label="${W.colour.head}">${head(W.colour.head, W.colour.note)}<div class="flip" id="flip" data-show="toy"><div class="two"><img src="{{BASE}}site/bench/teddy-photo.webp" width="640" height="618" alt="${W.colour.toy}" loading="lazy" decoding="async"><img class="drawn" src="{{BASE}}site/bench/teddy-page.webp" width="640" height="618" alt="${W.colour.page}" loading="lazy" decoding="async"></div><button type="button" class="pill" data-flip aria-pressed="false">${W.colour.toPage}</button><p class="soft">${W.colour.aside}</p></div>${wrong(W.colour.wrong)}</section>`;
+    const keys = `<section class="big" aria-label="${W.keys.head}">${head(W.keys.head, W.keys.note)}<div class="turn" id="turn" data-turned="0"><svg viewBox="0 0 300 280" role="img" aria-label="A triangle tag"><g class="spin" id="spin"><path class="tri" d="M150 20 253.9 200H46.1z"/><circle cx="150" cy="20" r="9" fill="var(--ink)"/><circle cx="253.9" cy="200" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><circle cx="46.1" cy="200" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/></g><text x="150" y="172" id="turnsay" role="status">${W.keys.lines[0]}</text></svg><button type="button" class="pill" data-turn>${W.keys.turn}</button></div>${wrong(W.keys.wrong)}</section>`;
     const bot = `<section class="big" aria-label="${W.bot.head}">${head(W.bot.head, W.bot.note)}<div class="chat">${W.bot.msg.map((m) => `<p>${m}</p>`).join("")}<p class="mark">${W.bot.tag}</p></div>${wrong(W.bot.wrong)}</section>`;
     return flow + colour + keys + bot;
   };
@@ -775,7 +775,7 @@ footer .forai p { flex-basis: 100%; }
     else if ((b = e.target.closest("[data-flip]"))) { const f = $("flip"), page = f.dataset.show === "toy"; f.dataset.show = page ? "page" : "toy"; b.textContent = page ? WORKING.colour.toToy : WORKING.colour.toPage; b.setAttribute("aria-pressed", String(page)); }
     else if ((b = e.target.closest("[data-turn]"))) { const t = $("turn"), turned = +t.dataset.turned + 1, n = turned % 3; t.dataset.turned = turned; $("turnsay").textContent = WORKING.keys.lines[n]; $("spin").style.transition = calm.matches ? "none" : ""; $("spin").style.transform = `rotate(${turned * -120}deg)`; }
   });
-  $("exhibit").addEventListener("change",(e) => { if (!e.target.matches("[data-sift]")) return; if (e.target.id === "stars") scored = true; sift(); });
+  $("exhibit").addEventListener("change", (e) => { if (!e.target.matches("[data-sift]")) return; if (e.target.id === "stars") scored = true; sift(); });
   $("exhibit").addEventListener("input", (e) => { if (e.target.id === "year") { year = +e.target.value; atlasDraw(); } if (e.target.id === "hunt") { clearTimeout(sift.t); sift.t = setTimeout(() => $("hunt") && sift(true), 220); } });
   for (const t of ["pointermove", "pointerdown"]) $("exhibit").addEventListener(t, (e) => { if (e.target.closest("#day")) tellTime(nearest(e)); });
   $("exhibit").addEventListener("keydown", (e) => { if (e.target.id !== "day") return; const by = { ArrowRight: 6, ArrowLeft: -6, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (by) { e.preventDefault(); tellTime(spot + by); } });

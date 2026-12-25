@@ -36,8 +36,15 @@ test("the page's own script still parses, and the pieces draw without errors", (
   assert.doesNotMatch(out, /undefined|NaN/); assert.equal((out.match(/<section class="big"/g) || []).length, 4);
 });
 
-test("every control the new pieces draw is wired, and the colouring toy needs no picture file", () => {
+test("every control the new pieces draw is wired, and pressing Draw it really changes the picture", () => {
   for (const hook of ["data-flow", "data-flip", "data-turn"]) assert.ok(html.includes(`closest("[${hook}]")`), hook);
-  assert.ok(!existsSync("public/site/duck.png"));
-  assert.doesNotMatch(html.match(/const WORKBITS[\s\S]*?const EXHIBIT/)[0], /<img|https?:\/\//);
+  assert.match(html, /\.flip\[data-show="page"\] \.drawn/, "data-show sits on .flip itself, so there is no space before it");
+  for (const f of ["teddy-photo.webp", "teddy-page.webp"]) assert.ok(existsSync(`public/site/bench/${f}`), f);
+  assert.doesNotMatch(html.match(/const WORKBITS[\s\S]*?const EXHIBIT/)[0], /https?:\/\//);
+});
+
+test("the triangle turns around its own middle, so no corner leaves the drawing", () => {
+  const [x, y] = html.match(/\.turn \.spin \{[^}]*transform-origin: (\d+)px (\d+)px/).slice(1).map(Number);
+  const p = html.match(/class="tri" d="M([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)H([\d.]+)z"/).slice(1).map(Number), corners = [[p[0], p[1]], [p[2], p[3]], [p[4], p[3]]];
+  for (const [a, b] of corners) { const far = Math.hypot(a - x, b - y) + 11; assert.ok(far <= Math.min(x, 300 - x, y, 280 - y) + .5, `${a},${b}`); }
 });
