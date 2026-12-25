@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Working page: three previews</title>
+<!-- Standalone page with three clickable previews of the Working page. Fonts come from the site. Words are placeholders. -->
+<link rel="stylesheet" href="../site/fonts/fonts.css">
+<style>
+:root { --pink:#ffa9c2; --green:#3fcf8a; --yellow:#ffcd1f; --blue:#1b3c9c; --bg:var(--pink); --ink:#35061a; --soft:#6e2540; --on:#d3003f; --paper:#fff3f6; --line:#35061a33; color-scheme:light; --slow:cubic-bezier(.6,0,.15,1); }
+* { box-sizing:border-box; min-width:0; }
+html { background:var(--bg); }
+body { margin:0; color:var(--ink); font:450 17px/1.5 "Mona Sans",system-ui,sans-serif; letter-spacing:-.008em; -webkit-font-smoothing:antialiased; overflow-x:clip; }
+h1,h2,h3,p,ul,ol { margin:0; padding:0; font:inherit; list-style:none; }
+a { color:inherit; text-underline-offset:.2em; text-decoration-thickness:1px; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; letter-spacing:inherit; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:3px; border-radius:3px; }
+.col { max-width:375px; margin:0 auto; padding:0 20px 56px; }
+.soft { color:var(--soft); }
+.tag { font:600 12px/1 "Mona Sans",sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); }
+.big { font:780 34px/1.05 Recursive,sans-serif; font-variation-settings:"MONO" 0,"CASL" 1,"CRSV" 1,"slnt" -12,"wght" 780; letter-spacing:-.02em; }
+.placeholder { font-size:12px; color:var(--soft); margin-top:6px; }
+
+/* switch */
+.sw { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1.5px solid var(--ink); }
+.sw .col { padding-block:8px; display:flex; gap:8px; align-items:center; }
+.sw button { flex:1; min-height:44px; border:1.5px solid var(--ink); border-radius:999px; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:640; font-size:14px; }
+.sw button i { width:14px; height:14px; border-radius:50%; border:1.5px solid var(--ink); background:var(--c); transition:transform .4s cubic-bezier(.3,1.7,.5,1); font-style:normal; }
+.sw button[aria-selected="true"] { background:var(--ink); color:var(--bg); }
+.sw button[aria-selected="true"] i { transform:scale(1.3); }
+section.dir { padding-top:28px; }
+.dir h1 { margin:10px 0 10px; }
+.dir .lede { margin-bottom:22px; }
+
+/* shared */
+.card { background:var(--paper); border:1.5px solid var(--ink); border-radius:18px; padding:18px; }
+.btn { min-height:44px; padding:0 18px; border:1.5px solid var(--ink); border-radius:999px; font-weight:640; }
+.btn:hover { background:var(--ink); color:var(--bg); }
+.plain { margin-top:34px; border-top:1.5px solid var(--ink); padding-top:14px; }
+.plain h2 { margin-bottom:6px; }
+.plain li { padding:10px 0; border-bottom:1px solid var(--line); }
+.plain b { font-weight:700; }
+
+/* 1: slider */
+.bars { margin:16px 0 8px; }
+.bar { height:34px; border:1.5px solid var(--ink); border-radius:999px; position:relative; overflow:hidden; margin-top:8px; }
+.bar > span { position:absolute; inset:0 auto 0 0; background:var(--ink); border-radius:999px; transition:width .35s var(--slow); }
+.bar.plan > span { background:repeating-linear-gradient(90deg,transparent 0 10px,var(--line) 10px 11px); width:100%; }
+.bar-l { display:flex; justify-content:space-between; font-size:13px; margin-top:12px; }
+.months { font:780 56px/1 Recursive,sans-serif; font-variation-settings:"MONO" 0,"CASL" 1,"CRSV" 1,"slnt" -12,"wght" 780; }
+input[type=range] { width:100%; height:44px; accent-color:var(--on); margin:6px 0 0; }
+.steps { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.steps button { min-height:44px; border:1.5px solid var(--ink); border-radius:14px; text-align:left; padding:6px 12px; font-size:14px; font-weight:560; line-height:1.2; }
+.steps button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+.said { min-height:4.6em; margin-top:14px; font-size:18px; line-height:1.4; }
+.mini { display:grid; gap:8px; margin-top:12px; }
+.mini button.h { width:100%; min-height:48px; display:flex; align-items:center; gap:10px; justify-content:space-between; text-align:left; font-weight:640; padding:6px 16px; border:1.5px solid var(--ink); border-radius:16px; background:var(--paper); }
+.mini .plus { width:22px; height:22px; border-radius:50%; border:1.5px solid var(--ink); display:grid; place-items:center; flex:none; transition:transform .3s; font-size:16px; line-height:1; }
+.mini [aria-expanded="true"] .plus { transform:rotate(45deg); background:var(--on); color:#fff; border-color:var(--on); }
+.mini .body { padding:10px 16px 4px; }
+
+/* 2: dots */
+.field { display:grid; grid-template-columns:repeat(25,1fr); gap:3px; touch-action:none; user-select:none; -webkit-user-select:none; padding:10px; border:1.5px solid var(--ink); border-radius:18px; background:var(--paper); }
+.field i { aspect-ratio:1; border-radius:50%; border:1px solid var(--ink); transition:background .15s; }
+.field i.on { background:var(--on); border-color:var(--on); }
+.count { display:flex; justify-content:space-between; align-items:baseline; margin:10px 0; }
+.count b { font:780 44px/1 Recursive,sans-serif; font-variation-settings:"MONO" 0,"CASL" 1,"CRSV" 1,"slnt" -12,"wght" 780; }
+.ten { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:12px 0; }
+.ten button { aspect-ratio:1; min-height:56px; border-radius:50%; border:1.5px solid var(--ink); background:var(--paper); transition:transform .4s cubic-bezier(.3,1.7,.5,1),background .3s; font-size:12px; font-weight:640; }
+.ten button.lit { background:var(--yellow); transform:scale(1.08); }
+.ten button.dark { background:var(--ink); color:var(--bg); }
+
+/* 3: timeline */
+.line { position:relative; margin-top:6px; padding-left:34px; }
+.line::before { content:""; position:absolute; left:10px; top:8px; bottom:8px; width:2px; background:var(--ink); }
+.stop { position:relative; padding-bottom:18px; }
+.stop > i { position:absolute; left:-34px; top:14px; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--ink); background:var(--c); transform:scale(.5); transition:transform .6s cubic-bezier(.3,1.7,.5,1); }
+.stop.seen > i, .stop.open > i { transform:scale(1); }
+.stop.open > i { transform:scale(1.35); }
+.stop > button { width:100%; min-height:56px; text-align:left; padding:10px 16px; border:1.5px solid var(--ink); border-radius:18px; background:var(--paper); display:block; position:relative; }
+.stop.open > button { background:var(--ink); color:var(--bg); }
+.stop .yr { font-size:13px; opacity:.75; display:block; }
+.stop .nm { display:block; font:700 20px/1.2 "Mona Sans",sans-serif; }
+.stop .body { padding:12px 6px 0; }
+.stop .body li { padding:6px 0; }
+.sticker { position:absolute; right:-6px; top:-8px; background:var(--yellow); color:#271c00; border:1.5px solid var(--ink); border-radius:999px; font-size:11px; font-weight:700; padding:3px 9px; transform:rotate(4deg); }
+
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+
+<nav class="sw" aria-label="Previews"><div class="col" role="tablist">
+  <button role="tab" id="t1" aria-selected="true" aria-controls="d1" style="--c:var(--green)"><i></i>1 Story</button>
+  <button role="tab" id="t2" aria-selected="false" aria-controls="d2" style="--c:var(--yellow)"><i></i>2 Play</button>
+  <button role="tab" id="t3" aria-selected="false" aria-controls="d3" style="--c:var(--blue)"><i></i>3 Scroll</button>
+</div></nav>
+
+<!-- 1. One story you can open -->
+<section class="dir" id="d1" role="tabpanel" aria-labelledby="t1"><div class="col">
+  <p class="tag">Working</p>
+  <h1 class="big">Eighteen months, or six.</h1>
+  <p class="lede">A launch at Stripe had been shelved. The plan said 18 months. Drag it.</p>
+
+  <div class="card">
+    <div class="bars" aria-hidden="true">
+      <div class="bar plan"><span></span></div>
+      <div class="bar real"><span id="real" style="width:100%"></span></div>
+    </div>
+    <div class="bar-l soft" aria-hidden="true"><span>Plan: 18</span><span>What happened</span></div>
+    <p class="months"><span id="mo">18</span> <span style="font:600 16px 'Mona Sans'">months</span></p>
+    <label class="soft" for="rng" style="font-size:13px">Slide from the plan to the real thing</label>
+    <input id="rng" type="range" min="6" max="18" step="1" value="18">
+    <div class="steps" id="steps">
+      <button data-v="18" aria-pressed="true">1 Shelved</button>
+      <button data-v="14" aria-pressed="false">2 Approved again</button>
+      <button data-v="9" aria-pressed="false">3 By hand first</button>
+      <button data-v="6" aria-pressed="false">4 Launched</button>
+    </div>
+    <p class="said" id="said" aria-live="polite"></p>
+    <p style="margin-top:8px"><a href="https://docs.stripe.com/tax/use-stripe-to-register" target="_blank" rel="noopener">Stripe Tax Registrations, the product</a></p>
+  </div>
+
+  <h2 style="margin:28px 0 0;font-weight:700">And the others</h2>
+  <div class="mini" id="mini">
+    <div><button class="h" aria-expanded="false">Stripe Tax API<span class="plus">+</span></button>
+      <div class="body" hidden><p>It shipped in about six months. More than 500 user interviews, and nine of the ten largest users onboarded.</p><p><a href="https://docs.stripe.com/tax/custom" target="_blank" rel="noopener">Stripe Tax API, the product</a></p></div></div>
+    <div><button class="h" aria-expanded="false">Tax at Booking.com<span class="plus">+</span></button>
+      <div class="body" hidden><p>Now. I lead the product managers building the tax platform for dozens of countries.</p></div></div>
+    <div><button class="h" aria-expanded="false">Restaurants and Shopping<span class="plus">+</span></button>
+      <div class="body" hidden><p>Restaurants ran in 189 cities and 45 languages. Shopping was a new business: five pilots in seven cities.</p></div></div>
+    <div><button class="h" aria-expanded="false">Flipkart Lite<span class="plus">+</span></button>
+      <div class="body" hidden><p>Flipkart's mobile site, for slow phones and patchy networks.</p><p><a href="https://web.dev/case-studies/flipkart" target="_blank" rel="noopener">Google's case study of the product</a></p></div></div>
+  </div>
+  <p class="placeholder">Placeholder words.</p>
+  <div class="plain-slot"></div>
+</div></section>
+
+<!-- 2. A playable version of the job -->
+<section class="dir" id="d2" role="tabpanel" aria-labelledby="t2" hidden><div class="col">
+  <p class="tag">Working</p>
+  <h1 class="big">Talk to users until they repeat.</h1>
+  <p class="lede">Each dot is an interview. Sweep a finger across them.</p>
+
+  <div class="field" id="field" aria-hidden="true"></div>
+  <div class="count"><span class="soft">interviews</span><b><span id="n">0</span>/500</b></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="more">Do 50 more</button><button class="btn" id="reset" style="opacity:.7">Start over</button></div>
+  <p class="soft" id="n500" style="margin-top:10px;min-height:3em" aria-live="polite">Past 500 interviews for the Tax API. Keep going until the answers repeat.</p>
+
+  <h2 style="margin:28px 0 4px;font-weight:700">Then onboard the ten largest</h2>
+  <p class="soft">Tap each dot. These are the ten biggest users of the Tax API.</p>
+  <div class="ten" id="ten"></div>
+  <p class="count" style="margin:0"><span class="soft">onboarded</span><b><span id="on">0</span> of the 10 largest</b></p>
+  <p class="soft" id="tenmsg" aria-live="polite" style="min-height:3em"></p>
+  <p class="placeholder">Placeholder words. The dots show size only. Which one stays dark is for show.</p>
+  <div class="plain-slot"></div>
+</div></section>
+
+<!-- 3. A timeline you scroll -->
+<section class="dir" id="d3" role="tabpanel" aria-labelledby="t3" hidden><div class="col">
+  <p class="tag">Working</p>
+  <h1 class="big">From building it, to leading the people who do.</h1>
+  <p class="lede">About nine years of product work. Tap a stop.</p>
+
+  <ol class="line" id="line">
+    <li class="stop" style="--c:var(--paper)"><i></i><button aria-expanded="false"><span class="yr">Before</span><span class="nm">IIT Madras</span></button>
+      <div class="body" hidden><p>Civil engineering, B.Tech and M.Tech.</p></div></li>
+    <li class="stop" style="--c:var(--yellow)"><i></i><button aria-expanded="false"><span class="yr">2016 – 2017</span><span class="nm">Flipkart</span></button>
+      <div class="body" hidden><ul><li>Flipkart Lite, the mobile site for slow phones and patchy networks.</li><li>The seller app, relaunched.</li></ul><p><a href="https://web.dev/case-studies/flipkart" target="_blank" rel="noopener">Google's case study of the product</a></p></div></li>
+    <li class="stop" style="--c:var(--green)"><i></i><button aria-expanded="false"><span class="yr">2018 – 2022</span><span class="nm">Booking.com</span></button>
+      <div class="body" hidden><ul><li>Shopping, a new business: five pilots in seven cities.</li><li>Restaurants: 189 cities, 45 languages.</li></ul></div></li>
+    <li class="stop" style="--c:var(--blue)"><i></i><button aria-expanded="false"><span class="yr">2022 – 2025</span><span class="nm">Stripe</span></button>
+      <div class="body" hidden><ul><li>Tax API: about six months to ship, 500+ interviews, nine of the ten largest users onboarded. <a href="https://docs.stripe.com/tax/custom" target="_blank" rel="noopener">The product</a></li><li>Registrations: planned at 18 months, launched in six, with 20+ people doing it by hand first. <a href="https://docs.stripe.com/tax/use-stripe-to-register" target="_blank" rel="noopener">The product</a></li></ul></div></li>
+    <li class="stop" style="--c:var(--pink)"><i></i><button aria-expanded="false"><span class="sticker">now</span><span class="yr">2026 –</span><span class="nm">Booking.com, tax</span></button>
+      <div class="body" hidden><p>I lead the product managers building the tax platform for dozens of countries.</p></div></li>
+  </ol>
+  <p class="placeholder">Placeholder words. Stops are evenly spaced, not to scale.</p>
+  <div class="plain-slot"></div>
+</div></section>
+
+<template id="plain">
+  <div class="plain">
+    <h2 style="font-weight:700">The short version</h2>
+    <ul>
+      <li><b>Stripe Tax API.</b> <a href="https://docs.stripe.com/tax/custom" target="_blank" rel="noopener">Product</a></li>
+      <li><b>Tax at Booking.com, now.</b> I lead the product managers.</li>
+      <li><b>Stripe Tax Registrations.</b> <a href="https://docs.stripe.com/tax/use-stripe-to-register" target="_blank" rel="noopener">Product</a></li>
+      <li><b>Restaurants and Shopping at Booking.com.</b></li>
+      <li><b>Flipkart Lite.</b> <a href="https://web.dev/case-studies/flipkart" target="_blank" rel="noopener">Google's case study of the product</a></li>
+    </ul>
+    <p style="margin-top:14px"><a href="https://linkedin.com/in/chitrak-gangrade" target="_blank" rel="noopener">LinkedIn</a></p>
+  </div>
+</template>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+// the same plain list sits at the foot of each preview
+$$(".plain-slot").forEach((s) => s.replaceWith($("#plain").content.cloneNode(true)));
+
+// 3: dots grow as they scroll into view
+let io; const watch = () => { io?.disconnect(); io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("seen")), { threshold: .6 }); $$("#d3 .stop").forEach((s) => io.observe(s)); };
+
+// switch
+const tabs = $$('[role=tab]');
+const show = (i) => { tabs.forEach((t, j) => { t.setAttribute("aria-selected", i === j); $("#" + t.getAttribute("aria-controls")).hidden = i !== j; }); scrollTo(0, 0); history.replaceState(null, "", "#" + (i + 1)); watch(); };
+tabs.forEach((t, i) => t.onclick = () => show(i));
+tabs.forEach((t, i) => t.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const j = (i + d + 3) % 3; show(j); tabs[j].focus(); } });
+
+// open and close rows (1 and 3)
+const bind = (root, sel) => $$(sel, root).forEach((b) => b.onclick = () => {
+  const body = b.parentElement.querySelector(".body") || b.nextElementSibling, open = b.getAttribute("aria-expanded") !== "true";
+  b.setAttribute("aria-expanded", open); body.hidden = !open; b.closest(".stop")?.classList.toggle("open", open);
+});
+bind($("#mini"), "button.h"); bind($("#line"), ".stop > button");
+
+// 1: slider
+const SAY = [[15, "A launch that had been shelved. The plan said 18 months."], [11, "I got it approved again."], [7, "More than 20 people in Bangalore did the work by hand first. We automated later."], [0, "Launched in six."]];
+const rng = $("#rng"), setV = (v) => {
+  v = +v; rng.value = v; $("#mo").textContent = v; $("#real").style.width = (v / 18 * 100) + "%";
+  $("#said").textContent = SAY.find(([m]) => v >= m)[1];
+  const idx = v >= 15 ? 0 : v >= 11 ? 1 : v >= 7 ? 2 : 3;
+  $$("#steps button").forEach((b, i) => b.setAttribute("aria-pressed", i === idx));
+};
+rng.oninput = () => setV(rng.value);
+$$("#steps button").forEach((b) => b.onclick = () => setV(b.dataset.v));
+setV(18);
+
+// 2: 500 dots, swept with a finger or a mouse
+const field = $("#field"); let filled = 0;
+field.innerHTML = "<i></i>".repeat(500);
+const dots = [...field.children], paint = (d) => { if (d && d.parentElement === field && !d.classList.contains("on")) { d.classList.add("on"); filled++; count(); } };
+const count = () => { $("#n").textContent = filled; $("#n500").textContent = filled >= 500 ? "Past 500 for the Tax API. By now the answers repeat. Then a few more." : "Past 500 interviews for the Tax API. Keep going until the answers repeat."; };
+let down = false;
+const hit = (e) => paint(document.elementFromPoint(e.clientX, e.clientY));
+field.onpointerdown = (e) => { down = true; hit(e); };
+field.onpointermove = (e) => down && hit(e);
+addEventListener("pointerup", () => down = false);
+$("#more").onclick = () => { dots.filter((d) => !d.classList.contains("on")).slice(0, 50).forEach(paint); };
+$("#reset").onclick = () => { dots.forEach((d) => d.classList.remove("on")); filled = 0; count(); };
+const ten = $("#ten"), DARK = 6; let lit = 0, tapped = new Set();
+for (let i = 0; i < 10; i++) { const b = document.createElement("button"); b.textContent = i + 1; b.setAttribute("aria-label", "User " + (i + 1) + " of the 10 largest"); b.onclick = () => {
+  if (tapped.has(i)) return; tapped.add(i);
+  if (i === DARK) { b.classList.add("dark"); $("#tenmsg").textContent = "This one stayed dark."; }
+  else { b.classList.add("lit"); lit++; $("#on").textContent = lit; }
+  if (tapped.size === 10) $("#tenmsg").textContent = "Nine of the ten. The tenth is still dark.";
+}; ten.append(b); }
+
+show(({ "#2": 1, "#3": 2 })[location.hash] ?? 0);
+</script>
+</body>
+</html>
