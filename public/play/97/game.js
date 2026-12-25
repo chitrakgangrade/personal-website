@@ -5,6 +5,8 @@
   const cell = (n) => { const r = Math.floor((n - 1) / 10), c = (n - 1) % 10; return [(r % 2 ? 9 - c : c) * 100 + 50, 1000 - r * 100 - 50]; };
   const store = (key, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(key) ?? "null"); v === null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(v)); } catch { return null; } };
   const KEY = "karma-97b", ROOM = "karma-97-room"; let past = { lives: 0, as: "person", best: 0, owed: null, level: 1, seen: [], ends: [], ...store(KEY) };
+  // Dilemmas that have since been taken out are forgotten here too.
+  const exists = (id) => STORY.some((s) => s.id === id); past.ends = past.ends.filter((x) => exists(x.split(".")[0])); past.seen = past.seen.filter(exists); if (past.owed && !exists(past.owed.id)) past.owed = null;
   const remember = () => store(KEY, past), TOTAL = STORY.length * 2, SHARE = "https://chitrakgangrade.github.io/personal-website/play/97/";
 
   // ---------- who presses what ----------
@@ -215,7 +217,7 @@
   // ---------- today's life: the same dice and the same dilemmas for everybody, once a day ----------
   const DAY = "karma-97-day", today = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }, FIRST = 20812, dayLevel = (d) => (d % 3) + 1;
   function dayDone(r) {
-    show(`<div class="words"><p class="tab">Life no. ${r.day - FIRST + 1}</p><h2 class="big">${r.title}</h2><p class="marks" aria-label="${r.marks.length} events">${r.marks.join("")}</p><ul class="sum"><li><span>Today's deck</span><b>${LEVELS[dayLevel(r.day) - 1][0]}</b></li><li><span>Days in a row</span><b>${r.row}</b></li></ul><p>Everybody gets the same dice and the same dilemmas today. Send it to someone who thinks they're a better person.</p>${untold(r.rest ?? [])}<div class="two"><button class="btn on" id="copy">Share today's life</button><button class="btn" id="stop">Done</button></div></div>`, "over");
+    show(`<div class="words"><p class="tab">Life no. ${r.day - FIRST + 1}</p><h2 class="big">${r.title}</h2><p class="marks" aria-label="${r.marks.length} events">${r.marks.join("")}</p><ul class="sum"><li><span>Today's deck</span><b>${LEVELS[dayLevel(r.day) - 1][0]}</b></li><li><span>Days in a row</span><b>${r.row}</b></li></ul><p>Everybody gets the same dice and the same dilemmas today. Send it to someone who thinks they're a better person.</p>${untold((r.rest ?? []).filter(([id]) => exists(id)))}<div class="two"><button class="btn on" id="copy">Share today's life</button><button class="btn" id="stop">Done</button></div></div>`, "over");
     copies(`97, life no. ${r.day - FIRST + 1} (${LEVELS[dayLevel(r.day) - 1][0]})\n${r.marks.join("")}\n${r.title.replace(/\.$/, "")}.\n${SHARE}`); $("stop").onclick = () => location.reload(); opens(() => dayDone(r), "Back");
   }
   async function daily() {

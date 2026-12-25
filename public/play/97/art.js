@@ -170,7 +170,8 @@ P.bed = () => line("M-90 -30V48M90 0V48", 9, BROWN) + path("M-86 14H88V34H-86Z",
 P.fire = () => path("M-44 50C-74 8 -40 -8 -36 -44C-14 -28 -12 -12 -6 -2C0 -36 26 -44 28 -78C56 -44 70 12 44 50Z", "#f0641f") + path("M-22 50C-34 20 -10 14 -4 -10C14 8 34 20 22 50Z", GOLD);
 P.straws = () => times(5, (i) => box(-44 + i * 20, i === 3 ? -16 : -46, 9, i === 3 ? 56 : 86, "#f3d08a", 2, 2.6)) + path("M-56 24C-40 8 40 8 58 22C64 50 40 60 0 60C-40 60 -62 50 -56 24Z", "#c98254");
 P.bars = () => times(7, (i) => box(-150 + i * 47, -110, 9, 230, "#4d5877", 0, 2.6)) + box(-170, -60, 340, 9, "#4d5877", 0, 2.6);
-P.ring = () => circ(0, 14, 34, "none", 11) + `<circle cx="0" cy="14" r="34" fill="none" stroke="${GOLD}" stroke-width="7"/>` + path("M-16 -30L-8 -44H8L16 -30L0 -14Z", SKY);
+P.jumper = ({ shut } = {}) => path("M-26 -44L-78 6L-58 26L-38 6V52H38V6L58 26L78 6L26 -44Z", RED) + (shut ? path("M-26 -44Q0 -52 26 -44Q0 -38 -26 -44Z", "#8e1822") : path("M-22 -44Q0 -20 22 -44Q0 -34 -22 -44Z", CLOTH)) + times(5, (i) => path(`M${-34 + i * 15} 6l7 -10l7 10l-7 10Z`, GOLD, 2)) + line("M-38 40H38", 4, GOLD);
+P.chair = () => path("M-26 -58H22V6H-26Z", "#a65f35") + path("M-14 -46H10V-8H-14Z", GOLD, 2.6) + path("M-34 6H30L22 20H-42Z", "#8a4b2a") + line("M-38 20V56M20 20V56M-22 20V44M28 10V46", 6, BROWN);
 /** A dial for how dark it may get. The needle is turned from the page. */
 P.dial = ({ level = 1 } = {}) => { const arc = (a, b, c) => { const p = (d, r) => `${(Math.cos(Math.PI * (1 - d)) * r).toFixed(1)} ${(-Math.sin(Math.PI * d) * r).toFixed(1)}`; return path(`M${p(a, 140)}A140 140 0 0 1 ${p(b, 140)}L${p(b, 86)}A86 86 0 0 0 ${p(a, 86)}Z`, c, 5); };
   return arc(0, 1 / 3, GOLD) + arc(1 / 3, 2 / 3, RED) + arc(2 / 3, 1, "#2b1a33") + at(-96, -58, .5, -30, P.samosa({})) + at(0, -114, .36, 0, P.mail({})) + at(97, -52, .36, 24, P.grave({ t: "" })); };

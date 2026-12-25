@@ -20,6 +20,6 @@ const REBORN = [["pigeon", "a pigeon"], ["goat", "a goat"], ["samosa", "a samosa
 // How dark may it get? One name and one line for each step on the dial.
 const LEVELS = [
   ["Small sins", "Samosas, staplers, a borrowed umbrella. You can play this with your grandmother."],
-  ["Skeletons", "Affairs, bribes and one very bad bridge. Your grandmother has stories too, but still."],
+  ["Skeletons", "Bribes, blackmail and one very bad bridge. Your grandmother has stories too, but still."],
   ["Pitch black", "Bodies, bombs and a carpet. It starts small, and gets worse as you get older. Adults only."],
 ];
