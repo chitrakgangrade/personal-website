@@ -17,6 +17,90 @@ test("every section a link points to exists on the stats page", () => {
   for (const hash of links.filter(Boolean)) assert.ok(stats.includes(`id="${hash.slice(1)}"`), `${hash} is missing on the stats page`);
 });
 
+const me = readFileSync(new URL("../public/site/me.js", import.meta.url), "utf8");
+const slugs = [...me.matchAll(/slug: "(\w+)", name: "(\w+)"/g)].map((m) => [m[1], m[2]]);
+
+test("the header has a plain Stats link with no dot, after the four sides", () => {
+  assert.match(hours, /<nav id="sides"[^>]*><\/nav><a href="\{\{BASE\}\}stats\/" id="statslink">Stats<\/a>/);
+  assert.match(hours, /#statslink \{[^}]*color: var\(--soft\)/);
+  assert.match(hours, /#statslink \{[^}]*min-height: 44px/);
+});
+
+test("the footer lists Stats, RSS, then the other links, with one soft static line", () => {
+  assert.match(hours, /<a href="\{\{BASE\}\}stats\/">Stats<\/a><a href="\{\{BASE\}\}rss\.xml">RSS<\/a>` \+ LINKS[^;]*Other versions/);
+  assert.match(hours, /<span class="soft">A few things here react when you press them\.<\/span>/);
+  assert.match(hours, /footer nav a \{[^}]*min-height: 44px/);
+});
+
+test("the stats page links to all four sides by their real slugs", () => {
+  assert.equal(slugs.length, 4);
+  const listed = [...stats.matchAll(/\["(\w+)", "(\w+)"\]/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(listed, slugs);
+  assert.match(stats, /<nav id="sides"/);
+});
+
+test("the stats header matches the front page: name, dotted sides, Stats as current page, AI menu", () => {
+  const head = stats.slice(stats.indexOf("<header>"), stats.indexOf("</header>"));
+  assert.match(head, /id="home"/);
+  const nav = head.slice(head.indexOf('<nav id="sides"'), head.indexOf("</nav>"));
+  assert.ok(nav.includes("SIDES.map") && nav.includes('class="of"'), "sides carry their dots");
+  assert.match(head, /id="statslink" aria-current="page">Stats<\/a>/);
+  for (const t of ["Copy for Claude", "Open in Claude", "Open in ChatGPT", "Text version"]) assert.ok(head.includes(t), t);
+  // Same sizes and spacing as the front page: these rules are copied, so compare them.
+  for (const rule of ["#sides a { display: flex; align-items: center; gap: 7px; padding: 6px 0; }", "width: 14px; height: 14px; border-radius: 50%;", "#home { margin-right: 20px;"]) {
+    assert.ok(stats.includes(rule) && hours.includes(rule), rule);
+  }
+  assert.ok(!head.includes('class="years"'), "the year buttons are not in the header");
+});
+
+test("the year buttons sit under each year's title, and the dots use the front page colours", () => {
+  for (const year of ["2026", "2027"]) {
+    const main = stats.slice(stats.indexOf(`data-panel="${year}"`));
+    const upToSection = main.slice(0, main.indexOf("<section"));
+    assert.ok(upToSection.includes('class="years"'), `${year} has its year buttons under the title`);
+  }
+  for (const [slug, v] of [["working", "--pink"], ["tinkering", "--green"], ["travel", "--yellow"], ["reading", "--blue"]]) assert.ok(stats.includes(`${slug}: "${v}"`));
+});
+
+test("the stats header dots are filled and the header type is the front page's size", () => {
+  // The dots read var(--pink) etc., so the page must define them, with the same values as the front page.
+  for (const c of ["--pink: #ffa9c2", "--green: #3fcf8a", "--yellow: #ffcd1f", "--blue: #1b3c9c"]) assert.ok(stats.includes(c) && hours.includes(c), c);
+  // The body drops to 17px on phones here; the header must stay at 18px so the four sides fit one row.
+  assert.match(stats, /\n\s*header \{[^}]*font-size: 18px/);
+  for (const rule of ["#sides { margin-left: auto;", "#statslink { margin-left: clamp(14px, 2.2vw, 30px);"]) assert.ok(stats.includes(rule), rule);
+  assert.ok(hours.includes("@media (max-width: 700px) { #statslink { order: 1; margin-left: auto; }") && stats.includes("@media (max-width: 700px) { #statslink { order: 1; margin-left: auto; }"));
+});
+
+test("both headers tighten the four sides on narrow phones, in the same way, so they keep gaps and leave room for another link", () => {
+  const rule = "@media (max-width: 480px) { #sides { gap: 10px; } #sides a { font-size: 16px; gap: 5px; } #sides .of { width: 11px; height: 11px; } }";
+  assert.ok(hours.includes(rule) && stats.includes(rule));
+  // Rough width at 375px: 4 names at 16px (about 220px) + 4 dots with 5px gaps (64px) + 3 gaps of 10px = about 314px, inside the 335px row.
+  assert.ok(220 + 4 * (11 + 5) + 3 * 10 < 375 - 40);
+});
+
+test("the AI menu icons on the stats page are the same shapes as on the front page", async () => {
+  const { claudeMark, openaiMark, pageMark } = await import("../src/utils/ai-marks.mjs");
+  for (const m of [claudeMark, openaiMark, pageMark]) assert.ok(hours.includes(m), "icon differs from hours.html");
+});
+
+test("the footer AI note is one line with only Text version and All in one file", () => {
+  const call = hours.slice(hours.indexOf('$("links").after(make('));
+  const line = call.slice(0, call.indexOf("\n"));
+  assert.ok(line.includes(">Text version</a>") && line.includes(">All in one file</a>"));
+  for (const gone of ["Copy for Claude", "Open in Claude", "Open in ChatGPT", "Asking an AI"]) assert.ok(!line.includes(gone), gone);
+});
+
+test("no 'Back to the … side' links; sections link out only with a reason to go", () => {
+  assert.ok(!/Back to the \{/.test(stats) && !stats.includes('class="back"'));
+  const section = (id) => { const p = stats.slice(stats.indexOf(`<h2 id="${id}"`)); return p.slice(0, p.indexOf("</section>")); };
+  assert.ok(!section("moving").includes('class="more"'), "Moving has no link");
+  for (const [id, slug, words] of [["building", "tinkering", "Check out what I have built"], ["reading", "reading", "See the bookshelf"], ["places", "travel", "See the stamps"]]) {
+    const next = section(id);
+    assert.ok(next.includes(`back("${slug}")`) && next.includes(`>${words}</a>`), `${id}: ${words}`);
+    assert.ok(slugs.some((s) => s[0] === slug));
+  }
+});
+
 test("the loud front-page line is gone, and the footer link stays", () => {
   assert.ok(!hours.includes("{{STATS}}"));
   assert.ok(!hours.includes('class="aside" id="stats"'));
