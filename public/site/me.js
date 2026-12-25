@@ -68,21 +68,48 @@ const GAMES = [
   ["97", "97", "Snakes and ladders about karma. You make the snakes yourself, one small shortcut at a time.", "Alone, or up to four", "A snake winding through the number 97, with a cheerful child standing on top"],
   ["bingo", "Bingo for two", "Send someone the link and play from two phones. It works from two sofas too.", "Two players", "A bingo card with one line crossed out"],
 ];
-const GAMESNOTE = "These save nobody any time. They run here in the browser, with nothing to install.";
 // Minutes of the day: from, to, who is busy ("run" is a program, "me" is me), what is going on.
 const DAY = [
-  [0, 480, "", "This page is blue. I’m asleep, or telling people I was reading."],
+  [0, 60, "", "I’m asleep. A program is reading what I wrote on the board, and has questions."],
+  [60, 70, "run", "One program draws how my idea should look."],
+  [70, 180, "", "I’m asleep. It’s quiet, apart from the programs."],
+  [180, 190, "run", "Another one builds it."],
+  [190, 300, "", "I’m asleep. Somebody else is typing."],
+  [300, 310, "run", "A fourth program tries to break what the third one built."],
+  [310, 380, "", "I’m asleep, or telling people I was reading."],
+  [380, 390, "run", "Two messages arrive on my phone. I’m still not up."],
+  [390, 420, "", "The phone has finished. I have not started."],
+  [420, 430, "me", "I press one dot. It takes a second."],
+  [430, 480, "", "Coffee, and pretending I pressed more than one dot."],
   [480, 490, "run", "This page turns pink by itself. I’ve started work."],
   [490, 1080, "", "I’m at work, looking after much larger programs."],
   [1080, 1090, "run", "This page turns green by itself. I’m home."],
   [1090, 1320, "me", "I’m at home, improving something that was already working."],
   [1320, 1330, "run", "This page turns blue by itself. I’m reading."],
-  [1330, 1440, "", "I’m reading. The page gets some time to itself."],
+  [1330, 1380, "", "I’m reading. The page gets some time to itself."],
+  [1380, 1390, "run", "A program decides whether my idea is worth anybody’s time."],
+  [1390, 1440, "", "I’m reading, then asleep. I couldn’t say exactly when."],
 ];
-const DAYNOTE = "A normal weekday. Move along it to see who is doing what. The three lit dots are this page changing colour on its own. The 23 dark ones are me, improving it anyway.";
+const DAYNOTE = "The dark dots are me. The light ones are programs. The rest of this page is one evening and the morning after.";
+// The evening, hour by hour: when, its name in the list of times, the heading, and what is going on.
+const EVENING = [
+  { id: "games", at: 1080, short: "Games", head: "I’m home, and there are chores", note: "They would take twenty minutes. I make a game instead. There are two so far, and they save nobody any time." },
+  { id: "chores", at: 1150, short: "Chores", head: "The chores are still there", note: "So I wrote a program that remembers them for me. I tell it what I did and it keeps the dates. It has not picked up a mop yet.", aside: "This is a small working copy. The chores are real. I made up the dates, for my own protection." },
+  { id: "desk", at: 1230, short: "The desk", head: "Two things on the desk", note: "Neither is finished. Whenever one gets difficult, I notice how interesting the other one is." },
+  { id: "bed", at: 1320, short: "Bed", head: "One sentence, then bed", note: "Before I stop, I write an idea on a board. Then I go and read, and a small team of programs takes the night shift." },
+  { id: "phone", at: 380, short: "Phone", head: "Two messages before I’m up", note: "One tells me how I slept, which I had hoped to find out for myself. The other reads the news about companies I follow." },
+  { id: "merge", at: 420, short: "One dot", head: "One dot is waiting", note: "The programs can do everything except this. Somebody has to say yes, and they have decided it’s me." },
+];
+const DESK = {
+  duck: { name: "A colouring book", line: "It turns a photo into a page to colour. It does well on a toy, and badly on a dog in a fur coat.", ask: "Colour the next bit", done: "It’s a duck. Start again", say: ["Nothing yet. It could be anything.", "One bit done. Still could be anything.", "Two. I have a theory.", "Three. It’s probably not a car.", "It’s a duck. I drew this one myself, which is why the program exists."] },
+  keys: { name: "A triangle for my keys", line: "From a book I liked. Two sides are for complaining and the third is the useful one. My printer can’t draw it yet.", ask: "Turn it", sides: ["Poor me", "That bad person", "What do I do now?"], say: ["Side one. It’s very comfortable here.", "Side two. Also popular.", "Side three. Nobody stays long."] },
+};
+// The night shift: the idea, and who has it when.
+const NIGHT = { idea: "The blog should have its own page.", ask: "Press a light dot to see who has it.", shift: [[1380, "The first one decides whether it’s worth doing. It’s allowed to say no, and it enjoys that."], [60, "The second one draws it. It has never asked me what my favourite colour is."], [180, "The third one builds it, and says it was easy."], [300, "The fourth one tries to break it, and writes down everything it didn’t check."]], wrong: "They once invented a week of work that nobody had asked for. I recognised the style." };
+const PHONE = { mine: ["Good morning. You slept. I have some notes."], news: ["Company X reported last night. Sales are a little up and the plan hasn’t changed.", "There is nothing for you to do."], tag: "Both made up, but this is the tone." };
+const YES = { ask: "Merge?", before: "Go on.", after: "Done. It’s live in about three minutes, and I tell people I built it.", link: "That’s how the Blog page got here" };
 // A small copy of the chore tracker. The chores are real, the dates are not.
 const CHORES = {
-  head: "A chore tracker I talk to", note: "This is a small working copy. The chores are real. I made up the dates, for my own protection.",
   // name, how often, days until it is due (minus is late), days after doing it, quick
   list: [["Bathroom mats", "weekly", -3, 7, 1], ["Spider webs", "weekly", -1, 7, 1], ["Stove top", "every two weeks", 0, 14, 1], ["Mop the house", "every two weeks", 2, 14, 0], ["Extractor fan", "every three months", -40, 90, 0], ["Smoke detectors", "once a year", 210, 365, 0]],
   say: [

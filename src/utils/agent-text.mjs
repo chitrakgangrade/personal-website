@@ -7,7 +7,7 @@ import vm from "node:vm";
 /** The pieces of the page's own data files that the text uses. */
 export function loadSiteData(root = new URL("../../", import.meta.url)) {
   const read = (f) => readFileSync(new URL(`public/site/${f}`, root), "utf8");
-  const pick = "\n;({ ME, CASES, JOB, DAY, DAYNOTE, GAMES, GAMESNOTE, CHORES, HILLS, DIVE, BEFORE, AFTER, ATLAS, MEMORY, VISIT, BOOKS })";
+  const pick = "\n;({ ME, CASES, JOB, DAY, DAYNOTE, EVENING, DESK, NIGHT, PHONE, GAMES, CHORES, HILLS, DIVE, BEFORE, AFTER, ATLAS, MEMORY, VISIT, BOOKS })";
   const data = vm.runInNewContext(read("me.js") + pick, {});
   const lists = vm.runInNewContext(read("reading.js") + "\n;({ TABLE, LAST })", {});
   return { ...data, ...lists };
@@ -37,9 +37,16 @@ function working(d) {
 function tinkering(d) {
   const me = d.ME.make, c = d.CHORES;
   const day = d.DAY.map(([from, to, , what]) => `- ${clock(from)}-${clock(to)}: ${what}`);
-  const chores = c.list.map(([name, often]) => `- ${name}, ${often}`);
-  const games = d.GAMES.map(([slug, name, line, who]) => `- **${name}** (${who}): ${line} https://chitrakgangrade.github.io/personal-website/play/${slug}/`);
-  return [header(me), "", "## Games", "", d.GAMESNOTE, "", ...games, "", "## A normal weekday", "", ...day, "", d.DAYNOTE, "", `## ${c.head}`, "", c.note, "", ...chores, ""].join("\n");
+  const parts = {
+    games: d.GAMES.map(([slug, name, line, who]) => `- **${name}** (${who}): ${line} https://chitrakgangrade.github.io/personal-website/play/${slug}/`),
+    chores: c.list.map(([name, often]) => `- ${name}, ${often}`),
+    desk: [d.DESK.duck, d.DESK.keys].map((x) => `- **${x.name}:** ${x.line}`),
+    bed: [`The idea: "${d.NIGHT.idea}"`, "", ...d.NIGHT.shift.map(([at, line]) => `- ${clock(at)}: ${line}`), "", d.NIGHT.wrong],
+    phone: [...d.PHONE.mine, ...d.PHONE.news].map((t) => `> ${t}`).concat("", d.PHONE.tag),
+    merge: [],
+  };
+  const evening = d.EVENING.flatMap((e) => [`## ${clock(e.at)}. ${e.head}`, "", e.note, "", ...parts[e.id], ""]);
+  return [header(me), "", "## A normal weekday", "", d.DAYNOTE, "", ...day, "", ...evening].join("\n");
 }
 
 function travel(d) {
