@@ -70,7 +70,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
     <link rel="alternate" type="application/rss+xml" title="Chitrak Gangrade" href={withBase("/rss.xml")} />
     <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
     <style is:inline>
-      :root { --bg: #3fcf8a; --ink: #04291a; --soft: #0a4a30; --pop: #ffcd1f; --paper: #f5f3ff; --faint: color-mix(in srgb, var(--ink) 13%, transparent); --mid: color-mix(in srgb, var(--ink) 34%, var(--bg)); color-scheme: light; }
+      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --bg: #3fcf8a; --ink: #04291a; --soft: #0a4a30; --pop: #ffcd1f; --paper: #f5f3ff; --faint: color-mix(in srgb, var(--ink) 13%, transparent); --mid: color-mix(in srgb, var(--ink) 34%, var(--bg)); color-scheme: light; }
       * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
       body { background: var(--bg); color: var(--ink); font: 450 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; }
       a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
@@ -79,7 +79,8 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
       .wrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4.4vw, 64px); }
       /* The header is the front page's header: name, the four sides with their dots, Stats (here the current page) and the AI menu. */
-      header { position: relative; z-index: 6; }
+      /* Same 18px as the front page at every width, so the four sides fit one row on a phone. */
+      header { position: relative; z-index: 6; font-size: 18px; }
       header .wrap { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 0; column-gap: 0; padding-block: 18px; }
       header a { text-decoration: none; white-space: nowrap; }
       #home { margin-right: 20px; font-weight: 640; padding: 6px 0; }

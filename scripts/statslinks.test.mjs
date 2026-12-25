@@ -62,6 +62,15 @@ test("the year buttons sit under each year's title, and the dots use the front p
   for (const [slug, v] of [["working", "--pink"], ["tinkering", "--green"], ["travel", "--yellow"], ["reading", "--blue"]]) assert.ok(stats.includes(`${slug}: "${v}"`));
 });
 
+test("the stats header dots are filled and the header type is the front page's size", () => {
+  // The dots read var(--pink) etc., so the page must define them, with the same values as the front page.
+  for (const c of ["--pink: #ffa9c2", "--green: #3fcf8a", "--yellow: #ffcd1f", "--blue: #1b3c9c"]) assert.ok(stats.includes(c) && hours.includes(c), c);
+  // The body drops to 17px on phones here; the header must stay at 18px so the four sides fit one row.
+  assert.match(stats, /\n\s*header \{[^}]*font-size: 18px/);
+  for (const rule of ["#sides { margin-left: auto;", "#statslink { margin-left: clamp(14px, 2.2vw, 30px);"]) assert.ok(stats.includes(rule), rule);
+  assert.ok(hours.includes("@media (max-width: 700px) { #statslink { order: 1; margin-left: auto; }") && stats.includes("@media (max-width: 700px) { #statslink { order: 1; margin-left: auto; }"));
+});
+
 test("the AI menu icons on the stats page are the same shapes as on the front page", async () => {
   const { claudeMark, openaiMark, pageMark } = await import("../src/utils/ai-marks.mjs");
   for (const m of [claudeMark, openaiMark, pageMark]) assert.ok(hours.includes(m), "icon differs from hours.html");
