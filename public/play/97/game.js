@@ -1,16 +1,22 @@
-// The rules. You roll, you land, you make a small choice. The board only shows ladders.
+// Shows the game. The rules are in rules.js, the words in story.js and the drawings in art.js.
 {
-  const $ = (id) => document.getElementById(id), wait = (ms) => new Promise((r) => setTimeout(r, quick ? Math.min(ms, 60) : ms));
-  const quick = matchMedia("(prefers-reduced-motion: reduce)").matches || location.hash === "#quick";
-  const any = (l) => l[Math.floor(Math.random() * l.length)], between = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-  const press = (el) => new Promise((r) => el.addEventListener("click", r, { once: true }));
+  const $ = (id) => document.getElementById(id), between = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), any = (l) => l[Math.floor(Math.random() * l.length)];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || location.hash === "#quick", esc = (s) => String(s).slice(0, 14).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt()};`);
   const cell = (n) => { const r = Math.floor((n - 1) / 10), c = (n - 1) % 10; return [(r % 2 ? 9 - c : c) * 100 + 50, 1000 - r * 100 - 50]; };
+  const store = (key, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(key) ?? "null"); v === null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(v)); } catch { return null; } };
+  const KEY = "karma-97b", ROOM = "karma-97-room"; let past = { lives: 0, as: "person", best: 0, owed: null, ...store(KEY) };
 
-  // ---------- what this browser remembers: your open matters ----------
-  const KEY = "karma-97";
-  let past = { lives: 0, owed: [], as: "person" };
-  try { past = { ...past, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch {}
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(past)); } catch {} };
+  // ---------- who presses what ----------
+  // Everything anybody presses goes in one list. Two phones share the seed and the list, so they show the same game.
+  let mode = "solo", me = 0, seed = 0, names = [], log = [], at97 = 0, waiting = null, link = null;
+  const catchingUp = () => at97 < log.length - 1, quick = () => calm || catchingUp(), wait = (ms) => new Promise((r) => setTimeout(r, quick() ? (catchingUp() ? 0 : Math.min(ms, 60)) : ms));
+  const mine = (p) => mode !== "link" || !p || p.i === me, share = () => { if (mode === "link") { store(ROOM, { ...store(ROOM), seed, names, log }); link?.send(); } };
+  /** Waits for player p to press something. set(press) shows the buttons, and hands over what was pressed. */
+  const take = (p, set) => at97 < log.length ? Promise.resolve(log[at97++]) : new Promise((done) => {
+    let open = true; waiting = () => { if (at97 < log.length) { waiting = null; open = false; done(log[at97++]); } };
+    set((v) => { if (open && waiting && mine(p) && at97 === log.length) { log.push(v); share(); waiting(); } }, mine(p));
+  });
+  const button = (p, el, v = "next") => take(p, (press, ok) => { el.disabled = !ok; if (ok) { el.onclick = () => press(v); el.focus({ preventScroll: true }); } else el.textContent = `Waiting for ${p.label}`; });
 
   // ---------- sound: small, made here, and easy to switch off ----------
   let loud = true, ear = null;
@@ -25,7 +31,6 @@
     hiss: () => { for (let i = 0; i < 14; i++) tone(between(2600, 5200), .05, "sawtooth", .012, 3000, i * .045); tone(70, .7, "sawtooth", .07, 48); },
     slide: (d) => tone(880, d, "triangle", .13, 90), bump: () => tone(120, .3, "sine", .4, 40), end: () => [392, 370, 349, 262].forEach((f, i) => tone(f, i === 3 ? .9 : .28, "triangle", .13, f, i * .3)),
   };
-  $("sound").onclick = () => { loud = !loud; $("sound").setAttribute("aria-pressed", loud); $("sound").firstElementChild.textContent = loud ? "Sound on" : "Sound off"; };
 
   // ---------- the painted cloth ----------
   const CLOTHS = [CLOTH, "#f6cf8f", "#f3b8a6", "#bfdcc3", "#fdeccb", "#b9cfe0"];
@@ -36,137 +41,213 @@
     pot: path("M-12 -26H12L9 -16C30 -8 26 26 0 28C-26 26 -30 -8 -9 -16Z", "#c9702f", 2.6) + line("M-19 4q19 9 38 0", 2.4, GOLD), bird: at(-4, 0, .5, 0, P.pigeon()),
   };
   const MOTIFS = { 4: "tree", 9: "fish", 18: "lotus", 23: "bird", 30: "pot", 35: "sun", 42: "leaf", 47: "fish", 55: "moon", 59: "lotus", 64: "tree", 69: "pot", 76: "bird", 83: "sun", 88: "leaf", 94: "lotus" };
-  const ladder = (a, b, i) => {
-    const [x0, y0] = cell(a), [x1, y1] = cell(b), dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy), c = [BLUE, RED, LEAF, "#6b4a93"][i % 4], n = Math.round(d / 44);
+  const ladder = (a, b, i, u = 1) => {
+    const [x0, y0] = cell(a), [x1, y1] = cell(b), dx = (x1 - x0) * u, dy = (y1 - y0) * u, d = Math.hypot(dx, dy), c = [BLUE, RED, LEAF, "#6b4a93"][i % 4], n = Math.max(1, Math.round(d / 44));
     return at(x0, y0, 1, Math.atan2(dy, dx) * 180 / Math.PI + 90, times(n, (j) => path(`M-24 ${-(j + .5) * d / n - 6}h48v12h-48Z`, GOLD, 3)) + [-1, 1].map((s) => path(`M${s * 26 - 7} 16V${-d - 16}h14V16Z`, c, 3.4) + circ(s * 26, -d - 20, 9, GOLD, 3)).join(""));
   };
-  function cloth(ladders) {
+  function cloth() {
     const petal = (x, y, r) => at(x, y, 1, r, path("M-20 0C-20 -20 -7 -27 0 -32C7 -27 20 -20 20 0Z", GOLD, 2.4) + path("M-9 0C-9 -10 -3 -14 0 -17C3 -14 9 -10 9 0Z", RED, 0));
     const edge = times(25, (i) => petal(i * 43.4 - 21, -3, 0) + petal(i * 43.4 - 21, 1003, 180)) + times(24, (i) => petal(-3, i * 43.4 + 1, -90) + petal(1003, i * 43.4 + 1, 90));
     const squares = times(100, (i) => { const n = i + 1, [x, y] = cell(n), f = n === 97 ? "#e2574c" : n === 100 ? GOLD : CLOTHS[(i * 7 + Math.floor(i / 10) * 3) % 6]; return `<g>${box(x - 50, y - 50, 100, 100, f, 0, 3)}${MOTIFS[n] ? `<g opacity=".8">${at(x + 12, y + 12, .84, 0, MOTIF[MOTIFS[n]])}</g>` : ""}${word(n, x - 42, y - 12, 38, n === 97 ? WHITE : "#5d2a1c", "start")}</g>`; });
     const dome = (x, s, c) => at(x, -34, s, 0, box(-40, -52, 80, 56, CLOTH, 0) + path("M-20 4V-22C-20 -42 20 -42 20 -22V4Z", BLUE) + path("M-50 -52C-54 -92 -16 -98 0 -128C16 -98 54 -92 50 -52Z", c) + line("M0 -128V-146", 5) + circ(0, -148, 6, GOLD));
     const top = `${[[80, 0], [250, 14], [760, 10], [930, -4]].map(([x, d]) => path(`M${x - 64} ${-60 + d}c-26 -4 -20 -32 6 -30c4 -26 44 -28 52 -6c22 -10 44 8 34 24c14 10 2 20 -10 18Z`, WHITE, 3)).join("")}${dome(410, .72, PINK)}${dome(610, .72, PINK)}${dome(510, 1, GOLD)}`;
-    return `${top}${box(-44, -38, 1088, 1082, RED, 14, 5)}${edge}${squares}${box(0, 0, 1000, 1000, "none", 0, 6)}${ladders.map(([a, b], i) => ladder(a, b, i)).join("")}<g id="snakes"></g><g id="me"></g><g id="over"></g>`;
+    return `${top}${box(-44, -38, 1088, 1082, RED, 14, 5)}${edge}${squares}${box(0, 0, 1000, 1000, "none", 0, 6)}<g id="ladders"></g><g id="snakes"></g><g id="big"></g><g id="pieces"></g><g id="over"></g>`;
   }
 
-  // ---------- one life ----------
-  // C a choice, C6>16 a choice on a ladder, S80>58 a snake, Q nothing at all, F the last snake.
-  const LIVES = ["C6>16 C24 C31>45 C53 C61>72 S80>58 C66 C74>86 S92>71 C84 Q91 F97", "C5 C13>27 C36>52 S60>41 C49>63 C71>83 S90>68 C77 C85 Q91 F97", "C7>19 C28 C37>50 C58>70 C78 S87>49 C57>69 C77>88 S95>73 C82 Q91 F97"];
-  function plan() {
-    const steps = any(LIVES).split(" ").map((s) => { const [, t, a, b] = s.match(/(\w)(\d+)(?:>(\d+))?/); return { t, want: +a, by: b ? b - a : 0 }; }), out = []; let p = 1, seen = 0;
-    const put = (t, sq, by = 0) => { out.push({ t, sq, to: Math.max(2, sq + by) }); p = Math.max(2, sq + by); };
-    for (const { t, want, by } of steps) {
-      while (want - p > 12) put("Q", p + between(6, 9));
-      put(t, t === "Q" || t === "F" ? want : Math.max(p + 2, Math.min(p + 12, 90, want + between(-1, 1))), by);
-      if (t === "C" && ++seen === 2 && past.owed.length) put("P", p + between(5, 8), -between(9, 13));
-    }
-    return out;
-  }
 
-  let here = 1, kind = "person", mood = "smile", clerkMood = "bored";
-  const place = (x, y, s = 1, r = 0) => { $("me").setAttribute("transform", `translate(${x} ${y}) rotate(${r}) scale(${s * 1.02})`); };
-  const dress = () => { $("me").innerHTML = piece(kind, here, mood); };
-  const stand = (n = here) => { const [x, y] = cell(n); place(x + 6, y + 40); };
-  const glide = (ms, f) => new Promise((r) => { if (quick) { f(1); return r(); } const t0 = performance.now(), go = (t) => { const u = Math.max(0, Math.min(1, (t - t0) / ms)); f(u); u < 1 ? requestAnimationFrame(go) : r(); }; requestAnimationFrame(go); });
+  // ---------- the pieces, the lamp, the scales and the snake at 97 ----------
+  let spot = [], clerkMood = "bored", big = 0, skins = 0;
+  const el = (id) => { const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); $(id).append(g); return g; };
+  const off = (p) => (p.i - (spot.length - 1) / 2) * 20 + 6;
+  const place = (p, x, y, s = 1, r = 0) => spot[p.i].setAttribute("transform", `translate(${x + off(p)} ${y}) rotate(${r}) scale(${s * 1.02})`);
+  const dress = (p, mood = "smile") => { spot[p.i].innerHTML = piece(p.kind, p.age, mood); };
+  const stand = (p, n = p.at) => { const [x, y] = cell(n); place(p, x, y + 40); };
+  const glide = (ms, f) => new Promise((r) => { if (quick()) { f(1); return r(); } const t0 = performance.now(), go = (t) => { const u = Math.max(0, Math.min(1, (t - t0) / ms)); f(u); u < 1 ? requestAnimationFrame(go) : r(); }; requestAnimationFrame(go); });
   const soft = (u) => u * u * (3 - 2 * u);
   function says(text, m = "bored") { $("says").textContent = text; if (m !== clerkMood) { clerkMood = m; $("clerk").innerHTML = clerk(m); } }
-  const count = () => { $("age").textContent = here; };
-
-  async function walk(to) {
-    for (let n = here + 1, i = 0; n <= to; n++, i++) {
-      const [x0, y0] = cell(n - 1), [x1, y1] = cell(n); SOUND.hop(i);
-      await glide(190, (u) => place(x0 + (x1 - x0) * u + 6, y0 + (y1 - y0) * u + 40 - Math.sin(Math.PI * u) * 46, 1, (n % 2 ? 7 : -7) * Math.sin(Math.PI * u)));
-      const older = [13, 20, 40, 62].some((a) => here < a && n >= a); here = n; count(); if (older) dress();
-    }
+  const bigLine = (n) => {
+    const [hx, hy] = cell(97), k = Math.ceil(n), sq = (j) => cell(Math.max(1, 97 - RULES.drop * j));
+    if (n < .05) return through([[hx + 14, hy - 8], [hx + 38, hy + 14], [hx + 6, hy + 38], [hx - 34, hy + 16], [hx - 18, hy - 26], [hx + 34, hy - 34], [hx + 58, hy + 2]], 12);
+    const a = k > 1 ? sq(k - 1) : [hx + 40, hy + 40], b = sq(k), u = n - k + 1, tx = a[0] + (b[0] - a[0]) * u, ty = a[1] + (b[1] - a[1]) * u, d = Math.hypot(hx - tx, hy - ty);
+    return winding([hx + 6, hy + 8], [tx + 6, ty + 12], { waves: Math.max(1.6, d / 210), size: Math.min(74, 24 + d / 9), flip: 1 });
+  };
+  const bigWide = (n) => 32 + Math.min(8, n) * 5.4;
+  const bigDraw = (n, o = {}) => { $("big").innerHTML = snake(bigLine(n), { w: bigWide(n), body: RED, spots: GOLD, crown: 1, ...o }) + (n < .05 && !o.open ? at(400, 2, 1, 0, P.sleep()) : ""); };
+  async function bigTo(n) { n = Math.max(0, n); const a = big; big = n; if (a !== n) await glide(900, (u) => bigDraw(a + (n - a) * soft(u))); bigDraw(n); }
+  const pips = (n, c) => `<span class="pips">${times(n, () => `<i style="background:${c}"></i>`)}</span>`;
+  function desk(p, all) {
+    $("lamp").innerHTML = P.lamp({ left: p.left / RULES.rolls }); $("left").innerHTML = `<b>${p.left}</b> ${p.left === 1 ? "roll" : "rolls"} left`; $("lampbox").classList.toggle("low", p.left <= 3);
+    $("scales").innerHTML = P.scales({ tilt: weight(p) / 4, l: p.good, r: p.bad }); $("scaletext").innerHTML = `<b style="color:#1f6b42">${p.good}</b> for you<br><b style="color:${RED}">${p.bad}</b> against`;
+    $("people").hidden = all.length < 2; $("people").innerHTML = all.length < 2 ? "" : all.map((q) => `<span class="who${q === p ? " on" : ""}${q.left ? "" : " out"}"><svg viewBox="-36 -106 72 112" aria-hidden="true">${piece(q.kind, 30)}</svg><span>${q.label}<small>${q.at}</small></span>${pips(1, LEAF)}<small>${q.good}</small>${pips(1, RED)}<small>${q.bad}</small></span>`).join("");
   }
-  async function climb(to) {
-    const [x0, y0] = cell(here), [x1, y1] = cell(to); SOUND.climb();
-    await glide(1000, (u) => { const e = soft(u); place(x0 + (x1 - x0) * e + 6, y0 + (y1 - y0) * e + 40 - Math.abs(Math.sin(u * 16)) * 12, 1, Math.sin(u * 16) * 6); }); here = to; count(); dress(); stand();
+  async function hop(p, from, to, ms = 190, mood = "smile") {
+    const step = to > from ? 1 : -1; if (from === to) return; dress(p, mood);
+    for (let n = from, i = 0; n !== to; n += step, i++) { const [x0, y0] = cell(n), [x1, y1] = cell(n + step); SOUND.hop(step > 0 ? i : 12 - i); await glide(ms, (u) => place(p, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u + 40 - Math.sin(Math.PI * u) * 46, 1, (n % 2 ? 7 : -7) * Math.sin(Math.PI * u))); }
+    dress(p); stand(p, to);
   }
 
   // ---------- dice ----------
   const DOTS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, 1], [-1, 1], [1, -1]], 5: [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], 6: [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, 0], [1, 0]] };
   const die = (n, x, r) => at(x, 0, 1, r, path("M-24 -20Q-24 -26 -18 -26H18Q24 -26 24 -20V20Q24 28 18 28H-18Q-24 28 -24 20Z", WHITE, 3.4) + path("M-24 16Q0 24 24 16V20Q24 28 18 28H-18Q-24 28 -24 20Z", DARK, 0) + DOTS[n].map(([a, b]) => circ(a * 12, b * 12, n === 1 ? 7 : 4.8, n === 1 ? RED : INK, 0)).join(""));
   const dice = (a, b, r = 0) => { $("dice").innerHTML = die(a, -32, -8 + r) + die(b, 32, 7 - r); };
-  async function roll(total) {
-    const a = between(Math.max(1, total - 6), Math.min(6, total - 1)), b = total - a; SOUND.dice(); $("roll").disabled = true;
-    for (let i = 0; i < 7; i++) { dice(between(1, 6), between(1, 6), between(-30, 30)); await wait(55); }
-    dice(a, b); $("total").textContent = `You rolled ${total}`; await wait(320);
+  async function roll(a, b) {
+    SOUND.dice(); $("roll").disabled = true; for (let i = 0; i < 7 && !quick(); i++) { dice(between(1, 6), between(1, 6), between(-30, 30)); await wait(55); }
+    dice(a, b); $("total").textContent = `Rolled ${a + b}`; await wait(320);
   }
 
   // ---------- the file on the desk ----------
-  const file = $("file"), sheet = $("sheet");
-  const show = (html, cls = "") => { sheet.className = cls; sheet.innerHTML = html; file.hidden = false; sheet.scrollTop = 0; sheet.querySelector("button")?.focus({ preventScroll: true }); };
+  const file = $("file"), sheet = $("sheet"), find = (q) => sheet.querySelector(q);
+  const show = (html, cls = "") => { sheet.className = cls; sheet.innerHTML = html; file.hidden = false; sheet.scrollTop = 0; };
   const shut = async () => { file.classList.add("going"); await wait(170); file.hidden = true; file.classList.remove("going"); };
-  async function choose(card) {
-    show(`<div class="art">${picture(card.pic)}</div><div class="words"><p class="tab">Age ${here}</p><h2>${card.ask}</h2><div class="two"><button class="btn" data-k="a">${card.a.say}</button><button class="btn" data-k="b">${card.b.say}</button></div></div>`, "choice"); SOUND.page();
-    const k = await new Promise((r) => sheet.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => r(b.dataset.k), { once: true })));
-    const two = sheet.querySelector(".two"); two.outerHTML = `<p class="then">${card[k].then}</p><button class="btn on">Carry on</button>`;
-    sheet.querySelector(".art").insertAdjacentHTML("beforeend", `<b class="noted">Noted</b>`); setTimeout(SOUND.stamp, quick ? 0 : 160);
-    const go = sheet.querySelector(".on"); go.focus({ preventScroll: true }); await press(go); await shut(); return k;
+  const whose = (p) => spot.length > 1 ? `${p.label}, age ${p.age}` : `Age ${p.age}`;
+  async function choose({ p, card, cost }) {
+    const way = (k, n, word, c) => `<button class="btn way ${k}" data-k="${k}"><span>${card[k].say}</span><small><b>${word} ${n}</b>${pips(card.w, c)}</small></button>`;
+    show(`<div class="art">${picture(card.pic)}</div><div class="words"><p class="tab">${whose(p)}</p><h2>${card.ask}</h2><div class="two">${way("a", card.a.steps, "Ahead", RED)}${way("b", cost, "Back", LEAF)}</div><p class="hint">${p.row ? `Word gets round that you're kind. That's ${p.row * RULES.again} squares extra.` : past.lives < 2 && p.picks < 3 ? "Red weighs against you at 97. Green weighs for you, and comes back as a ladder." : ""}</p></div>`, "choice"); SOUND.page();
+    const k = await take(p, (press, ok) => { sheet.querySelectorAll("[data-k]").forEach((b) => { b.disabled = !ok; b.onclick = () => press(b.dataset.k); }); if (!ok) find(".hint").textContent = `${p.label} is choosing`; });
+    return k === "a" ? "a" : "b";
   }
-  async function reveal(card, k, age, last, old) {
-    const it = card[k];
-    show(`<div class="words head"><p class="tab">${old ? "From your last life" : `Opened when you were ${age}`}</p><h2>${last ? "The last matter" : "About"}: ${it.of}</h2></div><div class="strip">${it.bill.map(([pic, line], i) => `<figure${i ? " hidden" : ""}><div class="art">${picture(pic)}</div><figcaption>${line}</figcaption></figure>`).join("")}</div><button class="btn on">And then?</button>`, last ? "bill last" : "bill"); SOUND.page();
-    const go = sheet.querySelector(".on"), pics = sheet.querySelectorAll("figure");
-    for (let i = 1; i < 3; i++) { await press(go); pics[i - 1].classList.add("old"); pics[i].hidden = false; SOUND.page(); go.textContent = i === 1 ? "And then?" : last ? "Oh no" : "Down you go"; pics[i].scrollIntoView({ block: "nearest", behavior: quick ? "auto" : "smooth" }); if (i === 2) SOUND.stamp(); }
-    await press(go); await shut();
+  async function chose({ p, card, k, from, to }) {
+    const n = Math.abs(to - from); find(".two").outerHTML = `<p class="then">${card[k].then}</p><p class="so ${k}">${k === "a" ? `Ahead ${n}. The snake at 97 grows.` : `${n ? `Back ${n}.` : "You're already at the bottom."} Somebody will remember this.`}</p><button class="btn on">Carry on</button>`; find(".hint").remove();
+    find(".art").insertAdjacentHTML("beforeend", `<b class="noted ${k}">Noted</b>`); setTimeout(SOUND.stamp, quick() ? 0 : 160); await button(p, find(".on")); await shut();
   }
-
-  // ---------- karma ----------
-  const SKINS = [[LEAF, GOLD], [BLUE, PINK], ["#6b4a93", GOLD], ["#c9702f", CLOTH]]; let skins = 0;
-  async function strike(step, made, { last, old } = {}) {
-    const [hx, hy] = cell(step.sq), [tx, ty] = cell(step.to), g = document.createElementNS("http://www.w3.org/2000/svg", "g"); $("snakes").append(g);
-    const [body, spots] = last ? [RED, GOLD] : old ? ["#4a4a55", "#cfd3dc"] : SKINS[skins++ % 4], w = last ? 74 : 44;
-    const line2 = last ? through([[hx + 6, hy + 6], [hx - 150, hy + 150], [860, 330], [560, 390], [140, 420], [150, 590], [560, 600], [880, 650], [800, 830], [420, 800], [180, 830], [tx + 6, ty + 14]], 14) : winding([hx + 6, hy + 8], [tx + 6, ty + 12], { waves: Math.max(2, Math.round(Math.hypot(hx - tx, hy - ty) / 170)), size: 44, flip: any([1, -1]) });
-    const paint = (o) => { g.innerHTML = snake(line2, { w, body, spots, crown: last, ...o }); };
-    says(any(old ? SAYS.past : last ? SAYS.last : SAYS.hiss), "smug"); await wait(500); mood = "shock"; dress(); $("cloth").classList.add("shake"); SOUND.hiss();
-    await glide(last ? 1500 : 950, (u) => paint({ seen: soft(u), open: u > .8 ? 1 : 0 })); $("cloth").classList.remove("shake"); await wait(350);
-    await reveal(made.card, made.k, made.age, last, old);
-    SOUND.bump(); await glide(260, (u) => { place(hx + 6, hy + 40 - 24 * u, 1 - u * .96); paint({ open: 1 - u }); }); $("me").innerHTML = "";
-    const ms = last ? 3000 : 1500; SOUND.slide(ms / 1000);
-    await glide(ms, (u) => { paint({ bulge: u * .97 }); $("age").textContent = Math.round(step.sq + (step.to - step.sq) * u); }); here = step.to; count(); mood = last ? "shock" : "smile"; dress(); SOUND.bump();
-    await glide(320, (u) => { const [x, y] = cell(here); place(x + 6, y + 40 - Math.sin(Math.PI * u) * 40, .3 + .7 * u); }); paint({}); g.style.opacity = last ? 1 : .42;
+  /** Three pictures: how something small came back. ends: the last buttons, as [value, words]. */
+  async function tale(p, m, ends) {
+    const it = STORY.find((s) => s.id === m.id)[m.k], good = m.k === "b";
+    show(`<div class="words head"><p class="tab">${m.old ? "From your last life" : spot.length > 1 ? `${p.label}, at ${m.age}` : `From when you were ${m.age}`}</p><h2>You ${it.did}</h2></div><div class="strip">${it.tale.map(([pic, line], i) => `<figure${i ? " hidden" : ""}><div class="art">${picture(pic)}</div><figcaption>${line}</figcaption></figure>`).join("")}</div><div class="ends"><button class="btn on">And then?</button></div>`, good ? "bill gift" : "bill"); SOUND.page();
+    const pics = sheet.querySelectorAll("figure");
+    for (let i = 1; i < 3; i++) { await button(p, find(".on")); pics[i - 1].classList.add("old"); pics[i].hidden = false; find(".on").textContent = "And then?"; SOUND.page(); if (i === 2) SOUND.stamp(); }
+    const box = find(".ends"); box.innerHTML = ends.map(([, w], i) => `<button class="btn${i ? "" : " on"}">${w}</button>`).join(""); if (ends.length > 1) box.insertAdjacentHTML("afterbegin", `<p class="hint">Blame sticks if the scales are at least as heavy against them. If not, it bounces back and you fall ${RULES.bounce} further.</p>`);
+    const v = await take(p, (press, ok) => box.querySelectorAll("button").forEach((b, i) => { b.disabled = !ok; b.onclick = () => press(ends[i][0]); if (!ok && !i) b.textContent = `Waiting for ${p.label}`; })); await shut(); return v;
   }
 
-  async function life() {
-    kind = past.as; here = 1; mood = "smile"; skins = 0;
-    const steps = plan(), made = [], used = new Set(), back = [], owed = [...past.owed], ghost = owed.length ? any(owed) : null; if (ghost) used.add(ghost.id);
-    $("cloth").innerHTML = cloth(steps.filter((s) => s.t === "C" && s.to > s.sq).map((s) => [s.sq, s.to])); dress(); stand(); count(); dice(3, 4); $("total").textContent = "";
-    const saved = between(0, 1); let first = true;
-    says(any(past.lives ? SAYS.again : SAYS.born));
-    for (const step of steps) {
-      $("roll").disabled = false; if (!first && ["C", "S", "P"].includes(step.t) && Math.random() < .75) says(any(SAYS.roll)); first = false;
-      await press($("roll")); await roll(step.sq - here); await walk(step.sq); await wait(200);
-      if (step.t === "C") {
-        const pool = STORY.filter((s) => !used.has(s.id)), young = pool.filter((s) => s.early), card = any(made.length < 3 && young.length ? young : pool); used.add(card.id);
-        made.push({ card, k: await choose(card), age: step.sq });
-        if (step.to > step.sq) { says(any(SAYS.up), "calm"); await climb(step.to); } says(any(SAYS.noted));
-      } else if (step.t === "Q") says(any(step.sq > 88 ? SAYS.late : SAYS.quiet));
-      else if (step.t === "P") { const card = STORY.find((s) => s.id === ghost.id); if (card) { await strike(step, { card, k: ghost.k, age: 0 }, { old: 1 }); back.push(["last life", card[ghost.k].of]); owed.splice(owed.indexOf(ghost), 1); says(any(SAYS.fell)); } else here = step.to; stand(); }
-      else {
-        const last = step.t === "F", open = made.filter((m, i) => !m.paid && (last || i !== saved)), m = last ? (made[saved].paid ? open[0] : made[saved]) : any(open.length > 2 ? open.slice(0, -1) : open); m.paid = 1;
-        await strike(step.t === "F" ? { ...step, to: 1 } : step, m, { last }); back.push([`age ${step.sq}`, m.card[m.k].of]); if (last) return over(m, back, [...owed, ...made.filter((x) => !x.paid).map((x) => ({ id: x.card.id, k: x.k }))]); says(any(SAYS.fell));
-      }
+  // ---------- going up and coming down ----------
+  async function climb(p, from, to) {
+    const g = el("ladders"), i = $("ladders").childElementCount, [x0, y0] = cell(from), [x1, y1] = cell(to); SOUND.climb(); await glide(600, (u) => { g.innerHTML = ladder(from, to, i, Math.max(.08, soft(u))); });
+    dress(p, "happy"); await glide(1000, (u) => { const e = soft(u); place(p, x0 + (x1 - x0) * e, y0 + (y1 - y0) * e + 40 - Math.abs(Math.sin(u * 16)) * 12, 1, Math.sin(u * 16) * 6); }); dress(p); stand(p, to); g.style.opacity = .5;
+  }
+  /** The swallowing. paint draws the snake; h and e are the squares where it starts and ends. */
+  async function swallow(p, h, e, ms, paint) {
+    const [hx, hy] = cell(h), [tx, ty] = cell(e); dress(p, "shock"); SOUND.bump(); await glide(260, (u) => { place(p, hx, hy + 40 - 24 * u, 1 - u * .96); paint({ open: 1 - u }); }); spot[p.i].innerHTML = "";
+    SOUND.slide(ms / 1000); await glide(ms, (u) => paint({ bulge: u * .97 })); dress(p, "shock"); SOUND.bump(); await glide(320, (u) => place(p, tx, ty + 40 - Math.sin(Math.PI * u) * 40, .3 + .7 * u)); paint({}); await wait(300); dress(p); stand(p, e);
+  }
+  const SKINS = [[LEAF, GOLD], [BLUE, PINK], ["#6b4a93", GOLD], ["#c9702f", CLOTH]];
+  async function bite(p, from, to) {
+    if (from === to) return; const [hx, hy] = cell(from), [tx, ty] = cell(to), g = el("snakes"), [body, spots] = SKINS[skins++ % 4], line2 = winding([hx + 6, hy + 8], [tx + 6, ty + 12], { waves: Math.max(2, Math.round(Math.hypot(hx - tx, hy - ty) / 170)), size: 44, flip: skins % 2 ? 1 : -1 }), paint = (o) => { g.innerHTML = snake(line2, { w: 44, body, spots, ...o }); };
+    dress(p, "shock"); $("cloth").classList.add("shake"); SOUND.hiss(); await glide(850, (u) => paint({ seen: soft(u), open: u > .8 ? 1 : 0 })); $("cloth").classList.remove("shake"); await swallow(p, from, to, 1300, paint); g.style.opacity = .3;
+  }
+
+  // ---------- the hearing at 97 ----------
+  const thing = (m) => STORY.find((s) => s.id === m.id)[m.k], listed = (l, none) => l.length ? l.map((m) => `<li>${pips(m.w, m.k === "a" ? RED : LEAF)}<span>${thing(m).of}</span></li>`).join("") : `<li class="none">${none}</li>`;
+  const court = (pro, con, n) => picture(["office #b9793f #7a2f22", ["court", 0, 0, 1, 0, { pro: pro.map((m) => thing(m).who), con: con.map((m) => thing(m).who), tilt: n / 4 }]]);
+  async function hearing({ p, n, pro, con, to }) {
+    says(any(SAYS.stop), "smug"); $("cloth").classList.add("shake"); SOUND.hiss(); bigDraw(big, { open: .6 }); await wait(900); $("cloth").classList.remove("shake");
+    show(`<div class="art">${court(pro, con, n)}</div><div class="words"><p class="tab">${whose(p)}</p><h2>Square 97. The hearing.</h2><div class="sides"><ul>${listed(pro, "Nobody came.")}</ul><ul>${listed(con, "Nobody came. The clerk checks behind the door.")}</ul></div><button class="btn on">And the verdict?</button></div>`, "hearing"); SOUND.page(); await button(p, find(".on"));
+    const v = n < 0 ? "The snake looks at the people who came for you. It moves over." : n === 0 ? "Exactly even. The clerk counts it again. The snake moves over." : n < 3 ? "Close. They only ask for a short fall, to make the point." : n < 6 ? "They got here early and talked. They have a name now, a logo and a plan." : "They've compared notes. They've formed a government. You are its first law.";
+    find(".sides").outerHTML = `<p class="big">${n > 0 ? `Down ${97 - to}` : "Let them pass"}</p><p class="then">${v}</p>`; find(".on").textContent = n > 0 ? "Oh no" : "Walk past it, slowly"; n > 0 ? SOUND.stamp() : SOUND.climb(); await button(p, find(".on")); await shut();
+    if (n > 0) { const w = big; says(any(SAYS.down), "smug"); await swallow(p, 97, to, 1400 + n * 260, (o) => bigDraw(w, o)); return bigTo(0); }
+    says(any(SAYS.pass), "shock"); await hop(p, 97, 100, 420, "happy"); await wait(400);
+  }
+
+  // ---------- one game ----------
+  async function play(people, R) {
+    $("cloth").innerHTML = cloth(); spot = people.map(() => el("pieces")); big = 0; skins = 0; const game = karma(STORY, people, R); let e = game.next(), first = true;
+    for (; ;) {
+      const v = e.value, { p, all } = v; let back;
+      if (all && !all[0].label) for (const q of all) { q.label = esc(q.name || "You"); dress(q); stand(q); }
+      if (v.t === "end") return v;
+      if (v.t === "turn") {
+        desk(p, all); const n = weight(p); $("pieces").append(spot[p.i]); await bigTo(n);
+        says(first ? any(past.lives && mode === "solo" ? SAYS.again : SAYS.born) : p.left <= 2 ? any(SAYS.dim) : n >= 4 ? any(SAYS.heavy) : n <= -4 ? any(SAYS.light) : any(SAYS.roll)); first = false;
+        $("rollword").textContent = all.length < 2 ? "Roll" : mine(p) ? (mode === "link" ? "Your roll" : `${p.name}, roll`) : `${p.name}'s turn`;
+        await take(p, (press, ok) => { $("roll").disabled = !ok; $("roll").onclick = () => press("roll"); if (ok) $("roll").focus({ preventScroll: true }); });
+      } else if (v.t === "roll") { desk(p, all); await roll(v.a, v.b); await hop(p, v.from, v.to); await wait(150); }
+      else if (v.t === "choice") back = await choose(v);
+      else if (v.t === "chosen") { await chose(v); desk(p, all); says(any(v.k === "b" && p.row === 2 ? SAYS.row : v.k === "a" ? SAYS.short : SAYS.long), v.k === "a" ? "smug" : "calm"); await hop(p, v.from, v.to, v.k === "a" ? 90 : 120, v.k === "a" ? "happy" : "sad"); await bigTo(weight(p)); await wait(350); }
+      else if (v.t === "ladder") { says(any(SAYS.gift), "calm"); await wait(600); await tale(p, v.m, [["next", `Up ${v.to - v.from}`]]); says(any(SAYS.up), "calm"); await climb(p, v.from, v.to); }
+      else if (v.t === "snake") { says(any(SAYS.bite), "smug"); SOUND.hiss(); await wait(700); back = await tale(p, v.m, [["take", `Down ${Math.min(v.steps, p.at - 1)}`], ...v.others.map((q) => [q.i, `Blame ${q.label}`])]); }
+      else if (v.t === "fall") { if (v.blamed) { says(any(v.sticks ? SAYS.blame : SAYS.back), "smug"); await wait(900); } await bite(v.who, v.from, v.to); if (!v.blamed) says(any(SAYS.paid)); }
+      else if (v.t === "hearing") await hearing(v);
+      if (p && v.t !== "turn") desk(p, all); e = game.next(back);
+      if (e.value?.all) for (const q of e.value.all) if (q !== e.value.p) dress(q);
     }
   }
-  async function over(m, back, owed) {
-    says("Case closed.", "calm"); await wait(700); SOUND.end();
-    const next = any(REBORN.filter(([k]) => k !== kind)), it = m.card[m.k]; past = { lives: past.lives + 1, owed: owed.slice(-8), as: next[0] }; keep();
-    show(`<div class="art">${picture(it.bill[2][0])}<b class="noted">Closed</b></div><div class="words"><p class="tab">You reached 97</p><h2 class="big">Brought down by ${it.of}</h2><p>You ${it.did} when you were ${m.age}. You'd forgotten. The department hadn't.</p>
-      <ul>${back.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join("")}</ul><p>${owed.length ? `<b>${owed.length} ${owed.length === 1 ? "matter is" : "matters are"} still open.</b> ${owed.length === 1 ? "It comes" : "They come"} with you.` : "Nothing left open. That never happens."}</p>
-      <div class="two"><button class="btn on" id="again">Be born again, as ${next[1]}</button><button class="btn" id="copy">Copy my downfall</button></div></div>`, "over");
-    $("copy").onclick = async () => { const t = `I reached 97 and was brought down by ${it.of}. I ${it.did} at age ${m.age}. ${it.bill.map((b) => b[1]).join(" ")}`; try { await navigator.clipboard.writeText(t); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Couldn't copy"; } };
-    await press($("again")); await shut(); return life();
+
+  async function solo() {
+    for (; ;) {
+      seed = Math.floor(Math.random() * 2 ** 31); log = []; at97 = 0;
+      const { winner, all: [p] } = await play([{ kind: past.as, owed: past.owed }], seeded(seed)), short = p.deeds.filter((m) => m.k === "a").length + (p.fell ? p.fell.con.length : 0) + p.back.filter((m) => m.k === "a" && !p.deeds.includes(m)).length, long = p.picks - short + (past.owed ? 1 : 0);
+      const next = any(REBORN.filter(([k]) => k !== p.kind)), n = weight(p), left = p.deeds.filter((m) => !m.paid && (winner ? m.k === "b" : m.k === (n > 0 ? "a" : "b"))), best = winner && (!past.best || p.age < past.best); SOUND.end(); await wait(500);
+      const [title, text, art] = winner ? [`You got out, at ${p.age}`, `Nobody has done that since the forms were changed. The clerk has to stand up and find a pen.${best && past.best ? " It's your fastest life so far." : ""}`, picture(["street #f7d58a #f4ab1d", ["you", 116, 206, .95, 0, { mood: "happy", old: p.age > 62 }], ["ghost", 0, -300, .1], ["clerk", 276, 206, .62, 0, { mood: "shock" }]])]
+        : p.fell ? [`Eaten at 97. Finished on ${p.at}.`, `You got there quickly. So did ${p.fell.con.length ? any(p.fell.con.map((m) => thing(m).of)) : "your file"}.`, court([], p.fell.con, 4)]
+        : long > short + 1 ? [`A wonderful person. Square ${p.at}.`, "Everybody you ever helped came to say goodbye. They all agreed that you were never on time.", picture(["street #bfe4e6", ["queue", 180, 164, 1.12, 0, { n: 9 }], ["say", 180, 56, 1.1, 0, { t: "so kind. so late.", w: 150 }]])]
+        : [p.at > 84 ? `So close. Square ${p.at}.` : `Your lamp went out. Square ${p.at}.`, n > 0 ? "The snake at 97 hardly got to meet you. It says it can wait." : "Some good, some bad, and quite a few low rolls. A life, basically.", picture(["night", ["lamp", 180, 120, 1.9, 0, { left: 0 }]])];
+      past = { ...past, lives: past.lives + 1, as: next[0], best: winner ? Math.min(past.best || 999, p.age) : past.best, owed: left.length ? { id: any(left).id, k: winner || n <= 0 ? "b" : "a" } : null }; store(KEY, past);
+      show(`<div class="art">${art}</div><div class="words"><p class="tab">${winner ? "Square 100" : `Age ${p.age}`}</p><h2 class="big">${title}</h2><p>${text}</p><ul class="sum"><li><span>Short ways</span><b>${short}</b></li><li><span>Long ways</span><b>${long}</b></li>${past.best ? `<li><span>Youngest you've got out</span><b>${past.best}</b></li>` : ""}</ul>${past.owed ? `<p>${past.owed.k === "a" ? `<b>${thing(past.owed).of.replace(/^./, (c) => c.toUpperCase())}</b> comes with you.` : `Somebody still remembers <b>${thing(past.owed).of}</b>. That comes with you.`}</p>` : ""}<div class="two"><button class="btn on">${winner ? "Go round again" : "Be born again"}, as ${next[1]}</button><button class="btn" id="copy">Copy my life</button></div></div>`, "over");
+      const worst = p.fell?.con?.[0] ?? p.back.find((m) => m.k === "a"), words = `97, a karma game. ${title.replace(/\.$/, "")}. ${short} short ways, ${long} long ways.${worst ? ` I ${thing(worst).did}. ${thing(worst).tale.map((x) => x[1]).join(" ")}` : ""}`;
+      $("copy").onclick = async () => { try { await navigator.clipboard.writeText(words); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Couldn't copy"; } };
+      await new Promise((r) => { find(".on").onclick = r; find(".on").focus({ preventScroll: true }); }); await shut();
+    }
+  }
+  const KINDS = ["person", "goat", "pigeon", "samosa"];
+  async function together() {
+    const R = seeded(seed), wins = names.map(() => 0);
+    for (let g = 0; ; g++) {
+      const { winner, all } = await play(names.map((name, i) => ({ name, kind: KINDS[(i + g) % 4] })), R), row = [...all].sort((a, b) => b.at - a.at || a.age - b.age), top = winner ?? row[0], tie = !winner && row[1].at === top.at; if (!tie) wins[top.i]++; SOUND.end(); await wait(400);
+      show(`<div class="art">${winner ? picture(["street #f7d58a #f4ab1d", [top.kind === "person" ? "you" : top.kind, 112, top.kind === "person" ? 206 : 118, 1, 0, { mood: "happy", face: 1 }], ["trophy", 256, 112, 1.2]]) : picture(["night", ["lamp", 180, 120, 1.9, 0, { left: 0 }]])}</div><div class="words"><p class="tab">Game ${g + 1}</p><h2 class="big">${winner ? `${top.label} got out, at ${top.age}` : tie ? "Nobody got out. It's a tie." : `Nobody got out. ${top.label} got furthest.`}</h2><ul class="sum">${row.map((q) => `<li><span>${q.label}, square ${q.at}${q.fell ? ", eaten once" : ""}</span><b>${wins[q.i]} won</b></li>`).join("")}</ul><div class="two"><button class="btn on">Play again</button><button class="btn" id="stop">Leave</button></div></div>`, "over");
+      $("stop").onclick = leave; await button(null, find(".on")); await shut();
+    }
+  }
+  const leave = () => { store(ROOM, null); history.replaceState(null, "", location.pathname); location.reload(); };
+
+  // ---------- two phones ----------
+  const NAMES = "karma-97-names", known = store(NAMES) ?? [], room = () => store(ROOM);
+  const code = (location.hash.match(/^#([A-Z]{4})$/) || [])[1];
+  const script = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+  async function connect({ code, host, name }) {
+    mode = "link"; me = host ? 0 : 1; const saved = room()?.code === code ? room() : null; seed = saved?.seed || (host ? Math.floor(Math.random() * 2 ** 31) : 0); names = saved?.names?.length ? saved.names : host ? [name] : []; log = saved?.log ?? []; at97 = 0; store(ROOM, { code, host, name, seed, names, log }); history.replaceState(null, "", "#" + code);
+    let on = false; const begin = () => { if (on || names.length < 2) return; on = true; start(together); }, address = `${location.origin}${location.pathname}#${code}`, status = (t) => { const n = $("netline"); if (n) n.textContent = t; $("net").hidden = !on || !t; $("net").textContent = t; };
+    if (names.length < 2) {
+      show(`<div class="words"><h2>${host ? "Send them the link" : "Joining"}</h2>${host ? `<p>Open it on their phone, and the game starts by itself.</p><div class="code">${code}</div><div class="two"><button class="btn on" id="send">Send the link</button><button class="btn" id="stop">Cancel</button></div>` : `<div class="two"><button class="btn" id="stop">Cancel</button></div>`}<p class="hint" id="netline">Connecting</p></div>`, "lobby"); $("stop").onclick = leave;
+      if (host) $("send").onclick = async () => { try { if (navigator.share) return await navigator.share({ title: "97, a karma game", text: `${name} wants to play 97 with you`, url: address }); await navigator.clipboard.writeText(address); $("send").textContent = "Link copied"; } catch (e) { if (e.name !== "AbortError") $("send").textContent = address.replace("https://", ""); } };
+    } else begin();
+    if (!window.Peer) { try { await script("peerjs.min.js"); } catch { return status("Couldn't load. Check your connection."); } }
+    const ok = (l) => Array.isArray(l) && l.length < 3000 && l.every((x) => typeof x === "string" ? x.length < 8 : Number.isInteger(x));
+    link = phoneLink({ code, host, prefix: "cg-97-v2-", state: () => ({ seed, names, log, name }),
+      heard: (s) => {
+        if (host) { if (names.length < 2 && typeof s.name === "string") { names = [name, s.name.slice(0, 14) || "Guest"]; share(); begin(); } }
+        else if (names.length < 2 && Array.isArray(s.names) && s.names.length === 2 && Number.isInteger(s.seed)) { seed = s.seed; names = s.names.map((x) => String(x).slice(0, 14)); if (ok(s.log)) log = s.log; share(); begin(); }
+        if (s.seed === seed && ok(s.log) && s.log.length > log.length) { log = s.log; store(ROOM, { ...room(), log }); waiting?.(); }
+      },
+      changed: (s) => status({ on: "", waiting: on ? "Waiting for the other phone" : "Keep this page open while they join.", missing: "Looking for the game", away: "The other phone is away. The game will wait.", trouble: "No connection. Trying again.", cannot: "This browser can't connect two phones.", connecting: "Connecting" }[s] ?? "") });
   }
 
+  // ---------- the way in ----------
+  const wake = () => { if (!ear) try { ear = new (window.AudioContext || window.webkitAudioContext)(); ear.resume(); } catch {} };
+  async function start(run) { file.hidden = true; SOUND.climb(); $("title").classList.add("going"); await wait(450); $("title").hidden = true; run(); }
+  const field = (i, v = "") => `<input class="field" maxlength="12" autocomplete="off" placeholder="${["First player", "Second player", "Third player", "Fourth player"][i]}" aria-label="Name of player ${i + 1}" value="${esc(v)}">`, unique = (l) => l.map((n, i) => n || ["Person", "Goat", "Pigeon", "Samosa"][i]);
+  function lobby() {
+    const online = typeof phoneLink === "function";
+    show(`<div class="words"><h2>Play together</h2><p>Everybody has a lamp and a snake. First one out wins. When something bites you, you can try to blame somebody else.</p><div class="two">${online ? `<button class="btn on" id="two">On two phones</button>` : ""}<button class="btn${online ? "" : " on"}" id="one">Pass one phone round</button><button class="btn" id="close">Back</button></div></div>`, "lobby");
+    $("close").onclick = () => { file.hidden = true; }; if (online) $("two").onclick = () => ask(1); $("one").onclick = () => ask(2);
+  }
+  function ask(n) {
+    const pass = n > 1; show(`<form class="words"><h2>${pass ? "Who's playing?" : "Your name"}</h2>${pass ? "<p>Two to four players. Leave the others empty.</p>" : ""}${Array.from({ length: pass ? 4 : 1 }, (_, i) => field(i, known[i])).join("")}<div class="two"><button class="btn on">${pass ? "Start" : "Make a game"}</button><button class="btn" type="button" id="close">Back</button></div></form>`, "lobby"); $("close").onclick = lobby;
+    find("form").onsubmit = (ev) => { ev.preventDefault(); wake(); const l = [...sheet.querySelectorAll("input")].map((x) => x.value.trim().slice(0, 12)); store(NAMES, [...l, ...known.slice(l.length)]); if (!pass) return connect({ code: Array.from({ length: 4 }, () => any([..."ABCDEFGHJKLMNPRSTUVWXYZ"])).join(""), host: true, name: l[0] || "Person" });
+      const m = l.filter(Boolean); names = unique(m.length > 1 ? m : [m[0] || "", ""]); mode = "same"; seed = Math.floor(Math.random() * 2 ** 31); log = []; at97 = 0; start(together); };
+  }
   // ---------- the poster ----------
   function poster() {
     const coil = through([[262, 92], [330, 128], [352, 214], [286, 268], [190, 250], [92, 262], [44, 330], [96, 398], [200, 384], [306, 372], [364, 430], [312, 492], [190, 486], [90, 500], [40, 560]], 14), o = { w: 40, body: LEAF, spots: GOLD };
     const nums = (dx, dy, f, st) => `<text x="${200 + dx}" y="${418 + dy}" font-size="330" text-anchor="middle" class="yatra" fill="${f}" ${st}>97</text>`;
     $("poster").innerHTML = `${times(24, (i) => at(200, 300, 1, i * 15, path("M-26 -760L0 0L26 -760Z", "#f9bd3f", 0)))}${snake(coil, o)}${nums(8, 9, INK, "")}${nums(0, 0, RED, `stroke="${INK}" stroke-width="7" paint-order="stroke"`)}${nums(0, 0, "url(#buti2)", "")}${snake(coil, { ...o, from: .42, to: .66, head: 0 })}${snake(coil, { ...o, from: 0, to: .2, open: 1 })}${at(236, 190, .001, 0, "")}${at(112, 196, .98, -4, piece("person", 8, "smile"))}`;
   }
-  poster(); $("clerk").innerHTML = clerk("bored"); $("cloth").innerHTML = cloth([[6, 16], [31, 45], [61, 72]]); dress(); stand(); dice(3, 4);
-  if (past.lives) { $("born").textContent = "Be born again"; $("back").textContent = `Welcome back. ${past.owed.length ? `${past.owed.length} old ${past.owed.length === 1 ? "matter is" : "matters are"} waiting.` : "We kept your file."}`; }
-  $("born").onclick = async () => { try { ear = new (window.AudioContext || window.webkitAudioContext)(); ear.resume(); } catch {} SOUND.climb(); $("title").classList.add("going"); await wait(450); $("title").hidden = true; $("roll").focus({ preventScroll: true }); life(); };
+  poster(); $("clerk").innerHTML = clerk("bored"); $("cloth").innerHTML = cloth(); bigDraw(3); dice(3, 4);
+  $("sound").onclick = () => { loud = !loud; $("sound").setAttribute("aria-pressed", loud); $("sound").setAttribute("aria-label", loud ? "Sound on" : "Sound off"); $("sound").classList.toggle("off", !loud); };
+  if (past.lives) { $("born").textContent = "Be born again"; $("back").textContent = past.best ? `Youngest you've got out: ${past.best}` : `Lives so far: ${past.lives}. Times you've got out: 0.`; }
+  $("born").onclick = () => { wake(); start(solo); }; $("with").onclick = () => { wake(); lobby(); };
+  const saved = room();
+  if (code && typeof phoneLink === "function") {
+    if (saved?.code === code) { $("born").textContent = "Carry on with the game"; $("born").onclick = () => { wake(); connect(saved); }; $("with").textContent = "Leave it"; $("with").onclick = leave; }
+    else { $("back").textContent = "Somebody is waiting for you."; $("born").textContent = "Join them"; $("born").onclick = () => { wake(); show(`<form class="words"><h2>Your name</h2>${field(1, known[0])}<div class="two"><button class="btn on">Join</button></div></form>`, "lobby"); find("form").onsubmit = (ev) => { ev.preventDefault(); const n = find("input").value.trim().slice(0, 12) || "Goat"; store(NAMES, [n, ...known.slice(1)]); connect({ code, host: false, name: n }); }; }; }
+  }
 }
