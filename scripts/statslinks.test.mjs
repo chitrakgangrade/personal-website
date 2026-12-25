@@ -39,9 +39,18 @@ test("the stats page links to all four sides by their real slugs", () => {
   assert.match(stats, /class="sidelinks"/);
 });
 
-test("the stats header marks Stats as the current page, in the loud style", () => {
-  assert.match(stats, /<a href=\{withBase\("\/stats\/"\)\} aria-current="page">Stats<\/a>/);
-  assert.match(stats, /\.sidelinks a\[aria-current\] \{[^}]*font-weight: 640/);
+test("the stats header has the four sides and no Stats item, so they stay on one row", () => {
+  const nav = stats.slice(stats.indexOf('<nav class="sidelinks"'), stats.indexOf("</nav>"));
+  assert.ok(nav.includes("SIDES.map"));
+  assert.ok(!/>Stats</.test(nav) && !nav.includes("aria-current"));
+  assert.ok(!stats.includes(".sidelinks a[aria-current]"));
+});
+
+test("the footer AI note is one line with only Text version and All in one file", () => {
+  const call = hours.slice(hours.indexOf('$("links").after(make('));
+  const line = call.slice(0, call.indexOf("\n"));
+  assert.ok(line.includes(">Text version</a>") && line.includes(">All in one file</a>"));
+  for (const gone of ["Copy for Claude", "Open in Claude", "Open in ChatGPT", "Asking an AI"]) assert.ok(!line.includes(gone), gone);
 });
 
 test("each stats section that a side links to links back to that side", () => {

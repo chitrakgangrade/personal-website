@@ -259,7 +259,8 @@ The footer says "A few things here react when you press them." It is the only hi
 | --- | --- |
 | The four sides (`#working`, `#tinkering`, `#travel`, `#reading`) | The header, the dots, or the full stop of a headline. |
 | Posts | The list on each side. |
-| Stats (`stats/`) | "Stats" in every header, "Stats" in the footer, and a soft line on each side. |
-| Stats, back to a side | The four side names in the stats header, and a "Back to the … side" line under four of its headings. |
+| Stats (`stats/`) | "Stats" in the header of the front page, sides and posts (not on the stats page itself), "Stats" in the footer, and a soft line on each side. |
+| Text version of the site | "Text version" and "All in one file" in the footer, plus the AI menu at the top. |
+| Stats, back to a side | The four side names in the stats header (no "Stats" item, so they fit one row on a phone), and a "Back to the … side" line under four of its headings. |
 | RSS (`rss.xml`) | "RSS" in the footer. |
 | Other versions | "Other versions" in the footer. |
