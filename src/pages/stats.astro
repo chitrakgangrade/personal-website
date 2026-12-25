@@ -90,6 +90,8 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       .of { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
       a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
       #statslink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 640; cursor: default; }
+      #bloglink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-weight: 450; }
+      #bloglink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
       .aimenu { position: relative; order: 3; margin-block: -8px; }
       .aibtn { display: flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; padding: 0 6px; justify-content: center; color: var(--soft); font-size: 14px; }
       .aibtn svg { width: 16px; height: 16px; }
@@ -100,7 +102,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       .aiitem:hover, .aiitem:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); }
       .aimsg-top { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       @media (max-width: 720px) { header .wrap > #home { order: 1; } header .wrap > .aimenu { order: 2; } header .wrap > #sides { order: 3; flex-basis: 100%; } }
-      @media (max-width: 700px) { #statslink { order: 1; margin-left: auto; } #sides { margin-left: 0; } }
+      @media (max-width: 700px) { #statslink { order: 1; margin-left: auto; } #bloglink { order: 1; } #sides { margin-left: 0; } }
       /* Narrow phones: slightly smaller names and dots so the four sides keep visible gaps on their row. */
       @media (max-width: 480px) { #sides { gap: 10px; } #sides a { font-size: 16px; gap: 5px; } #sides .of { width: 11px; height: 11px; } }
       .more { margin-top: 2px; font-size: 16px; }
@@ -272,6 +274,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
         {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
       </nav>
       <a href={withBase("/stats/")} id="statslink" aria-current="page">Stats</a>
+      <a href={withBase("/blog/")} id="bloglink">Blog</a>
       <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
         <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>
         <div class="aipop" id="aimenu-list" role="group" aria-label="Use this site with an AI" hidden>

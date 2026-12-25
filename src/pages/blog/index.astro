@@ -1,5 +1,135 @@
 ---
-import { moved } from "../../hours/moved";
+// The Blog page: every published post, newest first. Same header as the stats page, with Blog as the current page.
+import { withBase } from "../../utils/url";
+import { iconLinks } from "../../utils/icon-links";
+import { getPosts, monthYear } from "../../utils/posts";
+import { pageMark, claudeMark, openaiMark } from "../../utils/ai-marks.mjs";
+
+// The four sides of the front page. A test checks these against public/site/me.js.
+const SIDES = [["working", "Working"], ["tinkering", "Tinkering"], ["travel", "Travel"], ["reading", "Reading"]];
+// The dot colour of each side, as on the front page. A post's "side" says which one it wears.
+const DOT: Record<string, string> = { working: "--pink", tinkering: "--green", travel: "--yellow", reading: "--blue" };
+const POST_DOT: Record<string, string> = { work: "--pink", make: "--green", walk: "--yellow", read: "--blue" };
+const askText = `Read ${new URL(withBase("/text/index.txt"), Astro.site).href} and the files it links to. Then tell me who Chitrak is, what he works on and what he likes to read, travel and write about.`;
+const posts = await getPosts();
+const desc = "Everything I have written, newest first.";
 ---
 
-<Fragment set:html={moved("/", "Writing")} />
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blog | Chitrak Gangrade</title>
+    <meta name="description" content={desc} />
+    <meta name="theme-color" content="#ffa9c2" />
+    <link rel="canonical" href={new URL(withBase("/blog/"), Astro.site)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Blog" />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={new URL(withBase("/blog/"), Astro.site)} />
+    <meta property="og:image" content={new URL(withBase("/og-image.png"), Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Chitrak Gangrade" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Fragment set:html={iconLinks()} />
+    <link rel="alternate" type="application/rss+xml" title="Chitrak Gangrade" href={withBase("/rss.xml")} />
+    <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
+    <style is:inline>
+      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --bg: #ffa9c2; --ink: #35061a; --soft: #6e2540; color-scheme: light; }
+      * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
+      body { background: var(--bg); color: var(--ink); font: 450 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; }
+      a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+      a:hover { text-decoration-color: currentColor; }
+      button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+      .wrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4.4vw, 64px); }
+      /* The header is the stats page's header: name, the four sides with their dots, Stats, Blog (here the current page) and the AI menu. */
+      header { position: relative; z-index: 6; font-size: 18px; }
+      header .wrap { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 0; column-gap: 0; padding-block: 18px; }
+      header a { text-decoration: none; white-space: nowrap; }
+      #home { margin-right: 20px; font-weight: 640; padding: 6px 0; }
+      #sides { margin-left: auto; display: flex; gap: clamp(14px, 2.2vw, 30px); }
+      #sides a { display: flex; align-items: center; gap: 7px; padding: 6px 0; }
+      #sides a:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+      .of { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
+      a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
+      #statslink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-weight: 450; }
+      #statslink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+      #bloglink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 640; cursor: default; }
+      .aimenu { position: relative; order: 3; margin-block: -8px; }
+      .aibtn { display: flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; padding: 0 6px; justify-content: center; color: var(--soft); font-size: 14px; }
+      .aibtn svg { width: 16px; height: 16px; }
+      .aibtn:hover, .aibtn[aria-expanded="true"], .aibtn:focus-visible { color: var(--ink); }
+      .aipop { position: absolute; top: calc(100% - 4px); right: 0; z-index: 7; min-width: 210px; padding: 6px 0; background: var(--bg); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 10px; box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 12%, transparent); }
+      .aiitem { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 16px; font-size: 15px; color: inherit; text-align: left; text-decoration: none; white-space: nowrap; }
+      .aiitem svg { flex: none; width: 18px; height: 18px; margin-right: 12px; }
+      .aiitem:hover, .aiitem:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+      .aimsg-top { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      @media (max-width: 720px) { header .wrap > #home { order: 1; } header .wrap > .aimenu { order: 2; } header .wrap > #sides { order: 3; flex-basis: 100%; } }
+      @media (max-width: 700px) { #statslink { order: 1; margin-left: auto; } #bloglink { order: 1; } #sides { margin-left: 0; } }
+      /* Narrow phones: slightly smaller names and dots so the four sides keep visible gaps on their row. */
+      @media (max-width: 480px) { #sides { gap: 10px; } #sides a { font-size: 16px; gap: 5px; } #sides .of { width: 11px; height: 11px; } }
+
+      h1 { font-size: clamp(34px, 22px + 3.5vw, 74px); font-weight: 640; line-height: 1.06; letter-spacing: -.036em; text-wrap: balance; max-width: 15em; padding-block: clamp(32px, 5.4vw, 80px) 24px; }
+      .intro { font-size: clamp(20px, 16px + .6vw, 25px); line-height: 1.4; letter-spacing: -.016em; font-weight: 500; max-width: 34em; text-wrap: pretty; }
+      .soft { color: var(--soft); }
+      /* The list: the front page's rows (dot, title, year, one-liner), with the full month here. */
+      .posts { list-style: none; margin-top: clamp(32px, 5vw, 64px); border-top: 1.5px solid var(--ink); }
+      .posts li { border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); }
+      .posts a { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: baseline; gap: 3px 16px; padding: 18px 0; text-decoration: none; }
+      .posts .of { align-self: start; margin-top: calc(.625 * clamp(21px, 1.8vw, 25px) - 7px); }
+      .posts b { font-size: clamp(21px, 1.8vw, 25px); line-height: 1.25; font-weight: 580; letter-spacing: -.022em; text-wrap: balance; }
+      .posts time { font-size: 16px; white-space: nowrap; }
+      .posts .dry { grid-column: 2 / -1; font-size: 17px; color: var(--soft); text-wrap: pretty; }
+      .posts a:hover b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
+      @media (max-width: 600px) { .posts a { grid-template-columns: 14px minmax(0, 1fr); } .posts time { grid-column: 2; grid-row: 2; } .posts .dry { grid-row: 3; } }
+      footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin-top: clamp(64px, 8vw, 112px); padding-bottom: 56px; color: var(--soft); }
+      footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+      footer a { display: inline-flex; align-items: center; min-height: 44px; }
+      [hidden] { display: none !important; }
+      @media (max-width: 700px) { body { font-size: 17px; } }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <header><div class="wrap">
+      <a href={withBase("/")} id="home">Chitrak Gangrade</a>
+      <nav id="sides" aria-label="Parts of me">
+        {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
+      </nav>
+      <a href={withBase("/stats/")} id="statslink">Stats</a>
+      <a href={withBase("/blog/")} id="bloglink" aria-current="page">Blog</a>
+      <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
+        <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>
+        <div class="aipop" id="aimenu-list" role="group" aria-label="Use this site with an AI" hidden>
+          <button type="button" class="aiitem copyai"><Fragment set:html={claudeMark} />Copy for Claude</button>
+          <a class="aiitem" href={`https://claude.ai/new?q=${encodeURIComponent(askText)}`} target="_blank" rel="noopener"><Fragment set:html={claudeMark} />Open in Claude</a>
+          <a class="aiitem" href={`https://chatgpt.com/?q=${encodeURIComponent(askText)}`} target="_blank" rel="noopener"><Fragment set:html={openaiMark} />Open in ChatGPT</a>
+          <a class="aiitem" href={withBase("/text/index.txt")}><Fragment set:html={pageMark} />Text version</a>
+        </div>
+        <span class="aimsg-top" role="status"></span>
+      </div>
+    </div></header>
+
+    <main class="wrap">
+      <h1>Blog</h1>
+      <p class="intro">Everything I have written, newest first.</p>
+      <ul class="posts" id="posts">
+        {posts.map((p) => (
+          <li>
+            <a href={withBase(`/blog/${p.id}/`)}>
+              <i class="of" style={`--c: var(${POST_DOT[p.data.side ?? ""] ?? "--ink"})`}></i>
+              <b>{p.data.title}</b>
+              <time class="soft" datetime={p.data.date.toISOString().slice(0, 10)}>{monthYear(p.data.date)}</time>
+              <span class="dry">{p.data.line ?? p.data.description}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <footer><span>{posts.length} posts</span><nav><a href={withBase("/rss.xml")}>RSS</a><a href={withBase("/")}>Back to the front page</a></nav></footer>
+    </main>
+
+    <script is:inline src={withBase("/site/aimenu.js")}></script>
+  </body>
+</html>
