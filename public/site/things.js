@@ -22,7 +22,7 @@
       }; }); draw();
     },
     news() { box.innerHTML = `<div class="chat"><p>Company X reported last night. Sales are a little up and the plan hasn’t changed.</p><p>There is nothing for you to do.</p><p class="tag">Made up, but this is the tone.</p></div>`; },
-    morning() { box.innerHTML = `<div class="chat"><p>Good morning. You slept. I have some notes.</p><p class="tag">Made up. The real ones have numbers in them, and those stay between us.</p></div>`; },
+    morning() { box.innerHTML = `<div class="chat"><p>Good morning. Here is how you slept, how you trained and what I think about both.</p><p class="tag">Made up. The real ones have numbers in them, and those stay between us.</p></div>`; },
     team() { box.innerHTML = `<ol class="steps">${[["Me", "I write the idea on a board. One sentence is enough."], ["The first", "decides whether it’s worth doing. It’s allowed to say no, and it enjoys that."], ["The second", "draws it, if there is anything to look at."], ["The third", "builds it, and says it was easy."], ["The fourth", "tries to break it, and writes down everything it didn’t check."], ["Me again", "I say yes or no. It’s the only part they can’t do."]].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ol>`; },
     // The outline of each bit, its colour, and where its number goes. It is meant to be hard to guess at first.
     duck() {
