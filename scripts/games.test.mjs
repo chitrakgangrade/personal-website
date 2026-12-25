@@ -42,5 +42,5 @@ test("four players can finish a game, and the same choices give the same game on
   assert.equal(run(), run());
 });
 test("both games have a picture for shared links and keep everything on this site", () => {
-  for (const g of ["97", "bingo"]) { const html = readFileSync(`public/play/${g}/index.html`, "utf8"); assert.match(html, /og:image" content="[^"]+og\.png"/); assert.ok(existsSync(`public/play/${g}/og.png`)); assert.doesNotMatch(html, /<script src="http|fonts\.googleapis/); for (const [, f] of html.matchAll(/<script src="([^"]+)"/g)) assert.ok(existsSync(`public/play/${g}/${f}`), f); }
+  for (const g of ["97", "bingo"]) { const html = readFileSync(`public/play/${g}/index.html`, "utf8"); assert.match(html, /og:image" content="[^"]+og\.png"/); assert.ok(existsSync(`public/play/${g}/og.png`)); assert.doesNotMatch(html, /<script src="http|fonts\.googleapis/); for (const [, f] of html.matchAll(/<script src="([^"?]+)/g)) assert.ok(existsSync(`public/play/${g}/${f}`), f); }
 });
