@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo for two</title>
+<meta name="description" content="Two people, two phones, one race to a full line. Open the link and play.">
+<link rel="canonical" href="https://chitrakgangrade.github.io/personal-website/play/bingo/">
+<meta name="theme-color" content="#2340d8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bingo for two">
+<meta property="og:description" content="Two people, two phones, one race to a full line. Open the link and play.">
+<meta property="og:url" content="https://chitrakgangrade.github.io/personal-website/play/bingo/">
+<meta property="og:image" content="https://chitrakgangrade.github.io/personal-website/play/bingo/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="bingo.css">
+</head>
+<body>
+<main>
+  <section id="lobby">
+    <h1>BINGO</h1>
+    <p class="sub">Two players, two phones, one race to a full line.</p>
+    <div class="panel"><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="nickname" placeholder="So they know who's winning"></div>
+    <div class="panel" id="invited" hidden><h2 id="invite"></h2><button id="accept" class="full">Join the game</button></div>
+    <div class="panel"><h2>Start a game</h2><button id="new" class="full">New game</button><p class="small">You'll get a link to send to the other player.</p></div>
+    <div class="panel"><h2>Got a code?</h2><div class="row"><input id="codeIn" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="CODE" aria-label="Game code"><button id="join">Join</button></div></div>
+    <div class="panel"><h2>How to play</h2><ol><li>You each get your own shuffled card, 1 to 25.</li><li>Take turns. On your turn, tap any number to call it.</li><li>It gets stamped on both cards.</li><li>The first full row, column or diagonal wins. Or play for five lines.</li></ol></div>
+  </section>
+  <section id="game" hidden>
+    <div class="top"><div class="code"><small>Game code</small><span id="code"></span></div><button id="leave" class="ghost">Leave</button></div>
+    <div class="players"><div class="pl" id="meBox"><b id="meName"></b><span id="meLines"></span></div><div class="vs">vs</div><div class="pl r" id="themBox"><b id="themName"></b><span><i class="dot" id="dot"></i><span id="themLines"></span></span></div></div>
+    <div class="letters" id="letters" aria-hidden="true"><i>B</i><i>I</i><i>N</i><i>G</i><i>O</i></div>
+    <div class="card"><div class="box"><div class="grid" id="grid"></div><svg class="strokes" id="strokes" viewBox="0 0 5 5" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
+    <p id="status" aria-live="polite"></p>
+    <div id="lastcall"></div>
+    <div class="actions"><button id="send" class="sun">Send the link</button><button id="shuffle" class="ghost">Shuffle my card</button><button id="again" class="sun">Play again</button></div>
+    <div class="seg" id="mode">To win: <button data-m="1">1 line</button><button data-m="5">5 lines</button></div>
+    <div id="hist" aria-label="Numbers called so far"></div>
+    <p id="link" class="note" aria-live="polite"></p>
+    <div id="theirs" hidden><h2 id="theirsName"></h2><div class="card"><div class="box"><div class="grid" id="theirGrid"></div><svg class="strokes" id="theirStrokes" viewBox="0 0 5 5" preserveAspectRatio="none" aria-hidden="true"></svg></div></div></div>
+  </section>
+</main>
+<script src="peerjs.min.js"></script>
+<script src="link.js"></script>
+<script src="bingo.js"></script>
+</body>
+</html>
