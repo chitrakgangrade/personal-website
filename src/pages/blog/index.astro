@@ -13,9 +13,12 @@ const POST_DOT: Record<string, string> = { work: "--pink", make: "--green", walk
 const askText = `Read ${new URL(withBase("/text/index.txt"), Astro.site).href} and the files it links to. Then tell me who Chitrak is, what he works on and what he likes to read, travel and write about.`;
 const posts = await getPosts();
 const desc = "Everything I have written, newest first.";
+const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "post" : "posts"}`;
 ---
 
-<html lang="en">
+{/* data-face: content.js adds a "back" button to pages without one */}
+<html lang="en" data-face="blog">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -74,10 +77,25 @@ const desc = "Everything I have written, newest first.";
 @media (max-width: 480px) { #bloglink { gap: 5px; margin-left: 12px; } #bloglink .of { width: 11px; height: 11px; } }
 
       h1 { font-size: clamp(34px, 22px + 3.5vw, 74px); font-weight: 640; line-height: 1.06; letter-spacing: -.036em; text-wrap: balance; max-width: 15em; padding-block: clamp(32px, 5.4vw, 80px) 24px; }
-      .intro { font-size: clamp(20px, 16px + .6vw, 25px); line-height: 1.4; letter-spacing: -.016em; font-weight: 500; max-width: 34em; text-wrap: pretty; }
+      /* Headline, clock and intro, as on the four sides. */
+      .keep { white-space: nowrap; }
+      .stop { position: relative; display: inline-block; width: .2em; height: .2em; margin-left: .05em; border-radius: 50%; background: var(--pink); }
+      .stop::after { content: ""; position: absolute; inset: -.32em -.4em; }
+      .grid { display: grid; gap: 26px clamp(32px, 6vw, 96px); margin-top: clamp(12px, 2vw, 32px); }
+      @media (min-width: 860px) { .grid { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } }
+      .about { max-width: 25em; }
+      .about p + p { margin-top: .75em; }
+      .led { display: block; width: 100%; max-width: 390px; margin-bottom: 20px; }
+      .led canvas { display: block; width: 100%; aspect-ratio: 8; }
+      #note { min-height: 4lh; } /* room for the longest line, so the page below doesn't jump */
+      #count { font-size: 15px; line-height: 1.45; }
+      .lead { font-size: clamp(22px, 16px + .75vw, 27px); line-height: 1.36; letter-spacing: -.019em; font-weight: 500; text-wrap: pretty; }
+      .lead + .lead { margin-top: .7em; }
+      h2 { font-weight: 640; font-size: inherit; margin-top: clamp(72px, 9vw, 128px); }
+      .aside { font-size: clamp(26px, 18px + 1.5vw, 38px); line-height: 1.2; letter-spacing: -.027em; font-weight: 580; max-width: 24em; text-wrap: balance; margin-top: clamp(72px, 9vw, 128px); }
       .soft { color: var(--soft); }
       /* The list: the front page's rows (dot, title, year, one-liner), with the full month here. */
-      .posts { list-style: none; margin-top: clamp(32px, 5vw, 64px); border-top: 1.5px solid var(--ink); }
+      .posts { list-style: none; margin-top: 20px; border-top: 1.5px solid var(--ink); }
       .posts li { border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); }
       .posts a { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: baseline; gap: 3px 16px; padding: 18px 0; text-decoration: none; }
       .posts .of { align-self: start; margin-top: calc(.625 * clamp(21px, 1.8vw, 25px) - 7px); }
@@ -115,8 +133,19 @@ const desc = "Everything I have written, newest first.";
     </div></header>
 
     <main class="wrap">
-      <h1>Blog</h1>
-      <p class="intro">Everything I have written, newest first.</p>
+      <h1>{many} so far, and nobody has asked for the next <span class="keep">one<a class="stop" href={withBase("/working/")} aria-label="Full stop. Next: working."></a></span></h1>
+      <div class="grid">
+        <div class="about">
+          <button type="button" class="led" id="led" aria-label="The time in Amsterdam"><canvas id="dots"></canvas></button>
+          <p id="note" class="soft" role="status"></p>
+          <p id="count" class="soft">I count how much I write, too. <a href={withBase("/stats/") + "#reading"}>It’s on the stats page</a>.</p>
+        </div>
+        <div>
+          <p class="lead">I write about books, laptops and other things I could have thought about quietly.</p>
+          <p class="lead">Newest first. Each post wears the colour of the page it belongs to.</p>
+        </div>
+      </div>
+      <h2>Everything I have written</h2>
       <ul class="posts" id="posts">
         {posts.map((p) => (
           <li>
@@ -129,9 +158,14 @@ const desc = "Everything I have written, newest first.";
           </li>
         ))}
       </ul>
+      <p class="aside">A blog is a diary that hopes somebody is reading.</p>
+      <p class="aside">If you read one to the end, <a href="https://linkedin.com/in/chitrak-gangrade" target="_blank" rel="noopener">please tell me</a>.</p>
       <footer><span>{posts.length} posts</span><nav><a href={withBase("/rss.xml")}>RSS</a><a href={withBase("/")}>Back to the front page</a></nav></footer>
     </main>
 
     <script is:inline src={withBase("/site/aimenu.js")}></script>
+    <script is:inline src={withBase("/site/content.js")}></script>
+    <script is:inline src={withBase("/site/moments.js")}></script>
+    <script is:inline src={withBase("/site/blog.js")}></script>
   </body>
 </html>
