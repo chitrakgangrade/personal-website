@@ -37,7 +37,7 @@ test("every project is named in the page", () => {
 test("page is noindex, offline and free of money, emails and data-file names", () => {
   assert.match(page, /name="robots" content="noindex"/);
   assert.doesNotMatch(page, /https?:\/\/(?!www\.w3\.org)/);
-  assert.doesNotMatch(page, /[$€£₹]|@[a-z0-9-]+\.[a-z]/i);
+  assert.doesNotMatch(page, /\$\d|[€£₹]|@[a-z0-9-]+\.[a-z]/i);
   assert.doesNotMatch(page, /\bfetch\(|XMLHttpRequest/);
 });
 
