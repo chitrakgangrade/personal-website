@@ -4,11 +4,11 @@
 const ME = {
   work: {
     slug: "working", name: "Working", colour: "pink", like: "the third copy of any form",
-    say: "I start products from nothing, then stay until they need meetings",
-    about: ["I’m a group product manager at Booking.com. For about nine years I built products myself, at Stripe, at Booking.com the first time, and at Flipkart. Now I lead a team of product managers who do.", "The subject keeps changing. The blank page doesn’t."],
-    position: "The blank page is the good part.",
-    led: ["ONE BLANK PAGE. STILL BLANK.", "NO MEETINGS YET. GIVE IT TIME."],
-    write: ["If you’re staring at a blank page of your own,", "write to me"],
+    say: "I work in tax, where a cake once had to prove it was not a biscuit",
+    about: ["I’m a group product manager at Booking.com, in tax technology. Before this I worked on tax at Stripe.", "Much of the job is deciding what a thing is. Here are five real decisions. See if you would have made the same ones."],
+    position: "I’d like the tax to be the least interesting line on any bill.",
+    led: ["SOMEBODY IS BEING CHARGED THE RIGHT TAX.", "NO COMPLAINTS TODAY. CHECKING THAT THE INBOX WORKS."],
+    write: ["If you know a stranger case than these,", "please send it to me"],
     then: "In the evening I go home and tinker",
   },
   make: {
@@ -45,9 +45,12 @@ const MUSIC = { work: { ask: "What I work to" }, make: { ask: "What I tinker to"
 
 // ---------- Working ----------
 // Real rulings: question, choices, which one is right, where, why, and the line for the end. Sources are in source/FACTS.md.
-// One case is left, for the end of the page. The page copes with any number of cases.
 const CASES = [
+  ["Is a Jaffa Cake a cake or a biscuit?", ["Cake", "Biscuit"], 0, "United Kingdom, 1991", "It goes hard when it is stale, like a cake. Biscuits go soft. This was looked at carefully.", "A Jaffa Cake is a cake."],
   ["Are the X-Men human?", ["Human", "Not human"], 1, "United States, 2003", "Dolls look like people, and were taxed at 12%. Toys look like anything else, at 6.8%. So the company that made the X-Men argued that they were not people, and won.", "The X-Men are not people."],
+  ["Is Subway’s bread bread?", ["Bread", "Not bread"], 1, "Ireland, 2020", "Bread may have sugar up to 2% of the weight of the flour. Subway’s had 10%. For tax, it stopped being bread.", "Subway’s bread is not bread."],
+  ["Is a tomato a fruit or a vegetable?", ["Vegetable", "Fruit"], 0, "United States, 1893", "The judges agreed that it was a fruit. Then they looked at how people eat it, which is with dinner and not for dessert.", "A tomato is a vegetable."],
+  ["Is caramel popcorn a snack or a sweet?", ["Snack", "Sweet"], 1, "India, 2024", "Salted popcorn was a snack, at 5%. Add caramel and it was a sweet, at 18%. This lasted nine months.", "Caramel popcorn is a sweet. Or it was."],
 ];
 const VERDICTS = [
   "You would have been overruled five times.",
@@ -57,19 +60,7 @@ const VERDICTS = [
   "Keep this quiet, or somebody will send you the next one.",
   "Either you work in tax, or you once sat next to someone who does.",
 ];
-// Things I helped build: name, link (or "" for none), what it was. The first one is the one to read.
-const BUILT = [
-  "Things I helped build", "Where there is a link, it goes to the product, not to me.",
-  [
-    ["Stripe Tax API", "https://docs.stripe.com/tax/custom", "Tax as an API anyone could call, not only a feature inside Stripe. It shipped in about six months. I interviewed more than 500 users and onboarded nine of the ten largest."],
-    ["Tax at Booking.com, now", "", "I lead the product managers building one tax platform for dozens of countries."],
-    ["Stripe Tax Registrations", "https://docs.stripe.com/tax/use-stripe-to-register", "A launch that had been shelved. The plan said 18 months. We launched in six, with an operations team of 20 or more doing it by hand first."],
-    ["Restaurants and Shopping at Booking.com", "", "I worked on restaurant booking across 189 cities in 45 languages. Then I started a shopping business from a blank page: five pilots, seven cities."],
-    ["Flipkart Lite", "https://web.dev/case-studies/flipkart", "I ran Flipkart’s mobile site, built for slow phones and patchy networks. Google wrote a case study about the product."],
-  ],
-];
-const HOW = ["How I work", "I talk to users until they start repeating each other, then to a few more.", "If people can do it by hand first, let them. You learn what to automate."];
-const QUIZ = "One tax question before you go";
+const JOB = ["What this has to do with my job", "Someone books a room, then adds breakfast, a bicycle and a late checkout. In one country that is one thing. In the next it is four, each with its own rate, and one of the rates changed on Monday.", "The software has to know all this before the guest has finished typing their name."];
 
 // ---------- Tinkering ----------
 // Minutes of the day: from, to, who is busy ("run" is a program, "me" is me), what is going on.
