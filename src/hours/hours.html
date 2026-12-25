@@ -292,16 +292,16 @@ h2 { font-weight: 640; }
 .vtools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 12px; }
 .vtools .hint { font-size: 14px; }
 .vdial { --pbg: #ffcd1f; --pink: #271c00; --psoft: #5c4700; --vbg: var(--pbg); position: relative; overflow: clip; border-radius: 28px; padding: clamp(20px, 3vw, 34px); background: var(--pbg); color: var(--pink); }
-.vdial.go { transition: background-color 700ms var(--slow), color 700ms var(--slow); }
+.vdial.live { transition: background-color 700ms var(--slow), color 700ms var(--slow); }
 .vdial .psoft { color: var(--psoft); }
-.vdial.go .psoft { transition: color 700ms var(--slow); }
+.vdial.live .psoft { transition: color 700ms var(--slow); }
 .vdial .now { font-size: 15px; font-weight: 560; font-variant-numeric: tabular-nums; }
-.vdial .sun { position: absolute; top: 20px; right: 22px; width: 44px; height: 44px; border-radius: 50%; background: var(--pink); transform: translate(var(--sx, 0), var(--sy, 0)); }
-.vdial.go .sun { transition: transform 700ms var(--slow), background-color 700ms, box-shadow 700ms; }
-.vdial .sun.rain { background: transparent; box-shadow: inset 0 0 0 2px var(--pink); }
-.vdial .sun.moon { box-shadow: inset -13px 0 0 0 var(--pbg); }
+.vdial .vorb { position: absolute; top: 20px; right: 22px; width: 44px; height: 44px; border-radius: 50%; background: var(--pink); transform: translate(var(--sx, 0), var(--sy, 0)); }
+.vdial.live .vorb { transition: transform 700ms var(--slow), background-color 700ms, box-shadow 700ms; }
+.vdial .vorb.rain { background: transparent; box-shadow: inset 0 0 0 2px var(--pink); }
+.vdial .vorb.moon { box-shadow: inset -13px 0 0 0 var(--pbg); }
 .vdial .place { margin-top: clamp(26px, 5vw, 46px); min-height: 11.5em; }
-.vdial .when { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vdial .vwhen { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .vdial .nm { display: block; margin: 4px 0 8px; font-size: clamp(34px, 26px + 3vw, 64px); line-height: 1.02; font-weight: 640; letter-spacing: -.035em; overflow-wrap: anywhere; }
 .vdial .nm a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat; padding-bottom: 2px; }
 .vdial .ln { max-width: 30em; }
@@ -311,7 +311,7 @@ h2 { font-weight: 640; }
 .vtrack i.rain { background: none; border: 1.5px dashed currentColor; opacity: .7; }
 .vtrack i.past { opacity: .8; }
 .vtrack b { position: absolute; top: 28px; left: var(--x); width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 4px var(--pbg); }
-.vdial.go .vtrack b { transition: left 420ms cubic-bezier(.3, 1.7, .5, 1); }
+.vdial.live .vtrack b { transition: left 420ms cubic-bezier(.3, 1.7, .5, 1); }
 .vtrack:focus-visible { outline-offset: 2px; }
 .vtix { display: grid; gap: 14px; max-width: 560px; }
 .vtk { --r: 0deg; position: relative; display: grid; grid-template-columns: 5.6em minmax(0, 1fr); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 14px; transform: rotate(var(--r)); -webkit-mask: radial-gradient(circle 9px at 5.6em 0, #0000 98%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle 9px at 5.6em 100%, #0000 98%, #000) 0 100% / 100% 51% no-repeat; mask: radial-gradient(circle 9px at 5.6em 0, #0000 98%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle 9px at 5.6em 100%, #0000 98%, #000) 0 100% / 100% 51% no-repeat; }
@@ -605,7 +605,7 @@ footer .forai p { flex-basis: 100%; }
     const stops = VISIT[2], tkNo = (i) => String(i < VISIT_RAIN ? i + 1 : i).padStart(2, "0");
     if (visitView === "ticket") return `<ul class="vtix">${stops.map(([t, n, l], i) => `<li class="vtk${i === VISIT_RAIN ? " stub" : ""}"><div class="st"><span>${i === VISIT_RAIN ? "Stub" : "Stop " + (i < VISIT_RAIN ? i + 1 : i)}</span><b>${i === VISIT_RAIN ? "☂" : tkNo(i)}</b></div><div class="bd"><p class="soft">${t}</p><p>${visitLink(n)}</p><p>${l}</p></div></li>`).join("")}</ul><div class="vtools"><button type="button" class="vbtn fill" id="vsend"><span>Send this day</span></button><span class="soft" id="vsent" role="status"></span></div>`;
     if (visitView === "board") return `<div class="vboard" role="table" aria-label="${VISIT[0]}"><div class="vhead" role="row"><span role="columnheader">When</span><span role="columnheader">Where</span></div>${stops.map(([t, n, l], i) => `<div class="vrow${i === visitStart(wallNow().h, wallNow().m) ? " now" : ""}${i === VISIT_RAIN ? " wet" : ""}" role="row"><span class="w" role="cell">${t}</span><div role="cell">${visitLink(n)}<p>${l}</p></div></div>`).join("")}</div><p class="soft vnote">The dot is Amsterdam now: ${visitClock()}.</p><div class="vtools"><button type="button" class="vbtn" id="vrain" aria-pressed="false"><i class="drop" aria-hidden="true"></i><span>Raining?</span></button></div>`;
-    return `<div class="vdial" id="vdial"><p class="now psoft">Now in Amsterdam: ${visitClock()}.</p><span class="sun" id="vsun" aria-hidden="true"></span><div class="place" id="vplace" aria-live="polite"></div><div class="vtrack" id="vtrack" role="slider" tabindex="0" aria-label="Time of day in Amsterdam" aria-valuemin="0"></div><div class="vtools"><button type="button" class="vbtn" id="vrain" aria-pressed="false"><i class="drop" aria-hidden="true"></i><span>Raining?</span></button><span class="hint psoft">Drag, tap a dot, or use the arrow keys.</span></div></div>`;
+    return `<div class="vdial" id="vdial"><p class="now psoft">Now in Amsterdam: ${visitClock()}.</p><span class="vorb" id="vsun" aria-hidden="true"></span><div class="place" id="vplace" aria-live="polite"></div><div class="vtrack" id="vtrack" role="slider" tabindex="0" aria-label="Time of day in Amsterdam" aria-valuemin="0"></div><div class="vtools"><button type="button" class="vbtn" id="vrain" aria-pressed="false"><i class="drop" aria-hidden="true"></i><span>Raining?</span></button><span class="hint psoft">Drag, tap a dot, or use the arrow keys.</span></div></div>`;
   };
   // Makes whichever view is on the page work. Nothing moves until it is pressed.
   const visitWire = () => {
@@ -625,8 +625,8 @@ footer .forai p { flex-basis: 100%; }
     const draw = () => {
       const l = list(), k = l.indexOf(at), item = VISIT[2][at], look = VISIT_LOOK[at];
       for (const [p, v] of [["--pbg", look.bg], ["--pink", look.ink], ["--psoft", look.soft], ["--sx", look.sx], ["--sy", look.sy]]) dial.style.setProperty(p, v);
-      $("vsun").className = "sun" + (look.rain ? " rain" : "") + (look.moon ? " moon" : "");
-      $("vplace").innerHTML = `<p class="when psoft">${item[0]} · ${k + 1} of ${l.length}</p><p class="nm">${visitLink(item[1])}</p><p class="ln">${item[2]}</p>`;
+      $("vsun").className = "vorb" + (look.rain ? " rain" : "") + (look.moon ? " moon" : "");
+      $("vplace").innerHTML = `<p class="vwhen psoft">${item[0]} · ${k + 1} of ${l.length}</p><p class="nm">${visitLink(item[1])}</p><p class="ln">${item[2]}</p>`;
       const x = (j) => (l.length === 1 ? 0 : (j / (l.length - 1)) * 100) + "%";
       track.innerHTML = l.map((v, j) => `<i class="${v === VISIT_RAIN ? "rain" : ""} ${j < k ? "past" : ""}" style="--x:${x(j)}"></i>`).join("") + `<b style="--x:${x(k)}"></b>`;
       track.setAttribute("aria-valuemax", l.length - 1); track.setAttribute("aria-valuenow", k); track.setAttribute("aria-valuetext", `${item[1]}, ${item[0].toLowerCase()}`);
@@ -641,7 +641,7 @@ footer .forai p { flex-basis: 100%; }
     rainBtn.addEventListener("click", () => { rain = !rain; if (!rain && at === VISIT_RAIN) at = 2; draw(); });
     draw();
     // Colour changes only animate after the first paint, so nothing moves on load.
-    requestAnimationFrame(() => requestAnimationFrame(() => dial.classList.add("go")));
+    requestAnimationFrame(() => requestAnimationFrame(() => dial.classList.add("live")));
   };
   const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   const total = BOOKS.reduce((s, b) => s + b[2], 0);

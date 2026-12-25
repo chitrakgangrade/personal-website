@@ -58,9 +58,9 @@ test("the places are read from VISIT, not typed again in the page", () => {
 
 test("nothing animates on load, and reduced motion is covered", () => {
   // The colour transition class is only added after two frames.
-  assert.match(hours, /\.vdial\.go \{ transition: background-color/);
+  assert.match(hours, /\.vdial\.live \{ transition: background-color/);
   assert.ok(!/\.vdial \{[^}]*transition/.test(hours));
-  assert.match(hours, /requestAnimationFrame\(\(\) => requestAnimationFrame\(\(\) => dial\.classList\.add\("go"\)\)\)/);
+  assert.match(hours, /requestAnimationFrame\(\(\) => requestAnimationFrame\(\(\) => dial\.classList\.add\("live"\)\)\)/);
   assert.match(hours, /@media \(prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after, ::details-content \{ transition-duration: 1ms !important/);
 });
 
@@ -68,7 +68,7 @@ test("the ticket share link ends in #amsterdam, and nothing is stored or located
   assert.match(hours, /location\.href\.split\("#"\)\[0\] \+ "#amsterdam"/);
   assert.match(hours, /navigator\.share/);
   assert.match(hours, /clipboard\.writeText/);
-  const mine = hours.slice(hours.indexOf("const VISIT_RAIN"), hours.indexOf('dial.classList.add("go")'));
+  const mine = hours.slice(hours.indexOf("const VISIT_RAIN"), hours.indexOf('dial.classList.add("live")'));
   assert.ok(mine.length > 3000, "found the Amsterdam code");
   for (const bad of ["localStorage", "sessionStorage", "geolocation", "document.cookie", "fetch("]) assert.ok(!mine.includes(bad), bad);
 });
@@ -79,6 +79,22 @@ test("touch targets are 44px and the page's inline script still parses", () => {
   const scripts = [...hours.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   assert.ok(scripts.length > 0);
   for (const s of scripts) new vm.Script(s.replaceAll("{{BASE}}", "/"));
+});
+
+// The dial once picked up the page's own .go (a pill button), .sun (a huge circle) and .when rules and rendered broken.
+test("the dial's class names don't collide with the page's own", () => {
+  const css = hours.slice(hours.indexOf("<style"), hours.indexOf("</style>"));
+  const own = css.slice(css.indexOf("/* One day in Amsterdam"), css.indexOf(".vtix {"));
+  const rest = css.replace(own, "");
+  const used = new Set([...own.matchAll(/\.([a-z][\w-]*)/g)].map((m) => m[1]).filter((c) => !/^v/.test(c)));
+  for (const c of used) {
+    if (["rain", "moon", "soft", "psoft", "drop", "now", "place", "nm", "ln", "hint", "live"].includes(c) === false) continue;
+    // A class we reuse without a v prefix must not be styled on its own elsewhere on the page.
+    if (["soft", "drop"].includes(c)) continue;
+    assert.doesNotMatch(rest, new RegExp("(^|[\\s,}])\\." + c + "\\s*[{,]", "m"), "." + c + " is styled elsewhere");
+  }
+  for (const bad of ["go", "sun", "when"]) assert.doesNotMatch(own, new RegExp("\\.vdial[^{]*\\." + bad + "\\b"), bad);
+  assert.doesNotMatch(hours.slice(hours.indexOf("const visitHtml"), hours.indexOf("const visitWire")), /class="(sun|go|when)\b/);
 });
 
 test("only the walk exhibit wires the Amsterdam section", () => {
