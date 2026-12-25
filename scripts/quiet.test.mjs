@@ -55,7 +55,7 @@ test("nothing starts by itself: it opens only on typing om or pressing the dot",
 });
 
 test("Escape, a press and a page change end it, and reduced motion stops the dot", () => {
-  assert.ok(/e\.key === "Escape"/.test(script) && /addEventListener\("click", close\)/.test(script) && /addEventListener\("hashchange", close\)/.test(script));
+  assert.ok(/e\.key === "Escape"/.test(script) && /addEventListener\("click", close\)/.test(script) && /addEventListener\("popstate", close\)/.test(script));
   assert.ok(/prefers-reduced-motion: reduce\) \{[^`]*animation: none/.test(script));
 });
 

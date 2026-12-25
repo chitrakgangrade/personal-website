@@ -123,7 +123,7 @@ const QUIET = {
     // Wait a beat, so "omg" or "omen" does not open it: only "om" and then a pause does.
     if (typed === "om") wait = setTimeout(() => { if (typed === "om") { typed = ""; open(); } }, 600);
   });
-  addEventListener("hashchange", close);
+  addEventListener("popstate", close);
   const mark = () => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "q-link"; b.textContent = QUIET.mark; b.title = QUIET.label;
