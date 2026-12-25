@@ -12,7 +12,7 @@ test("the day has no gaps and starts on whole dots", () => {
   DAY.forEach(([a, b], i) => { assert.ok(a % 10 === 0 && b > a, `${a}`); if (i) assert.equal(a, DAY[i - 1][1]); });
 });
 test("the evening runs forwards, past midnight once", () => {
-  const t = EVENING.map((e) => (e.at < 1080 ? e.at + 1440 : e.at)); assert.deepEqual([...t].sort((a, b) => a - b), t); assert.ok(t.every((x) => x % 10 === 0));
+  const t = EVENING.map((e) => (e.at < 1080 ? e.at + 1440 : e.at)); assert.equal([...t].sort((a, b) => a - b).join(), t.join()); assert.ok(t.every((x) => x % 10 === 0));
   for (const e of EVENING) assert.ok(e.head && e.note && e.short && page.includes(`${e.id}: () =>`), e.id);
 });
 test("every program on the night shift, the messages and the merge are lit on the day too", () => {
