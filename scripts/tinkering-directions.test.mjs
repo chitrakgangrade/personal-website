@@ -16,6 +16,21 @@ test("counts equal the rows per key", () => {
   assert.equal(C.total, shipped.years["2026"].prs.length);
 });
 
+test("the bars add up to the total, with the rest on one line", () => {
+  const C = tinkeringCounts(shipped.years, "2026");
+  assert.equal(C.bars.reduce((n, b) => n + b.count, 0), C.total);
+  const odd = { 2026: { prs: [["2026-12-01", "site", 1, 1], ["2026-12-02", "blog", 1, 1], ["2026-12-03", "paper", 1, 1]] } };
+  const D = tinkeringCounts(odd, "2026");
+  assert.equal(D.bars.find((b) => b.label === "Everything else").count, 2);
+  assert.equal(D.bars.reduce((n, b) => n + b.count, 0), 3);
+});
+
+test("no text under 16px, and the top buttons fit at 375px", () => {
+  assert.doesNotMatch(page, /font(-size)?:[^;}"]*\b(1[0-5])(\.\d+)?px/);
+  assert.doesNotMatch(page, /font-size="(?:[0-9]|1[0-5])"/);
+  assert.match(page, /\.top button \{[^}]*white-space:nowrap/);
+});
+
 test("the WhatsApp helper key is not counted as the news bot", () => {
   const rows = { 2026: { prs: [["2026-12-01", "whatsapp", 1, 5], ["2026-12-02", "bot", 1, 5]] } };
   const C = tinkeringCounts(rows, "2026");

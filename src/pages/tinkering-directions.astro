@@ -30,7 +30,7 @@ const chore = withBase("/blog/the-chore-tracker-i-never-open/");
       button, a { font:inherit; color:inherit; }
       :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
       .top { display:flex; gap:8px; margin:0 0 6px; }
-      .top button { flex:1; min-height:44px; border:1.5px solid var(--ink); background:transparent; border-radius:999px; font-weight:650; cursor:pointer; }
+      .top button { flex:1; min-width:0; padding:0 4px; white-space:nowrap; font-size:16px; min-height:44px; border:1.5px solid var(--ink); background:transparent; border-radius:999px; font-weight:650; cursor:pointer; }
       .top button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
       h1 { font-size:34px; line-height:1.08; letter-spacing:-.03em; margin:18px 0 10px; font-weight:700; }
       h2 { font-size:19px; letter-spacing:-.01em; margin:0; font-weight:650; }
@@ -56,7 +56,7 @@ const chore = withBase("/blog/the-chore-tracker-i-never-open/");
       /* B: pipeline */
       ol.steps { list-style:none; margin:0; padding:0; counter-reset:s; border-left:2px solid var(--ink); margin-left:14px; }
       ol.steps li { position:relative; padding:0 0 22px 28px; }
-      ol.steps li::before { counter-increment:s; content:counter(s); position:absolute; left:-15px; top:0; width:28px; height:28px; border-radius:50%; background:var(--ink); color:var(--bg); display:grid; place-items:center; font:650 15px/1 "Mona Sans",sans-serif; }
+      ol.steps li::before { counter-increment:s; content:counter(s); position:absolute; left:-15px; top:0; width:28px; height:28px; border-radius:50%; background:var(--ink); color:var(--bg); display:grid; place-items:center; font:650 16px/1 "Mona Sans",sans-serif; }
       ol.steps b { display:block; font-size:19px; letter-spacing:-.01em; }
       ol.steps .you { background:var(--yellow); border:1.5px solid var(--ink); border-radius:12px; padding:10px 12px; margin-top:8px; display:inline-block; }
       .made { margin-top:26px; border-top:1.5px solid var(--ink); }
@@ -81,9 +81,9 @@ const chore = withBase("/blog/the-chore-tracker-i-never-open/");
   <body>
     <main>
       <nav class="top" aria-label="Directions">
-        <button type="button" data-d="a" aria-pressed="true">A · Index</button>
-        <button type="button" data-d="b" aria-pressed="false">B · Pipeline</button>
-        <button type="button" data-d="c" aria-pressed="false">C · Numbers</button>
+        <button type="button" data-d="a" aria-pressed="true">A Index</button>
+        <button type="button" data-d="b" aria-pressed="false">B Pipeline</button>
+        <button type="button" data-d="c" aria-pressed="false">C Numbers</button>
       </nav>
 
       <!-- A -->
@@ -122,7 +122,7 @@ const chore = withBase("/blog/the-chore-tracker-i-never-open/");
               <dt>What’s wrong</dt><dd>Quiet weeks are very quiet.</dd>
               <dt>Try it</dt><dd>Private for now. Trusted people only.</dd>
             </dl>
-            <figure class="drawn"><svg viewBox="0 0 320 130" role="img" aria-label="Drawing of a short chat message"><rect x="16" y="16" width="200" height="52" rx="12" fill="#04291a"/><text x="30" y="40" fill="#eefaf3" font-size="14" font-family="sans-serif">Company X reported today.</text><text x="30" y="58" fill="#eefaf3" font-size="14" font-family="sans-serif">Here is what changed.</text><text x="16" y="102" fill="#04291a" font-size="14" font-family="sans-serif">made up</text></svg><figcaption>A drawing of the idea, not a screenshot.</figcaption></figure>
+            <figure class="drawn"><svg viewBox="0 0 320 130" role="img" aria-label="Drawing of a short chat message"><rect x="12" y="12" width="296" height="60" rx="12" fill="#04291a"/><text x="26" y="38" fill="#eefaf3" font-size="16" font-family="sans-serif">Company X reported today.</text><text x="26" y="58" fill="#eefaf3" font-size="16" font-family="sans-serif">Here is what changed.</text><text x="12" y="106" fill="#04291a" font-size="16" font-family="sans-serif">made up</text></svg><figcaption>A drawing of the idea, not a screenshot.</figcaption></figure>
           </div>
         </div>
 
@@ -183,7 +183,7 @@ const chore = withBase("/blog/the-chore-tracker-i-never-open/");
           <li><b>QA and review</b>A third agent tests it against the spec and says what it didn’t check.</li>
           <li><b>Merge?</b>Only I can press this.<br /><span class="you">The one step that stays human.</span></li>
         </ol>
-        <figure class="drawn"><svg viewBox="0 0 320 70" role="img" aria-label="Drawing of the board columns in a row"><g font-family="sans-serif" font-size="11" fill="#04291a"><rect x="4" y="12" width="48" height="44" rx="8" fill="none" stroke="#04291a"/><text x="10" y="38">Inbox</text><rect x="58" y="12" width="48" height="44" rx="8" fill="none" stroke="#04291a"/><text x="66" y="38">Spec</text><rect x="112" y="12" width="48" height="44" rx="8" fill="none" stroke="#04291a"/><text x="118" y="38">Design</text><rect x="166" y="12" width="48" height="44" rx="8" fill="none" stroke="#04291a"/><text x="174" y="38">Build</text><rect x="220" y="12" width="42" height="44" rx="8" fill="none" stroke="#04291a"/><text x="229" y="38">QA</text><rect x="268" y="12" width="48" height="44" rx="8" fill="#ffcd1f" stroke="#04291a"/><text x="274" y="38">Merge?</text></g></svg><figcaption>A drawing of the board, not a screenshot. The board is private.</figcaption></figure>
+        <figure class="drawn"><svg viewBox="0 0 320 120" role="img" aria-label="Drawing of the board columns in two rows"><g font-family="sans-serif" font-size="16" fill="#04291a"><rect x="4" y="6" width="98" height="46" rx="8" fill="none" stroke="#04291a"/><text x="14" y="35">Inbox</text><rect x="111" y="6" width="98" height="46" rx="8" fill="none" stroke="#04291a"/><text x="121" y="35">Spec</text><rect x="218" y="6" width="98" height="46" rx="8" fill="none" stroke="#04291a"/><text x="228" y="35">Design</text><rect x="4" y="66" width="98" height="46" rx="8" fill="none" stroke="#04291a"/><text x="14" y="95">Build</text><rect x="111" y="66" width="98" height="46" rx="8" fill="none" stroke="#04291a"/><text x="121" y="95">QA</text><rect x="218" y="66" width="98" height="46" rx="8" fill="#ffcd1f" stroke="#04291a"/><text x="228" y="95">Merge?</text></g></svg><figcaption>A drawing of the board, not a screenshot. The board is private.</figcaption></figure>
         <div class="made">
           <h2 style="margin:22px 0 4px">What it has made so far</h2>
           <a href={stats}><span>This site’s newer pages</span><span>live</span></a>

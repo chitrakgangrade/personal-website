@@ -19,5 +19,8 @@ export function tinkeringCounts(years, year) {
     const dates = mine.map((r) => r[0]).sort();
     return { label, count: mine.length, first: dates[0] ?? null, last: dates[dates.length - 1] ?? null };
   });
+  // Rows under other keys are shown as one line, so the bars always add up to the total.
+  const rest = rows.length - bars.reduce((n, b) => n + b.count, 0);
+  if (rest > 0) bars.push({ label: "Everything else", count: rest, first: null, last: null });
   return { total: rows.length, bars, goal: goalYear ? years[goalYear].goal : null, goalYear: goalYear ?? null };
 }
