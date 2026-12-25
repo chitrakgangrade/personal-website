@@ -126,6 +126,8 @@ export function buildTexts(d, posts, { base, siteUrl, links }) {
     "",
     "## Writing",
     "",
+    `Every post is listed on ${siteUrl}blog/`,
+    "",
     ...writing,
     "",
     "## Elsewhere",
