@@ -280,10 +280,65 @@ h2 { font-weight: 640; }
 .down { margin: clamp(28px, 4vw, 48px) 0 14px; }
 @media (prefers-reduced-motion: reduce) { .seal, .glyph { transition: none !important; } .stamp:hover .seal { transform: rotate(var(--rot)); } }
 
-.visit li { display: grid; grid-template-columns: 8.2em minmax(0, 1fr); gap: 0 20px; padding: 10px 0; }
-.visit li:first-child, .table li:first-child, .chores li:first-child { padding-top: 0; }
+.table li:first-child, .chores li:first-child { padding-top: 0; }
 
-.visit a, .table b { font-weight: 620; }
+.table b { font-weight: 620; }
+
+/* One day in Amsterdam: the dial (default), tickets and a departure board. */
+.vbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1.5px solid currentColor; border-radius: 99px; font-weight: 560; transition: background 260ms, color 260ms; }
+.vbtn[aria-pressed="true"], .vbtn.fill { background: currentColor; }
+.vbtn[aria-pressed="true"] > span, .vbtn.fill > span { color: var(--vbg, var(--bg)); }
+.vbtn .drop { width: 10px; height: 14px; border: 1.5px solid currentColor; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; }
+.vtools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 12px; }
+.vtools .hint { font-size: 14px; }
+.vdial { --pbg: #ffcd1f; --pink: #271c00; --psoft: #5c4700; --vbg: var(--pbg); position: relative; overflow: clip; border-radius: 28px; padding: clamp(20px, 3vw, 34px); background: var(--pbg); color: var(--pink); }
+.vdial.go { transition: background-color 700ms var(--slow), color 700ms var(--slow); }
+.vdial .psoft { color: var(--psoft); }
+.vdial.go .psoft { transition: color 700ms var(--slow); }
+.vdial .now { font-size: 15px; font-weight: 560; font-variant-numeric: tabular-nums; }
+.vdial .sun { position: absolute; top: 20px; right: 22px; width: 44px; height: 44px; border-radius: 50%; background: var(--pink); transform: translate(var(--sx, 0), var(--sy, 0)); }
+.vdial.go .sun { transition: transform 700ms var(--slow), background-color 700ms, box-shadow 700ms; }
+.vdial .sun.rain { background: transparent; box-shadow: inset 0 0 0 2px var(--pink); }
+.vdial .sun.moon { box-shadow: inset -13px 0 0 0 var(--pbg); }
+.vdial .place { margin-top: clamp(26px, 5vw, 46px); min-height: 11.5em; }
+.vdial .when { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vdial .nm { display: block; margin: 4px 0 8px; font-size: clamp(34px, 26px + 3vw, 64px); line-height: 1.02; font-weight: 640; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.vdial .nm a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat; padding-bottom: 2px; }
+.vdial .ln { max-width: 30em; }
+.vtrack { position: relative; height: 56px; margin: 18px 4px 6px; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.vtrack::before { content: ""; position: absolute; inset: 27px 0 auto; height: 2px; background: currentColor; opacity: .28; }
+.vtrack i { position: absolute; top: 28px; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: currentColor; opacity: .38; left: var(--x); }
+.vtrack i.rain { background: none; border: 1.5px dashed currentColor; opacity: .7; }
+.vtrack i.past { opacity: .8; }
+.vtrack b { position: absolute; top: 28px; left: var(--x); width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 4px var(--pbg); }
+.vdial.go .vtrack b { transition: left 420ms cubic-bezier(.3, 1.7, .5, 1); }
+.vtrack:focus-visible { outline-offset: 2px; }
+.vtix { display: grid; gap: 14px; max-width: 560px; }
+.vtk { --r: 0deg; position: relative; display: grid; grid-template-columns: 5.6em minmax(0, 1fr); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 14px; transform: rotate(var(--r)); -webkit-mask: radial-gradient(circle 9px at 5.6em 0, #0000 98%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle 9px at 5.6em 100%, #0000 98%, #000) 0 100% / 100% 51% no-repeat; mask: radial-gradient(circle 9px at 5.6em 0, #0000 98%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle 9px at 5.6em 100%, #0000 98%, #000) 0 100% / 100% 51% no-repeat; }
+.vtk .st { display: grid; align-content: center; justify-items: center; gap: 2px; padding: 14px 8px; border-right: 2px dashed var(--ink); text-align: center; font-size: 14px; line-height: 1.2; font-weight: 600; }
+.vtk .st b { font-size: 26px; font-weight: 640; letter-spacing: -.03em; }
+.vtk .bd { padding: 14px 18px; }
+.vtk .bd a { font-size: 22px; line-height: 1.15; font-weight: 640; letter-spacing: -.02em; text-decoration: none; }
+.vtk .bd p { margin-top: 4px; }
+.vtk.stub { --r: -1.6deg; margin-left: 18px; background: var(--ink); color: var(--bg); border-style: dashed; }
+.vtk.stub .st { border-right-color: var(--bg); }
+.vtk.stub .soft { color: color-mix(in srgb, var(--bg) 78%, var(--ink)); }
+.vtix .vtk:nth-child(odd):not(.stub) { --r: -.5deg; }
+.vtix .vtk:nth-child(even):not(.stub) { --r: .6deg; }
+.vboard { max-width: 640px; border-radius: 14px; background: #271c00; color: #fff3c4; padding: 8px 0; font-variant-numeric: tabular-nums; }
+.vhead, .vrow { display: grid; grid-template-columns: 7.6em minmax(0, 1fr); gap: 0 14px; padding: 12px 18px; position: relative; }
+.vhead { padding: 6px 18px 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #d9bd62; border-bottom: 1px solid #fff3c433; }
+.vrow { border-bottom: 1px solid #fff3c41f; }
+.vrow:last-child { border-bottom: 0; }
+.vrow .w { font-weight: 640; font-size: 17px; color: #ffcd1f; }
+.vrow a { font-weight: 640; font-size: 20px; line-height: 1.2; letter-spacing: -.02em; }
+.vrow p { color: #e8d9a0; font-size: 16px; line-height: 1.4; margin-top: 3px; }
+.vrow.now { background: #fff3c414; }
+.vrow.now::before { content: ""; position: absolute; left: 6px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #ffcd1f; }
+.vrow.wet { opacity: .4; transition: opacity 360ms; }
+.vrow.wet.on { opacity: 1; }
+.vnote { margin-top: 12px; max-width: 640px; }
+@media (max-width: 480px) { .vtk { grid-template-columns: 4.8em minmax(0, 1fr); } .vtk .st b { font-size: 22px; } .vhead, .vrow { grid-template-columns: 6.4em minmax(0, 1fr); } }
 
 /* Reading. The width of a book is its real page count. */
 .moods { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -447,7 +502,7 @@ footer .forai p { flex-basis: 100%; }
 .n-hours i:first-of-type { margin-left: 8px; }
 
 @media (max-width: 859px) { #intro { row-gap: 40px; } .shelf { margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: auto; overflow-y: clip; scrollbar-width: none; overscroll-behavior-x: contain; } .shelf::-webkit-scrollbar { display: none; } .book { flex: 0 0 auto; width: calc(var(--w) * .235px); height: calc(268px * var(--t)); } .book span { font-size: 15px; } .book.wide span { font-size: 21px; } .book.fat span { font-size: 30px; } .ruling { min-height: 0; } .moods { gap: 7px; } .moods button { padding: 5px 13px; } .book { min-width: 27px; } .sift { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .sift input { grid-column: 1 / -1; font-size: 16px; } .sift select { width: 100%; font-size: 16px; } }
-@media (max-width: 700px) { body { font-size: 17px; } header { font-size: 16px; } #sides { width: 100%; justify-content: space-between; gap: 6px; font-size: clamp(14px, 4vw, 16px); } #sides a { gap: 5px; } #sides .of { width: 12px; height: 12px; } .prose { font-size: 18px; } .posts .year { display: none; } .names { display: none; } .peg i { width: 11px; height: 11px; border-width: 2.5px; } .day { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 7px; } .day i { grid-column: var(--h2); grid-row: var(--m2); } .day::before { content: ""; grid-column: 1 / -1; grid-row: 7; height: 6px; } .ticks { display: none; } .visit li { grid-template-columns: minmax(0, 1fr); } .chores li { grid-template-columns: 15px minmax(0, 1fr) auto; } .chores .how { display: none; } .judge { justify-items: center; } .picks { justify-content: center; } .ruling { width: 100%; } }
+@media (max-width: 700px) { body { font-size: 17px; } header { font-size: 16px; } #sides { width: 100%; justify-content: space-between; gap: 6px; font-size: clamp(14px, 4vw, 16px); } #sides a { gap: 5px; } #sides .of { width: 12px; height: 12px; } .prose { font-size: 18px; } .posts .year { display: none; } .names { display: none; } .peg i { width: 11px; height: 11px; border-width: 2.5px; } .day { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 7px; } .day i { grid-column: var(--h2); grid-row: var(--m2); } .day::before { content: ""; grid-column: 1 / -1; grid-row: 7; height: 6px; } .ticks { display: none; } .chores li { grid-template-columns: 15px minmax(0, 1fr) auto; } .chores .how { display: none; } .judge { justify-items: center; } .picks { justify-content: center; } .ruling { width: 100%; } }
 
 /* The dot grows until it is the page. Going back, the page shrinks into the dot it came from. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
@@ -530,6 +585,64 @@ footer .forai p { flex-basis: 100%; }
   const part = (head, note, body, cls = "") => `<section class="grid ${cls}"><div class="about"><h2>${head}</h2>${note}</div><div>${body}</div></section>`;
   const lampsOf = (b) => (b.score ? lamps(b.score) : "");
   const map = (q) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+
+  // One day in Amsterdam. Three ways to show the same VISIT list: a dial (default), tickets (?visit=ticket) and a board (?visit=board).
+  const VISIT_RAIN = 3; // the one place rated for rain: its index in VISIT[2]
+  const visitView = ["ticket", "board"].includes(new URLSearchParams(location.search).get("visit")) ? new URLSearchParams(location.search).get("visit") : "dial";
+  // Which stop the day starts on, from the Amsterdam time. The rain stop is never the start. Never shown as clock times.
+  const visitStart = (h, m) => { const t = h * 60 + m; return t >= 1080 || t < 360 ? 4 : t >= 720 ? 2 : t >= 630 ? 1 : 0; };
+  const visitClock = () => { const { h, m } = wallNow(); return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0"); };
+  // One colour that darkens from morning to night; morning is the page's own yellow.
+  const VISIT_LOOK = [
+    { bg: "#ffcd1f", ink: "#271c00", soft: "#5c4700", sx: "-6px", sy: "26px" },
+    { bg: "#f7b500", ink: "#271c00", soft: "#5c4200", sx: "-3px", sy: "8px" },
+    { bg: "#e8960c", ink: "#1f1500", soft: "#4d3200", sx: "0px", sy: "0px" },
+    { bg: "#6a5420", ink: "#fff3c4", soft: "#e6d49a", sx: "0px", sy: "12px", rain: 1 },
+    { bg: "#271c00", ink: "#ffcd1f", soft: "#d9bd62", sx: "4px", sy: "20px", moon: 1 },
+  ];
+  const visitLink = (n) => `<a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a>`;
+  const visitHtml = () => {
+    const stops = VISIT[2], tkNo = (i) => String(i < VISIT_RAIN ? i + 1 : i).padStart(2, "0");
+    if (visitView === "ticket") return `<ul class="vtix">${stops.map(([t, n, l], i) => `<li class="vtk${i === VISIT_RAIN ? " stub" : ""}"><div class="st"><span>${i === VISIT_RAIN ? "Stub" : "Stop " + (i < VISIT_RAIN ? i + 1 : i)}</span><b>${i === VISIT_RAIN ? "☂" : tkNo(i)}</b></div><div class="bd"><p class="soft">${t}</p><p>${visitLink(n)}</p><p>${l}</p></div></li>`).join("")}</ul><div class="vtools"><button type="button" class="vbtn fill" id="vsend"><span>Send this day</span></button><span class="soft" id="vsent" role="status"></span></div>`;
+    if (visitView === "board") return `<div class="vboard" role="table" aria-label="${VISIT[0]}"><div class="vhead" role="row"><span role="columnheader">When</span><span role="columnheader">Where</span></div>${stops.map(([t, n, l], i) => `<div class="vrow${i === visitStart(wallNow().h, wallNow().m) ? " now" : ""}${i === VISIT_RAIN ? " wet" : ""}" role="row"><span class="w" role="cell">${t}</span><div role="cell">${visitLink(n)}<p>${l}</p></div></div>`).join("")}</div><p class="soft vnote">The dot is Amsterdam now: ${visitClock()}.</p><div class="vtools"><button type="button" class="vbtn" id="vrain" aria-pressed="false"><i class="drop" aria-hidden="true"></i><span>Raining?</span></button></div>`;
+    return `<div class="vdial" id="vdial"><p class="now psoft">Now in Amsterdam: ${visitClock()}.</p><span class="sun" id="vsun" aria-hidden="true"></span><div class="place" id="vplace" aria-live="polite"></div><div class="vtrack" id="vtrack" role="slider" tabindex="0" aria-label="Time of day in Amsterdam" aria-valuemin="0"></div><div class="vtools"><button type="button" class="vbtn" id="vrain" aria-pressed="false"><i class="drop" aria-hidden="true"></i><span>Raining?</span></button><span class="hint psoft">Drag, tap a dot, or use the arrow keys.</span></div></div>`;
+  };
+  // Makes whichever view is on the page work. Nothing moves until it is pressed.
+  const visitWire = () => {
+    const rainBtn = $("vrain");
+    if (visitView === "ticket") {
+      $("vsend").addEventListener("click", async () => {
+        const url = location.href.split("#")[0] + "#amsterdam", said = (t) => { $("vsent").textContent = t; };
+        try { if (navigator.share) await navigator.share({ title: VISIT[0], url }); else { await navigator.clipboard.writeText(url); said("Link copied."); } }
+        catch (e) { if (e.name !== "AbortError") { try { await navigator.clipboard.writeText(url); said("Link copied."); } catch { said(url); } } }
+      });
+      return;
+    }
+    if (visitView === "board") { rainBtn.addEventListener("click", () => { const on = rainBtn.getAttribute("aria-pressed") !== "true"; rainBtn.setAttribute("aria-pressed", on); document.querySelector(".vrow.wet").classList.toggle("on", on); }); return; }
+    const dial = $("vdial"), track = $("vtrack");
+    let rain = false, at = visitStart(wallNow().h, wallNow().m), down = false;
+    const list = () => [0, 1, 2, ...(rain ? [VISIT_RAIN] : []), 4];
+    const draw = () => {
+      const l = list(), k = l.indexOf(at), item = VISIT[2][at], look = VISIT_LOOK[at];
+      for (const [p, v] of [["--pbg", look.bg], ["--pink", look.ink], ["--psoft", look.soft], ["--sx", look.sx], ["--sy", look.sy]]) dial.style.setProperty(p, v);
+      $("vsun").className = "sun" + (look.rain ? " rain" : "") + (look.moon ? " moon" : "");
+      $("vplace").innerHTML = `<p class="when psoft">${item[0]} · ${k + 1} of ${l.length}</p><p class="nm">${visitLink(item[1])}</p><p class="ln">${item[2]}</p>`;
+      const x = (j) => (l.length === 1 ? 0 : (j / (l.length - 1)) * 100) + "%";
+      track.innerHTML = l.map((v, j) => `<i class="${v === VISIT_RAIN ? "rain" : ""} ${j < k ? "past" : ""}" style="--x:${x(j)}"></i>`).join("") + `<b style="--x:${x(k)}"></b>`;
+      track.setAttribute("aria-valuemax", l.length - 1); track.setAttribute("aria-valuenow", k); track.setAttribute("aria-valuetext", `${item[1]}, ${item[0].toLowerCase()}`);
+      rainBtn.setAttribute("aria-pressed", rain);
+    };
+    const go = (k) => { const l = list(); at = l[Math.max(0, Math.min(l.length - 1, k))]; draw(); };
+    const nearest = (e) => { const r = track.getBoundingClientRect(); return Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (list().length - 1)); };
+    track.addEventListener("pointerdown", (e) => { down = true; track.setPointerCapture?.(e.pointerId); go(nearest(e)); });
+    track.addEventListener("pointermove", (e) => { if (down) go(nearest(e)); });
+    for (const t of ["pointerup", "pointercancel"]) track.addEventListener(t, () => { down = false; });
+    track.addEventListener("keydown", (e) => { const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (by) { e.preventDefault(); go(list().indexOf(at) + by); } if (e.key === "Home") go(0); if (e.key === "End") go(99); });
+    rainBtn.addEventListener("click", () => { rain = !rain; if (!rain && at === VISIT_RAIN) at = 2; draw(); });
+    draw();
+    // Colour changes only animate after the first paint, so nothing moves on load.
+    requestAnimationFrame(() => requestAnimationFrame(() => dial.classList.add("go")));
+  };
   const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   const total = BOOKS.reduce((s, b) => s + b[2], 0);
   // A country's stamp: its drawing in dots. Going back shows in the ink, so one trip is a light print and many are dark and printed twice.
@@ -567,7 +680,7 @@ footer .forai p { flex-basis: 100%; }
       `</section>` + part(BEFORE[0], `<p class="soft">${BEFORE[1]}</p>`, BEFORE[2].map((t) => `<p class="lead">${t}</p>`).join("") + `<ul class="tints">${TINTS.map(([n, c]) => `<li><i style="--c:${c}"></i>${n}</li>`).join("")}</ul><p class="soft">${BEFORE[3]}</p>`, "before") +
       `<section class="dive" id="dive" role="img" aria-label="A dive, from the surface to a little over ${DEEPEST} metres, past the places I have dived. ${DIVE.map(([, a, b, c]) => `${a}. ${b}. ${c}`).join(" ")}"><div class="deep" aria-hidden="true"><div class="ruler"></div><p class="gauge"><b id="metres">0</b> m</p><div class="wrap"><div id="reef"></div><div class="tints">${TINTS.map(([, c]) => `<i style="--c:${c}"></i>`).join("")}</div><p class="gone" id="gone"></p></div></div></section>` +
       part(AFTER[0], `<p class="soft">A book for the sofa.</p>`, `<p class="lead"><b>${AFTER[1]}</b>, by ${AFTER[2]}</p>${AFTER[3].map((t) => `<p>${t}</p>`).join("")}<p><a href="https://www.goodreads.com/book/show/35448424-shadow-divers" target="_blank" rel="noopener">See it on Goodreads</a>, or <a href="{{BASE}}reading/">look at the rest of my shelf</a>.</p>`, "after") +
-      part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<ul class="visit">${VISIT[2].map(([t, n, l]) => `<li><span class="soft">${t}</span><p><a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a><br>${l}</p></li>`).join("")}</ul>`),
+      part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<div id="amsterdam">${visitHtml()}</div>`),
     read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div>${SIFT()}<div class="shelf" id="shelf">${BOOKS.map(([t, by, n, c], i) => `<button type="button" class="book${n > 900 ? " fat" : n > 450 ? " wide" : ""}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .97, .78, 1, .98, .9, .74, .97, .88, .82, .9, .95, .86, 1, .91][i % 16]};--c:${SPINE[c][0]};--bi:${SPINE[c][1]};--d:${Math.min(i, 15) * 22}ms" aria-label="${t}, by ${by}"><span>${t}</span></button>`).join("")}</div><div class="told book-told" id="book" role="status"></div></section>` +
       part(TABLE[0], `<p class="soft">${TABLE[1]}</p>`, `<ul class="table">${TABLE[2].map(([t, by, url]) => `<li>${url ? `<a href="${url}" target="_blank" rel="noopener"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}</span></li>`).join("")}</ul>`, "table") +
       part(LAST[0], "", `<ul class="table">${LAST[1].map(([t, by, score, review]) => `<li>${review ? `<a href="${addr(review)}"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}${score ? `, ${score} out of 5` : ""}</span></li>`).join("")}</ul>`, "table"),
@@ -730,7 +843,7 @@ footer .forai p { flex-basis: 100%; }
   const WIRE = {
     work: () => hear(),
     make: () => { spot = -1; tellTime(nowDot()); chores.left = CHORES.list.map((c) => c[2]); chores.pick = null; drawChores(); $("reply").textContent = "Press one. I usually just type it."; },
-    walk: () => { atlasDraw(); risen = calm.matches ? 1 : 0; alps(); sea(); climb(hill); $("hill").classList.add("seen"); },
+    walk: () => { atlasDraw(); risen = calm.matches ? 1 : 0; alps(); sea(); climb(hill); $("hill").classList.add("seen"); visitWire(); },
     read: () => { mood = null; scored = false; book = BOOKS.findIndex((b) => b[6]); sift(); open1(book); $("book").classList.add("seen"); },
   };
   $("exhibit").addEventListener("click", (e) => {
