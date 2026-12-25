@@ -27,7 +27,9 @@ Three rules:
    still on the front.
 2. Tricks are rewards for looking, never the main thing.
 3. Everything comes from this site: fonts, scripts, pictures. No cookies, no
-   trackers. Spotify is only asked for once somebody presses play.
+   trackers. Spotify is only asked for once somebody presses play. The one other
+   outside call is the comments list under a post, which asks this site's own
+   small comments service (`comments-api/`) once the post is showing.
 
 ## Running it
 
@@ -176,6 +178,60 @@ One-time setup (the first version is a pull request, so nothing publishes withou
    hand-saved numbers. Because that can lower a total, run it with `accept_lower: all` this once.
 7. After merging, set the repository variable `STATS_AUTO_PUBLISH` to `true`. From then on it publishes only those two files, only when the checks pass.
    It needs to be allowed to push to `main`. If `main` is protected, leave the variable unset and it stays in pull-request mode.
+
+## Email sign-up and comments under posts
+
+Both are set in `src/hours/engage.js` and each shows only once its setting is
+filled in (an empty setting hides it, so nothing broken ever shows).
+
+- **Sign-up (Kit):** set `KIT_FORM_ID` to the form's number (Kit > the form >
+  Embed > HTML; it is in the form's `action` address). The form posts straight
+  to Kit, no script.
+- **Comments:** name and comment, no login, no email asked. A comment shows at
+  once, and you get an email with the name, text, post and a delete link. They
+  are kept by a small service in `comments-api/` (a Vercel project with Upstash
+  Redis for storage and Resend for the email). The site stays on GitHub Pages.
+
+### Setting up comments (once)
+
+1. Vercel: Add New Project, import this repo, and set **Root Directory** to
+   `comments-api`.
+2. In the project: Storage > Create > Upstash Redis (free plan) > connect it to
+   the project. It adds its own settings.
+3. Settings > Environment Variables (never commit these):
+   - `RESEND_API_KEY`: a Resend key (the same one Warren uses is fine)
+   - `NOTIFY_EMAIL`: where the "new comment" emails go
+   - `FROM_EMAIL`: a sender Resend has verified, like `Comments <comments@your-domain>`
+   - `DELETE_SECRET`: any long random string; it signs the delete links
+   - `COMMENTS_ON`: `1`
+4. Redeploy. Copy the project address (like `https://comments-api-xyz.vercel.app`)
+   into `COMMENTS_API` in `src/hours/engage.js`.
+5. Put the Kit form number into `KIT_FORM_ID`.
+
+**Switching comments off everywhere:** set `COMMENTS_ON` to `0` in Vercel. The
+forms disappear and posting is refused; the site needs no redeploy.
+
+**New posts:** add the post's slug and title to `comments-api/posts.json`
+(a test fails if the list and the published posts differ). Words that block a
+comment live in `comments-api/blocked-words.json`.
+
+**What it checks, since nothing is approved first:** a hidden trap field, 3
+comments per visitor per hour and one per 20 seconds, name up to 40 and comment
+up to 1000 characters, no links, a blocked-words list, and comments always shown
+as plain text. The visitor limit uses a hash of the address with a salt that
+changes daily, kept for one hour at most; the address itself is never stored or
+logged. If the service is down, the post reads as normal and the comment area
+says "Comments are not available right now."
+
+**Delete link:** opening it shows one button; pressing it deletes. That extra tap
+stops mail scanners that open links from deleting by themselves.
+
+**Seeing it before it's wired up:** add `?demo` to a post's address. It shows
+both parts with clearly marked test data, entirely in the browser; nothing is
+saved or sent. Without `?demo` nothing shows until the settings above are filled.
+
+**Tests:** `npm test` covers the service with fake storage and email. Not covered
+by tests, because they need real accounts: the live Upstash and Resend calls.
 
 ## Before anything goes public
 
