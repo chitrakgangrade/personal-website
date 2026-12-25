@@ -78,7 +78,6 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       .sidelinks { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 2.2vw, 26px); margin-left: 12px; }
       header .sidelinks a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-weight: 450; }
       header .sidelinks a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; }
-      header .sidelinks a[aria-current] { color: var(--ink); font-weight: 640; text-decoration: none; cursor: default; }
       .back { margin-top: 2px; font-size: 16px; }
       .back a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
       .back a:hover { color: var(--ink); }
@@ -235,6 +234,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       th:first-child, td:first-child { text-align: left; padding-left: 0; }
       .scroll { overflow-x: auto; }
       .note { color: var(--soft); margin-top: 16px; max-width: 44em; font-size: 16px; }
+      footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
       footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin-top: clamp(64px, 8vw, 112px); padding-bottom: 56px; color: var(--soft); }
       [hidden] { display: none !important; }
       @media (max-width: 700px) { body { font-size: 17px; } }
@@ -245,9 +245,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
     <header class="wrap">
       <a href={withBase("/")}>Chitrak Gangrade</a>
       <nav class="sidelinks" aria-label="Parts of me">
-        {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}>{name}</a>)}
-        <a href={withBase("/stats/")} aria-current="page">Stats</a>
-      </nav>
+        {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}>{name}</a>)}      </nav>
       <div class="years" role="group" aria-label="Year">
         <button type="button" data-year="2026" aria-pressed="true">2026</button>
         <button type="button" data-year="2027" aria-pressed="false">2027</button>
@@ -433,7 +431,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
         <p class="note">Steps come from my Garmin watch. Workouts come from the sheet I keep with friends. Sleep hours come from the same watch, as a monthly average over the nights it recorded; one night in January looked like a recording error, so I left it out. Food and weigh-ins come from logs I keep in Notion, counted as days or sessions. A merged change is a pull request on GitHub, and it changed how something works if it touched any file that isn't a note.</p>
       </details>
 
-      <footer><span>Last updated {updated}</span><a href={withBase("/")}>Back to the front page</a></footer>
+      <footer><span>Last updated {updated}</span><nav><a href={withBase("/")}>Back to the front page</a></nav></footer>
     </main>
 
     <main class="wrap" data-panel="2027" hidden>
@@ -468,7 +466,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
         <ol class="dots" aria-hidden="true">{Array.from({ length: 100 }, (_, i) => <li class={next?.dots[i] ?? ""} />)}</ol>
       </section>
 
-      <footer><span>Last updated {updated}</span><a href={withBase("/")}>Back to the front page</a></footer>
+      <footer><span>Last updated {updated}</span><nav><a href={withBase("/")}>Back to the front page</a></nav></footer>
     </main>
 
     <script is:inline>
@@ -521,5 +519,6 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       for (const type of ["pointerdown", "pointerup", "pointercancel"]) document.addEventListener(type, (e) => { if (e.pointerType !== "mouse") touched = performance.now(); }, true);
       document.addEventListener("pointerdown", (e) => { if (current && !current.contains(e.target)) current.hide(); });
     </script>
+    <script is:inline src={withBase("/site/quiet.js")}></script>
   </body>
 </html>
