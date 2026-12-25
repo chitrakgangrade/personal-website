@@ -1,10 +1,12 @@
-// Turns src/hours/hours.html into a finished page: the homepage, or a post's own page.
+// Turns src/hours/hours.html into a finished page: the homepage, one side of it, or a post's own page.
 // A post's page holds the whole post as plain HTML, for search engines, link previews and
 // people without JavaScript. With JavaScript it becomes the same page as the front.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import html from "./hours.html?raw";
 import { withBase } from "../utils/url";
+import { engageHtml } from "./engage.js";
+import { iconLinks } from "../utils/icon-links";
 
 const SITE = "Chitrak Gangrade";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -22,24 +24,25 @@ const freshScripts = (page: string) => page.replace(/(<script src="[^"]*?)(site\
 });
 
 export interface PostPart { slug: string; side: string; title: string; meta: string; body: string; published: Date }
+export interface SidePart { slug: string; face: string; name: string }
 export interface Writing { title: string; line: string; url: string }
 
-export function hoursPage(o: { site: URL; path: string; description: string; post?: PostPart; writing?: Writing[] }): string {
-  const url = new URL(withBase(o.path), o.site).href, title = o.post ? `${o.post.title} | ${SITE}` : SITE;
+export function hoursPage(o: { site: URL; path: string; description: string; post?: PostPart; side?: SidePart; writing?: Writing[] }): string {
+  const url = new URL(withBase(o.path), o.site).href, name = o.post?.title ?? o.side?.name, title = name ? `${name} | ${SITE}` : SITE, picture = o.post?.slug ?? o.side?.slug;
   const head = [
-    "<!-- Fonts, scripts and pictures all come from this site. No cookies, no trackers. Spotify is only asked once you press play. -->",
+    "<!-- Fonts, scripts and pictures all come from this site. No cookies, no trackers. Spotify is only asked once you press play. Under a post, comments are the one other thing asked for, from this site's own small comments service. -->",
     `<meta name="description" content="${esc(o.description)}">`,
     `<link rel="canonical" href="${url}">`,
-    `<link rel="icon" type="image/svg+xml" href="${withBase("/favicon.svg")}">`,
-    `<link rel="icon" type="image/png" sizes="32x32" href="${withBase("/favicon-32x32.png")}">`,
-    `<link rel="apple-touch-icon" sizes="180x180" href="${withBase("/apple-touch-icon.png")}">`,
+    iconLinks(),
+    `<script src="${withBase("/site/tab-icon.js")}" defer></script>`,
     `<link rel="alternate" type="application/rss+xml" title="${SITE}" href="${withBase("/rss.xml")}">`,
+    `<link rel="alternate" type="text/plain" title="Text version of this site" href="${withBase("/text/index.txt")}">`,
     `<link rel="sitemap" href="${withBase("/sitemap-index.xml")}">`,
     `<meta property="og:type" content="${o.post ? "article" : "website"}">`,
-    `<meta property="og:title" content="${esc(o.post ? o.post.title : SITE)}">`,
+    `<meta property="og:title" content="${esc(o.post ? o.post.title : title)}">`,
     `<meta property="og:description" content="${esc(o.description)}">`,
     `<meta property="og:url" content="${url}">`,
-    `<meta property="og:image" content="${new URL(withBase(o.post ? `/og/${o.post.slug}.png` : "/og-image.png"), o.site).href}">`,
+    `<meta property="og:image" content="${new URL(withBase(picture ? `/og/${picture}.png` : "/og-image.png"), o.site).href}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
     ...(o.post ? [`<meta property="og:image:alt" content="${esc(o.post.title)}">`] : []),
@@ -47,9 +50,10 @@ export function hoursPage(o: { site: URL; path: string; description: string; pos
     ...(o.post ? [`<meta property="article:published_time" content="${o.post.published.toISOString()}">`] : []),
     `<meta name="twitter:card" content="summary_large_image">`,
   ].join("\n");
-  let page = html.replaceAll("{{BASE}}", withBase("/"));
+  let page = html.replaceAll("{{BASE}}", withBase("/")).replaceAll("{{ENGAGE}}", engageHtml());
   page = swap(page, "{{HEAD}}", head);
   page = swap(page, "<title>Chitrak Gangrade</title>", `<title>${esc(title)}</title>`);
+  if (o.side) page = swap(page, '<html lang="en" data-face="work">', `<html lang="en" data-face="${o.side.face}" data-start="${o.side.face}">`);
   if (o.post) {
     const p = o.post;
     page = swap(page, '<html lang="en" data-face="work">', `<html lang="en" data-face="${p.side}" data-start="${p.side}">`);

@@ -1,0 +1,20 @@
+---
+// Working, Tinkering, Travel and Reading each have an address, so a link to one shows what it is about.
+import { hoursPage } from "../hours/page";
+import { sides, type Side } from "../hours/sides";
+import { getPosts } from "../utils/posts";
+import { withBase } from "../utils/url";
+
+export const getStaticPaths = () => sides().map((side) => ({ params: { side: side.slug }, props: { side } }));
+
+const { side } = Astro.props as { side: Side };
+const html = hoursPage({
+  site: Astro.site!,
+  path: `/${side.slug}/`,
+  description: side.about[0],
+  side,
+  writing: (await getPosts()).map((p) => ({ title: p.data.title, line: p.data.line ?? p.data.description, url: withBase(`/blog/${p.id}/`) })),
+});
+---
+
+<Fragment set:html={html} />
