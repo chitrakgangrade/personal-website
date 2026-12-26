@@ -495,6 +495,7 @@ footer .forai p { flex-basis: 100%; }
 <script src="{{BASE}}site/me.js"></script>
 <script src="{{BASE}}site/stamps.js"></script>
 <script src="{{BASE}}site/bindings.js"></script>
+<script src="{{BASE}}site/bookcase.js"></script>
 <script src="{{BASE}}site/moments.js"></script>
 <script src="{{BASE}}site/reading.js"></script>
 <script src="{{BASE}}site/songs.js"></script>
@@ -570,7 +571,7 @@ footer .forai p { flex-basis: 100%; }
       `<section class="dive" id="dive" role="img" aria-label="A dive, from the surface to a little over ${DEEPEST} metres, past the places I have dived. ${DIVE.map(([, a, b, c]) => `${a}. ${b}. ${c}`).join(" ")}"><div class="deep" aria-hidden="true"><div class="ruler"></div><p class="gauge"><b id="metres">0</b> m</p><div class="wrap"><div id="reef"></div><div class="tints">${TINTS.map(([, c]) => `<i style="--c:${c}"></i>`).join("")}</div><p class="gone" id="gone"></p></div></div></section>` +
       part(AFTER[0], `<p class="soft">A book for the sofa.</p>`, `<p class="lead"><b>${AFTER[1]}</b>, by ${AFTER[2]}</p>${AFTER[3].map((t) => `<p>${t}</p>`).join("")}<p><a href="https://www.goodreads.com/book/show/35448424-shadow-divers" target="_blank" rel="noopener">See it on Goodreads</a>, or <a href="{{BASE}}reading/">look at the rest of my shelf</a>.</p>`, "after") +
       part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<ul class="visit">${VISIT[2].map(([t, n, l]) => `<li><span class="soft">${t}</span><p><a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a><br>${l}</p></li>`).join("")}</ul>`),
-    read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div>${SIFT()}<div class="shelf" id="shelf">${BOOKS.map(([t, by, n], i) => `<button type="button" class="book ${SPINES[i].fat ? "fat " : ""}${spineOf(i).cls}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .97, .78, 1, .98, .9, .74, .97, .88, .82, .9, .95, .86, 1, .91][i % 16]};${spineOf(i).style};--d:${Math.min(i, 15) * 22}ms" aria-label="${t}, by ${by}">${spineOf(i).html}</button>`).join("")}</div><div class="told book-told" id="book" role="status"></div></section>` +
+    read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div>${SIFT()}<div class="shelf" id="shelf">${BOOKS.map(([t, by, n], i) => `<button type="button" class="book ${SPINES[i].fat ? "fat " : ""}${spineOf(i).cls}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .97, .78, 1, .98, .9, .74, .97, .88, .82, .9, .95, .86, 1, .91][i % 16]};${spineOf(i).style};--d:${Math.min(i, 15) * 22}ms" aria-label="${t}, by ${by}">${spineOf(i).html}</button>`).join("")}</div><button type="button" class="tocase" data-case>${CASE.open(BOOKS.length)}</button><div class="told book-told" id="book" role="status"></div></section>` +
       part(TABLE[0], `<p class="soft">${TABLE[1]}</p>`, `<ul class="table">${TABLE[2].map(([t, by, url]) => `<li>${url ? `<a href="${url}" target="_blank" rel="noopener"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}</span></li>`).join("")}</ul>`, "table") +
       part(LAST[0], "", `<ul class="table">${LAST[1].map(([t, by, score, review]) => `<li>${review ? `<a href="${addr(review)}"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}${score ? `, ${score} out of 5` : ""}</span></li>`).join("")}</ul>`, "table"),
   };
@@ -662,10 +663,14 @@ footer .forai p { flex-basis: 100%; }
 
   // ---------- reading: the shelf ----------
   let book = BOOKS.findIndex((b) => b[6]), mood = null; // opens on a book with a review
+  const about = (i) => { const [t, by, n, , , year, review, line, why, score] = BOOKS[i]; return {
+    head: `<div><b>${t}</b><span class="soft">${by}, ${n.toLocaleString("en")} pages</span>${markOf(t)}</div>`,
+    body: `<div>${lamps(score)}${year || review ? `<p class="lead">${[year && `Read in ${year}.`, review && `<a href="${addr(review)}">Read my review</a>`].filter(Boolean).join(" ")}</p>` : ""}${line ? `<p class="about">${line}</p>` : ""}${why ? `<p class="about"><b>Why I’d recommend it:</b> ${why}</p>` : ""}</div>`,
+  }; };
   const open1 = (i, fresh) => {
-    book = i; const [t, by, n, , , year, review, about, why, score] = BOOKS[i];
+    book = i; const { head, body } = about(i);
     for (const b of $("shelf").children) b.setAttribute("aria-pressed", String(+b.dataset.book === i));
-    $("book").innerHTML = `<div><b>${t}</b><span class="soft">${by}, ${n.toLocaleString("en")} pages</span>${markOf(t)}</div><div>${lamps(score)}${year || review ? `<p class="lead">${[year && `Read in ${year}.`, review && `<a href="${addr(review)}">Read my review</a>`].filter(Boolean).join(" ")}</p>` : ""}${about ? `<p class="about">${about}</p>` : ""}${why ? `<p class="about"><b>Why I’d recommend it:</b> ${why}</p>` : ""}</div>`;
+    $("book").innerHTML = head + body;
     if (fresh) { light($("book")); const b = $("shelf").children[i], sh = $("shelf"); if (sh.scrollWidth > sh.clientWidth + 2) sh.scrollTo({ left: b.offsetLeft - (sh.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? "instant" : "smooth" }); }
   };
   // The filters and the search. Nothing typed here leaves the page.
@@ -714,7 +719,7 @@ footer .forai p { flex-basis: 100%; }
   $("exhibit").addEventListener("click", (e) => {
     const d = (n) => e.target.closest(`[data-${n}]`); let b; if ((b = e.target.closest("#watchit"))) return watch(b);
     if ((b = d("pick")) && !b.hasAttribute("aria-disabled")) rule(+b.dataset.pick); else if (d("next")) { game.i++; hear(true); } else if (d("again")) { game.i = 0; game.got = []; hear(true); }
-    else if ((b = d("hill"))) climb(+b.dataset.hill, true); else if ((b = d("stamp"))) { stamp = +b.dataset.stamp === stamp ? -1 : +b.dataset.stamp; atlasDraw(); if (stamp >= 0) { atlasTell(true); $("atlas-told").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" }); } } else if ((b = d("kept"))) { kept = b.dataset.kept === kept ? "all" : b.dataset.kept; stamp = -1; atlasDraw(); atlasTell(true); } else if ((b = d("sort"))) { order = b.dataset.sort; atlasDraw(); } else if ((b = d("book"))) open1(+b.dataset.book, true); else if ((b = d("mood"))) feel(b.dataset.mood); else if (d("clear")) { startOver(); $("hunt").focus({ preventScroll: true }); }
+    else if ((b = d("hill"))) climb(+b.dataset.hill, true); else if ((b = d("stamp"))) { stamp = +b.dataset.stamp === stamp ? -1 : +b.dataset.stamp; atlasDraw(); if (stamp >= 0) { atlasTell(true); $("atlas-told").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" }); } } else if ((b = d("kept"))) { kept = b.dataset.kept === kept ? "all" : b.dataset.kept; stamp = -1; atlasDraw(); atlasTell(true); } else if ((b = d("sort"))) { order = b.dataset.sort; atlasDraw(); } else if ((b = d("book"))) open1(+b.dataset.book, true); else if (d("case")) bookcase.open(about); else if ((b = d("mood"))) feel(b.dataset.mood); else if (d("clear")) { startOver(); $("hunt").focus({ preventScroll: true }); }
   });
   $("exhibit").addEventListener("change", (e) => { if (!e.target.matches("[data-sift]")) return; if (e.target.id === "stars") scored = true; sift(); });
   $("exhibit").addEventListener("input", (e) => { if (e.target.id === "year") { year = +e.target.value; atlasDraw(); } if (e.target.id === "hunt") { clearTimeout(sift.t); sift.t = setTimeout(() => $("hunt") && sift(true), 220); } });
