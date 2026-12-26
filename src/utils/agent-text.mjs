@@ -98,7 +98,7 @@ export function readingAll(d) {
 const postFile = (p) => `posts/${p.id}.md`;
 
 function postText(p, url) {
-  const body = noComments(p.body ?? "");
+  const body = noComments(p.body ?? "").replace(/!\[([^\]]*)\]\([^)]*\)/g, "(Drawing: $1)");
   return [`# ${p.title}`, "", `${p.date}. ${p.description}`, "", `Online: ${url}`, "", body, ""].join("\n");
 }
 
