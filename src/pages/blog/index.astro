@@ -39,7 +39,7 @@ const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "p
     <link rel="alternate" type="application/rss+xml" title="Chitrak Gangrade" href={withBase("/rss.xml")} />
     <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
     <style is:inline>
-      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --bg: #b9a2ff; --ink: #1c0a42; --soft: #40296f; color-scheme: light; }
+      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --orange: #ff8a4c; --bg: #b9a2ff; --ink: #1c0a42; --soft: #40296f; color-scheme: light; }
       * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
       body { background: var(--bg); color: var(--ink); font: 450 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; }
       a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
@@ -57,7 +57,7 @@ const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "p
       #sides a:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
       .of { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
       a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
-      #statslink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-weight: 450; }
+      #statslink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; gap: 7px; color: var(--soft); font-weight: 450; }
       #statslink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
       #bloglink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; gap: 7px; color: var(--ink); font-weight: 640; cursor: default; }
       .aimenu { position: relative; order: 3; margin-block: -8px; }
@@ -74,7 +74,7 @@ const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "p
       @media (max-width: 700px) { header { font-size: 16px; } }
       /* Narrow phones: slightly smaller names and dots so the four sides keep visible gaps on their row. */
       @media (max-width: 480px) { #sides { gap: 10px; } #sides a { font-size: 16px; gap: 5px; } #sides .of { width: 11px; height: 11px; } }
-@media (max-width: 480px) { #bloglink { gap: 5px; margin-left: 12px; } #bloglink .of { width: 11px; height: 11px; } }
+@media (max-width: 480px) { #statslink, #bloglink { gap: 5px; margin-left: 12px; } #statslink .of, #bloglink .of { width: 11px; height: 11px; } #statslink { margin-left: auto; } }
 
       h1 { font-size: clamp(34px, 22px + 3.5vw, 74px); font-weight: 640; line-height: 1.06; letter-spacing: -.036em; text-wrap: balance; max-width: 15em; padding-block: clamp(32px, 5.4vw, 80px) 24px; }
       /* Headline, clock and intro, as on the four sides. */
@@ -118,7 +118,7 @@ const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "p
       <nav id="sides" aria-label="Parts of me">
         {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
       </nav>
-      <a href={withBase("/stats/")} id="statslink">Stats</a>
+      <a href={withBase("/stats/")} id="statslink"><i class="of" style="--c: var(--orange)"></i>Stats</a>
       <a href={withBase("/blog/")} id="bloglink" aria-current="page"><i class="of" style="--c: var(--violet)"></i>Blog</a>
       <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
         <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>

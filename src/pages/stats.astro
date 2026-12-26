@@ -59,7 +59,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>My year in numbers | Chitrak Gangrade</title>
     <meta name="description" content="My year, counted: steps, workouts, habits, what I built, what I read and where I went." />
-    <meta name="theme-color" content="#3fcf8a" />
+    <meta name="theme-color" content="#ff8a4c" />
     <link rel="canonical" href={new URL(withBase("/stats/"), Astro.site)} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="My year in numbers" />
@@ -74,7 +74,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
     <link rel="alternate" type="application/rss+xml" title="Chitrak Gangrade" href={withBase("/rss.xml")} />
     <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
     <style is:inline>
-      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --bg: #3fcf8a; --ink: #04291a; --soft: #0a4a30; --pop: #ffcd1f; --paper: #f5f3ff; --faint: color-mix(in srgb, var(--ink) 13%, transparent); --mid: color-mix(in srgb, var(--ink) 34%, var(--bg)); color-scheme: light; }
+      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --orange: #ff8a4c; --bg: #ff8a4c; --ink: #2e1000; --soft: #521f00; --pop: #ffcd1f; --paper: #f5f3ff; --faint: color-mix(in srgb, var(--ink) 13%, transparent); --mid: color-mix(in srgb, var(--ink) 34%, var(--bg)); color-scheme: light; }
       * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
       body { background: var(--bg); color: var(--ink); font: 450 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; }
       a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
@@ -93,7 +93,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       #sides a:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
       .of { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
       a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
-      #statslink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 640; cursor: default; }
+      #statslink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; gap: 7px; color: var(--ink); font-weight: 640; cursor: default; }
       #bloglink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; gap: 7px; color: var(--soft); font-weight: 450; }
       #bloglink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
       .aimenu { position: relative; order: 3; margin-block: -8px; }
@@ -110,7 +110,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       @media (max-width: 700px) { header { font-size: 16px; } }
       /* Narrow phones: slightly smaller names and dots so the four sides keep visible gaps on their row. */
       @media (max-width: 480px) { #sides { gap: 10px; } #sides a { font-size: 16px; gap: 5px; } #sides .of { width: 11px; height: 11px; } }
-@media (max-width: 480px) { #bloglink { gap: 5px; margin-left: 12px; } #bloglink .of { width: 11px; height: 11px; } }
+@media (max-width: 480px) { #statslink, #bloglink { gap: 5px; margin-left: 12px; } #statslink .of, #bloglink .of { width: 11px; height: 11px; } #statslink { margin-left: auto; } }
       .more { margin-top: 2px; font-size: 16px; }
       .more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
       .more a:hover { color: var(--ink); }
@@ -279,7 +279,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       <nav id="sides" aria-label="Parts of me">
         {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
       </nav>
-      <a href={withBase("/stats/")} id="statslink" aria-current="page">Stats</a>
+      <a href={withBase("/stats/")} id="statslink" aria-current="page"><i class="of" style="--c: var(--orange)"></i>Stats</a>
       <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a>
       <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
         <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>

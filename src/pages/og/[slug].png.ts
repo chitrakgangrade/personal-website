@@ -8,7 +8,7 @@ export async function getStaticPaths() {
   return [
     ...sides().map((s) => ({ params: { slug: s.slug }, props: { title: s.say, side: s.face, foot: `${s.name}.` } })),
     ...(await getPosts()).map((post: Post) => ({ params: { slug: post.id }, props: { title: post.data.title, side: post.data.side, foot: metaLine(post) } })),
-    { params: { slug: "stats" }, props: { title: "My year in numbers", side: "make", foot: "Steps, workouts, books and trips." } },
+    { params: { slug: "stats" }, props: { title: "My year in numbers", side: "stats", foot: "Steps, workouts, books and trips." } },
   ];
 }
 

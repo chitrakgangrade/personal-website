@@ -9,9 +9,9 @@ const stats = read("src/pages/stats.astro");
 const blog = read("src/pages/blog/index.astro");
 
 test("every header has a Blog link right after Stats", () => {
-  assert.match(hours, /id="statslink">Stats<\/a><a href="\{\{BASE\}\}blog\/" id="bloglink"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
-  assert.match(stats, /id="statslink"[^>]*>Stats<\/a>\s*<a href=\{withBase\("\/blog\/"\)\} id="bloglink"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
-  assert.match(blog, /id="statslink">Stats<\/a>\s*<a href=\{withBase\("\/blog\/"\)\} id="bloglink" aria-current="page"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
+  assert.match(hours, /id="statslink"><i class="of" style="--c: var\(--orange\)"><\/i>Stats<\/a><a href="\{\{BASE\}\}blog\/" id="bloglink"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
+  assert.match(stats, /id="statslink"[^>]*><i class="of" style="--c: var\(--orange\)"><\/i>Stats<\/a>\s*<a href=\{withBase\("\/blog\/"\)\} id="bloglink"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
+  assert.match(blog, /id="statslink"><i class="of" style="--c: var\(--orange\)"><\/i>Stats<\/a>\s*<a href=\{withBase\("\/blog\/"\)\} id="bloglink" aria-current="page"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
 });
 
 test("the Blog link is styled like Stats and sits in the same row on phones", () => {
