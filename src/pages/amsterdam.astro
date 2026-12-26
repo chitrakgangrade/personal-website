@@ -1,0 +1,415 @@
+---
+// The Amsterdam guide: what I send people who are coming. The words are in src/data/amsterdam.mjs, the drawings in
+// public/site/amsterdam.js (the canal scene) and ams-scenes.js (one per place), and the behaviour in ams-guide.js.
+import { withBase } from "../utils/url";
+import { iconLinks } from "../utils/icon-links";
+import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
+import { KINDS, PLACES, AREAS, SEASONS, BIKE, PLANS, STAY, OUT, SKIP } from "../data/amsterdam.mjs";
+
+const SIDES = [["working", "Working"], ["tinkering", "Tinkering"], ["travel", "Travel"], ["reading", "Reading"]];
+const DOT: Record<string, string> = { working: "--pink", tinkering: "--green", travel: "--yellow", reading: "--blue" };
+const askText = `Read ${new URL(withBase("/text/index.txt"), Astro.site).href} and the files it links to. Then tell me who Chitrak is, what he works on and what he likes to read, travel and write about.`;
+const tripText = `Read ${new URL(withBase("/text/amsterdam.md"), Astro.site).href}. It is Chitrak’s own guide to Amsterdam. Ask me when I am coming, for how long and what I like. Then plan my days with his places and keep the cycling between them short.`;
+const desc = "What I tell people who are coming to Amsterdam: when to come, how to get a bike, and the places I go back to, on a map you can cycle around.";
+const data = JSON.stringify({ kinds: KINDS, places: PLACES, areas: AREAS, seasons: SEASONS, plans: PLANS, map: withBase("/site/ams-map.json"), ride: withBase("/amsterdam/ride/") }).replace(/</g, "\\u003c");
+const kindName: Record<string, string> = KINDS;
+const place = Object.fromEntries(PLACES.map((p) => [p.id, p]));
+const rows = AREAS.map((a) => ({ ...a, places: a.ids.map((id: string) => place[id]) }));
+const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(n + " Amsterdam");
+---
+
+<html lang="en" data-face="amsterdam" data-season="winter">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Coming to Amsterdam? | Chitrak Gangrade</title>
+    <meta name="description" content={desc} />
+    <meta name="theme-color" id="bar" content="#2a2160" />
+    <link rel="canonical" href={new URL(withBase("/amsterdam/"), Astro.site)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Coming to Amsterdam?" />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={new URL(withBase("/amsterdam/"), Astro.site)} />
+    <meta property="og:image" content={new URL(withBase("/og-amsterdam.png"), Astro.site)} />
+    <meta property="og:site_name" content="Chitrak Gangrade" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Fragment set:html={iconLinks()} />
+    <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
+    <script is:inline>
+      // The season in Amsterdam, before anything is drawn. "?clock=2027-07-01T15:00" shows another day.
+      { const c = new URLSearchParams(location.search).get("clock"), m = c ? +c.slice(5, 7) : +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", month: "numeric" }).format(new Date());
+        document.documentElement.dataset.season = m < 3 || m > 11 ? "winter" : m < 6 ? "spring" : m < 9 ? "summer" : "autumn"; }
+    </script>
+    <style is:inline>
+      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --orange: #ff8a4c; color-scheme: light; }
+      :root[data-season="spring"] { --bg: #ff9f86; --ink: #33100a; --soft: #6e2f22; }
+      :root[data-season="summer"] { --bg: #7fd0ee; --ink: #06283a; --soft: #1c4d64; }
+      :root[data-season="autumn"] { --bg: #f2a640; --ink: #2b1500; --soft: #603404; }
+      :root[data-season="winter"] { --bg: #2a2160; --ink: #f6f0ff; --soft: #c3b7ee; color-scheme: dark; }
+      * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
+      body { background: var(--bg); color: var(--ink); transition: background 900ms, color 900ms; overflow-x: clip; font: 450 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; }
+      a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+      a:hover { text-decoration-color: currentColor; }
+      button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+      .wrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4.4vw, 64px); }
+      /* The header is the stats page's header: name, the four sides with their dots, Stats, Blog (here the current page) and the AI menu. */
+      header { position: relative; z-index: 6; font-size: 18px; }
+      header .wrap { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 0; column-gap: 0; padding-block: 18px; }
+      header a { text-decoration: none; white-space: nowrap; }
+      #home { margin-right: 20px; font-weight: 640; padding: 6px 0; }
+      #sides { margin-left: auto; display: flex; gap: clamp(14px, 2.2vw, 30px); }
+      #sides a { display: flex; align-items: center; gap: 7px; padding: 6px 0; }
+      #sides a:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+      .of { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
+      a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
+      #statslink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-weight: 450; }
+      #statslink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+      #bloglink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; gap: 7px; color: var(--soft); font-weight: 450; }
+      #sides a[aria-current] { font-weight: 640; }
+      .aimenu { position: relative; order: 3; margin-block: -8px; }
+      .aibtn { display: flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; padding: 0 6px; justify-content: center; color: var(--soft); font-size: 14px; }
+      .aibtn svg { width: 16px; height: 16px; }
+      .aibtn:hover, .aibtn[aria-expanded="true"], .aibtn:focus-visible { color: var(--ink); }
+      .aipop { position: absolute; top: calc(100% - 4px); right: 0; z-index: 7; min-width: 210px; padding: 6px 0; background: var(--bg); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 10px; box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 12%, transparent); }
+      .aiitem { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 16px; font-size: 15px; color: inherit; text-align: left; text-decoration: none; white-space: nowrap; }
+      .aiitem svg { flex: none; width: 18px; height: 18px; margin-right: 12px; }
+      .aiitem:hover, .aiitem:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+      .aimsg-top { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      @media (max-width: 720px) { header .wrap > #home { order: 1; } header .wrap > .aimenu { order: 2; } header .wrap > #sides { order: 3; flex-basis: 100%; } }
+      @media (max-width: 700px) { #statslink { order: 1; margin-left: auto; } #bloglink { order: 1; } #sides { margin-left: 0; } }
+      @media (max-width: 700px) { header { font-size: 16px; } }
+      /* Narrow phones: slightly smaller names and dots so the four sides keep visible gaps on their row. */
+      @media (max-width: 480px) { #sides { gap: 10px; } #sides a { font-size: 16px; gap: 5px; } #sides .of { width: 11px; height: 11px; } }
+@media (max-width: 480px) { #bloglink { gap: 5px; margin-left: 12px; } #bloglink .of { width: 11px; height: 11px; } }
+
+
+      h1 { font-size: clamp(38px, 22px + 4.2vw, 84px); font-weight: 640; line-height: 1.02; letter-spacing: -.04em; text-wrap: balance; padding-block: clamp(26px, 4vw, 60px) 18px; }
+      h2 { font-size: clamp(32px, 20px + 2.8vw, 60px); font-weight: 640; line-height: 1.04; letter-spacing: -.036em; text-wrap: balance; }
+      h3 { font-size: clamp(22px, 18px + .7vw, 28px); font-weight: 620; line-height: 1.15; letter-spacing: -.024em; }
+      .keep { white-space: nowrap; }
+      .stop { display: inline-block; width: .2em; height: .2em; margin-left: .05em; border-radius: 50%; background: var(--yellow); }
+      .soft { color: var(--soft); transition: color 900ms; }
+      .lead { font-size: clamp(20px, 16px + .8vw, 27px); line-height: 1.38; letter-spacing: -.018em; font-weight: 500; max-width: 31em; text-wrap: pretty; }
+      section { margin-top: clamp(84px, 11vw, 160px); }
+      section > .lead { margin-top: 14px; }
+      canvas { display: block; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 1.5px solid var(--ink); border-radius: 99px; font-weight: 580; font-size: 17px; text-decoration: none; transition: background 260ms, color 260ms, border-color 900ms; }
+      #ring[data-now], #duck[data-now] { background: var(--yellow); animation: nudge .7s ease-in-out infinite alternate; }
+      @keyframes nudge { to { transform: translateY(-4px); } }
+      @media (prefers-reduced-motion: reduce) { #ring, #duck { animation: none !important; } }
+      .btn[aria-pressed="true"], .btn[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+      @media (hover: hover) { .btn:hover { background: var(--ink); color: var(--bg); } } /* a phone keeps "hover" after a tap, which looked like a button that was still on */
+      .btn svg { width: 18px; height: 18px; flex: none; }
+      .row { display: flex; flex-wrap: wrap; gap: 9px; }
+      .stage { position: relative; border-radius: 26px; overflow: hidden; isolation: isolate; }
+      .stage canvas { width: 100%; }
+
+      /* The scene runs from edge to edge. */
+      .hero { margin-top: 0; }
+      .jump { display: flex; flex-wrap: wrap; gap: 0 20px; margin-bottom: 18px; font-weight: 560; font-size: 16px; }
+      .jump a { display: inline-flex; align-items: center; min-height: 40px; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      .hero .stage { border-radius: 0; margin-inline: calc(50% - 50vw); touch-action: pan-y; cursor: ew-resize; }
+      .hero .row { margin-top: 20px; }
+      .when { margin-top: clamp(28px, 4vw, 52px); display: grid; gap: 22px clamp(32px, 6vw, 96px); }
+      .when dl { display: grid; gap: 0; }
+      .when dl div { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: 12px; padding: 13px 0; border-top: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent); }
+      .when dt { font-weight: 640; }
+      @media (min-width: 860px) { .when { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+
+      .bell { display: grid; gap: 26px; margin-top: 28px; }
+      .bell .btn { position: absolute; right: 16px; top: 16px; background: #fff3dc; color: #271c00; border-color: #271c00; min-width: 128px; min-height: 52px; }
+      .bell .btn:active { transform: scale(.95); }
+      .bell #toplay { right: auto; left: 16px; background: #271c00; color: #fff3dc; min-width: 0; }
+      .game { position: fixed; inset: 0; z-index: 50; background: #8fd8f2; color: #271c00; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; overscroll-behavior: contain; }
+      .game canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+      .game button { touch-action: manipulation; }
+      .g-top { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 16px 0; pointer-events: none; }
+      .g-top > * { pointer-events: auto; }
+      .g-far { font-size: 19px; line-height: 1.2; font-weight: 680; letter-spacing: -.015em; background: #12419c; color: #fff; border: 2px solid #fff; border-radius: 5px; padding: 7px 13px; }
+      .g-far:empty, .g-best:empty { display: none; }
+      .g-best { font-weight: 600; font-size: 15px; background: #fff3dc; border-radius: 99px; padding: 5px 13px; }
+      .g-shut { flex: none; margin-left: auto; width: 48px; height: 48px; border-radius: 50%; background: #271c00; color: #fff3dc; font-size: 24px; line-height: 1; }
+      .game[data-mode="menu"] :is(.g-far, .g-best) { display: none; }
+      .g-pads { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px max(20px, env(safe-area-inset-bottom)); }
+      .game:not([data-mode="race"], [data-mode="over"]) .g-pads { display: none; }
+      .g-pads button { min-height: 84px; border-radius: 26px; font-size: 21px; font-weight: 660; background: #fff3dc; color: #271c00; border: 2px solid #271c00; position: relative; overflow: hidden; }
+      .g-pads button:active { transform: scale(.97); }
+      .g-pads span { position: relative; } .g-pads small { display: block; font-size: 13px; font-weight: 520; }
+      .g-bell::before { content: ""; position: absolute; inset: 0; background: var(--yellow); transform-origin: left; transform: scaleX(var(--p, 1)); }
+      .g-card { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); margin-inline: auto; max-width: 460px; max-height: calc(100% - 150px); overflow-y: auto; touch-action: pan-y; background: #fff3dc; border-radius: 28px; padding: 24px 20px 20px; }
+      .g-head { font-size: 34px; font-weight: 660; line-height: 1.04; letter-spacing: -.036em; } .g-text { margin-top: 10px; }
+      .g-card .row { margin-top: 18px; } .g-card .btn { border-color: #271c00; color: #271c00; background: none; } .g-card .g-go { background: #271c00; color: #fff3dc; min-width: 116px; }
+      .g-days { display: grid; gap: 8px; margin-top: 16px; }
+      .g-days button { text-align: left; padding: 11px 16px 12px; border-radius: 18px; border: 2px solid #271c0026; color: #271c00; }
+      .g-days b { display: block; font-size: 18px; font-weight: 640; line-height: 1.25; } .g-days span { display: block; font-size: 14.5px; line-height: 1.35; color: #6b5324; }
+      .g-days [aria-checked="true"] { background: var(--yellow); border-color: #271c00; } .g-days [aria-checked="true"] span { color: #271c00; }
+      .g-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+      .g-modes .btn { display: block; text-align: left; border-radius: 18px; padding: 12px 15px 13px; min-height: 86px; white-space: normal; } .g-modes b { display: block; font-size: 21px; font-weight: 660; } .g-modes span { display: block; font-size: 14.5px; line-height: 1.3; font-weight: 500; }
+      .g-list { display: grid; gap: 8px; margin-top: 18px; } .g-list .btn { width: 100%; justify-content: center; text-align: center; }
+      .g-toast { position: absolute; left: 16px; right: 16px; margin-inline: auto; width: fit-content; max-width: calc(100% - 32px); text-align: center; background: #271c00; color: #fff3dc; border-radius: 20px; padding: 10px 20px 11px; pointer-events: none; }
+      .g-toast { top: max(76px, calc(env(safe-area-inset-top) + 64px)); } .g-toast b { display: block; font-size: 19px; font-weight: 640; line-height: 1.25; } .g-toast span { font-size: 15px; }
+      @media (min-width: 860px) { .g-pads { left: auto; width: 420px; } }
+      .rules { list-style: none; display: grid; gap: 26px clamp(24px, 4vw, 64px); }
+      @media (min-width: 720px) { .rules { grid-template-columns: 1fr 1fr; } }
+      .rules p { margin-top: 5px; max-width: 30em; }
+      .lessons { list-style: none; display: flex; gap: 14px; overflow-x: auto; margin-inline: calc(-1 * clamp(20px, 4.4vw, 64px)); padding: 0 clamp(20px, 4.4vw, 64px) 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
+      .lessons::-webkit-scrollbar { display: none; }
+      .lessons li { flex: 0 0 min(66vw, 270px); scroll-snap-align: center; }
+      .lessons canvas { width: 100%; aspect-ratio: 12 / 7; border-radius: 20px; margin-bottom: 12px; }
+      .lessons h3 { font-size: 21px; }
+      .lessons p { margin-top: 3px; font-size: 16px; line-height: 1.4; }
+      @media (min-width: 1000px) { .lessons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 26px; } }
+
+      .mapbox { margin-top: 24px; display: grid; gap: 12px; scroll-margin-top: 8px; }
+      .mapbox .stage { background: #fff3dc; }
+      #map { touch-action: pan-y; cursor: grab; width: 100%; }
+      .slide { display: flex; gap: 8px; overflow-x: auto; margin-inline: calc(-1 * clamp(20px, 4.4vw, 64px)); padding: 3px clamp(20px, 4.4vw, 64px); scrollbar-width: none; }
+      .slide::-webkit-scrollbar { display: none; }
+      .slide .btn { flex: none; min-height: 44px; padding: 0 17px; }
+      /* The map, the ride and the card stay together, so nothing on the page has to jump. */
+      .deck { display: grid; gap: 12px; }
+      .deck .where { position: relative; }
+      .bar { position: absolute; left: 10px; right: 10px; bottom: 10px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 99px; background: #271c00; color: #fff3dc; }
+      .bar button { width: 40px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+      .bar #play { width: auto; padding: 0 16px 0 13px; display: inline-flex; align-items: center; gap: 8px; border-radius: 99px; background: var(--yellow); color: #271c00; font-weight: 640; font-size: 16px; }
+      .bar svg { width: 15px; height: 15px; fill: currentColor; }
+      .segs { display: flex; gap: 4px; align-items: center; height: 44px; }
+      .segs button { flex: 1 1 0; width: auto; height: 44px; border-radius: 0; display: flex; align-items: center; padding: 0; }
+      .segs i { display: block; width: 100%; height: 6px; border-radius: 4px; background: #fff3dc44; overflow: hidden; }
+      .segs i::after { content: ""; display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--yellow); border-radius: 4px; }
+      .card { display: grid; gap: 14px; align-items: start; }
+      .card .stage canvas { aspect-ratio: 12 / 7; }
+      .card h3 { font-size: clamp(28px, 22px + 2vw, 46px); font-weight: 640; line-height: 1.05; letter-spacing: -.035em; margin: 2px 0 6px; }
+      .card .row { margin-top: 14px; }
+      .card .trip { margin-top: 8px; font-weight: 560; font-variant-numeric: tabular-nums; }
+      #told { min-height: 15em; }
+      @media (max-width: 700px) { .card .stage canvas { aspect-ratio: 2 / 1; } .card { gap: 9px; } }
+      #more { display: block; width: 100%; padding: 0; }
+      .trip { font-weight: 560; font-variant-numeric: tabular-nums; }
+      .plan { min-height: 0; }
+      .plan .row { margin-top: 10px; }
+      .plan p { margin-top: 10px; }
+      @media (min-width: 860px) { .deck { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 28px; } .mapbox { gap: 20px; } }
+
+      /* The gallery: one row for each part of town, and the pictures do the talking. */
+      #nearsay:not(:empty) { margin-top: 12px; }
+      .area { margin-top: 34px; scroll-margin-top: 16px; }
+      .area h3 small { font-size: 15px; font-weight: 560; color: var(--soft); letter-spacing: 0; }
+      .cards { display: flex; gap: 12px; overflow-x: auto; margin: 12px calc(-1 * clamp(20px, 4.4vw, 64px)) 0; padding: 0 clamp(20px, 4.4vw, 64px) 4px; scroll-snap-type: x proximity; scroll-padding-inline: clamp(20px, 4.4vw, 64px); scrollbar-width: none; }
+      .cards::-webkit-scrollbar { display: none; }
+      .pick { flex: 0 0 min(62vw, 264px); scroll-snap-align: start; text-decoration: none; display: block; }
+      .pick canvas { width: 100%; aspect-ratio: 12 / 8; border-radius: 20px; transition: transform 300ms cubic-bezier(.3, 1.5, .5, 1); }
+      @media (hover: hover) { .pick:hover canvas { transform: scale(1.025); } } .pick:active canvas { transform: scale(.97); }
+      .pick b { display: block; margin-top: 10px; font-weight: 640; font-size: 19px; line-height: 1.2; letter-spacing: -.02em; }
+      .pick span { display: block; margin-top: 2px; font-size: 15px; line-height: 1.35; color: var(--soft); }
+
+      .sheet { position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); color: var(--ink); }
+      .s-pic { position: relative; } .s-pic canvas { width: 100%; height: min(58vw, 52vh); min-height: 230px; }
+      .s-shut { position: fixed; right: 16px; top: max(14px, env(safe-area-inset-top)); width: 48px; height: 48px; border-radius: 50%; background: #271c00; color: #fff3dc; font-size: 25px; line-height: 1; z-index: 2; }
+      .s-body { max-width: 1240px; margin: 0 auto; padding: 22px clamp(20px, 4.4vw, 64px) max(48px, env(safe-area-inset-bottom)); display: grid; gap: 30px clamp(32px, 6vw, 96px); }
+      .s-body h2 { margin: 4px 0 12px; } .s-body h2:focus { outline: none; } .s-body .row { margin-top: 20px; } .s-body .trip { margin-top: 11px; }
+      @media (min-width: 860px) { .s-body { grid-template-columns: 1fr 1fr; padding-top: 40px; } .s-near { grid-column: 1 / -1; } }
+
+      .ai { display: grid; gap: 22px clamp(28px, 5vw, 72px); align-items: center; }
+      .ai canvas { width: 100%; aspect-ratio: 12 / 7; }
+      .ai .row { margin-top: 20px; }
+      @media (min-width: 860px) { .ai { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+
+      .stay { list-style: none; margin-top: 26px; border-top: 1.5px solid var(--ink); }
+      .stay li { display: grid; gap: 4px 28px; padding: 20px 0; border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent); }
+      .stay .btn { justify-self: start; margin-top: 8px; min-height: 44px; font-size: 16px; }
+      @media (min-width: 760px) { .stay li { grid-template-columns: 8em minmax(0, 1fr) auto; align-items: baseline; } .stay .btn { margin: 0; } }
+
+      .water { display: grid; gap: 24px; margin-top: 28px; }
+      .water .btn { position: absolute; right: 16px; top: 16px; background: #fff3dc; color: #271c00; border-color: #271c00; min-width: 118px; min-height: 52px; }
+      .water .btn:active { transform: scale(.95); }
+      .water .hats { position: absolute; left: 18px; top: 28px; color: #fff3dc; font-weight: 600; font-size: 16px; font-variant-numeric: tabular-nums; }
+
+      .out { list-style: none; display: grid; gap: 40px 32px; margin-top: 28px; }
+      .out li { transition: opacity 500ms; }
+      .out canvas { width: 100%; aspect-ratio: 12 / 7; border-radius: 22px; margin-bottom: 14px; }
+      .out p { margin-top: 5px; max-width: 32em; }
+      .out .best { font-weight: 640; font-size: 15px; }
+      @media (min-width: 760px) { .out { grid-template-columns: 1fr 1fr; } }
+      .skip { margin-top: 24px; list-style: none; display: grid; gap: 18px; }
+      .skip li { padding-left: 30px; position: relative; max-width: 34em; }
+      .skip li::before { content: ""; position: absolute; left: 0; top: .52em; width: 14px; height: 3px; background: var(--ink); border-radius: 2px; }
+      .bye { padding-bottom: 40px; }
+      .bye .row { margin-top: 22px; }
+      footer { padding: 24px 0 60px; font-size: 15px; color: var(--soft); border-top: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent); }
+      [hidden] { display: none !important; }
+      @media (max-width: 700px) { body { font-size: 17px; } }
+      @media (prefers-reduced-motion: reduce) { *, body { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <header><div class="wrap">
+      <a href={withBase("/")} id="home">Chitrak Gangrade</a>
+      <nav id="sides" aria-label="Parts of me">
+        {SIDES.map(([slug, name]) => <a href={withBase(`/${slug}/`)} aria-current={slug === "travel" ? "true" : undefined}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
+      </nav>
+      <a href={withBase("/stats/")} id="statslink"><i class="of" style="--c: var(--orange)"></i>Stats</a>
+      <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a>
+      <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
+        <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>
+        <div class="aipop" id="aimenu-list" role="group" aria-label="Use this site with an AI" hidden>
+          <button type="button" class="aiitem copyai"><Fragment set:html={claudeMark} />Copy for Claude</button>
+          <a class="aiitem" href={`https://claude.ai/new?q=${encodeURIComponent(askText)}`} target="_blank" rel="noopener"><Fragment set:html={claudeMark} />Open in Claude</a>
+          <a class="aiitem" href={`https://chatgpt.com/?q=${encodeURIComponent(askText)}`} target="_blank" rel="noopener"><Fragment set:html={openaiMark} />Open in ChatGPT</a>
+          <a class="aiitem" href={withBase("/text/index.txt")}><Fragment set:html={pageMark} />Text version</a>
+        </div>
+        <span class="aimsg-top" role="status"></span>
+      </div>
+    </div></header>
+
+    <main class="wrap">
+      <section class="hero">
+        <h1>So you’re coming to <span class="keep">Amsterdam<i class="stop"></i></span></h1>
+        <p class="lead" style="margin-bottom: 10px">I live here, and people ask. This is everywhere I send them, on one page, so that I can stop typing it.</p>
+        <nav class="jump" aria-label="On this page">{[["bike", "Get a bike"], ["ride", "Ride a day"], ["places", "Places"], ["ai", "Ask your AI"], ["stay", "Sleep"], ["boat", "Boats"], ["out", "Out of town"], ["skip", "Skip"]].map(([id, n]) => <a href={`#${id}`}>{n}</a>)}</nav>
+        <div class="stage"><canvas id="town" role="img" aria-label="A row of canal houses. Somebody cycles past, and a boat goes by on the canal."></canvas></div>
+        <p class="soft" style="margin-top: 20px; font-weight: 560">When are you coming?</p>
+        <div class="row" style="margin-top: 10px" id="seasons" role="group" aria-label="When are you coming?">
+          {Object.entries(SEASONS).map(([k, s]) => <button type="button" class="btn" data-season={k} aria-pressed="false">{s.name}</button>)}
+          <button type="button" class="btn" id="wet" aria-pressed="false">And rain</button>
+        </div>
+        {Object.entries(SEASONS).map(([k, s]) => (
+          <div class="when" data-when={k} hidden={k !== "winter"}>
+            <p class="lead">{s.say}</p>
+            <dl>{s.facts.map(([a, b]) => <div><dt>{a}</dt><dd>{b}.</dd></div>)}</dl>
+          </div>
+        ))}
+      </section>
+
+      <section id="bike">
+        <h2>First, get a bike</h2>
+        <p class="lead">Everything here is closer than you think. You will need the bell.</p>
+        <div class="bell">
+          <div class="stage"><canvas id="lane" role="img" aria-label="Somebody cycles along a bike lane with visitors standing in it"></canvas><button type="button" class="btn" id="ring">Ring the bell</button><button type="button" class="btn" id="toplay">Ride through town</button></div>
+          <ul class="lessons">{BIKE.map(([a, b, pic]) => <li><canvas data-scene={pic} aria-hidden="true"></canvas><h3>{a}</h3><p>{b}</p></li>)}</ul>
+        </div>
+      </section>
+
+      <section id="ride">
+        <h2>Let the bike show you a day</h2>
+        <p class="lead">Pick how long you have, press ride, and watch. The roads and the minutes are real.</p>
+        <div class="mapbox">
+          <div class="slide" id="modes" role="tablist" aria-label="How long have you got?">
+            {PLANS.map((p, i) => <button type="button" class="btn" role="tab" data-plan={p.id} aria-selected={i === 0 ? "true" : "false"}>{p.name}</button>)}
+          </div>
+          <div id="plan" class="plan"></div>
+          <div class="deck" id="deck">
+            <div class="where">
+              <div class="stage"><canvas id="map" aria-hidden="true"></canvas></div>
+              <div class="bar" id="bar2">
+                <button type="button" id="play" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg><span>Ride it</span></button>
+                <div class="segs" id="segs" role="group" aria-label="Stops"></div>
+                <button type="button" id="prev" aria-label="Previous stop"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11 .8 1 7l10 6.2z"/></svg></button>
+                <button type="button" id="next" aria-label="Next stop"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg></button>
+              </div>
+            </div>
+            <div class="card">
+              <button type="button" class="stage" id="more" aria-label="More about this place"><canvas id="scene" aria-hidden="true"></canvas></button>
+              <div id="told" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="places">
+        <h2>Everywhere I’d send you</h2>
+        <p class="lead">{PLACES.length} places, by part of town. Tap one to go in.</p>
+        <div class="slide" id="kinds" role="group" aria-label="Show" style="margin-top: 20px">
+          <button type="button" class="btn" id="near" aria-pressed="false">Near me</button>
+          <button type="button" class="btn" data-kind="all" aria-pressed="true">Everything</button>
+          {["coffee", "eat", "drink", "see", "out"].map((k) => <button type="button" class="btn" data-kind={k} aria-pressed="false">{kindName[k]}</button>)}
+        </div>
+        <p id="nearsay" class="soft" role="status"></p>
+        <div class="area" id="nearest" hidden><h3>Closest to you</h3><div class="cards"></div></div>
+        <div class="area" id="kept" hidden><h3>Your list</h3><div class="cards"></div></div>
+        {rows.map((a) => (
+          <div class="area" id={`area-${a.id}`} data-area={a.id}>
+            <h3>{a.name} <small>{a.places.length}</small></h3>
+            <div class="cards">{a.places.map((p) => <a class="pick" href={`#${p.id}`} data-place={p.id} data-of={p.kind}><canvas data-scene={p.scene} aria-hidden="true"></canvas><b>{p.name}</b><span>{kindName[p.kind]} · {p.where}</span></a>)}</div>
+          </div>
+        ))}
+        <noscript><ul>{PLACES.map((p) => <li><a href={gmaps(p.name)}>{p.name}</a>, {p.where}. {p.line}</li>)}</ul></noscript>
+      </section>
+
+      <section id="ai" class="ai">
+        <div class="stage"><canvas data-scene="robot" aria-hidden="true"></canvas></div>
+        <div>
+          <h2>You are not going to read all this</h2>
+          <p class="lead" style="margin-top: 14px">I know. Give it to your AI, tell it when you’re coming, and let it talk as if it lives here.</p>
+          <div class="row">
+            <button type="button" class="btn" id="aicopy" data-text={withBase("/text/amsterdam.md")}>Copy all of it</button>
+            <a class="btn" href={`https://claude.ai/new?q=${encodeURIComponent(tripText)}`} target="_blank" rel="noopener"><Fragment set:html={claudeMark} />Ask Claude</a>
+            <a class="btn" href={`https://chatgpt.com/?q=${encodeURIComponent(tripText)}`} target="_blank" rel="noopener"><Fragment set:html={openaiMark} />Ask ChatGPT</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="stay">
+        <h2>Where to sleep</h2>
+        <p class="lead">Near the pins. That is the whole method.</p>
+        <ul class="stay">{STAY.map(([n, id, line]) => <li><h3>{n}</h3><p>{line}</p><button type="button" class="btn" data-go={id}>See what’s there</button></li>)}</ul>
+      </section>
+
+      <section id="boat">
+        <h2>Then get on the water</h2>
+        <p class="lead">You can hire a small electric boat and steer it yourself, without a licence. Keep right, go slowly, and lower your head when somebody says so.</p>
+        <div class="water">
+          <div class="stage"><canvas id="canal" role="img" aria-label="A boat with four people comes to a low bridge"></canvas><p class="hats" id="hats" role="status"></p><button type="button" class="btn" id="duck">Duck</button></div>
+          <ul class="rules">
+            <li><h3>Renting one</h3><p>Book ahead when the sun is out, because the whole city has the same plan. Bring food. The big boats always win, so let them.</p></li>
+            <li><h3>The free boat</h3><p>The ferries behind Centraal cost nothing, take bikes, and cross to Noord in a few minutes. It is the cheapest cruise in town, and nobody tells you about the Golden Age.</p></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="out">
+        <h2>Out of town, and other ideas</h2>
+        <ul class="out" id="outlist">{OUT.map((o) => <li data-when={o.when}><canvas data-scene={o.scene} aria-hidden="true"></canvas><p class="best soft">Best in {o.when}</p><h3>{o.name}</h3><p>{o.line}</p></li>)}</ul>
+      </section>
+
+      <section id="skip">
+        <h2>What I would skip</h2>
+        <ul class="skip">{SKIP.map((s) => <li>{s}</li>)}</ul>
+      </section>
+
+      <section class="bye">
+        <h2>If somebody else is coming, send them this.</h2>
+        <div class="row"><button type="button" class="btn" id="copy">Copy the link</button><a class="btn" href="https://linkedin.com/in/chitrak-gangrade" target="_blank" rel="noopener">Tell me what I missed</a></div>
+      </section>
+      <footer>Places and stars are from my own Google Maps. Check the opening hours before you cycle across town. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors. Buildings: <a href="https://3dbag.nl" target="_blank" rel="noopener">3DBAG</a> by tudelft3d and 3DGI (CC BY 4.0), simplified. Trees: City of Amsterdam. Checked in December 2026.</footer>
+    </main>
+
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-name" hidden>
+      <div class="s-pic"><canvas id="s-scene" aria-hidden="true"></canvas><button type="button" class="s-shut" id="s-shut" aria-label="Close">×</button></div>
+      <div class="s-body">
+        <div><p class="soft" id="s-tag"></p><h2 id="s-name" tabindex="-1"></h2><p class="lead" id="s-line"></p><div class="row"><a class="btn" id="s-maps" target="_blank" rel="noopener">Open in Google Maps</a><button type="button" class="btn" id="s-save" aria-pressed="false">Save</button><button type="button" class="btn" id="s-next">Next place</button></div></div>
+        <div><div class="stage"><canvas id="s-map" aria-hidden="true"></canvas></div><p class="trip" id="s-trip"></p></div>
+        <div class="s-near"><h3>A short ride from here</h3><div class="cards" id="s-near"></div></div>
+      </div>
+    </div>
+
+    <div class="game" id="game" role="dialog" aria-modal="true" aria-label="The bike game" hidden>
+      <canvas class="g-2d" aria-hidden="true"></canvas>
+      <div class="g-top"><p class="g-far"></p><p class="g-best"></p><button type="button" class="g-shut" aria-label="Close the game">×</button></div>
+      <div class="g-pads"><button type="button" class="g-hop"><span>Hop<small>or tap anywhere</small></span></button><button type="button" class="g-bell"><span>Ring<small>people only</small></span></button></div>
+      <p class="g-toast" role="status" hidden></p>
+      <div class="g-card"></div>
+    </div>
+
+    <script type="application/json" id="ams-data" is:inline set:html={data}></script>
+    <script is:inline src={withBase("/site/aimenu.js")}></script>
+    <script is:inline src={withBase("/site/amsterdam.js")}></script>
+    <script is:inline src={withBase("/site/ams-scenes.js")}></script>
+    <script is:inline src={withBase("/site/ams-street.js")}></script>
+    <script is:inline src={withBase("/site/ams-game.js")}></script>
+    <script is:inline src={withBase("/site/ams-guide.js")}></script>
+  </body>
+</html>
