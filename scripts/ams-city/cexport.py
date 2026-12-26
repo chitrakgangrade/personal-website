@@ -277,7 +277,9 @@ files=collections.defaultdict(dict)
 for (i,j),v in cells.items(): files[(i//2,j//2)][f'{i}_{j}']=v
 for (i,j),v in files.items(): json.dump(v,open(f'{OUTD}/{i}_{j}.json','w'),separators=(',',':'))
 rk=next(w for i,(b,w,g) in enumerate(H) if flag.get(i)=='rijks'); rl=max((g for k,l in LEGS.items() if 'rijks' in k for g in polys2(l.intersection(rk.convex_hull))),key=lambda g:g.length); say('passage',round(rl.length),[loc(*p) for p in rl.coords])
-json.dump(dict(rijks=[v for p in rl.simplify(.5).coords for v in loc(*p)],places={n:loc(*p) for n,p in PT.items()},cell=C,files=[f'{i}_{j}' for i,j in files],trams=[[dm(v) for x,y in g.simplify(.3).coords for v in loc(x,y)] for g in tl],canals=[[dm(v) for x,y in c for v in loc(x,y)] for c in keep]),open(f'{OUTD}/city.json','w'),separators=(',',':'))
+json.dump(dict(rijks=[v for p in rl.simplify(.5).coords for v in loc(*p)],places={n:loc(*p) for n,p in PT.items()},cell=C,files=[f'{i}_{j}' for i,j in files],trams=[[dm(v) for x,y in g.simplify(.3).coords for v in loc(x,y)] for g in tl],canals=[[dm(v) for x,y in c for v in loc(x,y)] for c in keep],
+  # for every 3 metres of canal: is there open water, wide enough for a boat? A 1 means a bridge or a quay is in the way
+  under=[''.join('0' if wa.contains(LineString(c).interpolate(q).buffer(2.4)) else '1' for q in range(0,int(LineString(c).length)+1,3)) for c in keep]),open(f'{OUTD}/city.json','w'),separators=(',',':'))
 say('files',len(files),'cells',len(cells),sum(os.path.getsize(f) for f in glob.glob(OUTD+'/*'))//1024,'KB')
 
 from PIL import ImageDraw
