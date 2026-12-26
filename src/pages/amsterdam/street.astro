@@ -1,0 +1,87 @@
+---
+// One street from the Amsterdam guide, to try two ways of drawing it. Not linked and not in search engines.
+import { withBase } from "../../utils/url";
+import { iconLinks } from "../../utils/icon-links";
+import { PLACES } from "../../data/amsterdam.mjs";
+const short: Record<string, string> = { smalle: "Café ’t Smalle", anne: "Anne Frank House", kafenion: "Kafenion", bonboon: "Bonboon" };
+const pins = [...Object.keys(short).map((id) => { const p: any = PLACES.find((x) => x.id === id); return { id, name: p.name, short: short[id], who: p.saved ? "On Chitrak’s list" : "Chitrak recommends", line: p.line }; }), { id: "end", name: "End of the street", short: "The end", who: "That was the Prinsengracht", line: "Turn round with the back button, or try it in the rain." }];
+const S = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const skies = [["sun", "Sunny", '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/>'], ["evening", "Evening", '<path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 4.5v3M4.6 9.6l1.8 1.5M19.4 9.6l-1.8 1.5"/>'], ["rain", "Rain", '<path d="M7 14.5a4 4 0 0 1 .3-8 5.2 5.2 0 0 1 10 1.2 3.5 3.5 0 0 1-.3 6.8zM8.5 17.5l-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/>'], ["fog", "Fog", '<path d="M4 8h12M8 12h12M4 16h11M18 16h2M18.5 8H20"/>'], ["snow", "Snow", '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 6.5 9.8 4.6M12 6.5l2.2-1.9M12 17.5l-2.2 1.9M12 17.5l2.2 1.9"/>'], ["night", "Night", '<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>']];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>One street, by bike | Chitrak Gangrade</title>
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="Ride along the Prinsengracht in Amsterdam, drawn or real." />
+    <meta name="theme-color" content="#4a9fd8" />
+    <Fragment set:html={iconLinks()} />
+    <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
+    <style is:inline>
+      :root { --ink: #2a2018; --paper: #fffaf0; --red: #e2452f; color-scheme: light; }
+      * { box-sizing: border-box; margin: 0; padding: 0; } [hidden] { display: none !important; }
+      html, body { height: 100%; overflow: hidden; background: #cfe6ee; color: var(--ink); font: 500 16px/1.4 "Mona Sans", system-ui, sans-serif; letter-spacing: -.01em; -webkit-font-smoothing: antialiased; }
+      button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; } :focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
+      #ride { position: fixed; inset: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; } #view { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; cursor: grab; }
+      .soft { background: color-mix(in srgb, var(--paper) 94%, transparent); box-shadow: 0 6px 22px #2a201829; }
+      svg { width: 24px; height: 24px; display: block; }
+      /* Top: the map on the left; how it looks, the weather and the way out on the right. */
+      #mapbtn { position: absolute; left: 14px; top: max(14px, env(safe-area-inset-top)); width: 124px; height: 124px; border-radius: 30px; overflow: hidden; border: 4px solid var(--paper); box-shadow: 0 6px 22px #2a201833; background: #f6ecd8; transition: width 260ms cubic-bezier(.3, 1.2, .5, 1), height 260ms cubic-bezier(.3, 1.2, .5, 1); z-index: 5; }
+      #map { width: 100%; height: 100%; display: block; } .wide #mapbtn { width: min(calc(100vw - 28px), 380px); height: min(66vh, 540px); }
+      .top { position: absolute; right: 14px; top: max(14px, env(safe-area-inset-top)); display: grid; gap: 10px; justify-items: end; z-index: 4; } .top .row { display: flex; gap: 8px; }
+      .round { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; }
+      #looks { display: flex; border-radius: 99px; padding: 4px; } #looks button { min-height: 40px; padding: 0 15px; border-radius: 99px; font-weight: 640; font-size: 15px; } #looks [aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+      #skies { display: grid; border-radius: 26px; padding: 6px; } #skies button { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: center; text-align: left; min-height: 46px; padding: 0 18px 0 12px; border-radius: 20px; font-weight: 600; } #skies [aria-pressed="true"] { background: #ffdf8a; }
+      #skybtn span { display: none; }
+      /* Bottom: where you are on the street, and the pedals. */
+      .low { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 14px max(16px, env(safe-area-inset-bottom)); display: grid; gap: 10px; justify-items: center; pointer-events: none; z-index: 3; } .low > * { pointer-events: auto; }
+      .bar { width: min(100%, 460px); border-radius: 34px; padding: 4px 16px 12px; } .pedals { display: grid; grid-template-columns: 1fr auto auto auto 1fr; align-items: center; gap: 14px; } .pedals .round { width: 56px; height: 56px; background: #f1e6d2; } .pedals #play { width: 68px; height: 68px; background: var(--red); color: #fff; } .pedals .on, .pedals .round:active { transform: scale(.93); background: #ffdf8a; } .pedals #play:active { background: #c73724; }
+      #ring { justify-self: start; width: 48px !important; height: 48px !important; } #ahead { font-weight: 640; min-height: 44px; padding: 0 20px; box-shadow: 0 4px 14px #2a20183d; border-radius: 99px; background: #ffdf8a; white-space: nowrap; line-height: 1.1; }
+      #play .go { display: none; } .paused #play .go { display: block; } .paused #play .halt { display: none; }
+      #track { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; background: none; display: block; touch-action: none; cursor: pointer; } #track::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--red) var(--p, 0%), #e6d8bf var(--p, 0%)); } #track::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 5px solid var(--red); margin-top: -9px; box-shadow: 0 2px 6px #2a201844; } #track::-moz-range-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--red) var(--p, 0%), #e6d8bf var(--p, 0%)); } #track::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 5px solid var(--red); }
+      #tip { width: min(100%, 460px); border-radius: 26px; padding: 14px 54px 15px 18px; position: relative; } #tip p { font-size: 15.5px; } #tipwho { font-size: 14px !important; font-weight: 640; color: #b0351f; } #tip h2 { font-size: 22px; font-weight: 680; letter-spacing: -.025em; line-height: 1.15; margin-bottom: 3px; } #tip a { color: inherit; font-weight: 640; } #tipshut { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; font-size: 22px; }
+      #pins { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .pin { position: absolute; left: 0; top: 0; pointer-events: auto; padding: 0 0 9px; transform-origin: 50% 100%; will-change: transform; } .pin span { display: block; background: var(--paper); border-radius: 99px; padding: 7px 14px 8px; font-weight: 660; font-size: 15px; white-space: nowrap; box-shadow: 0 4px 14px #2a20183d; } .pin::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 14px; height: 14px; margin-left: -7px; background: var(--paper); transform: rotate(45deg); border-radius: 3px; z-index: -1; } .pin.near span, .pin.near::after { background: #ffdf8a; }
+      #wait { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); border-radius: 99px; padding: 12px 24px; font-weight: 640; text-align: center; z-index: 6; }
+      .credit { position: absolute; right: 14px; bottom: 6px; font-size: 11px; color: #fffaf0; text-shadow: 0 1px 3px #000a; z-index: 2; } .credit a { color: inherit; }
+      .credit { transition: opacity 600ms; } .credit.gone { opacity: 0; pointer-events: none; } .wide .credit { opacity: 1; pointer-events: auto; }
+      @media (max-width: 859px) { .credit { left: 14px; right: 14px; bottom: auto; top: calc(max(14px, env(safe-area-inset-top)) + 130px); text-align: left; } .wide .credit { top: calc(max(14px, env(safe-area-inset-top)) + min(66vh, 540px) + 8px); } }
+      @media (max-width: 380px) { #looks button { padding: 0 11px; } #mapbtn { width: 108px; height: 108px; } }
+      @media (hover: hover) { .round:hover, #skies button:hover { filter: brightness(.96); } }
+    </style>
+  </head>
+  <body data-base={withBase("/")}>
+    <main id="ride">
+      <h1 hidden>Ride along the Prinsengracht</h1>
+      <canvas id="view" aria-label="A bike ride along the Prinsengracht in Amsterdam"></canvas>
+      <div id="pins"></div>
+      <button type="button" id="mapbtn" aria-label="Map" aria-expanded="false"><canvas id="map"></canvas></button>
+      <div class="top">
+        <div class="row"><div id="looks" class="soft" role="group" aria-label="How it looks"><button type="button" data-look="animated" aria-pressed="true">Animated</button><button type="button" data-look="real" aria-pressed="false">Real</button></div><a class="round soft" href={withBase("/amsterdam/")} aria-label="Back to the guide" style="color:inherit" set:html={S('<path d="M6 6l12 12M18 6 6 18"/>')} /></div>
+        <button type="button" class="round soft" id="skybtn" aria-label="Weather" aria-expanded="false"></button>
+        <div id="skies" class="soft" role="group" aria-label="Weather" hidden>{skies.map(([k, n, d]) => <button type="button" data-sky={k} aria-pressed="false"><Fragment set:html={S(d)} /><span>{n}</span></button>)}</div>
+      </div>
+      <div class="low">
+        <div id="tip" class="soft" hidden><p id="tipwho"></p><h2 id="tipname"></h2><p id="tipline"></p><button type="button" id="tipshut" aria-label="Close">×</button><a id="tipmore" hidden></a></div>
+        <button type="button" id="ahead" hidden>Look ahead</button>
+        <div class="bar soft">
+          <input type="range" id="track" aria-label="Where you are on the street" />
+          <div class="pedals">
+            <button type="button" class="round" id="ring" aria-label="Ring the bell" set:html={S('<path d="M5 16.5h14c-1.6-1.6-2-3.4-2-6a5 5 0 0 0-10 0c0 2.6-.4 4.4-2 6zM10.4 19.5a1.8 1.8 0 0 0 3.2 0"/>')} />
+            <button type="button" class="round" id="rew" aria-label="Hold to ride back" set:html={S('<path d="M12 6l-7 6 7 6zM20 6l-7 6 7 6z" fill="currentColor"/>')} />
+            <button type="button" class="round" id="play" aria-label="Pause"><Fragment set:html={S('<path class="halt" d="M8.5 6v12M15.5 6v12" stroke-width="4"/><path class="go" d="M8 5.5v13l11-6.5z" fill="currentColor"/>')} /></button>
+            <button type="button" class="round" id="fwd" aria-label="Hold to ride on" set:html={S('<path d="M12 6l7 6-7 6zM4 6l7 6-7 6z" fill="currentColor"/>')} />
+            <span></span>
+          </div>
+        </div>
+      </div>
+      <p id="wait" class="soft" role="status">Putting up the houses</p>
+      <p class="credit">Photos and trees: City of Amsterdam (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), edited. Houses: <a href="https://3dbag.nl" target="_blank" rel="noopener">3DBAG</a>. Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
+    </main>
+    <script type="application/json" id="places" is:inline set:html={JSON.stringify(pins).replace(/</g, "\\u003c")}></script>
+    <script>
+      import "../../street/ride.js";
+    </script>
+  </body>
+</html>

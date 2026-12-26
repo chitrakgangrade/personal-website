@@ -1,0 +1,3 @@
+[out:json][timeout:60][bbox:52.3715,4.8800,52.3785,4.8880];
+(node["highway"="street_lamp"];node["barrier"="bollard"];nwr["amenity"="bicycle_parking"];nwr["amenity"~"^(cafe|bar|pub|restaurant)$"];nwr["shop"];way["barrier"="fence"];way["bridge"];way["highway"];nwr["tourism"];node["amenity"="bench"];);
+out geom;

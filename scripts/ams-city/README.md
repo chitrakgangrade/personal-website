@@ -7,3 +7,9 @@
 - Trees: City of Amsterdam, open data.
 
 Colours, windows, houseboat positions and people are made up.
+
+## The test street
+
+`street/` makes `public/site/street/`: one stretch of the Prinsengracht for `/amsterdam/street/`. `export.py` writes the houses, water, trees and street furniture; `bake.py` cuts and corrects the photos. Set `WORK` to a folder that holds `bag/` (the files from above), `pano/panos.json` (from the panorama API) and `st/`.
+
+- Photos: 360° panoramas by the City of Amsterdam, CC BY 4.0. The city blurs faces and number plates. Cropped, resized and colour corrected here.
