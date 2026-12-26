@@ -298,7 +298,7 @@ h2 { font-weight: 640; }
 .book.ribs i { height: 7px; background: color-mix(in srgb, var(--c) 86%, var(--bi)); border: solid; border-width: 1.5px 0; } .book.ribs .head { top: 10px; } .book.ribs .foot { bottom: 8px; } .book.ribs .rib { display: none; } .book.ribs.stamped .rib, .book.ribs.fat .rib { display: block; bottom: 76px; }
 .book.diamonds.stamped .foot { bottom: 50px; height: 0; } .book.diamonds.stamped .foot::before { display: none; }
 .book:is(.scales, .waves, .dots).stamped::after { content: ""; position: absolute; left: 0; right: 0; bottom: 74px; border-top: 1.5px solid; }
-.book .mark { position: absolute; bottom: 12px; left: 50%; translate: -50%; width: min(30px, 100cqw - 6px); height: auto; } .book:is(.scales, .waves, .dots) .mark { bottom: 35px; } .book.frame .mark { bottom: 15px; } .book.ribs .mark { bottom: 20px; } .book.fat .mark { width: min(48px, 60cqw); } .book.fat.frame .mark { width: min(42px, 60cqw); }
+.book .mark { position: absolute; bottom: 12px; left: 50%; translate: -50%; width: min(30px, 100cqw - 6px); height: auto; } .book:is(.scales, .waves, .dots) .mark { bottom: 35px; } .book.frame .mark { bottom: 15px; } .book.ribs .mark { bottom: 20px; } .book.fat .mark { width: min(48px, 60cqw); } .book.fat.frame .mark { width: min(42px, 60cqw); } .book.fat:is(.scales, .waves, .dots) .mark { width: min(34px, 60cqw); }
 .book-told .mark { display: block; fill: none; stroke: currentColor; width: 72px; height: 72px; margin: 14px 0 0 -4px; }
 @media (hover: hover) { .book:hover { transform: translateY(-10px); transition-delay: 0ms; } }
 .book.up { transform: translateY(-14px); }
@@ -493,6 +493,7 @@ footer .forai p { flex-basis: 100%; }
 <script src="{{BASE}}site/content.js"></script>
 <script src="{{BASE}}site/posts.js"></script>
 <script src="{{BASE}}site/me.js"></script>
+<script src="{{BASE}}site/stamps.js"></script>
 <script src="{{BASE}}site/bindings.js"></script>
 <script src="{{BASE}}site/moments.js"></script>
 <script src="{{BASE}}site/reading.js"></script>
