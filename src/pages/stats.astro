@@ -386,7 +386,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
           </div>
           <div style="grid-column: 1 / -1">
             <h3>{protein} g of protein a day</h3>
-            <p class="soft">Averaged over the {proteinDays} days I logged a total, half-logged days included. A day I didn’t log isn’t a day I didn’t eat. For 2027 I’m aiming for {proteinGoal} g.</p>
+            <p class="soft">Averaged over the {proteinDays} days I logged a total, half-logged days included. A day I didn’t log isn’t a day I didn’t eat. For 2027 I’m aiming for {proteinGoal}&nbsp;g.</p>
             <Bars labels={initials} series={[{ cls: "", values: P.avg }]} tips={P.avg.map((a, i) => P.days[i] ? `${MONTHS[i]}: ${Math.round(a)} g a day, from ${P.days[i]} days` : `${MONTHS[i]}: nothing logged`)} peakText={(n) => `${Math.round(n)} g`} />
           </div>
         </div>
