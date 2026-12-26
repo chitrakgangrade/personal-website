@@ -6,7 +6,8 @@
 const CASE = {
   open: (n) => `See all ${n} in the bookcase`,
   title: "The bookcase",
-  hint: "Take a book out to read about it.",
+  hint: "A yellow ribbon means I love it.",
+  loved: "The ones I love",
   all: "Jump to a kind of book",
   close: "Close",
   back: "Put it back",
@@ -22,6 +23,8 @@ const caseOrder = () => {
   });
 };
 const caseWidth = (i, small) => Math.round(SPINES[i].fat ? BOOKS[i][2] * (small ? .092 : .1) : Math.max(29, (small ? 17 : 18) + BOOKS[i][2] * (small ? .062 : .07)));
+// The ones I gave five out of five wear a ribbon, so a visitor knows where to start.
+const caseLoved = (i) => BOOKS[i][9] === 5;
 // Things that stand where a board has room left: [width, height, drawing]. The numbers in the drawings are pixels.
 const ORNAMENTS = [
   [74, 150, `<path d="M37 98C33 70 20 48 6 40c2 22 12 42 30 58" fill="#2c7a57"/><path d="M37 98C36 60 40 26 52 6c10 26 6 62-14 92" fill="#1a5f43"/><path d="M37 98c6-24 18-40 34-44-2 20-14 36-33 45" fill="#3f9468"/><path d="M37 98C30 76 26 48 30 20" fill="none" stroke="#1a5f43" stroke-width="3"/><path d="M12 96h50l-6 50q-1 4-5 4H23q-4 0-5-4z" fill="#c4572a"/><path d="M8 92h58v13H8z" fill="#d96a38"/><path d="M46 105h16l-5 41q-1 4-5 4h-9z" fill="#000" opacity=".14"/>`],
@@ -82,6 +85,14 @@ if (typeof document !== "undefined") window.bookcase = (() => {
 .case .book { flex: 0 0 auto; width: var(--in); min-width: 0; transition-delay: 0ms; }
 .case-row .book { box-shadow: 2px 0 5px rgb(0 0 0 / .45), 0 1px 2px rgb(0 0 0 / .6); } .case .apart { margin-left: 24px; }
 .case .book:not(.case-front)::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / .26), rgb(255 255 255 / .1) 22%, transparent 45% 62%, rgb(0 0 0 / .24)); }
+/* The ribbon comes up out of the pages, above the book, so it never covers a title. */
+.case .book.loved { overflow: visible; isolation: isolate; } .case .loved .head { border-radius: 3px 3px 0 0; }
+.ribbon { position: absolute; z-index: -1; right: 18%; bottom: 100%; width: 13px; height: 19px; background: linear-gradient(90deg, #ffd83d 60%, #e9b50f); clip-path: polygon(0 0, 50% 28%, 100% 0, 100% 100%, 0 100%); transform-origin: 50% 100%; }
+.case.fresh .ribbon { animation: ribbon 560ms cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(420ms + var(--nth) * 45ms); }
+@keyframes ribbon { from { transform: scaleY(0); } }
+.case.only .book:not(.loved, .case-front)::before { background: rgb(18 9 4 / .74); } .case.only .case-row .book.loved:not(.leans) { transform: translateY(-5px); }
+.case-kinds [data-loved] { display: inline-flex; align-items: center; gap: 8px; border-color: var(--ink); } .case-kinds [data-loved]::before { content: ""; width: 9px; height: 15px; background: #ffd83d; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+.case-kinds [data-loved][aria-pressed="true"] { background: #ffd83d; border-color: #ffd83d; color: #14245e; } .case-kinds [data-loved][aria-pressed="true"]::before { background: #14245e; }
 .case-thing { flex: none; position: relative; width: calc(var(--in) - 28px); margin: 0 14px; pointer-events: none; filter: drop-shadow(3px 1px 3px rgb(0 0 0 / .45)); } .case-thing svg { display: block; width: 100%; height: auto; }
 .case-thing.lit::before { content: ""; position: absolute; left: 50%; top: 24%; width: 300px; height: 300px; translate: -50% -50%; background: radial-gradient(closest-side, rgb(255 214 130 / .55), transparent); }
 .case .book.leans { transform-origin: 0 100%; margin-left: 27px; transform: rotate(-6deg); }
@@ -89,7 +100,7 @@ if (typeof document !== "undefined") window.bookcase = (() => {
 .case-slot { position: relative; display: flex; align-items: flex-end; }
 .case-slot > b { position: absolute; z-index: 1; left: 0; bottom: -23px; padding: 0 9px; border-radius: 2px; font-size: 13px; line-height: 19px; font-weight: 640; white-space: nowrap; color: #3a2207; background: linear-gradient(#fbe7a8, #dcae4c 55%, #b98628); box-shadow: 0 1px 2px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(90 55 10 / .35); text-shadow: 0 1px 0 rgb(255 245 210 / .6); }
 @media (hover: hover) { .case .book:hover { transform: translateY(-8px); } .case .book.leans:hover { transform: rotate(-6deg) translateY(-8px); } }
-@media (min-width: 860px) { .case-wood { margin-block: 30px 48px; padding: 0 20px; box-shadow: 0 24px 60px rgb(0 0 0 / .45); background: linear-gradient(90deg, rgb(255 220 170 / .4), transparent 3px 15px, rgb(0 0 0 / .5) 20px, transparent 20px calc(100% - 20px), rgb(0 0 0 / .5) calc(100% - 20px), transparent calc(100% - 15px) calc(100% - 3px), rgb(0 0 0 / .35)), var(--back) 0 0 / 300px 900px, #6d4227; } .case-crown, .case-foot { margin-inline: -32px; } .case-crown { height: 44px; } .case-row { padding: 0 14px 26px; --H: 262px; height: 288px; } }
+@media (min-width: 860px) { .case-top .case-kinds { gap: 2px; justify-content: space-between; } .case-kinds button { padding-inline: 9px; font-size: 14px; } .case-wood { margin-block: 30px 48px; padding: 0 20px; box-shadow: 0 24px 60px rgb(0 0 0 / .45); background: linear-gradient(90deg, rgb(255 220 170 / .4), transparent 3px 15px, rgb(0 0 0 / .5) 20px, transparent 20px calc(100% - 20px), rgb(0 0 0 / .5) calc(100% - 20px), transparent calc(100% - 15px) calc(100% - 3px), rgb(0 0 0 / .35)), var(--back) 0 0 / 300px 900px, #6d4227; } .case-crown, .case-foot { margin-inline: -32px; } .case-crown { height: 44px; } .case-row { padding: 0 14px 26px; --H: 262px; height: 288px; } }
 .case-out { position: absolute; inset: 0; z-index: 3; overflow: hidden auto; overscroll-behavior: contain; }
 .case-dim { position: fixed; inset: 0; background: color-mix(in srgb, var(--bg), transparent 4%); }
 .case-page { position: relative; box-sizing: border-box; min-height: 100%; max-width: 980px; margin: auto; padding: calc(24px + env(safe-area-inset-top)) 24px 32px; display: grid; justify-items: center; align-content: start; gap: 22px; --CH: min(36svh, 320px); }
@@ -112,17 +123,18 @@ if (typeof document !== "undefined") window.bookcase = (() => {
 .case-told .lamps { margin-top: 14px; }
 .case-told .case-btn { margin-top: 22px; } .case-told .case-any { margin-left: 12px; font-size: 15px; color: var(--soft); } .case-out { cursor: pointer; }
 @media (min-width: 760px) { .case-page { grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 40px 64px; --CH: min(66svh, 460px); } }`;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)"), CLS = (i) => `book ${SPINES[i].fat ? "fat " : ""}${spineOf(i).cls}`;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), CLS = (i) => `book ${caseLoved(i) ? "loved " : ""}${SPINES[i].fat ? "fat " : ""}${spineOf(i).cls}`;
   const tall = (i) => [.84, .94, .97, .8, 1, .98, .9, .8, .97, .88, .84, .9, .95, .86, 1, .91][i % 16];
   let box = null, tell = null, from = null, out = null, wide = 0;
   const $$ = (s) => box.querySelector(s);
-  const spine = ({ i, w, apart }, more = "") => `<button type="button" class="${CLS(i)}${more}${apart ? " apart" : ""}" data-take="${i}" style="--in:${w}px;--t:${tall(i)};${spineOf(i).style}" aria-label="${BOOKS[i][0]}, by ${BOOKS[i][1]}">${spineOf(i).html}</button>`;
+  const ribbon = (i) => (caseLoved(i) ? `<u class="ribbon"></u>` : "");
+  const spine = ({ i, w, apart }, more = "", nth = 0) => `<button type="button" class="${CLS(i)}${more}${apart ? " apart" : ""}" data-take="${i}" style="--in:${w}px;--t:${tall(i)};--nth:${nth % 12};${spineOf(i).style}" aria-label="${BOOKS[i][0]}, by ${BOOKS[i][1]}${caseLoved(i) ? ", one I love" : ""}">${spineOf(i).html}${ribbon(i)}</button>`;
   const fill = () => {
     const wood = $$(".case-wood"); wide = innerWidth;
     const room = wood.clientWidth - (innerWidth >= 860 ? 68 : 36);
     wood.innerHTML = `<div class="case-crown"></div>${caseRows(room).map(({ things, left }, r) => `<div class="case-row" style="--grain:${-(r * 137) % 900}px">${things.map((b, n) => {
       if (b.ornament != null) { const [w, h, d, lit] = ORNAMENTS[b.ornament]; return `<div class="case-thing${lit ? " lit" : ""}" style="--in:${b.w}px" aria-hidden="true"><svg viewBox="0 0 ${w} ${h}">${d}</svg></div>`; }
-      const s = spine(b, n && n === things.length - 1 && left > 34 && !SPINES[b.i].fat && !b.name ? " leans" : "");
+      const s = spine(b, n && n === things.length - 1 && left > 34 && !SPINES[b.i].fat && !b.name ? " leans" : "", n);
       return b.name ? `<div class="case-slot" data-kind="${KINDS.find((k) => k[1] === b.name)[0]}">${s}<b>${b.name}</b></div>` : s;
     }).join("")}</div>`).join("")}<div class="case-foot"></div>`;
     box.style.setProperty("--top", `${$$(".case-top").offsetHeight}px`); marked = ""; mark();
@@ -134,8 +146,8 @@ if (typeof document !== "undefined") window.bookcase = (() => {
     const line = innerHeight * .45, slots = [...box.querySelectorAll("[data-kind]")], now = chosen ?? (slots.filter((s) => s.closest(".case-row").getBoundingClientRect().top < line).at(-1) ?? slots[0]).dataset.kind;
     if (now === marked) return; marked = now;
     const bar = $$(".case-kinds"); let b;
-    for (const k of bar.children) { const on = k.dataset.jump === now; k.setAttribute("aria-current", String(on)); if (on) b = k; }
-    bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? "instant" : "smooth" });
+    for (const k of bar.querySelectorAll("[data-jump]")) { const on = k.dataset.jump === now; k.setAttribute("aria-current", String(on)); if (on) b = k; }
+    bar.scrollTo({ left: b === bar.children[1] ? 0 : b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? "instant" : "smooth" });
   };
   const jump = (k) => {
     const room = $$(".case-room"), row = $$(`[data-kind="${k}"]`).closest(".case-row"), first = row === $$(".case-row");
@@ -147,7 +159,7 @@ if (typeof document !== "undefined") window.bookcase = (() => {
     if (out) return;
     const b = $$(`[data-take="${i}"]`), r = b.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, { head, body } = tell(i), [title, by] = BOOKS[i], s = spineOf(i);
     const el = document.createElement("div"); el.className = "case-out";
-    el.innerHTML = `<div class="case-dim"></div><div class="case-page"><div class="case-stage" aria-hidden="true"><div class="case-vol"><div class="${CLS(i).replace("stamped", "").replace("fat ", "").replace(/ two$/, "")} case-front${title.length > 24 ? " wordy" : ""}" style="${s.style}"><i class="head"></i><i class="foot"></i><em>${title}</em>${markOf(title)}<small>${by}</small></div><div class="case-side"><div class="${CLS(i)}" style="--H:${getComputedStyle(b).getPropertyValue("--H")};--t:${tall(i)};--in:${w}px;${s.style}">${s.html}</div></div></div></div><div class="case-told seen" role="region" aria-label="${title}">${head}${body}<button type="button" class="case-btn" data-back>${CASE.back}</button><span class="case-any">${CASE.anywhere}</span></div></div>`;
+    el.innerHTML = `<div class="case-dim"></div><div class="case-page"><div class="case-stage" aria-hidden="true"><div class="case-vol"><div class="${CLS(i).replace("stamped", "").replace("fat ", "").replace("loved ", "").replace(/ two$/, "")} case-front${title.length > 24 ? " wordy" : ""}" style="${s.style}"><i class="head"></i><i class="foot"></i><em>${title}</em>${markOf(title)}<small>${by}</small></div><div class="case-side"><div class="${CLS(i)}" style="--H:${getComputedStyle(b).getPropertyValue("--H")};--t:${tall(i)};--in:${w}px;${s.style}">${s.html}${ribbon(i)}</div></div></div></div><div class="case-told seen" role="region" aria-label="${title}">${head}${body}<button type="button" class="case-btn" data-back>${CASE.back}</button><span class="case-any">${CASE.anywhere}</span></div></div>`;
     box.append(el); $$(".case-room").inert = true;
     const vol = el.querySelector(".case-vol"), side = el.querySelector(".case-side"), H = vol.offsetHeight, k = h / H;
     side.style.width = `${w / k}px`; side.firstChild.style.transform = `scale(${1 / k})`;
@@ -172,13 +184,13 @@ if (typeof document !== "undefined") window.bookcase = (() => {
   const open = (about) => {
     if (box) return;
     tell = about; from = document.activeElement;
-    box = document.createElement("dialog"); box.className = "case"; box.setAttribute("aria-label", CASE.title);
-    box.innerHTML = `<div class="case-room"><div class="case-top"><div><div><h2>${CASE.title}</h2><p>${CASE.hint}</p></div><button type="button" class="case-btn" data-shut>${CASE.close}</button></div><div class="case-kinds" role="group" aria-label="${CASE.all}">${KINDS.map(([k, name]) => `<button type="button" data-jump="${k}">${name}</button>`).join("")}</div></div><div class="case-wood"></div></div>`;
+    box = document.createElement("dialog"); box.className = "case fresh"; box.setAttribute("aria-label", CASE.title);
+    box.innerHTML = `<div class="case-room"><div class="case-top"><div><div><h2>${CASE.title}</h2><p>${CASE.hint}</p></div><button type="button" class="case-btn" data-shut>${CASE.close}</button></div><div class="case-kinds" role="group" aria-label="${CASE.all}"><button type="button" data-loved aria-pressed="false">${CASE.loved}</button>${KINDS.map(([k, name]) => `<button type="button" data-jump="${k}">${name}</button>`).join("")}</div></div><div class="case-wood"></div></div>`;
     document.body.append(box); box.showModal(); document.documentElement.style.overflow = "hidden"; fill();
     history.pushState({ bookcase: 1 }, ""); // so the back button of a phone closes the case and not the page
     box.addEventListener("cancel", (e) => { e.preventDefault(); out ? putBack() : history.back(); });
     box.addEventListener("click", (e) => {
-      const t = e.target; if (t.closest("[data-shut]")) history.back(); else if (t.closest("[data-jump]")) jump(t.closest("[data-jump]").dataset.jump); else if (t.closest(".case-out")) { if (!t.closest("a") && !String(getSelection())) putBack(); } else { const b = t.closest("[data-take]"); if (b) take(+b.dataset.take); }
+      const t = e.target; if (t.closest("[data-shut]")) history.back(); else if (t.closest("[data-loved]")) t.closest("[data-loved]").setAttribute("aria-pressed", String(box.classList.toggle("only"))); else if (t.closest("[data-jump]")) jump(t.closest("[data-jump]").dataset.jump); else if (t.closest(".case-out")) { if (!t.closest("a") && !String(getSelection())) putBack(); } else { const b = t.closest("[data-take]"); if (b) take(+b.dataset.take); }
     });
     const free = () => { chosen = null; }; for (const e of ["wheel", "touchmove", "keydown"]) box.addEventListener(e, free, { passive: true }); // a jump keeps its kind marked until you scroll yourself
     $$(".case-room").addEventListener("scroll", mark, { passive: true });

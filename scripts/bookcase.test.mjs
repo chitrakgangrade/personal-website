@@ -22,3 +22,7 @@ test("books side by side rarely wear the same cloth", () => {
 test("the case is loaded before the page's own router, so the back button closes the case first", () => {
   assert.ok(page.indexOf("site/bookcase.js") > page.indexOf("site/bindings.js") && page.indexOf("site/bookcase.js") < page.indexOf('addEventListener("popstate", route)'));
 });
+test("the ribbon is on the books I gave five, and only there", () => {
+  const loved = vm.runInNewContext(`${["me.js", "stamps.js", "bindings.js", "bookcase.js"].map(read).join("\n")}\n;BOOKS.map((b, i) => [b[9], caseLoved(i)])`, {});
+  for (const [score, ribbon] of loved) assert.equal(ribbon, score === 5);
+});
