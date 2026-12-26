@@ -26,6 +26,7 @@ test("every tab has a file, and the index links to each", () => {
 
 test("each tab's own words and data are in its file", () => {
   assert.ok(files["working.md"].includes(d.ME.work.say));
+  for (const w of d.WORKS) assert.ok(files["working.md"].includes(`### ${w.name} (`) && files["working.md"].includes(w.mine ?? w.line), w.slug);
   for (const c of d.CASES) assert.ok(files["working.md"].includes(c[0]));
   assert.ok(files["tinkering.md"].includes(d.ME.make.say));
   for (const a of d.ATLAS) assert.ok(files["travel.md"].includes(a[0] + " ("), a[0]);

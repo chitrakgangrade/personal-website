@@ -1,0 +1,37 @@
+---
+// One page for each product I have worked on. The words live in WORKS in public/site/me.js.
+// Every page has the same parts, in the same order: what it is, something to press, my part, the hard part, and the next one.
+// What you press is in public/site/works.js.
+import { withBase } from "../../utils/url";
+import ThingPage from "../../hours/ThingPage.astro";
+import { works } from "../../hours/sides";
+
+export const getStaticPaths = () => { const all = works(); return all.map((work, i) => ({ params: { slug: work.slug }, props: { work, next: all[(i + 1) % all.length] } })); };
+
+const { work: t, next } = Astro.props;
+---
+
+<ThingPage side="working" face="work" colours={{ bg: "#ffa9c2", ink: "#35061a", soft: "#6e2540", on: "#d3003f" }} picture="/og/working.png" all="Everything I’ve worked on" t={t} next={next}>
+  <div class="grid">
+    <div class="about">
+      <p>{t.place}</p>
+      <p class="soft" style="margin-top: 0">{t.since}</p>
+      <p><a class="back" href={withBase("/working/")}>Everything I’ve worked on</a></p>
+    </div>
+    <div>
+      {t.what.map((p) => <p class="lead">{p}</p>)}
+      {t.show && <div id="show" data-show={t.show}></div>}
+      {t.after && <p class="lead" style="margin-bottom: clamp(30px, 4vw, 48px)">{t.after}</p>}
+      <div class="words" style={t.show ? undefined : "margin-top: clamp(30px, 4vw, 48px)"}>
+        <div><h2>My part</h2><p>{t.mine}</p></div>
+        {t.hard && <div><h2>The hard part</h2><p>{t.hard}</p></div>}
+        {t.stake && <div><h2>What’s at stake</h2><p>{t.stake}</p></div>}
+      </div>
+      {t.go && <p class="more"><a href={t.go[1]} target="_blank" rel="noopener">{t.go[0]}</a></p>}
+    </div>
+  </div>
+  <Fragment slot="scripts">
+    <script is:inline src={withBase("/site/me.js")}></script>
+    <script is:inline src={withBase("/site/works.js")}></script>
+  </Fragment>
+</ThingPage>

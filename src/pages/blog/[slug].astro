@@ -1,6 +1,6 @@
 ---
 import { hoursPage } from "../../hours/page";
-import { getPosts, metaLine, type Post } from "../../utils/posts";
+import { getPosts, metaLine, postHtml, type Post } from "../../utils/posts";
 
 export async function getStaticPaths() {
   // Drafts get no page at all, so there is never a live but unlinked address.
@@ -8,11 +8,12 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props as { post: Post };
+const body = await postHtml(post);
 const html = hoursPage({
   site: Astro.site!,
   path: `/blog/${post.id}/`,
   description: post.data.description,
-  post: { slug: post.id, side: post.data.side, title: post.data.title, meta: metaLine(post), body: post.rendered?.html ?? "", published: post.data.date },
+  post: { slug: post.id, side: post.data.side, title: post.data.title, meta: metaLine(post), body, published: post.data.date },
 });
 ---
 

@@ -104,7 +104,7 @@ const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "p
       .posts .dry { grid-column: 2 / -1; font-size: 17px; color: var(--soft); text-wrap: pretty; }
       .posts a:hover b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
       @media (max-width: 600px) { .posts a { grid-template-columns: 14px minmax(0, 1fr); } .posts time { grid-column: 2; grid-row: 2; } .posts .dry { grid-row: 3; } }
-      footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin-top: clamp(64px, 8vw, 112px); padding-bottom: 56px; color: var(--soft); }
+      footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 32px; margin-top: clamp(64px, 8vw, 112px); padding-bottom: 56px; color: var(--soft); }
       footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
       footer a { display: inline-flex; align-items: center; min-height: 44px; }
       [hidden] { display: none !important; }
