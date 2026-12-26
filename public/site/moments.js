@@ -42,8 +42,8 @@ const MOMENTS = {
     "It’s {day} afternoon in Amsterdam, so I’m probably refreshing my inbox for no reason.",
   ] },
   evening: { face: "make", lines: [
-    "It’s {day} evening in Amsterdam, so I’m probably saving two minutes a day. It will take until midnight.",
-    "It’s {day} evening in Amsterdam, so I’m probably tinkering. The plan was ten minutes.",
+    "It’s {day} evening in Amsterdam, so I’m probably building something, or asking an AI why it broke.",
+    "It’s {day} evening in Amsterdam, so I’m probably working on a side project. There are a few.",
     "It’s {day} evening in Amsterdam, so I’m probably automating something I do twice a year.",
     "It’s {day} evening in Amsterdam, so I’m probably fixing a small thing and breaking a bigger one.",
     "It’s {day} evening in Amsterdam, so I’m probably tinkering with a side project, as one does.",
