@@ -18,11 +18,10 @@ test("nights of 7+ hours never exceed nights recorded, and averages are plausibl
   });
 });
 
-test("headline matches the monthly figures (one doubtful January night left out)", () => {
-  assert.equal(sum(S.nights), 273);
-  assert.equal(sum(S.sevenPlus), 162);
-  const avg = S.avg.reduce((s, a, i) => s + a * S.nights[i], 0) / sum(S.nights);
-  assert.equal(avg.toFixed(2), "7.18");
+test("January to November stay as counted (one doubtful January night left out); December still grows", () => {
+  assert.equal(sum(S.nights.slice(0, 11)), 259);
+  assert.equal(sum(S.sevenPlus.slice(0, 11)), 154);
+  assert.ok(S.nights[11] >= 14 && S.nights[11] <= 31);
 });
 
 test("the stats page shows the sleeping section with its gap note", () => {
