@@ -282,11 +282,24 @@ h2 { font-weight: 640; }
 .found { min-height: 1.5em; margin-top: 14px; }
 .found button { text-decoration: underline; text-underline-offset: 3px; padding: 0; margin-left: .5em; }
 .book[hidden] { display: none; }
-.shelf { display: flex; align-items: flex-end; gap: 4px; padding-top: 30px; overflow-y: clip; border-bottom: 3px solid var(--ink); }
-.book { position: relative; flex: var(--w) 1 0; height: calc(clamp(272px, 27vw, 340px) * var(--t)); background: var(--c); color: var(--bi); border-radius: 3px 3px 0 0; padding: 0; transition: transform 620ms cubic-bezier(.3, 1.3, .4, 1), opacity 420ms; transition-delay: var(--d, 0ms); display: flex; justify-content: center; overflow: clip; }
-.book span { writing-mode: vertical-rl; align-self: flex-start; padding-top: 14px; font-size: clamp(14px, 1.22vw, 17px); line-height: 1; font-weight: 600; letter-spacing: -.012em; white-space: nowrap; }
-.book.wide span { font-size: clamp(20px, 2vw, 28px); letter-spacing: -.028em; font-weight: 630; }
-.book.fat span { writing-mode: horizontal-tb; white-space: normal; text-align: start; width: 100%; padding: 14px 12px; font-size: clamp(22px, 2.3vw, 34px); line-height: 1.02; letter-spacing: -.035em; font-weight: 660; }
+.shelf { --H: clamp(272px, 27vw, 340px); display: flex; align-items: flex-end; gap: 4px; padding-top: 30px; overflow-y: clip; border-bottom: 3px solid var(--ink); }
+.book { position: relative; container-type: inline-size; /* cqw below is the width of the spine */ flex: var(--w) 1 0; height: calc(var(--H) * var(--t)); background: var(--c); color: var(--bi); border-radius: 3px 3px 0 0; padding: 0; transition: transform 620ms cubic-bezier(.3, 1.3, .4, 1), opacity 420ms; transition-delay: var(--d, 0ms); display: flex; justify-content: center; overflow: clip; }
+/* The title is as large as the spine and the room between the bands allow. What a book looks like is in public/site/bindings.js. */
+.book span { --fits: calc((var(--H) * var(--t) - var(--room)) / var(--long)); writing-mode: vertical-rl; align-self: flex-start; margin-top: var(--above); font-size: max(10.5px, min(24px, 48cqw, var(--fits))); line-height: 1.04; font-weight: 600; letter-spacing: -.012em; white-space: nowrap; }
+.book.two span { font-size: max(10.5px, min(19px, 38cqw, var(--fits))); }
+.book.fat span { writing-mode: horizontal-tb; white-space: normal; text-align: center; text-wrap: balance; width: 100%; padding: 2px 10px 0; font-size: clamp(14px, 14cqw, 30px); line-height: 1.04; letter-spacing: -.03em; font-weight: 640; }
+/* The bindings. Everything printed on a book is in its one ink. */
+.book i { position: absolute; left: 0; right: 0; pointer-events: none; } .book .head { top: 0; } .book .foot { bottom: 0; }
+.book:is(.scales, .waves, .diamonds, .dots) i { height: 26px; } .book:is(.scales, .waves, .diamonds, .dots) i::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: .72; -webkit-mask: var(--print) center; mask: var(--print) center; } .book:is(.scales, .waves, .diamonds, .dots) .head { border-bottom: 1.5px solid; } .book:is(.scales, .waves, .diamonds, .dots) .foot { border-top: 1.5px solid; }
+.book.scales { --print: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 8a8 8 0 0 1 16 0M4 8a4 4 0 0 1 8 0M-8 4a8 8 0 0 1 16 0M8 4a8 8 0 0 1 16 0' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E"); } .book.waves { --print: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M-3 3q3 -3 6 0t6 0t6 0' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E"); } .book.diamonds { --print: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='12'%3E%3Cpath d='M5 2l3 4-3 4-3-4z' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E"); } .book.dots { --print: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M2.2 2.2h.1M6.7 6.7h.1' stroke-linecap='round' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E"); }
+.book.rules .head { top: 9px; height: 7px; border: solid; border-width: 1.5px 0 3px; } .book.rules .foot { bottom: 9px; height: 7px; border: solid; border-width: 3px 0 1.5px; } .book.rules.stamped .foot { bottom: 54px; }
+.book.line .head { top: 11px; height: 1.5px; background: currentColor; } .book.line .foot { display: none; }
+.book.frame .head { inset: 6px 5px; border: 1.5px solid; } .book.frame .foot { display: none; } .book.frame.stamped .foot { display: block; bottom: 62px; left: 5px; right: 5px; border-top: 1.5px solid; }
+.book.ribs i { height: 7px; background: color-mix(in srgb, var(--c) 86%, var(--bi)); border: solid; border-width: 1.5px 0; } .book.ribs .head { top: 10px; } .book.ribs .foot { bottom: 8px; } .book.ribs .rib { display: none; } .book.ribs.stamped .rib, .book.ribs.fat .rib { display: block; bottom: 76px; }
+.book.diamonds.stamped .foot { bottom: 50px; height: 0; } .book.diamonds.stamped .foot::before { display: none; }
+.book:is(.scales, .waves, .dots).stamped::after { content: ""; position: absolute; left: 0; right: 0; bottom: 74px; border-top: 1.5px solid; }
+.book .mark { position: absolute; bottom: 12px; left: 50%; translate: -50%; width: min(30px, 100cqw - 6px); height: auto; } .book:is(.scales, .waves, .dots) .mark { bottom: 35px; } .book.frame .mark { bottom: 15px; } .book.ribs .mark { bottom: 20px; } .book.fat .mark { width: min(48px, 60cqw); } .book.fat.frame .mark { width: min(42px, 60cqw); }
+.book-told .mark { display: block; fill: none; stroke: currentColor; width: 72px; height: 72px; margin: 14px 0 0 -4px; }
 @media (hover: hover) { .book:hover { transform: translateY(-10px); transition-delay: 0ms; } }
 .book.up { transform: translateY(-14px); }
 .book[aria-pressed="true"] { transform: translateY(-28px); }
@@ -433,7 +446,7 @@ footer .forai p { flex-basis: 100%; }
 .n-hours i { width: 15px; height: 15px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); margin-top: 3px; }
 .n-hours i:first-of-type { margin-left: 8px; }
 
-@media (max-width: 859px) { #intro { row-gap: 40px; } .shelf { margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: auto; overflow-y: clip; scrollbar-width: none; overscroll-behavior-x: contain; } .shelf::-webkit-scrollbar { display: none; } .book { flex: 0 0 auto; width: calc(var(--w) * .235px); height: calc(268px * var(--t)); } .book span { font-size: 15px; } .book.wide span { font-size: 21px; } .book.fat span { font-size: 30px; } .ruling { min-height: 0; } .moods { gap: 7px; } .moods button { padding: 5px 13px; } .book { min-width: 27px; } .sift { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .sift input { grid-column: 1 / -1; font-size: 16px; } .sift select { width: 100%; font-size: 16px; } }
+@media (max-width: 859px) { #intro { row-gap: 40px; } .shelf { --H: 268px; margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: auto; overflow-y: clip; scrollbar-width: none; overscroll-behavior-x: contain; } .shelf::-webkit-scrollbar { display: none; } .book { flex: 0 0 auto; width: calc(var(--w) * .235px); } .ruling { min-height: 0; } .moods { gap: 7px; } .moods button { padding: 5px 13px; } .book { min-width: 27px; } .sift { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .sift input { grid-column: 1 / -1; font-size: 16px; } .sift select { width: 100%; font-size: 16px; } }
 @media (max-width: 700px) { body { font-size: 17px; } header { font-size: 16px; } #sides { width: 100%; justify-content: space-between; gap: 6px; font-size: clamp(14px, 4vw, 16px); } #sides a { gap: 5px; } #sides .of { width: 12px; height: 12px; } .prose { font-size: 18px; } .posts .year { display: none; } .names { display: none; } .peg i { width: 11px; height: 11px; border-width: 2.5px; } .day { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 7px; } .day i { grid-column: var(--h2); grid-row: var(--m2); } .day::before { content: ""; grid-column: 1 / -1; grid-row: 7; height: 6px; } .ticks { display: none; } .visit li { grid-template-columns: minmax(0, 1fr); } .chores li { grid-template-columns: 15px minmax(0, 1fr) auto; } .chores .how { display: none; } .judge { justify-items: center; } .picks { justify-content: center; } .ruling { width: 100%; } }
 
 /* The dot grows until it is the page. Going back, the page shrinks into the dot it came from. */
@@ -480,6 +493,7 @@ footer .forai p { flex-basis: 100%; }
 <script src="{{BASE}}site/content.js"></script>
 <script src="{{BASE}}site/posts.js"></script>
 <script src="{{BASE}}site/me.js"></script>
+<script src="{{BASE}}site/bindings.js"></script>
 <script src="{{BASE}}site/moments.js"></script>
 <script src="{{BASE}}site/reading.js"></script>
 <script src="{{BASE}}site/songs.js"></script>
@@ -555,7 +569,7 @@ footer .forai p { flex-basis: 100%; }
       `<section class="dive" id="dive" role="img" aria-label="A dive, from the surface to a little over ${DEEPEST} metres, past the places I have dived. ${DIVE.map(([, a, b, c]) => `${a}. ${b}. ${c}`).join(" ")}"><div class="deep" aria-hidden="true"><div class="ruler"></div><p class="gauge"><b id="metres">0</b> m</p><div class="wrap"><div id="reef"></div><div class="tints">${TINTS.map(([, c]) => `<i style="--c:${c}"></i>`).join("")}</div><p class="gone" id="gone"></p></div></div></section>` +
       part(AFTER[0], `<p class="soft">A book for the sofa.</p>`, `<p class="lead"><b>${AFTER[1]}</b>, by ${AFTER[2]}</p>${AFTER[3].map((t) => `<p>${t}</p>`).join("")}<p><a href="https://www.goodreads.com/book/show/35448424-shadow-divers" target="_blank" rel="noopener">See it on Goodreads</a>, or <a href="{{BASE}}reading/">look at the rest of my shelf</a>.</p>`, "after") +
       part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<ul class="visit">${VISIT[2].map(([t, n, l]) => `<li><span class="soft">${t}</span><p><a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a><br>${l}</p></li>`).join("")}</ul>`),
-    read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div>${SIFT()}<div class="shelf" id="shelf">${BOOKS.map(([t, by, n, c], i) => `<button type="button" class="book${n > 900 ? " fat" : n > 450 ? " wide" : ""}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .97, .78, 1, .98, .9, .74, .97, .88, .82, .9, .95, .86, 1, .91][i % 16]};--c:${SPINE[c][0]};--bi:${SPINE[c][1]};--d:${Math.min(i, 15) * 22}ms" aria-label="${t}, by ${by}"><span>${t}</span></button>`).join("")}</div><div class="told book-told" id="book" role="status"></div></section>` +
+    read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div>${SIFT()}<div class="shelf" id="shelf">${BOOKS.map(([t, by, n], i) => `<button type="button" class="book ${SPINES[i].fat ? "fat " : ""}${spineOf(i).cls}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .97, .78, 1, .98, .9, .74, .97, .88, .82, .9, .95, .86, 1, .91][i % 16]};${spineOf(i).style};--d:${Math.min(i, 15) * 22}ms" aria-label="${t}, by ${by}">${spineOf(i).html}</button>`).join("")}</div><div class="told book-told" id="book" role="status"></div></section>` +
       part(TABLE[0], `<p class="soft">${TABLE[1]}</p>`, `<ul class="table">${TABLE[2].map(([t, by, url]) => `<li>${url ? `<a href="${url}" target="_blank" rel="noopener"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}</span></li>`).join("")}</ul>`, "table") +
       part(LAST[0], "", `<ul class="table">${LAST[1].map(([t, by, score, review]) => `<li>${review ? `<a href="${addr(review)}"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}${score ? `, ${score} out of 5` : ""}</span></li>`).join("")}</ul>`, "table"),
   };
@@ -567,7 +581,6 @@ footer .forai p { flex-basis: 100%; }
       pick("size", "Length", [["", "Any length"], ["s", "Up to 200 pages"], ["m", "200 to 450 pages"], ["l", "Over 450 pages"]]) + pick("since", "Read since", [["", "Read any time"], ...years.map((y) => [y, `Read since ${y}`])]) +
       `</div><p class="found soft" id="found" role="status"></p>`;
   };
-  const SPINE = { pink: ["var(--pink)", "#35061a"], green: ["var(--green)", "#04291a"], yellow: ["var(--yellow)", "#271c00"], paper: ["#f5f3ff", "#14245e"] };
 
   // ---------- working: the cases ----------
   const game = { i: 0, got: [] }, NUM = ["None", "One", "Two", "Three", "Four", "Five"];
@@ -651,7 +664,7 @@ footer .forai p { flex-basis: 100%; }
   const open1 = (i, fresh) => {
     book = i; const [t, by, n, , , year, review, about, why, score] = BOOKS[i];
     for (const b of $("shelf").children) b.setAttribute("aria-pressed", String(+b.dataset.book === i));
-    $("book").innerHTML = `<div><b>${t}</b><span class="soft">${by}, ${n.toLocaleString("en")} pages</span></div><div>${lamps(score)}${year || review ? `<p class="lead">${[year && `Read in ${year}.`, review && `<a href="${addr(review)}">Read my review</a>`].filter(Boolean).join(" ")}</p>` : ""}${about ? `<p class="about">${about}</p>` : ""}${why ? `<p class="about"><b>Why I’d recommend it:</b> ${why}</p>` : ""}</div>`;
+    $("book").innerHTML = `<div><b>${t}</b><span class="soft">${by}, ${n.toLocaleString("en")} pages</span>${markOf(t)}</div><div>${lamps(score)}${year || review ? `<p class="lead">${[year && `Read in ${year}.`, review && `<a href="${addr(review)}">Read my review</a>`].filter(Boolean).join(" ")}</p>` : ""}${about ? `<p class="about">${about}</p>` : ""}${why ? `<p class="about"><b>Why I’d recommend it:</b> ${why}</p>` : ""}</div>`;
     if (fresh) { light($("book")); const b = $("shelf").children[i], sh = $("shelf"); if (sh.scrollWidth > sh.clientWidth + 2) sh.scrollTo({ left: b.offsetLeft - (sh.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? "instant" : "smooth" }); }
   };
   // The filters and the search. Nothing typed here leaves the page.
