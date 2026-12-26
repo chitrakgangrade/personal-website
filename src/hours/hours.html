@@ -28,9 +28,9 @@ document.documentElement.dataset.face = { working: "work", tinkering: "make", tr
    A dot is how you get anywhere: it always wears the colour of where it goes,
    and it gets there by growing. */
 :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; color-scheme: light; --slow: cubic-bezier(.6, 0, .15, 1); }
-:root, [data-face="work"] { --bg: var(--pink); --ink: #35061a; --soft: #6e2540; --next: var(--green); --on: #d3003f; --paper: #fff3f6; --line: #35061a33; }
-[data-face="make"] { --bg: var(--green); --ink: #04291a; --soft: #0a4a30; --next: var(--yellow); --on: #f4fff9; --paper: #eefaf3; --line: #04291a33; }
-[data-face="walk"] { --bg: var(--yellow); --ink: #271c00; --soft: #5c4700; --next: var(--blue); --on: #d42a00; --paper: #fffae6; --line: #271c0033; }
+:root, [data-face="work"] { --bg: var(--pink); --ink: #35061a; --soft: #6e2540; --next: var(--green); --on: #d3003f; --paper: #ffcddb; --line: #35061a33; }
+[data-face="make"] { --bg: var(--green); --ink: #04291a; --soft: #0a4a30; --next: var(--yellow); --on: #f4fff9; --paper: #a9e6c8; --line: #04291a33; }
+[data-face="walk"] { --bg: var(--yellow); --ink: #271c00; --soft: #5c4700; --next: var(--blue); --on: #d42a00; --paper: #ffe58f; --line: #271c0033; }
 [data-face="read"] { --bg: var(--blue); --ink: #f5f3ff; --soft: #b9c6f5; --next: var(--pink); --on: #ffcd1f; --paper: #142d78; --line: #f5f3ff33; color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
 html { background: var(--bg); overflow-anchor: none; }
@@ -365,10 +365,13 @@ footer .forai p { flex-basis: 100%; }
 .ghost { position: fixed; z-index: 4; opacity: 1; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { #tail { display: none; } .rise { position: relative; inset: auto; display: block; height: min(94svh, 800px); } .then { opacity: 1; top: auto; bottom: 16vh; transform: translateX(-50%); } }
 
-/* Reading happens on paper. Only the title keeps the full colour. */
+/* Reading happens on paper: a tint of the side's colour. Only the title keeps the full colour.
+   Link colours are darkened where the tint needs it (4.5:1 or better). */
 .reading { background: var(--paper); }
 .reading .band { background: var(--bg); }
-[data-face="make"] .reading { --on: #0b7d4c; }
+[data-face="make"] .reading { --on: #05502f; }
+[data-face="walk"] .reading { --on: #b82300; }
+[data-face="work"] .reading { --on: #b8002f; }
 .reading main { padding-top: clamp(36px, 4.5vw, 64px); }
 .reading section.grid { margin-top: 0; }
 .title { padding-block: clamp(36px, 6vw, 88px) clamp(28px, 4vw, 52px); font-size: clamp(34px, 24px + 2.2vw, 56px); font-weight: 600; line-height: 1.08; letter-spacing: -.032em; text-wrap: balance; }
