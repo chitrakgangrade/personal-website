@@ -1,0 +1,144 @@
+---
+// The page of one thing on a list: a project on Tinkering, or a product on Working. Same header, title and footer for both.
+// What goes in the middle comes from src/pages/tinkering/[slug].astro and src/pages/working/[slug].astro.
+import { withBase } from "../utils/url";
+import { iconLinks } from "../utils/icon-links";
+import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
+
+interface Props { side: string; face: string; colours: { bg: string; ink: string; soft: string; on: string }; picture: string; all: string; t: { slug: string; name: string; line: string }; next: { slug: string; name: string } }
+const { side, face, colours, picture, all, t, next } = Astro.props;
+const SIDES = [["working", "Working"], ["tinkering", "Tinkering"], ["travel", "Travel"], ["reading", "Reading"]];
+const DOT: Record<string, string> = { working: "--pink", tinkering: "--green", travel: "--yellow", reading: "--blue" };
+const askText = `Read ${new URL(withBase("/text/index.txt"), Astro.site).href} and the files it links to. Then tell me who Chitrak is, what he works on and what he likes to read, travel and write about.`;
+const here = new URL(withBase(`/${side}/${t.slug}/`), Astro.site);
+const words = t.name.split(" "), last = words.pop();
+---
+
+<html lang="en" data-face={face}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.name} | Chitrak Gangrade</title>
+    <meta name="description" content={t.line} />
+    <meta name="theme-color" content={colours.bg} />
+    <link rel="canonical" href={here} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t.name} />
+    <meta property="og:description" content={t.line} />
+    <meta property="og:url" content={here} />
+    <meta property="og:image" content={new URL(withBase(picture), Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Chitrak Gangrade" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Fragment set:html={iconLinks()} />
+    <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
+    <style is:inline set:html={`:root { --bg: ${colours.bg}; --ink: ${colours.ink}; --soft: ${colours.soft}; --on: ${colours.on}; }`}></style>
+    <style is:inline>
+      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; color-scheme: light; }
+      * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
+      body { background: var(--bg); color: var(--ink); font: 450 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; }
+      a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+      a:hover { text-decoration-color: currentColor; }
+      button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+      .wrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4.4vw, 64px); }
+      /* The header is the stats page's header: name, the four sides with their dots, Stats, Blog (here the current page) and the AI menu. */
+      header { position: relative; z-index: 6; font-size: 18px; }
+      header .wrap { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 0; column-gap: 0; padding-block: 18px; }
+      header a { text-decoration: none; white-space: nowrap; }
+      #home { margin-right: 20px; font-weight: 640; padding: 6px 0; }
+      #sides { margin-left: auto; display: flex; gap: clamp(14px, 2.2vw, 30px); }
+      #sides a { display: flex; align-items: center; gap: 7px; padding: 6px 0; }
+      #sides a:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+      .of { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
+      a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
+      #statslink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-weight: 450; }
+      #statslink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+      #bloglink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; gap: 7px; color: inherit; }
+      .aimenu { position: relative; order: 3; margin-block: -8px; }
+      .aibtn { display: flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; padding: 0 6px; justify-content: center; color: var(--soft); font-size: 14px; }
+      .aibtn svg { width: 16px; height: 16px; }
+      .aibtn:hover, .aibtn[aria-expanded="true"], .aibtn:focus-visible { color: var(--ink); }
+      .aipop { position: absolute; top: calc(100% - 4px); right: 0; z-index: 7; min-width: 210px; padding: 6px 0; background: var(--bg); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 10px; box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 12%, transparent); }
+      .aiitem { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 16px; font-size: 15px; color: inherit; text-align: left; text-decoration: none; white-space: nowrap; }
+      .aiitem svg { flex: none; width: 18px; height: 18px; margin-right: 12px; }
+      .aiitem:hover, .aiitem:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+      .aimsg-top { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      @media (max-width: 720px) { header .wrap > #home { order: 1; } header .wrap > .aimenu { order: 2; } header .wrap > #sides { order: 3; flex-basis: 100%; } }
+      @media (max-width: 700px) { #statslink { order: 1; margin-left: auto; } #bloglink { order: 1; } #sides { margin-left: 0; } }
+      @media (max-width: 700px) { header { font-size: 16px; } }
+      /* Narrow phones: slightly smaller names and dots so the four sides keep visible gaps on their row. */
+      @media (max-width: 480px) { #sides { gap: 10px; } #sides a { font-size: 16px; gap: 5px; } #sides .of { width: 11px; height: 11px; } }
+@media (max-width: 480px) { #bloglink { gap: 5px; margin-left: 12px; } #bloglink .of { width: 11px; height: 11px; } }
+
+      h1 { font-size: clamp(34px, 22px + 3.5vw, 74px); font-weight: 640; line-height: 1.06; letter-spacing: -.036em; text-wrap: balance; max-width: 15em; padding-block: clamp(32px, 5.4vw, 80px) 24px; }
+      /* Headline, clock and intro, as on the four sides. */
+      .keep { white-space: nowrap; }
+      .stop { position: relative; display: inline-block; width: .2em; height: .2em; margin-left: .05em; border-radius: 50%; background: var(--yellow); }
+      .stop::after { content: ""; position: absolute; inset: -.32em -.4em; }
+      .grid { display: grid; gap: 26px clamp(32px, 6vw, 96px); margin-top: clamp(12px, 2vw, 32px); }
+      @media (min-width: 860px) { .grid { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } }
+      .about { max-width: 25em; }
+      .about p + p { margin-top: .75em; }
+      .lead { font-size: clamp(22px, 16px + .75vw, 27px); line-height: 1.36; letter-spacing: -.019em; font-weight: 500; text-wrap: pretty; }
+      .lead + .lead { margin-top: .7em; }
+      h2 { font-weight: 640; font-size: inherit; margin-top: clamp(72px, 9vw, 128px); }
+      .aside { font-size: clamp(26px, 18px + 1.5vw, 38px); line-height: 1.2; letter-spacing: -.027em; font-weight: 580; max-width: 24em; text-wrap: balance; margin-top: clamp(72px, 9vw, 128px); }
+      .soft { color: var(--soft); }
+      #sides [aria-current] { font-weight: 640; } #sides [aria-current] .of { background: none; }
+      .lead a, .words a { text-decoration-thickness: 1px; }
+      .about p { max-width: 24em; } .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
+      #show { margin: clamp(30px, 4vw, 48px) 0; } #show:empty { display: none; }
+      .words { display: grid; gap: 26px clamp(24px, 4vw, 56px); } @media (min-width: 700px) { .words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      .words h2 { margin: 0 0 4px; } .words p { text-wrap: pretty; } .more { margin-top: 26px; }
+      .pill { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1.5px solid var(--ink); border-radius: 99px; font-weight: 580; text-decoration: none; transition: background 260ms, color 260ms; } .pill:hover, .pill.full { background: var(--ink); color: var(--bg); } .pill.full:hover { background: none; color: var(--ink); }
+      .go { margin-top: 26px; } .pic { display: block; } .pic img { display: block; width: 100%; height: auto; border-radius: 14px; }
+      #show svg { display: block; width: min(100%, 420px); height: auto; overflow: visible; } #show svg + p { margin: 16px 0; min-height: 1.6em; }
+      #duck [data-bit] { fill: transparent; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; cursor: pointer; transition: fill 360ms; } #duck .on { fill: var(--c); } #duck text { fill: var(--ink); font: 620 16px "Mona Sans", sans-serif; text-anchor: middle; pointer-events: none; transition: opacity 260ms; } #duck .gone { opacity: 0; }
+      #tri .spin { transform-origin: 150px 142px; transition: transform 620ms cubic-bezier(.3, 1.4, .5, 1); } #tri path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } #tri text { fill: var(--ink); font: 620 17px "Mona Sans", sans-serif; text-anchor: middle; opacity: .3; transition: opacity 420ms; } #tri .up { opacity: 1; }
+      .chat { display: grid; gap: 8px; justify-items: start; max-width: 25em; } .chat p { padding: 12px 17px; background: var(--ink); color: var(--bg); border-radius: 20px 20px 20px 5px; line-height: 1.4; } .chat .tag { background: none; color: var(--soft); padding: 6px 0 0; font-size: 16px; }
+      .steps { list-style: none; } .steps li { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); } .steps b { font-weight: 620; }
+      .says { display: grid; gap: 8px; justify-items: start; margin-bottom: 20px; } .says button { text-align: start; border: 1.5px solid var(--ink); border-radius: 20px 20px 20px 5px; padding: 9px 17px; line-height: 1.35; transition: background 260ms, color 260ms; } .says button:hover, .says [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+      .reply { min-height: 1.6em; margin-bottom: 10px; font-weight: 600; } .chores { list-style: none; } .chores li { display: grid; grid-template-columns: 15px minmax(0, 1fr) auto; gap: 0 16px; align-items: center; padding: 8px 0; transition: opacity 420ms; } .chores i { width: 15px; height: 15px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink); transition: background 420ms; } .chores .late i { background: var(--ink); } .chores .done i { background: var(--on); box-shadow: none; } .chores.some li:not(.pickd) { opacity: .38; }
+      .figures { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .figures caption { text-align: start; color: var(--soft); padding-bottom: 10px; } .figures th, .figures td { padding: 11px 0 11px 12px; text-align: end; font-weight: 450; border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); } .figures :is(th, td):first-child { text-align: start; padding-left: 0; } .figures thead th { color: var(--soft); } .figures tr:last-child :is(th, td) { font-weight: 640; border-bottom: 0; }
+      .asked { display: grid; gap: 26px clamp(24px, 4vw, 56px); } @media (min-width: 700px) { .asked { grid-template-columns: repeat(2, minmax(0, 1fr)); } } .asked h2 { margin: 0 0 6px; } .asked dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); font-variant-numeric: tabular-nums; } .asked dd { font-weight: 640; } .asked + p { margin-top: 10px; }
+      .hours { display: grid; gap: 14px; } .hours input { width: 100%; height: 44px; accent-color: var(--ink); cursor: pointer; } .hours .now { font-size: clamp(30px, 18px + 2vw, 46px); font-weight: 620; letter-spacing: -.034em; line-height: 1.1; font-variant-numeric: tabular-nums; } .hours div { display: flex; gap: 10px; flex-wrap: wrap; } .hours [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+      body { transition: background 500ms, color 500ms; }
+      footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin-top: clamp(64px, 8vw, 112px); padding-bottom: 56px; color: var(--soft); } footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; } footer a { display: inline-flex; align-items: center; min-height: 44px; }
+      [hidden] { display: none !important; }
+      @media (max-width: 700px) { body { font-size: 17px; } }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <header><div class="wrap">
+      <a href={withBase("/")} id="home">Chitrak Gangrade</a>
+      <nav id="sides" aria-label="Parts of me">
+        {SIDES.map(([slug, name]) => <a href={withBase(`/${slug}/`)} aria-current={slug === side ? "true" : undefined}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
+      </nav>
+      <a href={withBase("/stats/")} id="statslink">Stats</a>
+      <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a>
+      <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
+        <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>
+        <div class="aipop" id="aimenu-list" role="group" aria-label="Use this site with an AI" hidden>
+          <button type="button" class="aiitem copyai"><Fragment set:html={claudeMark} />Copy for Claude</button>
+          <a class="aiitem" href={`https://claude.ai/new?q=${encodeURIComponent(askText)}`} target="_blank" rel="noopener"><Fragment set:html={claudeMark} />Open in Claude</a>
+          <a class="aiitem" href={`https://chatgpt.com/?q=${encodeURIComponent(askText)}`} target="_blank" rel="noopener"><Fragment set:html={openaiMark} />Open in ChatGPT</a>
+          <a class="aiitem" href={withBase("/text/index.txt")}><Fragment set:html={pageMark} />Text version</a>
+        </div>
+        <span class="aimsg-top" role="status"></span>
+      </div>
+    </div></header>
+
+    <main class="wrap">
+      <h1>{words.join(" ")} <span class="keep">{last}<a class="stop" href={withBase(`/${side}/${next.slug}/`)} aria-label={`Full stop. Next: ${next.name}.`}></a></span></h1>
+      <slot />
+      <p class="aside">Next: <a href={withBase(`/${side}/${next.slug}/`)}>{next.name}</a></p>
+      <footer><span>Amsterdam</span><nav><a href={withBase(`/${side}/`)}>{all}</a><a href={withBase("/blog/")}>Blog</a></nav></footer>
+    </main>
+
+    <script is:inline src={withBase("/site/aimenu.js")}></script>
+    <slot name="scripts" />
+  </body>
+</html>

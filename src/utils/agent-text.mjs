@@ -7,7 +7,7 @@ import vm from "node:vm";
 /** The pieces of the page's own data files that the text uses. */
 export function loadSiteData(root = new URL("../../", import.meta.url)) {
   const read = (f) => readFileSync(new URL(`public/site/${f}`, root), "utf8");
-  const pick = "\n;({ ME, CASES, JOB, STATES, THINGS, HILLS, DIVE, BEFORE, AFTER, ATLAS, MEMORY, VISIT, BOOKS })";
+  const pick = "\n;({ ME, PHASES, WORKS, STATES, THINGS, HILLS, DIVE, BEFORE, AFTER, ATLAS, MEMORY, VISIT, BOOKS })";
   const data = vm.runInNewContext(read("me.js") + pick, {});
   const lists = vm.runInNewContext(read("reading.js") + "\n;({ TABLE, LAST })", {});
   return { ...data, ...lists };
@@ -29,9 +29,10 @@ function header(me, extra = "") {
 }
 
 function working(d) {
-  const me = d.ME.work;
-  const cases = d.CASES.map(([q, choices, right, where, why, line]) => `- **${q}** (${where}) Answer: ${choices[right]}. ${why} ${line}`);
-  return [header(me), "", "## Five real tax rulings", "", ...cases, "", `## ${d.JOB[0]}`, "", ...d.JOB.slice(1), ""].join("\n");
+  const table = ([caption, heads, rows]) => ["", `${caption}: ${rows.map(([what, ...cells]) => `${what} ${cells.map((c, i) => `${c} in ${heads[i + 1]}`).join(", ")}`).join(". ")}.`];
+  const asked = ([q, a, note]) => ["", [q, a].map(([head, rows]) => `${head}: ${rows.map(([k, v]) => `${k.toLowerCase()} ${v}`).join(", ")}.`).join(" ") + ` ${note}`];
+  const groups = Object.entries(d.PHASES).flatMap(([state, [head, note]]) => ["", `## ${head}`, "", note, ...d.WORKS.filter((w) => w.state === state).flatMap((w) => ["", `### ${w.name} (${w.place}, ${w.since})`, "", w.line, ...w.what.flatMap((p) => ["", p]), ...(w.table ? table(w.table) : []), ...(w.ask ? asked(w.ask) : []), ...(w.after ? ["", w.after] : []), "", `My part: ${w.mine}`, ...(w.hard ? ["", `The hard part: ${w.hard}`] : []), "", `https://chitrakgangrade.github.io/personal-website/working/${w.slug}/`, ...(w.go ? [`${w.go[0]}: ${w.go[1]}`] : [])])]);
+  return [header(d.ME.work), ...groups, ""].join("\n");
 }
 
 function tinkering(d) {

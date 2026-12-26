@@ -4,11 +4,11 @@
 const ME = {
   work: {
     slug: "working", name: "Working", colour: "pink", like: "the third copy of any form",
-    say: "I work in tax, where a cake once had to prove it was not a biscuit",
-    about: ["I’m a group product manager at Booking.com, in tax technology. Before this I worked on tax at Stripe.", "Much of the job is deciding what a thing is. Here are five real decisions. See if you would have made the same ones."],
+    say: "I build products that don’t exist yet. The current one is for tax",
+    about: ["I’m a group product manager at Booking.com, where I lead a team of product managers. Before this I was at Stripe, at Booking.com the first time, and at Flipkart.", "Here is what I’ve worked on. Open one to see what it does and what was hard about it."],
     position: "I’d like the tax to be the least interesting line on any bill.",
     led: ["SOMEBODY IS BEING CHARGED THE RIGHT TAX.", "NO COMPLAINTS TODAY. CHECKING THAT THE INBOX WORKS."],
-    write: ["If you know a stranger case than these,", "please send it to me"],
+    write: ["If you’re starting something of your own,", "write to me"],
     then: "In the evening I go home and tinker",
   },
   make: {
@@ -44,23 +44,52 @@ const ME = {
 const MUSIC = { work: { ask: "What I work to" }, make: { ask: "What I tinker to" }, walk: { ask: "What I travel to" }, read: { ask: "What I read to" } };
 
 // ---------- Working ----------
-// Real rulings: question, choices, which one is right, where, why, and the line for the end. Sources are in source/FACTS.md.
-const CASES = [
-  ["Is a Jaffa Cake a cake or a biscuit?", ["Cake", "Biscuit"], 0, "United Kingdom, 1991", "It goes hard when it is stale, like a cake. Biscuits go soft. This was looked at carefully.", "A Jaffa Cake is a cake."],
-  ["Are the X-Men human?", ["Human", "Not human"], 1, "United States, 2003", "Dolls look like people, and were taxed at 12%. Toys look like anything else, at 6.8%. So the company that made the X-Men argued that they were not people, and won.", "The X-Men are not people."],
-  ["Is Subway’s bread bread?", ["Bread", "Not bread"], 1, "Ireland, 2020", "Bread may have sugar up to 2% of the weight of the flour. Subway’s had 10%. For tax, it stopped being bread.", "Subway’s bread is not bread."],
-  ["Is a tomato a fruit or a vegetable?", ["Vegetable", "Fruit"], 0, "United States, 1893", "The judges agreed that it was a fruit. Then they looked at how people eat it, which is with dinner and not for dessert.", "A tomato is a vegetable."],
-  ["Is caramel popcorn a snack or a sweet?", ["Snack", "Sweet"], 1, "India, 2024", "Salted popcorn was a snack, at 5%. Add caramel and it was a sweet, at 18%. This lasted nine months.", "Caramel popcorn is a sweet. Or it was."],
+// What I have worked on. The Working page is this list, and each product has a page of its own at /working/<slug>/.
+// PHASES: the heading of each group and its note. To add something: add one entry here.
+// line: one sentence for the list. what: what it is, one paragraph each. mine: my part. hard: the hard part. mine and hard can be left out.
+// table: figures to show, as [caption, headings, rows]. ask: a question the product is asked, and its answer. go: a public page about the product.
+// Public facts only: nothing internal, no customers, no revenue. If a figure is not published by the company, it does not go here.
+const PHASES = {
+  now: ["Now", "The most consequential work I’ve done."],
+  new: ["Started from nothing", "Nobody could use these yet when I started on them."],
+  more: ["Took further", "These were already going. The job was to take them further."],
+};
+const WORKS = [
+  { slug: "tax-at-booking", name: "Tax at Booking.com", state: "now", place: "Booking.com", since: "2026 to now", line: "One tax platform, in a group that sells 2,300 nights a minute.",
+    what: ["Booking.com lists about 4.7 million places to stay. Its parent group works in more than 220 countries and territories, and sold 1.2 billion nights in 2025. That’s roughly 2,300 a minute, day and night.", "Now take one of them, in Amsterdam. In January 2026 the VAT on the room went from 9% to 21%. What counts is the night you sleep there, not the day you book. The city adds a tax of its own."],
+    table: ["One night in Amsterdam, on a room that costs €200 before tax", ["", "2025", "2026", "2027"], [["VAT", "€18", "€42", "€42"], ["City tax", "€25", "€25", "€32"], ["You pay", "€243", "€267", "€274"]]],
+    after: "That’s one city. In the Netherlands alone, more than 400 local governments set their own tax. Every country has its own version of this, and they keep changing the rules.",
+    mine: "I lead the product managers building one platform to work out, invoice and report the tax Booking.com handles, in dozens of countries. Get it wrong and a guest, a property owner or a government has the wrong number.",
+    hard: "None of it can stop while we replace what runs it. The goal is that a new country becomes a setting, not a project.",
+    go: ["The numbers, from Booking Holdings", "https://ir.bookingholdings.com/"] },
+  { slug: "stripe-tax-api", name: "Stripe Tax API", state: "new", place: "Stripe", since: "2022 to 2025", line: "Send a price and an address, and get the tax back.",
+    what: ["When you sell online, the tax depends on what you’re selling and where the buyer is. The Stripe Tax API works it out. A business sends the price and the address, and gets the tax back. It works even if the payment doesn’t go through Stripe."],
+    ask: [["What you ask", [["Price, tax included", "€100.00"], ["Buyer is in", "Ireland"]]], ["What it answers", [["Irish VAT", "23%"], ["Tax inside the price", "€18.70"]]], "The example is from Stripe’s own documentation."],
+    mine: "I led it, from more than 500 user interviews to launch in about six months. I onboarded nine of its ten largest users myself. Of everything here, it’s the one I’m proudest of.",
+    hard: "Once people build on an API, every change can break something of theirs. And tax has exceptions everywhere. So it had to be simple, and still bend.",
+    go: ["Read the documentation", "https://docs.stripe.com/tax/custom"] },
+  { slug: "stripe-tax-registrations", name: "Stripe Tax Registrations", state: "new", place: "Stripe", since: "2022 to 2025", line: "Signs a business up with the tax office, so it can start collecting.",
+    what: ["Before a business can charge tax, it has to register with the tax office, and often with more than one. This does it for them."],
+    mine: "The launch had been shelved. I got it approved again, we cut the scope, and it went out in six months instead of 18.",
+    hard: "Every tax office wants something different. So people did much of the work by hand first, behind the product, and we automated it later.",
+    go: ["Read the documentation", "https://docs.stripe.com/tax/use-stripe-to-register"] },
+  { slug: "shopping", name: "Shopping at Booking.com", state: "new", place: "Booking.com", since: "2018 to 2022", line: "Helping people shop when they travel.",
+    what: ["A new business, started from a blank page, to help people shop when they travel."],
+    mine: "I set the direction and put the first team together. We ran five pilots in seven cities." },
+  { slug: "restaurants", name: "Restaurants at Booking.com", state: "more", place: "Booking.com", since: "2018 to 2022", line: "Booking a table while you travel, in 189 cities.",
+    what: ["You have booked the room, and now you need dinner. This let travellers book a table as well."],
+    mine: "I led the product as it grew to 189 cities and 45 languages.",
+    hard: "It took a lot of teams, inside the company and outside it, and they all had to move at the same time." },
+  { slug: "flipkart-lite", name: "Flipkart Lite", state: "more", place: "Flipkart", since: "2016 to 2017", line: "Shopping for slow phones and patchy networks.",
+    what: ["Flipkart is one of India’s largest online shops. Flipkart Lite was its mobile website, made to feel like an app without anyone having to install one."],
+    mine: "It was live when I joined, and I ran it from there.",
+    hard: "Many people came on a cheap phone and a bad connection. If it only worked on a good one, it didn’t work.",
+    go: ["Google’s case study of the product", "https://web.dev/case-studies/flipkart"] },
+  { slug: "essentiallysports", name: "EssentiallySports", state: "more", place: "Part-time", since: "2019 to 2022", line: "A sports news site that grew from 10 people to 110.",
+    what: ["A sports news website with a large audience in the United States."],
+    mine: "I coached the founder part-time for three years, while the company grew from 10 people to 110.",
+    go: ["Visit the site", "https://www.essentiallysports.com/"] },
 ];
-const VERDICTS = [
-  "You would have been overruled five times.",
-  "The judges also needed a while.",
-  "The judges also needed a while.",
-  "That is enough to hold a meeting about it.",
-  "Keep this quiet, or somebody will send you the next one.",
-  "Either you work in tax, or you once sat next to someone who does.",
-];
-const JOB = ["What this has to do with my job", "Someone books a room, then adds breakfast, a bicycle and a late checkout. In one country that is one thing. In the next it is four, each with its own rate, and one of the rates changed on Monday.", "The software has to know all this before the guest has finished typing their name."];
 
 // ---------- Tinkering ----------
 // Everything I have made. The Tinkering page is this list, and each thing has a page of its own at /tinkering/<slug>/.
