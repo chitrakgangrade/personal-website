@@ -23,7 +23,7 @@ const freshScripts = (page: string) => page.replace(/(<script src="[^"]*?)(site\
   return `${before}${file}?v=${existsSync(saved) ? createHash("sha256").update(readFileSync(saved)).digest("hex").slice(0, 10) : built}"`;
 });
 
-export interface PostPart { slug: string; side: string; title: string; meta: string; body: string; published: Date }
+export interface PostPart { slug: string; title: string; meta: string; body: string; published: Date }
 export interface SidePart { slug: string; face: string; name: string }
 export interface Writing { title: string; line: string; url: string }
 
@@ -56,7 +56,7 @@ export function hoursPage(o: { site: URL; path: string; description: string; pos
   if (o.side) page = swap(page, '<html lang="en" data-face="work">', `<html lang="en" data-face="${o.side.face}" data-start="${o.side.face}">`);
   if (o.post) {
     const p = o.post;
-    page = swap(page, '<html lang="en" data-face="work">', `<html lang="en" data-face="${p.side}" data-start="${p.side}">`);
+    page = swap(page, '<html lang="en" data-face="work">', `<html lang="en" data-face="blog" data-start="blog">`);
     page = swap(page, "<body>", `<body class="reading" data-post="${p.slug}">`);
     page = swap(page, '<div class="board" id="board">', '<div class="board" id="board" hidden>');
     page = swap(page, '<h1 class="wrap title" id="title" tabindex="-1" hidden></h1>', `<h1 class="wrap title" id="title" tabindex="-1">${esc(p.title)}</h1>`);

@@ -8,9 +8,8 @@ import { pageMark, claudeMark, openaiMark } from "../../utils/ai-marks.mjs";
 
 // The four sides of the front page. A test checks these against public/site/me.js.
 const SIDES = [["working", "Working"], ["tinkering", "Tinkering"], ["travel", "Travel"], ["reading", "Reading"]];
-// The dot colour of each side, as on the front page. A post's "side" says which one it wears.
+// The dot colour of each side, as on the front page. Posts are all violet, the blog's colour.
 const DOT: Record<string, string> = { working: "--pink", tinkering: "--green", travel: "--yellow", reading: "--blue" };
-const POST_DOT: Record<string, string> = { work: "--pink", make: "--green", walk: "--yellow", read: "--blue" };
 const askText = `Read ${new URL(withBase("/text/index.txt"), Astro.site).href} and the files it links to. Then tell me who Chitrak is, what he works on and what he likes to read, travel and write about.`;
 const posts = await getPosts();
 const desc = "Everything I have written, newest first.";
@@ -142,7 +141,7 @@ const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "p
         </div>
         <div>
           <p class="lead">I write about books, laptops and other things I could have thought about quietly.</p>
-          <p class="lead">Newest first. Each post wears the colour of the page it belongs to.</p>
+          <p class="lead">Newest first.</p>
         </div>
       </div>
       <h2>Everything I have written</h2>
@@ -150,7 +149,7 @@ const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "p
         {posts.map((p) => (
           <li>
             <a href={withBase(`/blog/${p.id}/`)}>
-              <i class="of" style={`--c: var(${POST_DOT[p.data.side ?? ""] ?? "--ink"})`}></i>
+              <i class="of" style="--c: var(--violet)"></i>
               <b>{p.data.title}</b>
               <time class="soft" datetime={p.data.date.toISOString().slice(0, 10)}>{monthYear(p.data.date)}</time>
               <span class="dry">{p.data.line ?? p.data.description}</span>

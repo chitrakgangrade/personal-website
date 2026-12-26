@@ -17,9 +17,9 @@ const blog = defineCollection({
     amended: z.coerce.date().optional(),
     // Freeform. Only used by the RSS feed.
     tags: z.array(z.string()).default([]),
-    // Which side of me the post belongs to. It sets the post's colour and where it is listed first:
-    // work (pink), make (green, tinkering), walk (yellow) or read (blue).
-    side: z.enum(["work", "make", "walk", "read"]).default("read"),
+    // Optional: a side that also lists the post, when it really belongs there: work, make (tinkering), walk (travel) or read.
+    // It doesn't change the colour. Every post is violet, the blog's colour.
+    side: z.enum(["work", "make", "walk", "read"]).optional(),
     // draft posts are excluded from the blog index, RSS feed, and sitemap,
     // and don't get a page built for them at all (see blog/[slug].astro)
     draft: z.boolean().default(false),

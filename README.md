@@ -15,6 +15,8 @@ Amsterdam right now:
 | Travel | yellow, a Lisbon tram | weekends |
 | Reading | blue, a Hiroshige sky | 22:00 to 8:00 |
 
+The Blog and its posts are violet. Stats is orange.
+
 At weekends the note says I’m out for a walk, not travelling, so the site never hints that nobody is home.
 The tab is `#travel`. Old links to `#walking` and `#travelling` still open it.
 
@@ -73,8 +75,8 @@ draft: true
 ---
 ```
 
-- `side` is `work`, `make`, `walk` or `read`. It sets the post's colour and the
-  side it's listed first on. Leave it out and it's `read`.
+- Every post is violet, the blog's colour. `side` is optional: `work`, `make`, `walk` or `read`
+  also lists the post on that side. Use it only when the post really belongs there.
 - `draft: true` means no page is built at all, not just a hidden link.
 - The front page says how late the next post is, as if posts were quarterly
   returns. Publishing one resets it.

@@ -86,7 +86,7 @@
     ["changes merged", 100, "merges"],
     ["workouts", 150, "workouts"],
     ["days of food logged", 200, "food"],
-    ["g of protein a day, on the days I log", 130, "protein"],
+    ["g of protein per logged day", 130, "protein"],
     ["posts, one every two weeks", 26, "posts"]
    ],
    "squashTarget": 120,

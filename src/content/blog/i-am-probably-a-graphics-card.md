@@ -4,7 +4,6 @@ date: 2026-12-24
 description: "A theory about The Matrix, my brain, and who is using the other ninety per cent."
 line: "Ten per cent of this brain is mine. The rest is rented out."
 tags: ["ai", "overthinking"]
-side: make
 draft: false
 ---
 

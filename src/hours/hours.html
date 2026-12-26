@@ -32,6 +32,7 @@ document.documentElement.dataset.face = { working: "work", tinkering: "make", tr
 [data-face="make"] { --bg: var(--green); --ink: #04291a; --soft: #0a4a30; --next: var(--yellow); --on: #f4fff9; --paper: #a9e6c8; --line: #04291a33; }
 [data-face="walk"] { --bg: var(--yellow); --ink: #271c00; --soft: #5c4700; --next: var(--blue); --on: #d42a00; --paper: #ffe58f; --line: #271c0033; }
 [data-face="read"] { --bg: var(--blue); --ink: #f5f3ff; --soft: #b9c6f5; --next: var(--pink); --on: #ffcd1f; --paper: #142d78; --line: #f5f3ff33; color-scheme: dark; }
+[data-face="blog"] { --bg: var(--violet); --ink: #1c0a42; --soft: #40296f; --next: var(--pink); --on: #5b21c9; --paper: #dcd0ff; --line: #1c0a4233; } /* posts */
 * { box-sizing: border-box; min-width: 0; }
 html { background: var(--bg); overflow-anchor: none; }
 body { margin: 0; color: var(--ink); font: 450 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
@@ -384,7 +385,7 @@ footer .forai p { flex-basis: 100%; }
 .ghost { position: fixed; z-index: 4; opacity: 1; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { #tail { display: none; } .rise { position: relative; inset: auto; display: block; height: min(94svh, 800px); } .then { opacity: 1; top: auto; bottom: 16vh; transform: translateX(-50%); } }
 
-/* Reading happens on paper: a tint of the side's colour. Only the title keeps the full colour.
+/* Reading happens on paper: a tint of the blog's violet. Only the title keeps the full colour.
    Link colours are darkened where the tint needs it (4.5:1 or better). */
 .reading { background: var(--paper); }
 .reading .band { background: var(--bg); }
@@ -523,8 +524,8 @@ footer .forai p { flex-basis: 100%; }
   const at = () => key(new URL(location.href)) ?? key(new URL(location.pathname, location.origin)) ?? "";
   const n = daysLate();
   const after = (f) => FACES[(FACES.indexOf(f) + 1) % 4];
-  const C = { work: "--pink", make: "--green", walk: "--yellow", read: "--blue" };
-  const INK = { work: "#35061a", make: "#04291a", walk: "#271c00", read: "#f5f3ff" };
+  const C = { work: "--pink", make: "--green", walk: "--yellow", read: "--blue", blog: "--violet" };
+  const INK = { work: "#35061a", make: "#04291a", walk: "#271c00", read: "#f5f3ff", blog: "#1c0a42" };
   const dot = (f) => `<i class="of" data-dot style="--c: var(${C[f]})"></i>`;
   let face = document.documentElement.dataset.face, here = null, growing = null, origin = null, keepY = 0;
 
@@ -755,7 +756,7 @@ footer .forai p { flex-basis: 100%; }
     $("exhibit").innerHTML = EXHIBIT[face](); $("position").textContent = s.position; WIRE[face]();
     $("writing").hidden = !POSTS.some((p) => ABOUT[slug(p)] === face); // no heading over an empty list
     // Only this side's posts here; every post is on the Blog page, one link away.
-    $("posts").innerHTML = POSTS.filter((p) => ABOUT[slug(p)] === face).map((p) => `<li class="own"><a href="${addr(slug(p))}">${dot(ABOUT[slug(p)])}<b>${p.title}</b><span class="soft year">${p.date.split(" ")[1]}</span><span class="dry">${p.line}</span></a></li>`).join("")
+    $("posts").innerHTML = POSTS.filter((p) => ABOUT[slug(p)] === face).map((p) => `<li class="own"><a href="${addr(slug(p))}">${dot("blog")}<b>${p.title}</b><span class="soft year">${p.date.split(" ")[1]}</span><span class="dry">${p.line}</span></a></li>`).join("")
       + `<li class="allposts"><a href="{{BASE}}blog/">All posts</a></li>`;
     $("late").textContent = n ? `If these were quarterly returns, the next one would be ${n} days late.` : "";
     $("write").innerHTML = `${s.write[0]} <a href="${LINKS[1].url}" target="_blank" rel="noopener">${s.write[1]}</a>.`;
@@ -775,7 +776,7 @@ footer .forai p { flex-basis: 100%; }
   const middle = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 }; };
   const place = () => {
     const h = at(), i = POSTS.findIndex((p) => slug(p) === h), side = FACES.find((f) => ME[f].slug === h);
-    return i >= 0 ? { kind: "post", i, face: ABOUT[h] } : h === "themes" ? { kind: "versions", face } : { kind: "side", face: side ?? (h === "projects" ? "make" : faceNow()) };
+    return i >= 0 ? { kind: "post", i, face: "blog" } : h === "themes" ? { kind: "versions", face } : { kind: "side", face: side ?? (h === "projects" ? "make" : faceNow()) };
   };
   const draw = (to, back) => {
     here = to; face = to.face; root.dataset.face = face; sleep();
@@ -788,7 +789,7 @@ footer .forai p { flex-basis: 100%; }
     let next = after(face);
     if (side) { dress(); $("rise").href = addr(ME[next].slug); $("then").textContent = ME[face].then; document.title = `Chitrak Gangrade, ${ME[face].name.toLowerCase()}`; }
     if (p) {
-      const q = POSTS[(to.i + 1) % POSTS.length]; next = ABOUT[slug(q)];
+      const q = POSTS[(to.i + 1) % POSTS.length]; next = "blog";
       $("title").innerHTML = inWords(p.title); $("meta").textContent = `${p.date}. ${p.min} min.`; $("prose").innerHTML = BODY[slug(p)]; document.title = p.title;
       window.engage?.show(slug(p)); // comments arrive after the post is showing; if they can't, the post is unaffected
       $("rise").href = addr(slug(q)); $("then").innerHTML = `<small>Next</small>${q.title}`;
@@ -809,7 +810,7 @@ footer .forai p { flex-basis: 100%; }
     growing = document.startViewTransition(() => { draw(to, back); if (!back) arrive(430); $(to.kind === "side" ? "say" : "title").focus({ preventScroll: true }); });
     growing.finished.finally(() => { growing = null; root.classList.remove("closing"); }).catch(() => {});
     growing.ready.then(() => {
-      const home = back ? document.querySelector(`#posts [href="${addr(slug(POSTS[left.i]))}"] .of`) : null, d = home ? middle(home) : from ?? middle(document.querySelector(`#sides [href="${addr(ME[to.face].slug)}"] .of`));
+      const home = back ? document.querySelector(`#posts [href="${addr(slug(POSTS[left.i]))}"] .of`) : null, d = home ? middle(home) : from ?? middle(document.querySelector(to.face === "blog" ? "#bloglink .of" : `#sides [href="${addr(ME[to.face].slug)}"] .of`));
       const far = Math.hypot(Math.max(d.x, innerWidth - d.x), Math.max(d.y, innerHeight - d.y)), small = `circle(${d.r}px at ${d.x}px ${d.y}px)`, big = `circle(${far}px at ${d.x}px ${d.y}px)`;
       root.animate({ clipPath: back ? [big, small] : [small, big] }, { duration: back ? 820 : 1050, easing: "cubic-bezier(.62, 0, .16, 1)", fill: "both", pseudoElement: `::view-transition-${back ? "old" : "new"}(root)` });
     }).catch(() => {});
@@ -924,11 +925,12 @@ footer .forai p { flex-basis: 100%; }
   const LISTS = { work: 0, make: 0, walk: 0, read: 0 };
   let remote = null, on = null, paused = true, asked = null, change = 0, far = 0;
   const uriOf = (f) => { const l = SONGS[f].playlist.match(/playlist[/:](\w+)/); return l ? "spotify:playlist:" + l[1] : "spotify:track:" + SONGS[f].songs[LISTS[f]]; };
-  const tune = () => { const m = MUSIC[face]; $("tunename").textContent = m.ask; $("tune").href = "https://open.spotify.com/" + uriOf(face).split(":").slice(1).join("/"); $("tune").setAttribute("aria-label", m.ask + (PLAYS ? ", played here by Spotify" : ", opens Spotify")); };
+  const tuned = () => (face === "blog" ? "read" : face); // a post has no music of its own, so it plays what I read to
+  const tune = () => { const m = MUSIC[tuned()]; $("tunename").textContent = m.ask; $("tune").href = "https://open.spotify.com/" + uriOf(tuned()).split(":").slice(1).join("/"); $("tune").setAttribute("aria-label", m.ask + (PLAYS ? ", played here by Spotify" : ", opens Spotify")); };
   const spotify = () => asked ??= new Promise((yes, no) => { window.onSpotifyIframeApiReady = yes; const s = document.createElement("script"); s.src = "https://open.spotify.com/embed/iframe-api/v1"; s.onerror = () => { asked = null; no(); }; document.head.append(s); });
   const put1 = () => { far = 0; remote.loadUri(uriOf(on)); remote.play(); };
   const play = async () => {
-    on = face; $("tune").hidden = true; $("card").hidden = $("hush").hidden = false;
+    on = tuned(); $("tune").hidden = true; $("card").hidden = $("hush").hidden = false;
     try {
       const api = await spotify(); if (!on) return;
       api.createController($("spot"), { uri: uriOf(on), width: "100%", height: 80 }, (c) => {
