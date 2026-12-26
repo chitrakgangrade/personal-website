@@ -1,6 +1,7 @@
 ---
 // data-face on <html> stops content.js from adding its "back" button.
 // The Blog page: every published post, newest first. Same header as the stats page, with Blog as the current page.
+import { visitAmsterdam } from "../../utils/visit-amsterdam.mjs";
 import { withBase } from "../../utils/url";
 import { iconLinks } from "../../utils/icon-links";
 import { getPosts, monthYear } from "../../utils/posts";
@@ -112,7 +113,7 @@ const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "p
     </style>
   </head>
   <body>
-    <header><div class="wrap">
+    <header><Fragment set:html={visitAmsterdam(withBase("/amsterdam/"))} /><div class="wrap">
       <a href={withBase("/")} id="home">Chitrak Gangrade</a>
       <nav id="sides" aria-label="Parts of me">
         {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
