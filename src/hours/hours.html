@@ -288,6 +288,9 @@ h2 { font-weight: 640; }
 .book span { --fits: calc((var(--H) * var(--t) - var(--room)) / var(--long)); writing-mode: vertical-rl; align-self: flex-start; margin-top: var(--above); font-size: max(10.5px, min(24px, 48cqw, var(--fits))); line-height: 1.04; font-weight: 600; letter-spacing: -.012em; white-space: nowrap; }
 .book.two span { font-size: max(10.5px, min(19px, 38cqw, var(--fits))); }
 .book.fat span { writing-mode: horizontal-tb; white-space: normal; text-align: center; text-wrap: balance; width: 100%; padding: 2px 10px 0; font-size: clamp(14px, 14cqw, 30px); line-height: 1.04; letter-spacing: -.03em; font-weight: 640; }
+/* The spine is round: a dark edge on both sides and a soft shine left of the middle. The same in the bookcase. */
+.book::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / .26), rgb(255 255 255 / .1) 22%, transparent 45% 62%, rgb(0 0 0 / .24)); }
+.shelf .book { box-shadow: 2px 0 5px rgb(0 0 0 / .28); }
 /* The bindings. Everything printed on a book is in its one ink. */
 .book i { position: absolute; left: 0; right: 0; pointer-events: none; } .book .head { top: 0; } .book .foot { bottom: 0; }
 .book:is(.scales, .waves, .diamonds, .dots) i { height: 26px; } .book:is(.scales, .waves, .diamonds, .dots) i::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: .72; -webkit-mask: var(--print) center; mask: var(--print) center; } .book:is(.scales, .waves, .diamonds, .dots) .head { border-bottom: 1.5px solid; } .book:is(.scales, .waves, .diamonds, .dots) .foot { border-top: 1.5px solid; }

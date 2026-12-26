@@ -6,7 +6,7 @@
 const CASE = {
   open: (n) => `See all ${n} in the bookcase`,
   title: "The bookcase",
-  hint: "A yellow ribbon means I love it.",
+  hint: "A ribbon means I love it.",
   loved: "The ones I love",
   all: "Jump to a kind of book",
   close: "Close",
@@ -84,15 +84,15 @@ if (typeof document !== "undefined") window.bookcase = (() => {
 .case-row::after { content: ""; position: absolute; inset: auto 0 0; height: 26px; background: linear-gradient(rgb(255 230 190 / .65), rgb(255 230 190 / .1) 2px, transparent 5px 19px, rgb(0 0 0 / .42)), var(--wood) var(--grain) var(--grain) / 900px 220px; }
 .case .book { flex: 0 0 auto; width: var(--in); min-width: 0; transition-delay: 0ms; }
 .case-row .book { box-shadow: 2px 0 5px rgb(0 0 0 / .45), 0 1px 2px rgb(0 0 0 / .6); } .case .apart { margin-left: 24px; }
-.case .book:not(.case-front)::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / .26), rgb(255 255 255 / .1) 22%, transparent 45% 62%, rgb(0 0 0 / .24)); }
-/* The ribbon comes up out of the pages, above the book, so it never covers a title. */
-.case .book.loved { overflow: visible; isolation: isolate; } .case .loved .head { border-radius: 3px 3px 0 0; }
-.ribbon { position: absolute; z-index: -1; right: 18%; bottom: 100%; width: 13px; height: 19px; background: linear-gradient(90deg, #ffd83d 60%, #e9b50f); clip-path: polygon(0 0, 50% 28%, 100% 0, 100% 100%, 0 100%); transform-origin: 50% 100%; }
-.case.fresh .ribbon { animation: ribbon 560ms cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(420ms + var(--nth) * 45ms); }
-@keyframes ribbon { from { transform: scaleY(0); } }
+/* The ribbon lives inside the book and only its tip shows. It slips out for a moment when its shelf comes into view, and goes back in. */
+.case .book.loved { overflow: visible; } .case .loved .head { border-radius: 3px 3px 0 0; }
+.ribbon { position: absolute; right: 20%; bottom: 100%; width: 6px; height: 15px; overflow: hidden; pointer-events: none; }
+.ribbon::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #ecc766 60%, #c99f3c); clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 100%); transform: translateY(11px); }
+.case .wave .ribbon::before, .case .peek .ribbon::before { animation: ribbon 1700ms cubic-bezier(.4, 0, .2, 1); } .case .wave .ribbon::before { animation-delay: calc(300ms + var(--nth) * 70ms); }
+@keyframes ribbon { 28%, 62% { transform: none; } }
 .case.only .book:not(.loved, .case-front)::before { background: rgb(18 9 4 / .74); } .case.only .case-row .book.loved:not(.leans) { transform: translateY(-5px); }
-.case-kinds [data-loved] { display: inline-flex; align-items: center; gap: 8px; border-color: var(--ink); } .case-kinds [data-loved]::before { content: ""; width: 9px; height: 15px; background: #ffd83d; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
-.case-kinds [data-loved][aria-pressed="true"] { background: #ffd83d; border-color: #ffd83d; color: #14245e; } .case-kinds [data-loved][aria-pressed="true"]::before { background: #14245e; }
+.case-kinds [data-loved] { display: inline-flex; align-items: center; gap: 8px; border-color: var(--ink); } .case-kinds [data-loved]::before { content: ""; width: 9px; height: 15px; background: #ecc766; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+.case-kinds [data-loved][aria-pressed="true"] { background: #ecc766; border-color: #ecc766; color: #14245e; } .case-kinds [data-loved][aria-pressed="true"]::before { background: #14245e; }
 .case-thing { flex: none; position: relative; width: calc(var(--in) - 28px); margin: 0 14px; pointer-events: none; filter: drop-shadow(3px 1px 3px rgb(0 0 0 / .45)); } .case-thing svg { display: block; width: 100%; height: auto; }
 .case-thing.lit::before { content: ""; position: absolute; left: 50%; top: 24%; width: 300px; height: 300px; translate: -50% -50%; background: radial-gradient(closest-side, rgb(255 214 130 / .55), transparent); }
 .case .book.leans { transform-origin: 0 100%; margin-left: 27px; transform: rotate(-6deg); }
@@ -114,7 +114,7 @@ if (typeof document !== "undefined") window.bookcase = (() => {
 .case .book.case-front > em { font-size: clamp(17px, 11cqw, 32px); font-weight: 640; } .case .book.case-front.wordy > em { font-size: clamp(15px, 8.4cqw, 24px); }
 .case .book.case-front > small { font-size: clamp(12px, 5.6cqw, 16px); }
 .case .book.case-front .mark { position: static; translate: none; width: min(96px, 40cqw); height: auto; }
-.case-front::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 9px; background: linear-gradient(90deg, transparent, rgb(0 0 0 / .16) 70%, transparent); }
+.case .case-front::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 9px; background: linear-gradient(90deg, transparent, rgb(0 0 0 / .16) 70%, transparent); z-index: 0; }
 .case-told { width: 100%; max-width: 34em; }
 .case-told > div > b { display: block; font-size: clamp(24px, 18px + 1.1vw, 32px); line-height: 1.15; letter-spacing: -.025em; font-weight: 620; }
 .case-told .soft { display: block; margin-top: 4px; }
@@ -137,7 +137,19 @@ if (typeof document !== "undefined") window.bookcase = (() => {
       const s = spine(b, n && n === things.length - 1 && left > 34 && !SPINES[b.i].fat && !b.name ? " leans" : "", n);
       return b.name ? `<div class="case-slot" data-kind="${KINDS.find((k) => k[1] === b.name)[0]}">${s}<b>${b.name}</b></div>` : s;
     }).join("")}</div>`).join("")}<div class="case-foot"></div>`;
-    box.style.setProperty("--top", `${$$(".case-top").offsetHeight}px`); marked = ""; mark();
+    box.style.setProperty("--top", `${$$(".case-top").offsetHeight}px`); marked = ""; mark(); watch();
+  };
+  // Each shelf shows its ribbons once, when it comes into view. After that one ribbon peeks out every few seconds.
+  let eye = null, tick = 0;
+  const watch = () => {
+    eye?.disconnect(); if (calm.matches) return;
+    eye = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("wave"); eye.unobserve(e.target); } }, { root: $$(".case-room"), threshold: .6 });
+    for (const row of box.querySelectorAll(".case-row")) eye.observe(row);
+  };
+  const peek = () => {
+    if (!box || out || document.hidden || calm.matches) return;
+    const seen = [...box.querySelectorAll(".case-row .loved:not(.peek)")].filter((b) => { const r = b.getBoundingClientRect(); return r.top > $$(".case-top").offsetHeight && r.bottom < innerHeight; }), b = seen[Math.floor(Math.random() * seen.length)];
+    if (!b) return; b.closest(".case-row").classList.remove("wave"); b.classList.add("peek"); setTimeout(() => b.classList.remove("peek"), 1800);
   };
   // The kind you are looking at is the last one whose name has passed the upper third of the screen.
   let marked = "", chosen = null;
@@ -153,7 +165,7 @@ if (typeof document !== "undefined") window.bookcase = (() => {
     const room = $$(".case-room"), row = $$(`[data-kind="${k}"]`).closest(".case-row"), first = row === $$(".case-row");
     chosen = k; mark(); room.scrollTo({ top: first ? 0 : row.getBoundingClientRect().top + room.scrollTop - $$(".case-top").offsetHeight, behavior: calm.matches ? "instant" : "smooth" });
   };
-  const shut = () => { if (!box) return; const b = box; box = out = null; document.documentElement.style.overflow = ""; b.close(); b.remove(); (from?.isConnected ? from : null)?.focus({ preventScroll: true }); };
+  const shut = () => { if (!box) return; clearInterval(tick); eye?.disconnect(); const b = box; box = out = null; document.documentElement.style.overflow = ""; b.close(); b.remove(); (from?.isConnected ? from : null)?.focus({ preventScroll: true }); };
   // Off the shelf: the spine moves to the middle and turns, and the cover comes round.
   const take = (i) => {
     if (out) return;
@@ -184,9 +196,9 @@ if (typeof document !== "undefined") window.bookcase = (() => {
   const open = (about) => {
     if (box) return;
     tell = about; from = document.activeElement;
-    box = document.createElement("dialog"); box.className = "case fresh"; box.setAttribute("aria-label", CASE.title);
+    box = document.createElement("dialog"); box.className = "case"; box.setAttribute("aria-label", CASE.title);
     box.innerHTML = `<div class="case-room"><div class="case-top"><div><div><h2>${CASE.title}</h2><p>${CASE.hint}</p></div><button type="button" class="case-btn" data-shut>${CASE.close}</button></div><div class="case-kinds" role="group" aria-label="${CASE.all}"><button type="button" data-loved aria-pressed="false">${CASE.loved}</button>${KINDS.map(([k, name]) => `<button type="button" data-jump="${k}">${name}</button>`).join("")}</div></div><div class="case-wood"></div></div>`;
-    document.body.append(box); box.showModal(); document.documentElement.style.overflow = "hidden"; fill();
+    document.body.append(box); box.showModal(); tick = setInterval(peek, 4500); document.documentElement.style.overflow = "hidden"; fill();
     history.pushState({ bookcase: 1 }, ""); // so the back button of a phone closes the case and not the page
     box.addEventListener("cancel", (e) => { e.preventDefault(); out ? putBack() : history.back(); });
     box.addEventListener("click", (e) => {
