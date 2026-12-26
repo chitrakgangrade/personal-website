@@ -52,7 +52,7 @@ test("the four seasons have readable text", () => {
 
 test("no other site is asked for anything, and OpenStreetMap is credited", () => {
   assert.match(page, /openstreetmap\.org\/copyright/);
-  assert.doesNotMatch(guide.replace(/https:\/\/www\.google\.com\/maps\/search/g, ""), /https?:\/\//);
+  assert.doesNotMatch(guide.replace(/https:\/\/www\.google\.com\/maps\/(search|dir)/g, ""), /https?:\/\//);
   assert.ok(existsSync("public/og-amsterdam.png"));
 });
 

@@ -82,11 +82,18 @@
   const sound = () => {
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; audio ??= bellSound(); audio.currentTime = 0; audio.play()?.catch(() => {}); navigator.vibrate?.([30, 90, 30]); } catch { /* a silent bell still works */ }
   };
-  const game = AMS_GAME.mount({ bell: sound }); let rung = -9999;
-  $("toplay").addEventListener("click", game.open); if (location.hash === "#play") game.open();
+  // What somebody saves stays on their own phone.
+  const saved = (() => { let l = []; try { l = JSON.parse(localStorage.getItem("ams-saved")) || []; } catch { /* then it lasts as long as the page */ } l = l.filter((id) => PLACE[id]); return { all: () => l, has: (id) => l.includes(id), toggle: (id) => { l = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; try { localStorage.setItem("ams-saved", JSON.stringify(l)); } catch { /* fine */ } kept(); return l.includes(id); } }; })();
+  // A whole day in Google Maps, by bike. If somebody saved places on this route, only those.
+  const maps = (stops) => { const mine = stops.filter((p) => saved.has(p.id)), l = (mine.length > 1 ? mine : stops).map((p) => encodeURIComponent(`${p.name.replace(/, .*/, "")} Amsterdam`)); return `https://www.google.com/maps/dir/?api=1&travelmode=bicycling&origin=${l[0]}&destination=${l[l.length - 1]}${l.length > 2 ? `&waypoints=${l.slice(1, -1).join("%7C")}` : ""}`; };
+  const routes = () => D.plans[D.plans.length - 1].days.filter((d) => d.ride).map((d) => { const stops = d.stops.filter(([, , only]) => !only || (only === "rain") === wet).map(([when, id]) => ({ ...PLACE[id], when })); return { day: d.ride, title: d.title, stops, min: M ? stops.slice(1).reduce((n, p, i) => n + (wayTo(stops[i].id, p.id)?.min ?? 0), 0) : 40 }; });
+  const look = () => ({ season, wet });
+  const tour = AMS_TOUR.mount({ url: (day) => `${D.city}${day}.bin`, places: { get: (id) => PLACE[id], saved: (id) => PLACE[id].saved }, kinds: D.kinds, areas: D.areas, open: (id) => openPlace(id), saved, mins: (a, b) => { const w = M && wayTo(a, b); return w ? mins(w) : "A few minutes"; }, look, calm: () => calm.matches, bell: sound });
+  const game = AMS_GAME.mount({ bell: sound, routes, tour, look, maps, covered: () => !$("sheet").hidden }); let rung = -9999;
+  $("toplay").addEventListener("click", () => game.open());
   const ring = () => {
     ding = laneT; sound();
-    const now = performance.now(); if (now - rung < 900) { rung = -9999; setTimeout(game.open, 260); return; } rung = now; // twice quickly opens the game
+    const now = performance.now(); if (now - rung < 900) { rung = -9999; setTimeout(() => game.open(), 260); return; } rung = now; // twice quickly opens the game
     for (const p of crowd) if (p.x > 14 && p.x < 46) p.gone ||= 0.001;
     wake();
   };
@@ -201,12 +208,12 @@
     if (d.out) { setPlaying(false); const o = { spring: "The tulip fields", summer: "Lakes, by bike", autumn: "Waterland", winter: "Lights on the canals" }[season]; $("plan").innerHTML = `${tabs}<p><b>${d.title}.</b> In ${season} I would pick this: ${o.toLowerCase()}.</p><div class="row"><a class="btn" href="#out">Show me</a></div>`; return; }
     day2.stops = d.stops.filter(([, , only]) => !only || (only === "rain") === wet); A.pins = day2.stops.map(([, p], n) => [p, n + 1]);
     let km = 0, min = 0; day2.stops.slice(1).forEach(([, b], n) => { const w = wayTo(day2.stops[n][1], b); if (w) { km += w.km; min += w.min; } });
-    $("plan").innerHTML = `${tabs}<p><b>${d.title}.</b> ${day2.stops.length} stops, ${min} minutes on the bike, ${km.toFixed(1)} km.${wet ? " This is the version for rain." : ""}</p>`;
+    $("plan").innerHTML = `${tabs}<p><b>${d.title}.</b> ${day2.stops.length} stops, ${min} minutes on the bike, ${km.toFixed(1)} km.${wet ? " This is the version for rain." : ""}</p><div class="row"><button type="button" class="btn go" id="real">Ride the real streets</button></div>`;
     $("segs").innerHTML = day2.stops.map(([, p], n) => `<button type="button" data-stop="${n}" aria-label="${n + 1}. ${PLACE[p].name}"><i></i></button>`).join("");
     goStop(0, true); setPlaying(false);
   }
   $("modes").addEventListener("click", (e) => { const b = e.target.closest("[data-plan]"); if (b && M) showPlan(b.dataset.plan); });
-  $("plan").addEventListener("click", (e) => { const b = e.target.closest("[data-day]"); if (b) showPlan(day2.plan, +b.dataset.day); });
+  $("plan").addEventListener("click", (e) => { if (e.target.closest("#real")) { setPlaying(false); game.open(day2.i, true); return; } const b = e.target.closest("[data-day]"); if (b) showPlan(day2.plan, +b.dataset.day); });
   $("segs").addEventListener("click", (e) => { const b = e.target.closest("[data-stop]"); if (b) goStop(+b.dataset.stop); });
   $("play").addEventListener("click", () => { if (day2.playing) { setPlaying(false); return; } const end = A.at >= day2.stops.length - 1, to = end ? 0 : A.at + 1; if (!calm.matches) setPlaying(true); goStop(to); });
   $("next").addEventListener("click", () => goStop((A.at + 1) % day2.stops.length)); $("prev").addEventListener("click", () => goStop(A.at - 1));
@@ -215,6 +222,7 @@
   // ---------- the gallery ----------
   const tile = (p, note) => `<a class="pick" href="#${p.id}" data-place="${p.id}"><canvas data-scene="${p.scene}" aria-hidden="true"></canvas><b>${p.name}</b><span>${note ?? `${D.kinds[p.kind]} · ${p.where}`}</span></a>`;
   const fill = (box, html) => { for (const cv of all("canvas", box)) forget(cv); box.innerHTML = html; for (const cv of all("canvas", box)) picture(cv, cv.dataset.scene); box.scrollLeft = 0; };
+  function kept() { const l = saved.all(); $("kept").hidden = !l.length; fill($("kept").querySelector(".cards"), l.map((id) => tile(PLACE[id])).join("")); }
   let kind = "all", spotMe = null;
   const crow = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) * 17; // metres, near enough
   const sift = () => {
@@ -241,14 +249,14 @@
   const paintPlace = (id) => {
     const p = PLACE[id], cv = $("s-scene"); forget(cv); const m = picture(cv, p.scene); m.t = 0.4; m.seen = true; $("sheet").scrollTop = 0; still(m);
     $("s-tag").textContent = `${D.kinds[p.kind]} · ${p.where}${p.stars ? ` · ${"★".repeat(p.stars)}${"☆".repeat(5 - p.stars)} from me` : ""}`; $("s-name").textContent = p.name; $("s-line").textContent = p.line; $("s-maps").href = link(p); document.title = `${p.name} | Coming to Amsterdam?`;
-    B.pins = [[id, ""]]; B.at = 0; const leg = M ? (B.here === id ? null : B.go(id)) : null; $("s-trip").textContent = leg ? `${mins(leg.way)} by bike from ${PLACE[leg.from]?.name ?? "Centraal"}, ${leg.way.km.toFixed(1)} km.` : "";
+    heart(id); B.pins = [[id, ""]]; B.at = 0; const leg = M ? (B.here === id ? null : B.go(id)) : null; $("s-trip").textContent = leg ? `${mins(leg.way)} by bike from ${PLACE[leg.from]?.name ?? "Centraal"}, ${leg.way.km.toFixed(1)} km.` : "";
     if (M) fill($("s-near"), D.places.filter((q) => q.id !== id && q.id !== lastPlace).map((q) => [wayTo(id, q.id), q]).filter(([w]) => w).sort((a, b) => a[0].km - b[0].km).slice(0, 6).map(([w, q]) => tile(q, `${D.kinds[q.kind]} · ${mins(w)} by bike`)).join(""));
     lastPlace = id;
   };
   const sync = () => {
     const id = location.hash.slice(1), box = $("sheet"), on = !!PLACE[id];
     if (on) { const first = box.hidden; if (first) { opener = document.activeElement; box.hidden = false; root.style.overflow = "hidden"; setPlaying(false); } paintPlace(id); $("s-name").focus({ preventScroll: true }); }
-    else if (!box.hidden) { box.hidden = true; root.style.overflow = ""; for (const x of [$("s-scene"), ...all("#s-near canvas")]) forget(x); lastPlace = null; document.title = title0; opener?.focus?.({ preventScroll: true }); }
+    else if (!box.hidden) { box.hidden = true; root.style.overflow = game.isOpen() ? "hidden" : ""; for (const x of [$("s-scene"), ...all("#s-near canvas")]) forget(x); lastPlace = null; document.title = title0; opener?.focus?.({ preventScroll: true }); }
     wake();
   };
   const title0 = document.title; let depth = 0;
@@ -256,6 +264,8 @@
   const closePlace = () => { if (depth > 0) { const n = depth; depth = 0; history.go(-n); } else { history.replaceState(null, "", location.pathname + location.search); sync(); } };
   document.addEventListener("click", (e) => { const a = e.target.closest("a[data-place]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openPlace(a.dataset.place); });
   addEventListener("popstate", () => { depth = history.state?.ams ?? 0; sync(); }); addEventListener("hashchange", sync);
+  const heart = (id) => { $("s-save").setAttribute("aria-pressed", saved.has(id)); $("s-save").textContent = saved.has(id) ? "Saved" : "Save"; };
+  $("s-save").addEventListener("click", () => { const id = location.hash.slice(1); saved.toggle(id); heart(id); });
   $("s-shut").addEventListener("click", closePlace); $("s-next").addEventListener("click", () => openPlace(order[(order.indexOf(location.hash.slice(1)) + 1) % order.length]));
   addEventListener("keydown", (e) => { if ($("sheet").hidden) return; if (e.key === "Escape") closePlace(); if (e.key === "Tab") { const f = all("a[href], button", $("sheet")), i = f.indexOf(document.activeElement), last = e.shiftKey ? i <= 0 : i === f.length - 1; if (last) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } } });
 
@@ -291,5 +301,5 @@
     setTimeout(() => { b.textContent = was; }, 3000);
   });
   $("copy").addEventListener("click", async (e) => { const b = e.currentTarget, url = location.origin + location.pathname; try { await navigator.clipboard.writeText(url); b.textContent = "Copied"; } catch { b.textContent = url; } setTimeout(() => { b.textContent = "Copy the link"; }, 2600); });
-  dress(season);
+  dress(season); kept(); if (location.hash === "#play") game.open();
 }

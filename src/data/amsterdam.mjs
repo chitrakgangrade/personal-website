@@ -68,7 +68,7 @@ export const SAVED = [
   ["kriterion", "Kriterion", "see", "Weesperbuurt", "A cinema run by students, which explains a lot and excuses the rest.", "popcorn"],
   ["anita", "De Nieuwe Anita", "see", "West", "Looks like somebody’s living room, with a band in it.", "gig"],
   ["ot301", "OT301", "see", "Overtoom", "An old film academy that was squatted and never quite calmed down.", "dance"],
-].map(([id, name, kind, where, line, scene]) => ({ id, name, kind, where, line, stars: 0, scene }));
+].map(([id, name, kind, where, line, scene]) => ({ id, name, kind, where, line, stars: 0, saved: true, scene }));
 
 // The parts of town, for browsing. Every place is in exactly one.
 export const AREAS = [
@@ -108,9 +108,9 @@ export const BIKE = [
 ];
 
 // Each stop: [when, place, "rain" or "dry" if it only belongs to that weather].
-const canals = { title: "The canals", stops: [["Morning", "sense"], ["Then", "noordermarkt"], ["Before lunch", "heren"], ["Lunch", "madras"], ["Afternoon", "begijnhof", "dry"], ["Afternoon", "tusch", "rain"], ["Early evening", "smalle"], ["Night", "paradiso"]] };
-const south = { title: "A museum, then a blanket", stops: [["Morning", "black"], ["Before lunch", "rijks"], ["Lunch on the grass", "vondel", "dry"], ["Lunch", "otemba", "rain"], ["Afternoon", "loman"], ["Still hungry", "cuyp"], ["Evening", "dilet"]] };
-const east = { title: "East, past a windmill", stops: [["Morning", "five"], ["Lunch", "tigris"], ["Afternoon", "gooyer"], ["Sit on a roof", "nemo", "dry"], ["Hide in a cinema", "kriterion", "rain"], ["Dinner", "sham"], ["After dark", "magere"]] };
+const canals = { ride: "canals", title: "The canals", stops: [["Morning", "sense"], ["Then", "noordermarkt"], ["Before lunch", "heren"], ["Lunch", "madras"], ["Afternoon", "begijnhof", "dry"], ["Afternoon", "tusch", "rain"], ["Early evening", "smalle"], ["Night", "paradiso"]] };
+const south = { ride: "south", title: "A museum, then a blanket", stops: [["Morning", "black"], ["Before lunch", "rijks"], ["Lunch on the grass", "vondel", "dry"], ["Lunch", "otemba", "rain"], ["Afternoon", "loman"], ["Still hungry", "cuyp"], ["Evening", "dilet"]] };
+const east = { ride: "east", title: "East, past a windmill", stops: [["Morning", "five"], ["Lunch", "tigris"], ["Afternoon", "gooyer"], ["Sit on a roof", "nemo", "dry"], ["Hide in a cinema", "kriterion", "rain"], ["Dinner", "sham"], ["After dark", "magere"]] };
 export const PLANS = [
   { id: "one", name: "One day", line: "You have a flight. Stay near the water and don’t try to see everything.", days: [canals] },
   { id: "weekend", name: "A weekend", line: "Enough time to get lost once and enjoy it.", days: [canals, south] },
