@@ -18,7 +18,7 @@ test("every section a link points to exists on the stats page", () => {
 });
 
 const me = readFileSync(new URL("../public/site/me.js", import.meta.url), "utf8");
-const slugs = [...me.matchAll(/slug: "(\w+)", name: "(\w+)"/g)].map((m) => [m[1], m[2]]);
+const slugs = [...me.matchAll(/^    slug: "(\w+)", name: "(\w+)"/gm)].map((m) => [m[1], m[2]]);
 
 test("the header has a plain Stats link with no dot, after the four sides", () => {
   assert.match(hours, /<nav id="sides"[^>]*><\/nav><a href="\{\{BASE\}\}stats\/" id="statslink">Stats<\/a>/);
