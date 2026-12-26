@@ -3,6 +3,15 @@
     "date": "2026-12-26",
     "changes": [
       {
+        "part": "travel",
+        "line": "A guide to Amsterdam, with a bike ride through the real streets.",
+        "small": [
+          "Three days to ride, past the real houses, trees and canals, in sun, rain, fog, snow or at night.",
+          "The people, the dogs in the bakfietsen and the trams are made up.",
+          "A race over the same three days, a page for each place, and a list you can save."
+        ]
+      },
+      {
         "part": "site",
         "line": "A change log: this page, linked from the footer."
       },

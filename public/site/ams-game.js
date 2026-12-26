@@ -1,4 +1,4 @@
-// The bike game in the Amsterdam guide, on the same days as the map. Explore is in ams-tour.js: the real streets. This is the race:
+// The bike game in the Amsterdam guide, on the same days as the map. Explore is its own page, amsterdam/ride: the real streets. This is the race:
 // hop over low things, ring at people, and reach the last stop. A crash puts you back at the last stop you passed.
 // The rules (start, step) know nothing about the screen, so a test can play it. Needs amsterdam.js (the bike), ams-scenes.js and ams-street.js (what stands along the road).
 const AMS_GAME = (() => {
@@ -133,33 +133,31 @@ const AMS_GAME = (() => {
   };
 
   // ---------- the screen ----------
-  // routes() gives the days: { title, stops: [place, with when and minutes], day }. tour is the ride through the real streets.
-  const mount = ({ bell, routes, tour, look = () => ({}), maps, covered = () => false }) => {
+  // routes() gives the days: { title, stops: [place, with when and minutes], day }. ride(day) leaves for the ride through the real streets.
+  const mount = ({ bell, routes, ride, look = () => ({}), covered = () => false }) => {
     const box = document.getElementById("game"), cv = box.querySelector(".g-2d"), c = cv.getContext("2d"), $ = (s) => box.querySelector(s), KEY = "ams-race", many = (n) => (n === 1 ? "1 crash" : `${n} crashes`);
     let g = start(), mode = "menu", raf = 0, last = 0, t = 0, crash = 0, press = {}, from = null, pick = 0, days = [], best = {}, said = 0; try { best = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* no memory, no record */ }
     const card = (html) => { $(".g-card").innerHTML = html; $(".g-card").hidden = !html; $(".g-card [data-first]")?.focus({ preventScroll: true }); };
     const show = (m) => { mode = m; box.dataset.mode = m; };
     const toast = (a, b) => { const q = $(".g-toast"); q.innerHTML = `<b>${a}</b>${b ? `<span>${b}</span>` : ""}`; q.hidden = false; said = 2.6; };
     const menu = () => {
-      tour.stop(); days = routes(); pick = Math.min(pick, days.length - 1); show("menu"); g = start(() => 0.5, lay(days[pick].stops), pick); $(".g-toast").hidden = true;
-      card(`<p class="g-head">Where to?</p><div class="g-days" role="radiogroup" aria-label="Which day">${days.map((d, i) => `<button type="button" role="radio" aria-checked="${i === pick}" data-pick="${i}"><b>${d.title}</b><span>${d.stops[0].name.replace(/, .*/, "")} to ${d.stops[d.stops.length - 1].name.replace(/, .*/, "")}, ${d.stops.length} stops</span></button>`).join("")}</div><div class="g-modes"><button type="button" class="btn g-go" data-do="explore" data-first><b>Explore</b><span>The real streets. Sit back.</span></button><button type="button" class="btn" data-do="race"><b>Race</b><span>${best[days[pick].day] === undefined ? "Hop, ring, get there." : `Your best: ${many(best[days[pick].day])}`}</span></button></div>`);
+      days = routes(); pick = Math.min(pick, days.length - 1); show("menu"); g = start(() => 0.5, lay(days[pick].stops), pick); $(".g-toast").hidden = true;
+      card(`<p class="g-head">Where to?</p><div class="g-days" role="radiogroup" aria-label="Which day">${days.map((d, i) => `<button type="button" role="radio" aria-checked="${i === pick}" data-pick="${i}"><b>${d.title}</b><span>${d.stops[0].name.replace(/, .*/, "")} to ${d.stops[d.stops.length - 1].name.replace(/, .*/, "")}, ${d.stops.length} stops</span></button>`).join("")}</div><div class="g-modes"><button type="button" class="btn g-go" data-do="explore" data-first><b>Explore</b><span>The real streets, by bike.</span></button><button type="button" class="btn" data-do="race"><b>Race</b><span>${best[days[pick].day] === undefined ? "Hop, ring, get there." : `Your best: ${many(best[days[pick].day])}`}</span></button></div>`);
     };
-    const race = () => { tour.stop(); g = start(Math.random, lay(days[pick].stops), pick); crash = 0; press = {}; show("race"); card(""); toast("Hop over things. Ring at people.", "Catch a stroopwafel and it forgives you once."); };
-    const explore = () => { show("explore"); card(""); $(".g-toast").hidden = true; tour.start(days[pick], () => finish("explore")); };
-    const finish = (how) => {
-      const d = days[pick], next = days[(pick + 1) % days.length]; let head = "And that was the day", text = `${d.stops.length} stops. The real thing takes ${d.min} minutes of cycling, plus lunch.`;
-      if (how === "race") { const old = best[d.day]; best[d.day] = Math.min(old ?? 1e9, g.crashes); try { localStorage.setItem(KEY, JSON.stringify(best)); } catch { /* fine */ } head = `You made it to ${d.stops[d.stops.length - 1].name.replace(/, .*/, "")}`; text = verdict(g.crashes); }
-      show(how === "race" ? "won" : "end"); card(`<p class="g-head">${head}</p><p class="g-text">${text}</p><div class="g-list"><a class="btn g-go" data-first href="${maps(d.stops)}" target="_blank" rel="noopener">Open this route in Google Maps</a><button type="button" class="btn" data-do="next">${pick === days.length - 1 ? "Back to" : "Next"}: ${next.title}</button>${how === "race" ? '<button type="button" class="btn" data-do="send">Challenge somebody</button>' : '<button type="button" class="btn" data-do="race">Now race it</button>'}</div>`);
+    const race = () => { g = start(Math.random, lay(days[pick].stops), pick); crash = 0; press = {}; show("race"); card(""); toast("Hop over things. Ring at people.", "Catch a stroopwafel and it forgives you once."); };
+    const explore = () => ride(days[pick].day);
+    const finish = () => {
+      const d = days[pick], next = days[(pick + 1) % days.length], old = best[d.day]; best[d.day] = Math.min(old ?? 1e9, g.crashes); try { localStorage.setItem(KEY, JSON.stringify(best)); } catch { /* fine */ }
+      show("won"); card(`<p class="g-head">You made it to ${d.stops[d.stops.length - 1].name.replace(/, .*/, "")}</p><p class="g-text">${verdict(g.crashes)}</p><div class="g-list"><button type="button" class="btn g-go" data-do="next" data-first>${pick === days.length - 1 ? "Back to" : "Next"}: ${next.title}</button><button type="button" class="btn" data-do="explore">See the real streets</button><button type="button" class="btn" data-do="send">Challenge somebody</button></div>`);
     };
     const end = () => { navigator.vibrate?.(120); show("over"); setTimeout(() => { if (mode !== "over" || box.hidden) return; const s = g.at < 0 ? null : g.route.stops[g.at].place.name.replace(/, .*/, ""); $(".g-toast").hidden = true; card(`<p class="g-head">${SAID[g.over].split(". ")[0].replace(/\.$/, "")}.</p><p class="g-text">${SAID[g.over].split(". ").slice(1).join(". ")}</p><div class="row"><button type="button" class="btn g-go" data-do="again" data-first>${s ? `Go on from ${s}` : "Again"}</button></div>`); }, 850); };
     const send = async (b) => { const d = days[pick], url = `${location.origin}${location.pathname}#play`, text = `I cycled across Amsterdam, from ${d.stops[0].name} to ${d.stops[d.stops.length - 1].name}, with ${many(g.crashes)}. Your turn:`; try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); b.textContent = "Copied"; } } catch { /* they changed their mind */ } };
     const frame = (now) => {
       raf = 0; if (box.hidden) return; const dt = Math.min(0.04, (now - last) / 1000); last = now; if (said > 0 && (said -= dt) <= 0) $(".g-toast").hidden = true;
-      if (mode === "explore" || mode === "end") tour.frame(covered() ? 0 : dt);
-      else {
+      {
         t += dt; const w = cv.clientWidth, h = cv.clientHeight, k = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
         c.setTransform(k, 0, 0, k, 0, 0);
-        if (mode === "race") { const was = g.at; for (let i = 0; i < 2; i++) step(g, dt / 2, i ? {} : press); press = {}; $(".g-far").textContent = `${g.at + 1} of ${g.route.stops.length}`; $(".g-best").textContent = [g.crashes ? many(g.crashes) : "", g.waffle ? "1 stroopwafel" : ""].filter(Boolean).join(" · "); $(".g-bell").style.setProperty("--p", 1 - g.bell / BELL); if (g.at > was && !g.won) { const p = g.route.stops[g.at].place; toast(p.name, `${p.when}. ${g.at + 1} of ${g.route.stops.length}`); } if (g.over) end(); else if (g.won) finish("race"); }
+        if (mode === "race") { const was = g.at; for (let i = 0; i < 2; i++) step(g, dt / 2, i ? {} : press); press = {}; $(".g-far").textContent = `${g.at + 1} of ${g.route.stops.length}`; $(".g-best").textContent = [g.crashes ? many(g.crashes) : "", g.waffle ? "1 stroopwafel" : ""].filter(Boolean).join(" · "); $(".g-bell").style.setProperty("--p", 1 - g.bell / BELL); if (g.at > was && !g.won) { const p = g.route.stops[g.at].place; toast(p.name, `${p.when}. ${g.at + 1} of ${g.route.stops.length}`); } if (g.over) end(); else if (g.won) finish(); }
         else if (mode === "over") crash += dt;
         if (w && h) draw(c, w, h, g, t, crash, look());
       }
@@ -167,14 +165,14 @@ const AMS_GAME = (() => {
     };
     const run = () => { if (!raf && !box.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
     const hop = () => { if (mode === "race") press.hop = true; }, ring = () => { if (mode === "race") { if (g.bell <= 0) bell(); press.ring = true; } };
-    const open = (day, straight) => { if (!box.hidden) return; from = document.activeElement; box.hidden = false; document.documentElement.style.overflow = "hidden"; if (Number.isInteger(day)) pick = day; menu(); if (straight === true) explore(); run(); };
-    const close = () => { tour.stop(); box.hidden = true; document.documentElement.style.overflow = ""; cancelAnimationFrame(raf); raf = 0; from?.focus?.({ preventScroll: true }); };
+    const open = (day) => { if (!box.hidden) return; from = document.activeElement; box.hidden = false; document.documentElement.style.overflow = "hidden"; if (Number.isInteger(day)) pick = day; menu(); run(); };
+    const close = () => { box.hidden = true; document.documentElement.style.overflow = ""; cancelAnimationFrame(raf); raf = 0; from?.focus?.({ preventScroll: true }); };
     cv.addEventListener("pointerdown", (e) => { if (mode === "race") { e.preventDefault(); hop(); } });
     $(".g-hop").addEventListener("pointerdown", (e) => { e.preventDefault(); hop(); }); $(".g-bell").addEventListener("pointerdown", (e) => { e.preventDefault(); ring(); });
     $(".g-shut").addEventListener("click", () => (mode === "menu" ? close() : menu()));
     $(".g-card").addEventListener("click", (e) => {
       const p = e.target.closest("[data-pick]"), b = e.target.closest("[data-do]"); if (p) { pick = +p.dataset.pick; menu(); $(`[data-pick="${pick}"]`).focus({ preventScroll: true }); return; } if (!b) return;
-      ({ explore, race, send: () => send(b), next: () => { pick = (pick + 1) % days.length; mode === "won" ? race() : explore(); }, again: () => { again(g); crash = 0; press = {}; show("race"); card(""); } })[b.dataset.do]();
+      ({ explore, race, send: () => send(b), next: () => { pick = (pick + 1) % days.length; race(); }, again: () => { again(g); crash = 0; press = {}; show("race"); card(""); } })[b.dataset.do]();
     });
     addEventListener("keydown", (e) => {
       if (box.hidden || covered()) return; if (e.key === "Escape") { mode === "menu" ? close() : menu(); return; }

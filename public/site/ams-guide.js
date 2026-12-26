@@ -84,12 +84,10 @@
   };
   // What somebody saves stays on their own phone.
   const saved = (() => { let l = []; try { l = JSON.parse(localStorage.getItem("ams-saved")) || []; } catch { /* then it lasts as long as the page */ } l = l.filter((id) => PLACE[id]); return { all: () => l, has: (id) => l.includes(id), toggle: (id) => { l = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; try { localStorage.setItem("ams-saved", JSON.stringify(l)); } catch { /* fine */ } kept(); return l.includes(id); } }; })();
-  // A whole day in Google Maps, by bike. If somebody saved places on this route, only those.
-  const maps = (stops) => { const mine = stops.filter((p) => saved.has(p.id)), l = (mine.length > 1 ? mine : stops).map((p) => encodeURIComponent(`${p.name.replace(/, .*/, "")} Amsterdam`)); return `https://www.google.com/maps/dir/?api=1&travelmode=bicycling&origin=${l[0]}&destination=${l[l.length - 1]}${l.length > 2 ? `&waypoints=${l.slice(1, -1).join("%7C")}` : ""}`; };
   const routes = () => D.plans[D.plans.length - 1].days.filter((d) => d.ride).map((d) => { const stops = d.stops.filter(([, , only]) => !only || (only === "rain") === wet).map(([when, id]) => ({ ...PLACE[id], when })); return { day: d.ride, title: d.title, stops, min: M ? stops.slice(1).reduce((n, p, i) => n + (wayTo(stops[i].id, p.id)?.min ?? 0), 0) : 40 }; });
   const look = () => ({ season, wet });
-  const tour = AMS_TOUR.mount({ url: (day) => `${D.city}${day}.bin`, places: { get: (id) => PLACE[id], saved: (id) => PLACE[id].saved }, kinds: D.kinds, areas: D.areas, open: (id) => openPlace(id), saved, mins: (a, b) => { const w = M && wayTo(a, b); return w ? mins(w) : "A few minutes"; }, look, calm: () => calm.matches, bell: sound });
-  const game = AMS_GAME.mount({ bell: sound, routes, tour, look, maps, covered: () => !$("sheet").hidden }); let rung = -9999;
+  const ride = (day) => { location.href = `${D.ride}?day=${day}&sky=${wet ? "rain" : { spring: "spring", summer: "sun", autumn: "evening", winter: "snow" }[season]}`; };
+  const game = AMS_GAME.mount({ bell: sound, routes, ride, look, covered: () => !$("sheet").hidden }); let rung = -9999;
   $("toplay").addEventListener("click", () => game.open());
   const ring = () => {
     ding = laneT; sound();
@@ -213,7 +211,7 @@
     goStop(0, true); setPlaying(false);
   }
   $("modes").addEventListener("click", (e) => { const b = e.target.closest("[data-plan]"); if (b && M) showPlan(b.dataset.plan); });
-  $("plan").addEventListener("click", (e) => { if (e.target.closest("#real")) { setPlaying(false); game.open(day2.i, true); return; } const b = e.target.closest("[data-day]"); if (b) showPlan(day2.plan, +b.dataset.day); });
+  $("plan").addEventListener("click", (e) => { if (e.target.closest("#real")) { ride(D.plans[D.plans.length - 1].days[day2.i].ride); return; } const b = e.target.closest("[data-day]"); if (b) showPlan(day2.plan, +b.dataset.day); });
   $("segs").addEventListener("click", (e) => { const b = e.target.closest("[data-stop]"); if (b) goStop(+b.dataset.stop); });
   $("play").addEventListener("click", () => { if (day2.playing) { setPlaying(false); return; } const end = A.at >= day2.stops.length - 1, to = end ? 0 : A.at + 1; if (!calm.matches) setPlaying(true); goStop(to); });
   $("next").addEventListener("click", () => goStop((A.at + 1) % day2.stops.length)); $("prev").addEventListener("click", () => goStop(A.at - 1));
