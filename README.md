@@ -266,3 +266,17 @@ The footer says "A few things here react when you press them." It is the only hi
 | Stats, back to a side | The stats header is the front page's header (name, four sides with dots, Stats as the current page, the AI menu); the 2026/2027 buttons sit under the page title. Three sections link out where there is a reason: "Check out what I have built" (Tinkering), "See the bookshelf" (Reading), "See the stamps" (Travel). |
 | RSS (`rss.xml`) | "RSS" in the footer. |
 | Other versions | "Other versions" in the footer. |
+
+## Change log
+
+`/changes/` shows what changed on the site, day by day. Only the footer links to it.
+The lines are in `src/data/changes.json`, newest day first. Each pull request that changes
+the site adds its own line, written for a reader. Small fixes go in `small`, under the change
+they belong to. `part` picks the dot: working, tinkering, travel, reading, stats, blog or site.
+
+- `npm test` fails if a branch changes the site and adds no line. It compares the branch with
+  `origin/main`, so fetch first. Numbers refreshed by a script don't need a line.
+- If a change should not be mentioned, put `[no-log]` in a commit message.
+- GitHub doesn't run the tests on pull requests, so run them before opening one.
+- Leave out anything the site keeps private, and never hint that something was taken out.
+- Before and after pictures are in `public/site/changes/`, 1200 by 600.
