@@ -2,7 +2,7 @@
 // A row of canal houses, a bridge, a sun that crosses and sinks, windows that light up, and a cyclist who rides from place to place.
 // The words (VISIT in me.js) stay in the page; this file only draws and moves. Plain script, no libraries; a test loads it without a browser.
 const AMS = (() => {
-  const ROWS = 44, PAVE = 25, QUAY = 28, RAIN = 3; // rows of dots; the pavement starts at PAVE, the canal edge is QUAY; RAIN is Tuschinski in VISIT
+  const ROWS = 44, PAVE = 25, QUAY = 28, RAIN = 3; // rows of dots; the pavement starts at PAVE, the canal edge is QUAY; RAIN is the place for a wet day
   const STOP_AT = [0.07, 0.27, 0.47, 0.68, 0.92]; // where each place sits in the day: 0 is 06:00, 1 is midnight
   const HOUSE_AT = [0.1, 0.3, 0.5, 0.7, 0.9]; // how far along the width its house stands
   const BRIDGE = [0.56, 0.8];
@@ -19,16 +19,17 @@ const AMS = (() => {
   // The day position for a clock time in Amsterdam. Before six in the morning it is still the night before.
   const dayAt = (h, m) => { const t = h * 60 + m; return t < 360 ? 0.97 : clamp((t - 360) / 1080); };
 
-  const HOUSE_COLOURS = ["#271c00", "#1b3c9c", "#7a2a12", "#4b2a55", "#14513a"];
+  const HOUSE_COLOURS = ["#271c00", "#1b3c9c", "#a63a1a", "#6b3f86", "#1d6b4f"];
   // Each gable is rows above the roof, as [row up, inset left, inset right].
   const GABLES = [[], [[1, 1, 1], [2, 2, 2]], [[1, 2, 2], [2, 2, 2], [3, 2, 2]], [[1, 1, 1]]];
   const houses = (cols) => {
     const r = rng(7), out = [];
-    for (let c = 0; c < cols;) {
+    for (let c = 0, prev = -1; c < cols;) {
       const x1 = Math.min(cols, c + 5 + Math.floor(r() * 3)), top = PAVE - 1 - (12 + Math.floor(r() * 7)), win = [];
       for (let wc = c + 1; wc < x1 - 1; wc += 2) for (let wr = top + 2; wr < PAVE - 3; wr += 4) win.push({ c: wc, r: wr, thr: 0.58 + r() * 0.34 });
-      out.push({ x0: c, x1, top, gable: Math.floor(r() * 4), color: HOUSE_COLOURS[Math.floor(r() * HOUSE_COLOURS.length)], win });
-      c = x1;
+      let k = Math.floor(r() * HOUSE_COLOURS.length); if (k === prev) k = (k + 1) % HOUSE_COLOURS.length; // neighbours never match, so the row reads as separate houses
+      out.push({ x0: c, x1, top, gable: Math.floor(r() * 4), color: HOUSE_COLOURS[k], win });
+      prev = k; c = x1;
     }
     return out;
   };
@@ -73,7 +74,7 @@ const AMS = (() => {
       if (q <= 3.4) dot(c, r, sunCol, sunA, 0.46); else if (q <= 5.4) dot(c, r, sunCol, sunA * 0.22, 0.3);
     }
     // Moon: a crescent that crosses the night sky.
-    const md = clamp((d - 0.76) / 0.24), mx = lerp(0.14, 0.86, md) * cols, my = 15 - 7 * Math.sin(Math.PI * md), moonA = smooth(0.78, 0.86, d) * (1 - rk * 0.6);
+    const md = clamp((d - 0.76) / 0.24), mx = lerp(0.14, 0.86, md) * cols, my = 8 - 6.5 * Math.sin(Math.PI * md), moonA = smooth(0.78, 0.86, d) * (1 - rk * 0.6);
     if (moonA > 0.01) for (let r = Math.floor(my - 4); r <= my + 4; r++) for (let c = Math.floor(mx - 4); c <= mx + 4; c++) {
       if (Math.hypot(c - mx, r - my) <= 2.9 && Math.hypot(c - mx - 1.4, r - my + 0.5) > 2.5) dot(c, r, paper, moonA, 0.42);
     }
@@ -109,9 +110,9 @@ const AMS = (() => {
         dot(ex + 2, ey + 1, paper, a, 0.4); for (let c = -3; c <= 2; c++) dot(ex + c, ey + 3, "#ffcd1f", a, 0.36);
         steam(ex - 2, ey, 3, paper);
       } else if (s.idx === 1) { // a tree on the pavement along the water
-        const rad = 3.4 * a;
-        dot(ex, PAVE + 1, "#7a4a12", a, 0.5); dot(ex, PAVE, "#7a4a12", a, 0.5);
-        for (let r = -4; r <= 4; r++) for (let c = -4; c <= 4; c++) { const q = Math.hypot(c, r); if (q <= rad) dot(ex + c + (r < -1 ? Math.sin(t * 1.4) * 0.4 : 0), PAVE - 3 + r, "#3fcf8a", a, 0.46); }
+        const rad = 3.4 * a, tx = ex + 6; // beside the cyclist, not behind it
+        dot(tx, PAVE + 1, "#7a4a12", a, 0.5); dot(tx, PAVE, "#7a4a12", a, 0.5);
+        for (let r = -4; r <= 4; r++) for (let c = -4; c <= 4; c++) { const q = Math.hypot(c, r); if (q <= rad) dot(tx + c + (r < -1 ? Math.sin(t * 1.4) * 0.4 : 0), PAVE - 3 + r, "#3fcf8a", a, 0.46); }
       } else if (s.idx === 2) { // a plate of food
         for (let r = -4; r <= 4; r++) for (let c = -4; c <= 4; c++) { const q = Math.hypot(c, r * 1.05); if (q <= 3.2) dot(ex + c, ey + 3 + r, q <= 1.9 ? ((c + r) % 2 ? "#ff8a3d" : "#3fcf8a") : paper, a, 0.44); }
         steam(ex - 1, ey - 1, 3, paper);
@@ -197,7 +198,7 @@ const AMS = (() => {
         pills.forEach((p, j) => p.setAttribute("aria-pressed", j === i));
         stage.setAttribute("aria-valuemax", act.length - 1); stage.setAttribute("aria-valuenow", k); stage.setAttribute("aria-valuetext", `${name}, ${when.toLowerCase()}`);
       }
-      place.classList.toggle("far", a < 0.5);
+      place.classList.toggle("ams-far", a < 0.5);
     };
     const draw = () => {
       if (!g || !ctx) return;
@@ -245,13 +246,13 @@ const AMS = (() => {
       if (!drag.on) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return;
-        drag.on = true; setPlaying(false); target = null; stage.classList.add("held"); stage.setPointerCapture?.(e.pointerId);
+        drag.on = true; setPlaying(false); target = null; stage.classList.add("ams-held"); stage.setPointerCapture?.(e.pointerId);
       }
       const nd = at(e); face = nd >= d ? 1 : -1; d = nd; calm() ? draw() : run();
     });
     const end = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
-      const was = drag; drag = null; stage.classList.remove("held");
+      const was = drag; drag = null; stage.classList.remove("ams-held");
       if (e.type === "pointercancel" && !was.on) return;
       to(nearest(was.on ? d : at(e)));
     };
