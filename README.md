@@ -15,6 +15,8 @@ Amsterdam right now:
 | Travel | yellow, a Lisbon tram | weekends |
 | Reading | blue, a Hiroshige sky | 22:00 to 8:00 |
 
+The Blog and its posts are violet. Stats is orange.
+
 At weekends the note says I’m out for a walk, not travelling, so the site never hints that nobody is home.
 The tab is `#travel`. Old links to `#walking` and `#travelling` still open it.
 
@@ -73,8 +75,8 @@ draft: true
 ---
 ```
 
-- `side` is `work`, `make`, `walk` or `read`. It sets the post's colour and the
-  side it's listed first on. Leave it out and it's `read`.
+- Every post is violet, the blog's colour. `side` is optional: `work`, `make`, `walk` or `read`
+  also lists the post on that side. Use it only when the post really belongs there.
 - `draft: true` means no page is built at all, not just a hidden link.
 - The front page says how late the next post is, as if posts were quarterly
   returns. Publishing one resets it.
@@ -144,7 +146,7 @@ every night (06:30 UTC) and the footer says when. Each source is one small file 
 | --- | --- | --- |
 | `garmin` | steps, step days, 10,000-step days, biggest day | `daily-steps.json` (date and steps only), pushed by the Garmin sync to a private repo |
 | `workouts` | workouts by month and kind, the two weights on each lift | the shared workout sheet, read as CSV |
-| `notion-days` | days of food logged, mornings on the scale | two Notion logs, date column only |
+| `notion-days` | days of food logged, average protein on those days, mornings on the scale | two Notion logs: the date column, and the food log's daily protein total |
 | `books` | books finished and rated this year | the Books list, same columns as the reading lists |
 | `trips` | countries visited this year | Travel History, only trips that have ended |
 | `github` | merged changes | pull requests merged this year in the repos in `scripts/stats-config.json` |
@@ -264,3 +266,17 @@ The footer says "A few things here react when you press them." It is the only hi
 | Stats, back to a side | The stats header is the front page's header (name, four sides with dots, Stats as the current page, the AI menu); the 2026/2027 buttons sit under the page title. Three sections link out where there is a reason: "Check out what I have built" (Tinkering), "See the bookshelf" (Reading), "See the stamps" (Travel). |
 | RSS (`rss.xml`) | "RSS" in the footer. |
 | Other versions | "Other versions" in the footer. |
+
+## Change log
+
+`/changes/` shows what changed on the site, day by day. Only the footer links to it.
+The lines are in `src/data/changes.json`, newest day first. Each pull request that changes
+the site adds its own line, written for a reader. Small fixes go in `small`, under the change
+they belong to. `part` picks the dot: working, tinkering, travel, reading, stats, blog or site.
+
+- `npm test` fails if a branch changes the site and adds no line. It compares the branch with
+  `origin/main`, so fetch first. Numbers refreshed by a script don't need a line.
+- If a change should not be mentioned, put `[no-log]` in a commit message.
+- GitHub doesn't run the tests on pull requests, so run them before opening one.
+- Leave out anything the site keeps private, and never hint that something was taken out.
+- Before and after pictures are in `public/site/changes/`, 1200 by 600.

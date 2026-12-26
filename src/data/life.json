@@ -40,6 +40,10 @@
     "sevenPlus": [20, 15, 10, 13, 12, 11, 13, 14, 12, 18, 16, 11]
    },
    "foodDays": [0, 0, 0, 0, 14, 17, 22, 31, 8, 15, 13, 2],
+   "protein": {
+    "avg": [0, 0, 0, 0, 109.2, 103.8, 125.9, 129.5, 124.6, 117.6, 117.4, 133.5],
+    "days": [0, 0, 0, 0, 13, 17, 21, 31, 8, 15, 13, 2]
+   },
    "weighIns": [0, 0, 0, 0, 0, 0, 17, 29, 14, 24, 26, 19],
    "books": [
     ["Lonesome Dove", "Larry McMurtry", 5, "May"],
@@ -71,6 +75,10 @@
     "other": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "foodDays": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+   "protein": {
+    "avg": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "days": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
    "weighIns": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
    "books": [],
    "trips": [],
@@ -78,6 +86,7 @@
     ["changes merged", 100, "merges"],
     ["workouts", 150, "workouts"],
     ["days of food logged", 200, "food"],
+    ["g of protein per logged day", 130, "protein"],
     ["posts, one every two weeks", 26, "posts"]
    ],
    "squashTarget": 120,

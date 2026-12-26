@@ -8,7 +8,7 @@
     "squash": ["Squash", "Padel"]
   },
   "lifts": { "tab": "Lifts", "dateColumn": "Date", "liftColumn": "Lift", "weightColumn": "Weight" },
-  "food": { "dateColumn": "Date" },
+  "food": { "dateColumn": "Date", "proteinColumn": "Total Protein (g)" },
   "weighIns": { "dateColumn": "Date" },
   "books": {},
   "trips": { "countryColumn": "Country", "startColumn": "Start date", "endColumn": "End date", "whereColumn": "Places" },

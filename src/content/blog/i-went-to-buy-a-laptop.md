@@ -4,7 +4,6 @@ date: 2026-12-20
 description: "A slow laptop, a Mac mini and a Sunday that got out of hand."
 line: "Notes from a Sunday that started with a slow laptop."
 tags: ["laptops", "overthinking"]
-side: make
 draft: false
 ---
 

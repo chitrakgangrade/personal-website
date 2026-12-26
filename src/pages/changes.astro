@@ -1,0 +1,162 @@
+---
+// The change log: what changed on the site, newest day first. The lines are written by hand in src/data/changes.json.
+// Only the front page's footer links here. scripts/changes.test.mjs fails when a branch changes the site and adds no line.
+import { withBase } from "../utils/url";
+import { iconLinks } from "../utils/icon-links";
+import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
+import days from "../data/changes.json";
+
+type Change = { part: string; line: string; small?: string[]; picture?: { name: string; before: string; after: string } };
+
+const SIDES = [["working", "Working"], ["tinkering", "Tinkering"], ["travel", "Travel"], ["reading", "Reading"]];
+const DOT: Record<string, string> = { working: "--pink", tinkering: "--green", travel: "--yellow", reading: "--blue", stats: "--orange", blog: "--violet", site: "--paper" };
+const NAME: Record<string, string> = { ...Object.fromEntries(SIDES), stats: "Stats", blog: "Blog", site: "The whole site" };
+const askText = `Read ${new URL(withBase("/text/index.txt"), Astro.site).href} and the files it links to. Then tell me who Chitrak is, what he works on and what he likes to read, travel and write about.`;
+const say = (d: string, o: Intl.DateTimeFormatOptions) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", ...o });
+const first = say(days[days.length - 1].date, { day: "numeric", month: "long", year: "numeric" });
+const total = days.flatMap((d) => d.changes as Change[]).reduce((n, c) => n + 1 + (c.small?.length ?? 0), 0);
+const desc = "What changed on this site, day by day.";
+const picture = (name: string, when: string) => withBase(`/site/changes/${name}-${when}.webp`);
+---
+
+<html lang="en" data-face="changes">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Change log | Chitrak Gangrade</title>
+    <meta name="description" content={desc} />
+    <meta name="theme-color" content="#f4efe4" />
+    <link rel="canonical" href={new URL(withBase("/changes/"), Astro.site)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Change log" />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={new URL(withBase("/changes/"), Astro.site)} />
+    <meta property="og:image" content={new URL(withBase("/og-image.png"), Astro.site)} />
+    <meta property="og:site_name" content="Chitrak Gangrade" />
+    <Fragment set:html={iconLinks()} />
+    <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
+    <style is:inline>
+      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --orange: #ff8a4c; --paper: #f4efe4; --bg: #f4efe4; --ink: #211a12; --soft: #5d5243; color-scheme: light; }
+      * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
+      body { background: var(--bg); color: var(--ink); font: 450 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; }
+      a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+      a:hover { text-decoration-color: currentColor; }
+      button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+      .wrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4.4vw, 64px); }
+      /* The header is the stats page's header: name, the four sides with their dots, Stats, Blog and the AI menu. */
+      header { position: relative; z-index: 6; font-size: 18px; }
+      header .wrap { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 0; column-gap: 0; padding-block: 18px; }
+      header a { text-decoration: none; white-space: nowrap; }
+      #home { margin-right: 20px; font-weight: 640; padding: 6px 0; }
+      #sides { margin-left: auto; display: flex; gap: clamp(14px, 2.2vw, 30px); }
+      #sides a { display: flex; align-items: center; gap: 7px; padding: 6px 0; }
+      #sides a:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+      .of { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
+      a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
+      #statslink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; gap: 7px; color: var(--soft); font-weight: 450; }
+      #statslink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+      #bloglink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; gap: 7px; color: var(--soft); font-weight: 450; }
+      #bloglink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+      .aimenu { position: relative; order: 3; margin-block: -8px; }
+      .aibtn { display: flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; padding: 0 6px; justify-content: center; color: var(--soft); font-size: 14px; }
+      .aibtn svg { width: 16px; height: 16px; }
+      .aibtn:hover, .aibtn[aria-expanded="true"], .aibtn:focus-visible { color: var(--ink); }
+      .aipop { position: absolute; top: calc(100% - 4px); right: 0; z-index: 7; min-width: 210px; padding: 6px 0; background: var(--bg); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 10px; box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 12%, transparent); }
+      .aiitem { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 16px; font-size: 15px; color: inherit; text-align: left; text-decoration: none; white-space: nowrap; }
+      .aiitem svg { flex: none; width: 18px; height: 18px; margin-right: 12px; }
+      .aiitem:hover, .aiitem:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+      .aimsg-top { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      @media (max-width: 720px) { header .wrap > #home { order: 1; } header .wrap > .aimenu { order: 2; } header .wrap > #sides { order: 3; flex-basis: 100%; } }
+      @media (max-width: 700px) { #statslink { order: 1; margin-left: auto; } #bloglink { order: 1; } #sides { margin-left: 0; } }
+      @media (max-width: 700px) { header { font-size: 16px; } }
+      /* Narrow phones: slightly smaller names and dots so the four sides keep visible gaps on their row. */
+      @media (max-width: 480px) { #sides { gap: 10px; } #sides a { font-size: 16px; gap: 5px; } #sides .of { width: 11px; height: 11px; } }
+@media (max-width: 480px) { #statslink, #bloglink { gap: 5px; margin-left: 12px; } #statslink .of, #bloglink .of { width: 11px; height: 11px; } #statslink { margin-left: auto; } }
+
+      h1 { font-size: clamp(34px, 22px + 3.5vw, 74px); font-weight: 640; line-height: 1.06; letter-spacing: -.036em; text-wrap: balance; max-width: 15em; padding-block: clamp(32px, 5.4vw, 80px) 20px; }
+      .soft { color: var(--soft); }
+      .lead { max-width: 32em; }
+      .day { display: grid; gap: 14px clamp(32px, 6vw, 96px); padding-top: 18px; margin-top: clamp(44px, 5vw, 72px); border-top: 1.5px solid var(--ink); }
+      @media (min-width: 860px) { .day { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); } }
+      h2 { font-size: inherit; font-weight: 640; }
+      .day ul { list-style: none; }
+      .day > ul > li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 0 14px; }
+      .day > ul > li + li { margin-top: 22px; }
+      .line { font-size: clamp(20px, 1.7vw, 23px); line-height: 1.35; font-weight: 540; letter-spacing: -.018em; text-wrap: pretty; }
+      .day .of { margin-top: 7px; }
+      details { color: var(--soft); font-size: 17px; }
+      summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; }
+      summary::-webkit-details-marker { display: none; }
+      summary::before { content: "+"; width: .7em; }
+      details[open] summary::before { content: "\2212"; }
+      summary:hover { color: var(--ink); }
+      details li { padding-bottom: 8px; text-wrap: pretty; }
+      .pair { display: grid; gap: 14px; margin: 12px 0 8px; }
+      @media (min-width: 620px) { .pair { grid-template-columns: 1fr 1fr; } }
+      .pair img { display: block; width: 100%; height: auto; border-radius: 8px; }
+      .pair figcaption { margin-top: 6px; font-size: 15px; color: var(--soft); }
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 32px; margin-top: clamp(64px, 8vw, 112px); padding-bottom: 56px; color: var(--soft); }
+      footer a { display: inline-flex; align-items: center; min-height: 44px; }
+      [hidden] { display: none !important; }
+      @media (max-width: 700px) { body { font-size: 17px; } }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <header><div class="wrap">
+      <a href={withBase("/")} id="home">Chitrak Gangrade</a>
+      <nav id="sides" aria-label="Parts of me">
+        {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
+      </nav>
+      <a href={withBase("/stats/")} id="statslink"><i class="of" style="--c: var(--orange)"></i>Stats</a>
+      <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a>
+      <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
+        <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>
+        <div class="aipop" id="aimenu-list" role="group" aria-label="Use this site with an AI" hidden>
+          <button type="button" class="aiitem copyai"><Fragment set:html={claudeMark} />Copy for Claude</button>
+          <a class="aiitem" href={`https://claude.ai/new?q=${encodeURIComponent(askText)}`} target="_blank" rel="noopener"><Fragment set:html={claudeMark} />Open in Claude</a>
+          <a class="aiitem" href={`https://chatgpt.com/?q=${encodeURIComponent(askText)}`} target="_blank" rel="noopener"><Fragment set:html={openaiMark} />Open in ChatGPT</a>
+          <a class="aiitem" href={withBase("/text/index.txt")}><Fragment set:html={pageMark} />Text version</a>
+        </div>
+        <span class="aimsg-top" role="status"></span>
+      </div>
+    </div></header>
+
+    <main class="wrap">
+      <h1>What changed here, day by day</h1>
+      <p class="lead">{total} changes since {first}, newest first. The dot shows which part of the site changed.</p>
+      {days.map(({ date, changes }) => (
+        <section class="day">
+          <h2><time datetime={date}>{say(date, { day: "numeric", month: "long", year: "numeric" })}</time></h2>
+          <ul>
+            {(changes as Change[]).map((c) => (
+              <li>
+                <i class="of" style={`--c: var(${DOT[c.part]})`}></i>
+                <div>
+                  <p class="line"><span class="sr">{NAME[c.part]}: </span>{c.line}</p>
+                  {c.picture && (
+                    <div class="pair">
+                      <figure><img src={picture(c.picture.name, "before")} alt={c.picture.before} width="1200" height="600" loading="lazy" /><figcaption>Before</figcaption></figure>
+                      <figure><img src={picture(c.picture.name, "after")} alt={c.picture.after} width="1200" height="600" loading="lazy" /><figcaption>After</figcaption></figure>
+                    </div>
+                  )}
+                  {c.small && (
+                    <details>
+                      <summary>{c.small.length} smaller {c.small.length === 1 ? "change" : "changes"}</summary>
+                      <ul>{c.small.map((s) => <li>{s}</li>)}</ul>
+                    </details>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <footer><span>The first day is at the bottom.</span><a href={withBase("/")}>Back to the front page</a></footer>
+    </main>
+
+    <script is:inline src={withBase("/site/aimenu.js")}></script>
+  </body>
+</html>
