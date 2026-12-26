@@ -58,3 +58,7 @@ test("no other site is asked for anything, and OpenStreetMap is credited", () =>
 test("the Travel page leads here", () => {
   assert.match(read("src/hours/hours.html"), /href="\{\{BASE\}\}amsterdam\/"/);
 });
+
+test("every kind of place has its own colour on the map", () => {
+  const colours = guide.match(/const KIND = \{([^}]*)\}/)[1]; for (const k of Object.keys(KINDS)) assert.match(colours, new RegExp(`\\b${k}: "#`), k);
+});

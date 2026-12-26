@@ -5,7 +5,7 @@
   const D = JSON.parse($("ams-data").textContent), PLACE = Object.fromEntries(D.places.map((p) => [p.id, p]));
   const { clamp, lerp, mix, bike, boat } = AMS, sin = Math.sin, cos = Math.cos, TAU = Math.PI * 2;
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), root = document.documentElement;
-  const KIND = { coffee: "#a8662a", eat: "#e5342b", drink: "#f0a51f", see: "#1b3c9c", sleep: "#7a4fc0", list: "#fff3dc" };
+  const KIND = { coffee: "#a8662a", eat: "#e5342b", drink: "#f0a51f", see: "#1b3c9c", out: "#2f8f4a", sleep: "#7a4fc0", list: "#fff3dc" };
 
   // ---------- one clock for everything that moves ----------
   // A picture only moves while it is on the screen. With reduced motion it is drawn once, standing still.
