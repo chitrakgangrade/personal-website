@@ -128,6 +128,7 @@ export function buildTexts(d, posts, { base, siteUrl, links }) {
     `- Working: ${base}working.md`,
     `- Tinkering: ${base}tinkering.md`,
     `- Travel: ${base}travel.md`,
+    `- A guide for people coming to Amsterdam (web page): ${siteUrl}amsterdam/`,
     `- Reading, my favourites: ${base}reading.md`,
     `- Reading, the full list: ${base}reading-all.md`,
     "",

@@ -50,13 +50,55 @@ const AMS = (() => {
     return xs[n];
   };
 
-  const BIKE = ["....##..", "...###..", "..##.##.", ".#.##.#.", "#.#..#.#", ".#....#."];
+  // A Dutch bike and its rider, drawn with small dots along lines so the two wheels, the frame and the turning pedals can be read.
+  // put(x, y, colour, radius) draws one dot; x, y is where the wheels touch the ground; go is how far it has ridden, in cells.
+  const bike = (put, x, y, { go = 0, face = 1, size = 1, ink = "#271c00", halo = "#fff3c4", coat = "#e5342b", skin = "#c98a5e", umbrella = 0 } = {}) => {
+    const dots = [], P = (px, py) => [x + px * face * size, y + py * size];
+    const line = (a, b, col, k, gap = 0.4) => { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / gap)); for (let i = 0; i <= n; i++) dots.push([...P(lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n)), col, k]); };
+    const turn = go / 2.4, back = [-3.3, -2.5], front = [3.3, -2.5], crank = [-0.3, -2.4], seat = [-1.3, -5.9], head = [2.3, -6];
+    for (const [hx, hy] of [back, front]) {
+      for (let i = 0; i < 26; i++) { const a = i / 26 * 6.2832; dots.push([...P(hx + Math.cos(a) * 2.35, hy + Math.sin(a) * 2.35), ink, 0.25]); }
+      for (let i = 0; i < 3; i++) { const a = turn + i * 2.0944; line([hx, hy], [hx + Math.cos(a) * 2.1, hy + Math.sin(a) * 2.1], ink, 0.11, 0.55); }
+    }
+    line(back, crank, ink, 0.22); line(crank, seat, ink, 0.22); line(crank, head, ink, 0.22); line([-1, -4.6], head, ink, 0.22); line(back, [-1, -4.6], ink, 0.2); line(head, front, ink, 0.22); line([-1.9, -6.1], [-0.6, -6.1], ink, 0.3); line(head, [1.7, -7.2], ink, 0.24);
+    const hip = [-1.1, -6.6], neck = [-0.1, -10.2];
+    for (const [side, col] of [[Math.PI, "#1b3c9c"], [0, "#2f5fd0"]]) { // the far leg first
+      const a = turn + side, foot = [crank[0] + Math.cos(a) * 1.15, crank[1] + Math.sin(a) * 1.15], mx = (hip[0] + foot[0]) / 2, my = (hip[1] + foot[1]) / 2, d = Math.hypot(foot[0] - hip[0], foot[1] - hip[1]), up = Math.sqrt(Math.max(0, 2.75 * 2.75 - d * d / 4));
+      const knee = [mx + (hip[1] - foot[1]) / d * -up * -1, my + (hip[0] - foot[0]) / d * up * -1]; if (knee[0] < mx) knee[0] = 2 * mx - knee[0];
+      line(hip, knee, col, 0.42); line(knee, foot, col, 0.36); line(foot, [foot[0] + 0.7, foot[1] + 0.1], ink, 0.3);
+    }
+    line(hip, neck, coat, 0.72, 0.3); line([-0.1, -9.5], [1.1, -8], coat, 0.38); line([1.1, -8], [1.8, -7.3], coat, 0.34);
+    line([0.3, -11.7], [0.3, -11.7], skin, 0.95); line([-0.5, -12.3], [0.7, -12.5], "#271c00", 0.5);
+    if (umbrella > 0.05) { line([1.5, -7.6], [1.3, -15], ink, 0.16); for (let i = -9; i <= 9; i++) for (let k = 0; k < 2; k++) dots.push([...P(1.3 + i * 0.42, -15.6 + k * 0.6 + (i / 9) ** 2 * 1.7), "#ffa9c2", 0.42 * umbrella]); }
+    for (const [dx, dy, , k] of dots) put(dx, dy, halo, k * size + 0.28);
+    for (const [dx, dy, col, k] of dots) put(dx, dy, col, k * size);
+  };
 
-  // Draws one frame. s = { d: the day, rk: rain 0 to 1, t: seconds, face: 1 or -1, idx: the place nearest now, arrive: 0 to 1, act: the places in play }.
+  // An open boat with people on it. x is its middle and y the waterline.
+  const PEOPLE = [["#e5342b", "#c98a5e"], ["#ffcd1f", "#8a5a3c"], ["#3fcf8a", "#e8b48c"], ["#ffa9c2", "#5e3a24"]];
+  const boat = (put, x, y, { t = 0, face = -1, night = 0, rain = 0, duck = 0, size = 1 } = {}) => {
+    const by = y + Math.sin(t * 1.7) * 0.25, P = (px, py, col, k) => put(x + px * face * size, by + py * size, col, k * size);
+    const wood = mix("#8a2f1a", "#2a1430", night * 0.6), trim = "#fff3c4";
+    PEOPLE.forEach(([coat, skin], i) => { const px = -4.2 + i * 2.5, low = duck * 1.7; for (let k = 0; k < 3; k++) { P(px - 0.35, -1.6 - k * 0.7 + low, coat, 0.52); P(px + 0.35, -1.6 - k * 0.7 + low, coat, 0.52); } P(px + duck * 0.6, -4.1 + low * 1.25, skin, 0.7); P(px + duck * 0.6, -4.6 + low * 1.25, i % 2 ? "#271c00" : "#5e3a24", 0.55); });
+    if (rain > 0.05) for (let i = -13; i <= 10; i++) for (let k = 0; k < 2; k++) P(i * 0.5, -6.2 + k * 0.55 + duck * 2, "#ffa9c2", 0.4 * rain);
+    for (let i = -14; i <= 15; i++) P(i * 0.5, -1.05, trim, 0.34);
+    for (let row = 0; row < 4; row++) for (let i = -14 + row; i <= 15 - row * 1.6; i++) P(i * 0.5, -0.5 + row * 0.55, wood, 0.42);
+    for (let k = 0; k < 5; k++) P(-7.2, -1.4 - k * 0.6, trim, 0.2); // the flag
+    ["#e5342b", "#ffffff", "#1b3c9c"].forEach((c, k) => { for (let i = 0; i < 4; i++) P(-7.5 - i * 0.5, -4.1 + k * 0.55 + Math.sin(t * 4 + i) * 0.16, c, 0.3); });
+    if (night > 0.3) { P(7.3, -1.9, "#ffd75e", 0.6); for (let k = 1; k < 5; k++) put(x + 7.3 * face * size + Math.sin(t * 2 + k) * 0.5, by + 1.6 + k, "#ffd75e", 0.3 * night); }
+    for (let k = 1; k < 9; k++) for (const e of [-1, 1]) put(x - face * (7 + k * 1.3) * size, by + 1.1 + e * k * 0.16, trim, Math.max(0.06, 0.34 - k * 0.035)); // the wake
+  };
+  // The boat comes by every now and then, from right to left.
+  const boatX = (t, cols) => cols * 0.72 - (((t * 3.1) % (cols + 60)) + 0) + (((t * 3.1) % (cols + 60)) > cols * 0.72 + 12 ? cols + 60 : 0);
+
+  // What the trees do in each season: crown colour, second colour, how full it is.
+  const TREES = { spring: ["#9bd86a", "#ffa9c2", 0.9], summer: ["#2fa36b", "#3fcf8a", 1], autumn: ["#e8761f", "#ffcd1f", 0.85], winter: ["#6d5a86", "#ffe27a", 0.25] };
+
+  // Draws one frame. s = { season: spring, summer, autumn, winter or nothing, d: the day, rk: rain 0 to 1, t: seconds, face: 1 or -1, idx: the place nearest now, arrive: 0 to 1, act: the places in play }.
   const paint = (ctx, g, cell, s) => {
     const { cols } = g, { d, rk, t } = s, W = cols * cell, H = ROWS * cell;
     const nk = smooth(0.66, 0.92, d); // how far into the night
-    const sky = mix(skyAt(d), "#8d8570", rk * 0.55);
+    const sky = mix(s.season && s.day ? mix(s.day, skyAt(d), smooth(0.55, 0.78, d)) : skyAt(d), "#8d8570", rk * 0.55);
     const ink = mix("#271c00", "#0e0a24", nk), paper = "#fff3c4";
     const dot = (c, r, col, a = 1, k = 0.4) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc((c + 0.5) * cell, (r + 0.5) * cell, k * cell, 0, 6.2832); ctx.fill(); };
     ctx.globalAlpha = 1; ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
@@ -100,8 +142,15 @@ const AMS = (() => {
       dot(c, QUAY, ink, 1, 0.5);
     }
 
+    // Trees along the water, dressed for the season. In winter they carry lights.
+    if (s.season) { const [leaf, second, full] = TREES[s.season]; for (const fx of [0.02, 0.2, 0.4, 0.86, 0.99]) {
+      const tx = Math.round(fx * cols), sway = Math.sin(t * 1.1 + fx * 9) * 0.35;
+      for (let r = PAVE - 5; r < QUAY; r++) dot(tx, r, "#4a2d12", 1, 0.42);
+      for (let r = -4; r <= 4; r++) for (let c = -4; c <= 4; c++) { const q = Math.hypot(c, r * 1.1), h = Math.abs((c * 7 + r * 13 + tx) % 10) / 10; if (q <= 4.1 && h < full) { const lamp = s.season === "winter"; dot(tx + c + (r < 0 ? sway : 0), PAVE - 7 + r, lamp || h < 0.3 ? second : leaf, lamp ? 0.5 + 0.5 * Math.sin(t * 3 + c * 2 + r) : 1, lamp ? 0.3 : 0.47); } }
+    } }
+
     // The place the cyclist has reached lights up in its own way.
-    const a = s.arrive;
+    const a = s.season ? 0 : s.arrive;
     if (a > 0.02) {
       const h = houseAt(g, s.idx), ex = Math.round((h.x0 + h.x1 - 1) / 2), ey = h.top + 4;
       const steam = (x, y, n, tone) => { for (let k = 0; k < n; k++) { const p = (t * 0.6 + k / n) % 1; dot(x + k * 1.1 + Math.sin(t * 2 + k * 2) * 0.7, y - 1 - p * 6, tone, a * (1 - p), 0.32); } };
@@ -155,16 +204,17 @@ const AMS = (() => {
       for (let j = 0; j < 10; j++) dot(rx + Math.cos(j / 10 * 6.2832) * rad * 1.8, ry + Math.sin(j / 10 * 6.2832) * rad * 0.7, paper, (1 - p) * (k < 3 ? 0.35 : 0.8 * rk), 0.3);
     }
 
+    const put = (x, y, col, k) => dot(x - 0.5, y - 0.5, col, 1, k);
+    boat(put, s.boat ?? boatX(t, cols), QUAY + 9.5, { t, night: nk, rain: rk });
+
     // The cyclist, with a pale edge so it shows against dark houses, and an umbrella in the rain.
-    const mid = rideX(d, cols, s.act), left = Math.round(mid - 4), wr = QUAY - 1 - hump(g, Math.round(mid));
-    if (left > -9 && left < cols + 1) {
-      const halo = mix(paper, "#1b1442", nk), body = mix("#271c00", paper, nk), at = (j) => (s.face < 0 ? 7 - j : j);
-      const cells = [];
-      BIKE.forEach((row, i) => { for (let j = 0; j < 8; j++) if (row[at(j)] === "#") cells.push([left + j, wr - 5 + i]); });
-      if (Math.floor(mid * 1.6) % 2) cells.push([left + at(1), wr - 1], [left + at(6), wr - 1]);
-      for (const [c, r] of cells) dot(c, r, halo, 0.9, 0.62);
-      for (const [c, r] of cells) dot(c, r, body, 1, 0.38);
-      if (rk > 0.05) { for (const [r, c0, c1] of [[-8, 3, 5], [-7, 1, 7]]) for (let j = c0; j <= c1; j++) dot(left + at(j), wr + r, "#ffa9c2", rk, 0.46); dot(left + at(4), wr - 6, body, rk, 0.3); }
+    const mid = s.ride ?? rideX(d, cols, s.act);
+    if (mid > -8 && mid < cols + 8) bike(put, mid, QUAY + 0.6 - hump(g, Math.round(mid)), { go: mid, face: s.face, size: 0.82, ink: mix("#271c00", "#f4efff", nk), halo: mix(paper, "#1b1442", nk), umbrella: rk });
+
+    // Leaves, blossom or a little snow.
+    if (s.season && s.season !== "summer") for (let i = 0; i < cols * 0.35; i++) {
+      const y = (t * (s.season === "winter" ? 2.2 : 3.4) + i * 9.7) % (QUAY + 2), x = (i * 23.7 + Math.sin(t * 0.9 + i) * 2.5 + y * 0.3) % cols;
+      dot(x, y, s.season === "winter" ? "#ffffff" : TREES[s.season][i % 2], 0.9, s.season === "winter" ? 0.22 : 0.32);
     }
 
     // Rain falls on the town; the canal gets its ripples above.
@@ -278,5 +328,5 @@ const AMS = (() => {
     return () => { cancelAnimationFrame(raf); raf = 0; ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", vis); };
   };
 
-  return { mount, paint, geometry, houseAt, hump, rideX, dayAt, skyAt, STOP_AT, HOUSE_AT, ROWS, PAVE, QUAY, RAIN };
+  return { bike, boat, mix, clamp, lerp, smooth, mount, paint, geometry, houseAt, hump, rideX, dayAt, skyAt, STOP_AT, HOUSE_AT, ROWS, PAVE, QUAY, RAIN };
 })();

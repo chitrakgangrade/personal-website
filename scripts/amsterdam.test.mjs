@@ -97,8 +97,7 @@ test("sky goes from morning yellow to night, and rain only shows when it is on",
   assert.notEqual(AMS.skyAt(0.68), AMS.skyAt(1));
   assert.equal(count(scene({ rk: 0 }), "#7da2ff"), 0, "no drops when dry");
   assert.ok(count(scene({ rk: 1 }), "#7da2ff") > 40, "drops when it rains");
-  assert.equal(count(scene({ rk: 0 }), "#ffa9c2"), 0, "no umbrella when dry");
-  assert.ok(count(scene({ rk: 1 }), "#ffa9c2") >= 10, "an umbrella in the rain");
+  assert.ok(count(scene({ rk: 1 }), "#ffa9c2") >= count(scene({ rk: 0 }), "#ffa9c2") + 30, "an umbrella, and a cover on the boat, in the rain");
   assert.equal(count(scene({ d: 0.3 }), "#fff3c4") > 0, true);
 });
 
@@ -259,9 +258,9 @@ test("nothing is stored, located or fetched, and no library is loaded", () => {
 
 test("touch targets are 44px, the music button has room, and the section is full width", () => {
   assert.match(hours, /\.ams-btn \{[^}]*min-height: 44px/);
-  assert.match(hours, /#amsterdam \{ padding-bottom: 76px; \}/);
+  assert.match(hours, /\.ams-more \{ padding-bottom: 76px;/);
   assert.match(hours, /section\.grid\.amswide \{ grid-template-columns: minmax\(0, 1fr\); \}/);
-  assert.match(hours, /`<div id="amsterdam" class="ams"><\/div>`, "amswide"\)/);
+  assert.match(hours, /`<div id="amsterdam" class="ams"><\/div><p class="ams-more">.*<\/p>`, "amswide"\)/);
 });
 
 test("the page loads the scene's script and the page's inline script still parses", () => {
