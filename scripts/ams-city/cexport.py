@@ -162,6 +162,8 @@ def segs(poly,key,lim,extra=lambda m:[]):
 ub=u(bridge); segs(wa,'q',135,lambda m:[int(ub.distance(Point(m))<.7)]); segs(rd,'k',45); say('edges')
 def put(key,x,y,*r): c=cell(x,y); cells[c][key].append([*rel(c,x,y),*r])
 # ---- trees
+# the trees of the Lomanstraat lean over the street until they meet
+LOM=unary_union([LineString(tr(e['geometry'])) for e in OE if e.get('tags',{}).get('name')=='Lomanstraat']); nl=0
 tt=[]; seen=set(); TZ=ALL.buffer(110); prepare(TZ)
 for f in glob.glob('t/*.json'):
     for q in json.load(open(f))['features']:
@@ -170,8 +172,10 @@ for f in glob.glob('t/*.json'):
         if not contains_xy(TZ,x,y): continue
         d=ALL.distance(Point(x,y))
         if d<1.8: continue
-        hh=re.findall(r'\d+',str(q['properties'].get('boomhoogteklasse_actueel') or '9')); hh=sum(map(int,hh[:2]))/len(hh[:2]) if hh else 9; tt.append((x,y)); put('t',x,y,dm(min(22,max(5,hh))),dm(d))
-say(len(tt),'trees')
+        hh=re.findall(r'\d+',str(q['properties'].get('boomhoogteklasse_actueel') or '9')); hh=sum(map(int,hh[:2]))/len(hh[:2]) if hh else 9; tt.append((x,y)); ln=[]
+        if LOM.distance(Point(x,y))<13: m=LOM.interpolate(LOM.project(Point(x,y))); ln=[dm(m.x-x),dm(y-m.y)]; nl+=1; hh=max(hh,13)
+        put('t',x,y,dm(min(22,max(5,hh))),dm(d),*ln)
+say(len(tt),'trees',nl,'lean')
 # ---- along every leg
 allb=unary_union([s for s in shp if s.distance(ALL)<35]); prepare(allb); K=np.arange(4,81)*.25
 class Grid:

@@ -1,6 +1,7 @@
 ---
 // The page of one thing on a list: a project on Tinkering, or a product on Working. Same header, title and footer for both.
 // What goes in the middle comes from src/pages/tinkering/[slug].astro and src/pages/working/[slug].astro.
+import { visitAmsterdam } from "../utils/visit-amsterdam.mjs";
 import { withBase } from "../utils/url";
 import { iconLinks } from "../utils/icon-links";
 import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
@@ -139,7 +140,7 @@ const words = t.name.split(" "), last = words.pop();
     </style>
   </head>
   <body>
-    <header><div class="wrap">
+    <header><Fragment set:html={visitAmsterdam(withBase("/amsterdam/"))} /><div class="wrap">
       <a href={withBase("/")} id="home">Chitrak Gangrade</a>
       <nav id="sides" aria-label="Parts of me">
         {SIDES.map(([slug, name]) => <a href={withBase(`/${slug}/`)} aria-current={slug === side ? "true" : undefined}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}

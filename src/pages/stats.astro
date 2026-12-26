@@ -2,6 +2,7 @@
 // My year in numbers. Life numbers live in src/data/life.json (from my Notion logs, Garmin and my workout sheet),
 // building numbers in src/data/shipped.json (from GitHub). Both are rebuilt every night by scripts/stats-update.mjs.
 // Only counts go public, plus the average protein on logged days: never body weight, meals, calories, exact dates of trips, or money.
+import { visitAmsterdam } from "../utils/visit-amsterdam.mjs";
 import { getCollection } from "astro:content";
 import { withBase } from "../utils/url";
 import { iconLinks } from "../utils/icon-links";
@@ -274,7 +275,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
     </style>
   </head>
   <body>
-    <header><div class="wrap">
+    <header><Fragment set:html={visitAmsterdam(withBase("/amsterdam/"))} /><div class="wrap">
       <a href={withBase("/")} id="home">Chitrak Gangrade</a>
       <nav id="sides" aria-label="Parts of me">
         {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}

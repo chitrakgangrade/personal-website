@@ -1,6 +1,7 @@
 ---
 // The change log: what changed on the site, newest day first. The lines are written by hand in src/data/changes.json.
 // Only the front page's footer links here. scripts/changes.test.mjs fails when a branch changes the site and adds no line.
+import { visitAmsterdam } from "../utils/visit-amsterdam.mjs";
 import { withBase } from "../utils/url";
 import { iconLinks } from "../utils/icon-links";
 import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
@@ -105,7 +106,7 @@ const picture = (name: string, when: string) => withBase(`/site/changes/${name}-
     </style>
   </head>
   <body>
-    <header><div class="wrap">
+    <header><Fragment set:html={visitAmsterdam(withBase("/amsterdam/"))} /><div class="wrap">
       <a href={withBase("/")} id="home">Chitrak Gangrade</a>
       <nav id="sides" aria-label="Parts of me">
         {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
