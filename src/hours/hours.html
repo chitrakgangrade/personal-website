@@ -258,10 +258,34 @@ h2 { font-weight: 640; }
 .down { margin: clamp(28px, 4vw, 48px) 0 14px; }
 @media (prefers-reduced-motion: reduce) { .seal, .glyph { transition: none !important; } .stamp:hover .seal { transform: rotate(var(--rot)); } }
 
-.visit li { display: grid; grid-template-columns: 8.2em minmax(0, 1fr); gap: 0 20px; padding: 10px 0; }
-.visit li:first-child, .table li:first-child { padding-top: 0; }
+.table li:first-child { padding-top: 0; }
 
-.visit a, .table b { font-weight: 620; }
+.table b { font-weight: 620; }
+
+/* One day in Amsterdam: a small scene in dots, drawn by public/site/amsterdam.js. */
+section.grid.amswide { grid-template-columns: minmax(0, 1fr); }
+section.grid.amswide > .about { position: static; max-width: 36em; }
+#amsterdam { padding-bottom: 76px; } /* the fixed music button sits below the last line, not on it */
+.ams-now { font-size: 15px; font-weight: 560; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
+.ams-stage { position: relative; border-radius: 24px; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: #ffcd1f; }
+.ams-stage.ams-held { cursor: grabbing; }
+.ams-stage canvas { display: block; width: 100%; }
+.ams-stage:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.ams-place { margin-top: 18px; min-height: 11.5em; transition: opacity 320ms; }
+.ams-place.ams-far { opacity: .45; }
+.ams-when { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ams-nm { margin: 4px 0 8px; font-size: clamp(30px, 24px + 2.6vw, 56px); line-height: 1.02; font-weight: 640; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.ams-nm a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat; padding-bottom: 2px; }
+.ams-ln { max-width: 30em; }
+.ams-tools, .ams-stops { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.ams-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1.5px solid currentColor; border-radius: 99px; font-weight: 560; transition: background 260ms, color 260ms; }
+.ams-btn[hidden] { display: none; }
+.ams-btn[aria-pressed="true"] { background: currentColor; }
+.ams-btn[aria-pressed="true"] > span { color: var(--bg); }
+.ams-drop { width: 10px; height: 14px; border: 1.5px solid currentColor; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; }
+.ams-btn[aria-pressed="true"] .ams-drop { border-color: var(--bg); }
+.still .ams-play { display: none; }
+@media (prefers-reduced-motion: reduce) { .ams-place { transition: none; } }
 
 /* Reading. The width of a book is its real page count. */
 .moods { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -430,7 +454,7 @@ footer .forai p { flex-basis: 100%; }
 .n-hours i:first-of-type { margin-left: 8px; }
 
 @media (max-width: 859px) { #intro { row-gap: 40px; } .shelf { margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: auto; overflow-y: clip; scrollbar-width: none; overscroll-behavior-x: contain; } .shelf::-webkit-scrollbar { display: none; } .book { flex: 0 0 auto; width: calc(var(--w) * .235px); height: calc(268px * var(--t)); } .book span { font-size: 15px; } .book.wide span { font-size: 21px; } .book.fat span { font-size: 30px; } .ruling { min-height: 0; } .moods { gap: 7px; } .moods button { padding: 5px 13px; } .book { min-width: 27px; } .sift { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .sift input { grid-column: 1 / -1; font-size: 16px; } .sift select { width: 100%; font-size: 16px; } }
-@media (max-width: 700px) { body { font-size: 17px; } header { font-size: 16px; } #sides { width: 100%; justify-content: space-between; gap: 6px; font-size: clamp(14px, 4vw, 16px); } #sides a { gap: 5px; } #sides .of { width: 12px; height: 12px; } .prose { font-size: 18px; } .posts .year { display: none; } .names { display: none; } .peg i { width: 11px; height: 11px; border-width: 2.5px; } .day { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 7px; } .day i { grid-column: var(--h2); grid-row: var(--m2); } .day::before { content: ""; grid-column: 1 / -1; grid-row: 7; height: 6px; } .ticks { display: none; } .visit li { grid-template-columns: minmax(0, 1fr); } .chores li { grid-template-columns: 15px minmax(0, 1fr) auto; } .chores .how { display: none; } .judge { justify-items: center; } .picks { justify-content: center; } .ruling { width: 100%; } }
+@media (max-width: 700px) { body { font-size: 17px; } header { font-size: 16px; } #sides { width: 100%; justify-content: space-between; gap: 6px; font-size: clamp(14px, 4vw, 16px); } #sides a { gap: 5px; } #sides .of { width: 12px; height: 12px; } .prose { font-size: 18px; } .posts .year { display: none; } .names { display: none; } .peg i { width: 11px; height: 11px; border-width: 2.5px; } .day { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 7px; } .day i { grid-column: var(--h2); grid-row: var(--m2); } .day::before { content: ""; grid-column: 1 / -1; grid-row: 7; height: 6px; } .ticks { display: none; } .chores li { grid-template-columns: 15px minmax(0, 1fr) auto; } .chores .how { display: none; } .judge { justify-items: center; } .picks { justify-content: center; } .ruling { width: 100%; } }
 
 /* The dot grows until it is the page. Going back, the page shrinks into the dot it came from. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
@@ -477,6 +501,7 @@ footer .forai p { flex-basis: 100%; }
 <script src="{{BASE}}site/posts.js"></script>
 <script src="{{BASE}}site/me.js"></script>
 <script src="{{BASE}}site/moments.js"></script>
+<script src="{{BASE}}site/amsterdam.js"></script>
 <script src="{{BASE}}site/reading.js"></script>
 <script src="{{BASE}}site/songs.js"></script>
 <script src="{{BASE}}site/quiet.js"></script>
@@ -513,6 +538,21 @@ footer .forai p { flex-basis: 100%; }
   const part = (head, note, body, cls = "") => `<section class="grid ${cls}"><div class="about"><h2>${head}</h2>${note}</div><div>${body}</div></section>`;
   const lampsOf = (b) => (b.score ? lamps(b.score) : "");
   const map = (q) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+
+  // One day in Amsterdam: a small scene in dots (public/site/amsterdam.js). The places and words are VISIT in me.js.
+  // Which stop the day starts on, from the Amsterdam time. The rain stop is never the start. Never shown as clock times.
+  const visitStart = (h, m) => { const t = h * 60 + m; return t >= 1080 || t < 360 ? 4 : t >= 720 ? 2 : t >= 630 ? 1 : 0; };
+  const visitClock = () => { const { h, m } = wallNow(); return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0"); };
+  const visitLink = (n) => `<a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a>`;
+  // The scene draws itself into #amsterdam when the Travel side is shown. Leaving and coming back starts it fresh, so the old one is stopped first.
+  let visitStop = null;
+  const visitWire = () => {
+    const el = $("amsterdam");
+    visitStop?.(); visitStop = null;
+    if (!el || typeof AMS === "undefined") return;
+    const { h, m } = wallNow();
+    visitStop = AMS.mount(el, { stops: VISIT[2], start: visitStart(h, m), now: { h, m }, clock: visitClock(), link: visitLink });
+  };
   const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   const total = BOOKS.reduce((s, b) => s + b[2], 0);
   // A country's stamp: its drawing in dots. Going back shows in the ink, so one trip is a light print and many are dark and printed twice.
@@ -548,7 +588,7 @@ footer .forai p { flex-basis: 100%; }
       `</section>` + part(BEFORE[0], `<p class="soft">${BEFORE[1]}</p>`, BEFORE[2].map((t) => `<p class="lead">${t}</p>`).join("") + `<ul class="tints">${TINTS.map(([n, c]) => `<li><i style="--c:${c}"></i>${n}</li>`).join("")}</ul><p class="soft">${BEFORE[3]}</p>`, "before") +
       `<section class="dive" id="dive" role="img" aria-label="A dive, from the surface to a little over ${DEEPEST} metres, past the places I have dived. ${DIVE.map(([, a, b, c]) => `${a}. ${b}. ${c}`).join(" ")}"><div class="deep" aria-hidden="true"><div class="ruler"></div><p class="gauge"><b id="metres">0</b> m</p><div class="wrap"><div id="reef"></div><div class="tints">${TINTS.map(([, c]) => `<i style="--c:${c}"></i>`).join("")}</div><p class="gone" id="gone"></p></div></div></section>` +
       part(AFTER[0], `<p class="soft">A book for the sofa.</p>`, `<p class="lead"><b>${AFTER[1]}</b>, by ${AFTER[2]}</p>${AFTER[3].map((t) => `<p>${t}</p>`).join("")}<p><a href="https://www.goodreads.com/book/show/35448424-shadow-divers" target="_blank" rel="noopener">See it on Goodreads</a>, or <a href="{{BASE}}reading/">look at the rest of my shelf</a>.</p>`, "after") +
-      part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<ul class="visit">${VISIT[2].map(([t, n, l]) => `<li><span class="soft">${t}</span><p><a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a><br>${l}</p></li>`).join("")}</ul>`),
+      part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<div id="amsterdam" class="ams"></div>`, "amswide"),
     read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div>${SIFT()}<div class="shelf" id="shelf">${BOOKS.map(([t, by, n, c], i) => `<button type="button" class="book${n > 900 ? " fat" : n > 450 ? " wide" : ""}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .97, .78, 1, .98, .9, .74, .97, .88, .82, .9, .95, .86, 1, .91][i % 16]};--c:${SPINE[c][0]};--bi:${SPINE[c][1]};--d:${Math.min(i, 15) * 22}ms" aria-label="${t}, by ${by}"><span>${t}</span></button>`).join("")}</div><div class="told book-told" id="book" role="status"></div></section>` +
       part(TABLE[0], `<p class="soft">${TABLE[1]}</p>`, `<ul class="table">${TABLE[2].map(([t, by, url]) => `<li>${url ? `<a href="${url}" target="_blank" rel="noopener"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}</span></li>`).join("")}</ul>`, "table") +
       part(LAST[0], "", `<ul class="table">${LAST[1].map(([t, by, score, review]) => `<li>${review ? `<a href="${addr(review)}"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}${score ? `, ${score} out of 5` : ""}</span></li>`).join("")}</ul>`, "table"),
@@ -688,7 +728,7 @@ footer .forai p { flex-basis: 100%; }
   const WIRE = {
     work: () => hear(),
     make: () => {},
-    walk: () => { atlasDraw(); risen = calm.matches ? 1 : 0; alps(); sea(); climb(hill); $("hill").classList.add("seen"); },
+    walk: () => { atlasDraw(); risen = calm.matches ? 1 : 0; alps(); sea(); climb(hill); $("hill").classList.add("seen"); visitWire(); },
     read: () => { mood = null; scored = false; book = BOOKS.findIndex((b) => b[6]); sift(); open1(book); $("book").classList.add("seen"); },
   };
   $("exhibit").addEventListener("click", (e) => {
