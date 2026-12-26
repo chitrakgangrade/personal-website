@@ -4,11 +4,12 @@
 import { withBase } from "../utils/url";
 import { iconLinks } from "../utils/icon-links";
 import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
-import { KINDS, PLACES, BEEN, SEASONS, BIKE, PLANS, STAY, OUT, SKIP } from "../data/amsterdam.mjs";
+import { KINDS, PLACES, BEEN, SIGHTS, SEASONS, BIKE, PLANS, STAY, OUT, SKIP } from "../data/amsterdam.mjs";
 
 const SIDES = [["working", "Working"], ["tinkering", "Tinkering"], ["travel", "Travel"], ["reading", "Reading"]];
 const DOT: Record<string, string> = { working: "--pink", tinkering: "--green", travel: "--yellow", reading: "--blue" };
 const askText = `Read ${new URL(withBase("/text/index.txt"), Astro.site).href} and the files it links to. Then tell me who Chitrak is, what he works on and what he likes to read, travel and write about.`;
+const tripText = `Read ${new URL(withBase("/text/amsterdam.md"), Astro.site).href}. It is Chitrak’s own guide to Amsterdam. Ask me when I am coming, for how long and what I like. Then plan my days with his places, keep his cycling times in mind, and say which ones he has not tried yet.`;
 const desc = "What I tell people who are coming to Amsterdam: when to come, how to get a bike, and the places I go back to, on a map you can cycle around.";
 const data = JSON.stringify({ kinds: KINDS, places: PLACES, seasons: SEASONS, plans: PLANS, map: withBase("/site/ams-map.json") }).replace(/</g, "\\u003c");
 const kindName: Record<string, string> = KINDS;
@@ -95,7 +96,9 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       #ring[data-now], #duck[data-now] { background: var(--yellow); animation: nudge .7s ease-in-out infinite alternate; }
       @keyframes nudge { to { transform: translateY(-4px); } }
       @media (prefers-reduced-motion: reduce) { #ring, #duck { animation: none !important; } }
-      .btn:hover, .btn[aria-pressed="true"], .btn[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+      .btn[aria-pressed="true"], .btn[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+      @media (hover: hover) { .btn:hover { background: var(--ink); color: var(--bg); } } /* a phone keeps "hover" after a tap, which looked like a button that was still on */
+      .btn svg { width: 18px; height: 18px; flex: none; }
       .row { display: flex; flex-wrap: wrap; gap: 9px; }
       .stage { position: relative; border-radius: 26px; overflow: hidden; isolation: isolate; }
       .stage canvas { width: 100%; }
@@ -120,34 +123,52 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       .rules { list-style: none; display: grid; gap: 26px clamp(24px, 4vw, 64px); }
       @media (min-width: 720px) { .rules { grid-template-columns: 1fr 1fr; } }
       .rules p { margin-top: 5px; max-width: 30em; }
+      .lessons { list-style: none; display: flex; gap: 14px; overflow-x: auto; margin-inline: calc(-1 * clamp(20px, 4.4vw, 64px)); padding: 0 clamp(20px, 4.4vw, 64px) 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
+      .lessons::-webkit-scrollbar { display: none; }
+      .lessons li { flex: 0 0 min(66vw, 270px); scroll-snap-align: center; }
+      .lessons canvas { width: 100%; aspect-ratio: 12 / 7; border-radius: 20px; margin-bottom: 12px; }
+      .lessons h3 { font-size: 21px; }
+      .lessons p { margin-top: 3px; font-size: 16px; line-height: 1.4; }
+      @media (min-width: 1000px) { .lessons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 26px; } }
 
-      .mapbox { margin-top: 26px; display: grid; gap: 16px; }
+      .mapbox { margin-top: 24px; display: grid; gap: 12px; scroll-margin-top: 8px; }
+      #browse { display: grid; gap: 4px; }
       .mapbox .stage { background: #fff3dc; }
       #map { touch-action: pan-y; cursor: grab; width: 100%; }
-      .names { display: flex; gap: 8px; overflow-x: auto; margin-inline: calc(-1 * clamp(20px, 4.4vw, 64px)); padding: 4px clamp(20px, 4.4vw, 64px) 10px; scrollbar-width: none; }
-      .names::-webkit-scrollbar { display: none; }
+      .slide { display: flex; gap: 8px; overflow-x: auto; margin-inline: calc(-1 * clamp(20px, 4.4vw, 64px)); padding: 3px clamp(20px, 4.4vw, 64px); scrollbar-width: none; }
+      .slide::-webkit-scrollbar { display: none; }
+      .slide .btn { flex: none; min-height: 44px; padding: 0 17px; }
+      #kinds .btn { border-color: transparent; padding: 0 13px; font-size: 16px; } #kinds .btn[aria-pressed="true"] { border-color: var(--ink); background: none; color: var(--ink); }
       .names .btn { flex: none; font-size: 16px; min-height: 44px; padding: 0 16px; }
       .names .btn i { width: 11px; height: 11px; border-radius: 50%; background: var(--c); border: 1.5px solid currentColor; }
       .names .wish { border-style: dashed; }
-      .card { display: grid; gap: 18px; align-items: start; }
+      /* The map, the ride and the card stay together, so nothing on the page has to jump. */
+      .deck { display: grid; gap: 12px; }
+      .deck .where { position: relative; }
+      .bar { position: absolute; left: 10px; right: 10px; bottom: 10px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 99px; background: #271c00; color: #fff3dc; }
+      .bar button { width: 40px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+      .bar #play { width: auto; padding: 0 16px 0 13px; display: inline-flex; align-items: center; gap: 8px; border-radius: 99px; background: var(--yellow); color: #271c00; font-weight: 640; font-size: 16px; }
+      .bar svg { width: 15px; height: 15px; fill: currentColor; }
+      .segs { display: flex; gap: 4px; align-items: center; height: 44px; }
+      .segs button { flex: 1 1 0; width: auto; height: 44px; border-radius: 0; display: flex; align-items: center; padding: 0; }
+      .segs i { display: block; width: 100%; height: 6px; border-radius: 4px; background: #fff3dc44; overflow: hidden; }
+      .segs i::after { content: ""; display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--yellow); border-radius: 4px; }
+      .card { display: grid; gap: 14px; align-items: start; }
       .card .stage canvas { aspect-ratio: 12 / 7; }
-      .card h3 { font-size: clamp(30px, 22px + 2.2vw, 48px); font-weight: 640; line-height: 1.03; letter-spacing: -.035em; margin: 3px 0 9px; }
-      .card .row { margin-top: 16px; }
-      .card .trip { margin-top: 12px; font-weight: 560; font-variant-numeric: tabular-nums; }
-      @media (min-width: 860px) { .card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; } .mapbox { gap: 22px; } }
+      .card h3 { font-size: clamp(28px, 22px + 2vw, 46px); font-weight: 640; line-height: 1.05; letter-spacing: -.035em; margin: 2px 0 6px; }
+      .card .row { margin-top: 14px; }
+      .card .trip { margin-top: 8px; font-weight: 560; font-variant-numeric: tabular-nums; }
+      #told { min-height: 15em; }
+      @media (max-width: 700px) { .card .stage canvas { aspect-ratio: 2 / 1; } .card { gap: 9px; } }
+      .plan { min-height: 0; }
+      .plan .row { margin-top: 10px; }
+      .plan p { margin-top: 10px; }
+      @media (min-width: 860px) { .deck { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 28px; } .mapbox { gap: 20px; } }
 
-      .plans { margin-top: 24px; }
-      .days { display: grid; gap: clamp(44px, 6vw, 72px); margin-top: 30px; }
-      .day { display: grid; gap: 16px; }
-      .day > div:first-child { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: end; justify-content: space-between; }
-      .stops { list-style: none; display: flex; gap: 14px; overflow-x: auto; margin-inline: calc(-1 * clamp(20px, 4.4vw, 64px)); padding: 0 clamp(20px, 4.4vw, 64px) 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
-      .stops::-webkit-scrollbar { display: none; }
-      .stops li { flex: 0 0 min(70vw, 270px); scroll-snap-align: center; }
-      .stops button { display: block; width: 100%; text-align: start; }
-      .stops canvas { width: 100%; aspect-ratio: 12 / 7; border-radius: 18px; }
-      .stops b { display: block; font-weight: 640; font-size: 20px; line-height: 1.2; letter-spacing: -.02em; margin-top: 2px; }
-      .stops small { display: block; font-size: 15px; margin-top: 11px; color: var(--soft); font-weight: 560; }
-      .stops em { font-style: normal; font-size: 15px; color: var(--soft); }
+      .ai { display: grid; gap: 22px clamp(28px, 5vw, 72px); align-items: center; }
+      .ai canvas { width: 100%; aspect-ratio: 12 / 7; }
+      .ai .row { margin-top: 20px; }
+      @media (min-width: 860px) { .ai { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 
       .stay { list-style: none; margin-top: 26px; border-top: 1.5px solid var(--ink); }
       .stay li { display: grid; gap: 4px 28px; padding: 20px 0; border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent); }
@@ -200,7 +221,7 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       <section class="hero">
         <h1>So you’re coming to <span class="keep">Amsterdam<i class="stop"></i></span></h1>
         <p class="lead" style="margin-bottom: 10px">I live here, and people ask. This is everywhere I send them, on one page, so that I can stop typing it.</p>
-        <nav class="jump" aria-label="On this page">{[["bike", "Get a bike"], ["places", "The map"], ["plans", "Plans"], ["stay", "Sleep"], ["boat", "Boats"], ["out", "Out of town"], ["skip", "Skip"]].map(([id, n]) => <a href={`#${id}`}>{n}</a>)}</nav>
+        <nav class="jump" aria-label="On this page">{[["bike", "Get a bike"], ["places", "Map and plans"], ["ai", "Ask your AI"], ["stay", "Sleep"], ["boat", "Boats"], ["out", "Out of town"], ["skip", "Skip"]].map(([id, n]) => <a href={`#${id}`}>{n}</a>)}</nav>
         <div class="stage"><canvas id="town" role="img" aria-label="A row of canal houses. Somebody cycles past, and a boat goes by on the canal."></canvas></div>
         <p class="soft" style="margin-top: 20px; font-weight: 560">When are you coming?</p>
         <div class="row" style="margin-top: 10px" id="seasons" role="group" aria-label="When are you coming?">
@@ -217,40 +238,61 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
 
       <section id="bike">
         <h2>First, get a bike</h2>
-        <p class="lead">The city is flat and small, and everything on this page is closer than you think. You will need the bell.</p>
+        <p class="lead">Everything here is closer than you think. You will need the bell.</p>
         <div class="bell">
           <div class="stage"><canvas id="lane" role="img" aria-label="Somebody cycles along a bike lane with visitors standing in it"></canvas><button type="button" class="btn" id="ring">Ring the bell</button></div>
-          <ul class="rules">{BIKE.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ul>
+          <ul class="lessons">{BIKE.map(([a, b, pic]) => <li><canvas data-scene={pic} aria-hidden="true"></canvas><h3>{a}</h3><p>{b}</p></li>)}</ul>
         </div>
       </section>
 
       <section id="places">
         <h2>Now ride around</h2>
-        <p class="lead">These are my own pins. Tap one and the bike goes there, along the real streets. The minutes are for somebody who is not in a hurry.</p>
+        <p class="lead">These are my own pins, and a few you came for anyway. Tap one, or let the bike show you a whole day.</p>
         <div class="mapbox">
-          <div class="row" id="kinds" role="group" aria-label="Show">
-            <button type="button" class="btn" data-kind="all" aria-pressed="true">Everything</button>
-            {["coffee", "eat", "drink", "see"].map((k) => <button type="button" class="btn" data-kind={k} aria-pressed="false">{kindName[k]}</button>)}
-            <button type="button" class="btn" data-kind="list" aria-pressed="false">Not tried yet</button>
+          <div class="slide" id="modes" role="tablist" aria-label="What to show">
+            <button type="button" class="btn" role="tab" data-plan="all" aria-selected="true">All places</button>
+            {PLANS.map((p) => <button type="button" class="btn" role="tab" data-plan={p.id} aria-selected="false">{p.name}</button>)}
           </div>
-          <div class="stage"><canvas id="map" aria-hidden="true"></canvas></div>
-          <div class="names" id="names" role="group" aria-label="Places">
-            {PLACES.map((p) => <button type="button" class:list={["btn", { wish: !p.been }]} data-place={p.id} data-of={p.been ? p.kind : "list"} aria-pressed="false">{p.name}</button>)}
+          <div id="plan" class="plan" hidden></div>
+          <div id="browse">
+            <div class="slide" id="kinds" role="group" aria-label="Show">
+              <button type="button" class="btn" data-kind="all" aria-pressed="true">Everything</button>
+              {["coffee", "eat", "drink", "see", "out"].map((k) => <button type="button" class="btn" data-kind={k} aria-pressed="false">{kindName[k]}</button>)}
+              <button type="button" class="btn" data-kind="list" aria-pressed="false">Not tried yet</button>
+            </div>
+            <div class="slide names" id="names" role="group" aria-label="Places">
+              {PLACES.map((p) => <button type="button" class:list={["btn", { wish: !p.been }]} data-place={p.id} data-of={p.been ? p.kind : "list"} aria-pressed="false">{p.name}</button>)}
+            </div>
           </div>
-          <div class="card">
-            <div class="stage"><canvas id="scene" aria-hidden="true"></canvas></div>
-            <div id="told" aria-live="polite"><p class="soft">Pick a place.</p></div>
+          <div class="deck" id="deck">
+            <div class="where">
+              <div class="stage"><canvas id="map" aria-hidden="true"></canvas></div>
+              <div class="bar" id="bar2" hidden>
+                <button type="button" id="play" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg><span>Ride it</span></button>
+                <div class="segs" id="segs" role="group" aria-label="Stops"></div>
+                <button type="button" id="prev" aria-label="Previous stop"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11 .8 1 7l10 6.2z"/></svg></button>
+                <button type="button" id="next" aria-label="Next stop"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg></button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="stage"><canvas id="scene" aria-hidden="true"></canvas></div>
+              <div id="told" aria-live="polite"><p class="soft">Pick a place.</p></div>
+            </div>
           </div>
         </div>
-        <noscript><ul>{BEEN.map((p) => <li><a href={gmaps(p.name)}>{p.name}</a>, {p.where}. {p.line}</li>)}</ul></noscript>
+        <noscript><ul>{[...BEEN, ...SIGHTS].map((p) => <li><a href={gmaps(p.name)}>{p.name}</a>, {p.where}. {p.line}</li>)}</ul></noscript>
       </section>
 
-      <section id="plans">
-        <h2>How long have you got?</h2>
-        <p class="lead">Press ride, and the bike does the day for you on the map above.</p>
-        <div class="plans">
-          <div class="row" role="tablist" aria-label="How long have you got?">{PLANS.map((p, i) => <button type="button" class="btn" role="tab" data-plan={p.id} aria-selected={i === 0 ? "true" : "false"} aria-controls="days">{p.name}</button>)}</div>
-          <div id="days" role="tabpanel"></div>
+      <section id="ai" class="ai">
+        <div class="stage"><canvas data-scene="robot" aria-hidden="true"></canvas></div>
+        <div>
+          <h2>You are not going to read all this</h2>
+          <p class="lead" style="margin-top: 14px">I know. Give it to your AI, tell it when you’re coming, and let it talk as if it lives here.</p>
+          <div class="row">
+            <button type="button" class="btn" id="aicopy" data-text={withBase("/text/amsterdam.md")}>Copy all of it</button>
+            <a class="btn" href={`https://claude.ai/new?q=${encodeURIComponent(tripText)}`} target="_blank" rel="noopener"><Fragment set:html={claudeMark} />Ask Claude</a>
+            <a class="btn" href={`https://chatgpt.com/?q=${encodeURIComponent(tripText)}`} target="_blank" rel="noopener"><Fragment set:html={openaiMark} />Ask ChatGPT</a>
+          </div>
         </div>
       </section>
 

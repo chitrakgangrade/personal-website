@@ -2,7 +2,7 @@
 // Places come from my own Google Maps: "been" means I reviewed it or starred it as a favourite, "list" means I saved it and haven't tried it.
 // Only add a place I have really been to or saved. The dates in SEASONS were checked on 26 December 2026.
 
-export const KINDS = { coffee: "Coffee", eat: "Eat", drink: "Drink", see: "See", sleep: "Sleep" };
+export const KINDS = { coffee: "Coffee", eat: "Eat", drink: "Drink", see: "See", out: "Outside", sleep: "Sleep" };
 
 // [id, name, kind, where, line, picture]. Stars are the ones I gave on Google Maps; a favourite has none.
 export const BEEN = [
@@ -18,24 +18,58 @@ export const BEEN = [
   ["smalle", "Café ’t Smalle", "drink", "Jordaan", "An old café with a terrace on the canal. Get there before everybody else has the same idea, which is about now.", 0],
   ["laurier", "De Laurierboom", "drink", "Jordaan", "A pub where people play chess. You can lose without leaving your chair.", 0],
   ["dilet", "La Dilettante", "drink", "De Pijp", "Natural wine. Some of it is cloudy, and this is explained to you.", 0],
-  ["heren", "Herengracht", "see", "The canals", "Walk along it. It is completely flat, which I have forgiven.", 5],
-  ["loman", "Lomanstraat", "see", "Oud-Zuid", "My note on the map says “street with amazing trees”. They lean over until they meet. I have nothing to add.", 0],
+  ["heren", "Herengracht", "out", "The canals", "Walk along it. It is completely flat, which I have forgiven.", 5],
+  ["loman", "Lomanstraat", "out", "Oud-Zuid", "My note on the map says “street with amazing trees”. They lean over until they meet. I have nothing to add.", 0],
   ["tusch", "Tuschinski", "see", "Near Rembrandtplein", "A cinema that is often better looking than the film.", 5],
   ["paradiso", "Paradiso", "see", "Leidseplein", "It used to be a church. I go for the concerts.", 5],
   ["morgan", "Morgan & Mees", "sleep", "West, next to the Jordaan", "I live here, so I have never needed a hotel. This is the one I starred anyway. It also has a restaurant.", 0],
 ].map(([id, name, kind, where, line, stars]) => ({ id, name, kind, where, line, stars, been: true, scene: id }));
 
-export const LIST = [
-  ["toscanini", "Toscanini", "eat", "Jordaan", "Italian. Has been on my list so long that it feels like a memory."],
-  ["kafenion", "Kafenion", "coffee", "Bloemgracht", "Coffee on one of the prettier canals. Saved, not tried."],
-  ["fockink", "Wynand Fockink", "drink", "Behind Dam square", "A tasting room for jenever. You bow to the glass for the first sip, so stretch first."],
-  ["wildeman", "In de Wildeman", "drink", "Centre", "A beer tasting room. If you go first, take notes while you can."],
-  ["cavia", "Filmhuis Cavia", "see", "West", "A very small cinema up a flight of stairs."],
-  ["kriterion", "Kriterion", "see", "Near Artis", "A cinema run by students, which explains the opening hours."],
-  ["skate", "Skatecafe", "drink", "Noord", "Across the water. A bar with a skate ramp in it, so choose your order."],
-].map(([id, name, kind, where, line]) => ({ id, name, kind, where, line, stars: 0, been: false, scene: "list" }));
+// The famous ones. I have not rated these on Google Maps, so they have no stars and say "Landmark".
+export const SIGHTS = [
+  ["vondel", "Vondelpark", "out", "South of the canals", "Buy bread, cheese and something with bubbles, and lie down. In summer half the city is already there, lying down."],
+  ["rijks", "Rijksmuseum", "see", "Museumplein", "Rembrandt, Vermeer and a bike lane straight through the middle of the building. All three are worth seeing."],
+  ["gogh", "Van Gogh Museum", "see", "Museumplein", "He sold very little and now you have to book a time slot. Book it before you book the flight."],
+  ["anne", "Anne Frank House", "see", "Prinsengracht", "Go if you can. Tickets are only sold on its own website. They come out on Tuesdays at ten, for six weeks later, and they go quickly."],
+  ["magere", "Magere Brug", "see", "The Amstel", "The skinny bridge. Come back after dark, when the bulbs are on and everybody is slightly in love."],
+  ["cuyp", "Albert Cuyp market", "eat", "De Pijp", "Every day except Sunday. Eat a stroopwafel while it is still hot, and accept what happens to your hands."],
+  ["gooyer", "De Gooyer windmill", "drink", "East", "A real windmill with a brewery next to it. I don’t know who thought of that, but I would like to thank them."],
+  ["nemo", "The roof of NEMO", "out", "Near Centraal", "It looks like a green ship. Walk up the stairs at the back and sit on top of it. The view is free."],
+  ["begijnhof", "Begijnhof", "out", "Behind the Spui", "Go through a small door off a loud street and it goes quiet. People live here, so you go quiet as well."],
+  ["noordermarkt", "Noordermarkt", "eat", "Jordaan", "Go on a Saturday, for the farmers’ market. You will leave with cheese you have no plan for."],
+  ["westerpark", "Westerpark", "out", "West", "An old gasworks with grass around it. Fewer visitors, more frisbees."],
+].map(([id, name, kind, where, line]) => ({ id, name, kind, where, line, stars: 0, been: true, sight: true, scene: id }));
 
-export const PLACES = [...BEEN, ...LIST];
+// Saved on my map, not tried yet. [.., picture]
+export const LIST = [
+  ["ceuvel", "Café de Ceuvel", "drink", "Noord", "Old houseboats, pulled up onto dry land and turned into offices and a café. I need to see this.", "ceuvel"],
+  ["sluisje", "Café ’t Sluisje", "drink", "Nieuwendammerdijk, Noord", "On an old dike in what used to be a village. The ride there is half the reason.", "sluisje"],
+  ["koffie", "De Koffieschenkerij", "coffee", "In the Oude Kerk", "Coffee and cake inside the oldest church in the city.", "church"],
+  ["fockink", "Wynand Fockink", "drink", "Behind Dam square", "A tasting room for jenever. You bow to the glass for the first sip, so stretch first.", "jenever"],
+  ["wildeman", "In de Wildeman", "drink", "Centre", "A beer tasting room. If you go first, take notes while you can.", "beer"],
+  ["skate", "Skatecafe", "drink", "Noord", "A bar with a skate ramp in it, so choose your order.", "skate"],
+  ["nnea", "nNea", "eat", "Bilderdijkstraat", "Pizza, and people get serious when they talk about it.", "pizza"],
+  ["pazzi", "Pazzi", "eat", "Staatslieden", "More pizza. You can’t judge one without the other.", "pizza"],
+  ["zoccola", "La Zoccola del Pacioccone", "eat", "Centre", "Also pizza. I notice a pattern.", "pizza"],
+  ["toscanini", "Toscanini", "eat", "Jordaan", "Italian. Has been on my list so long that it feels like a memory.", "pasta"],
+  ["santini", "Santi & Santini", "eat", "Jordaan", "Food from Puglia, on a street you would walk down anyway.", "pasta"],
+  ["azuma", "Azuma", "eat", "Oud-Zuid", "Japanese, and close to the museums.", "sushi"],
+  ["soju", "Soju Bar", "eat", "De Pijp", "Korean food and small green bottles.", "soju"],
+  ["bonboon", "Bonboon", "eat", "Jordaan", "Vegan, and dressed up for the evening.", "greens"],
+  ["robin", "Robin Food Kollektief", "eat", "West", "A kitchen run by volunteers. The name does most of the explaining.", "greens"],
+  ["rasoi", "Rasoi", "eat", "Rivierenbuurt", "Indian. I will report back, and I will be strict.", "curry"],
+  ["lakhay", "Lakhay", "eat", "De Pijp", "Nepali and Tibetan. Sherpa has competition.", "curry"],
+  ["omelegg", "Omelegg", "eat", "De Pijp", "Omelettes. They have thought about this more than you have.", "egg"],
+  ["koeke", "Het Koekemannetje", "eat", "The Nine Streets", "The name means the little cookie man. That is enough for me.", "cookies"],
+  ["screaming", "Screaming Beans", "coffee", "Utrechtsestraat", "Coffee. I assume the name is about the roasting.", "scream"],
+  ["kafenion", "Kafenion", "coffee", "Bloemgracht", "Coffee with a Greek name, on one of the prettier canals.", "greek"],
+  ["cavia", "Filmhuis Cavia", "see", "West", "A very small cinema up a flight of stairs.", "film"],
+  ["kriterion", "Kriterion", "see", "Weesperbuurt", "A cinema run by students, which explains a lot and excuses the rest.", "film"],
+  ["anita", "De Nieuwe Anita", "see", "West", "Looks like somebody’s living room, with a band in it.", "gig"],
+  ["ot301", "OT301", "see", "Overtoom", "An old film academy that was squatted and never quite calmed down.", "gig"],
+].map(([id, name, kind, where, line, scene]) => ({ id, name, kind, where, line, stars: 0, been: false, scene }));
+
+export const PLACES = [...BEEN, ...SIGHTS, ...LIST];
 
 export const SEASONS = {
   spring: { name: "Spring", bg: "#ff9f86", ink: "#33100a", soft: "#6e2f22", day: "#ffb9a3",
@@ -52,19 +86,20 @@ export const SEASONS = {
     facts: [["Dark at", "about 16:30 in December"], ["Weather", "around 6 degrees, and less than that on a bike"], ["Do this", "walk the Amsterdam Light Festival in the evening. This winter it is on until 17 January, and looking from the street is free"], ["Bring", "gloves. You will be steering"]] },
 };
 
+// Six lessons, each with its own picture. Keep the lines short: people are standing next to a bike.
 export const BIKE = [
-  ["Getting one", "Hire it from a shop with a counter. I own mine, so I have no shop to swear by. Never buy one from a man on a bridge."],
-  ["Two locks", "One through the frame and one through something that belongs to the city. The second lock is not a suggestion."],
-  ["Red tarmac", "It is for bikes. If you are on foot and the ground is red, you are the problem."],
-  ["Tram tracks", "Cross them at an angle. Your wheel fits in the groove exactly, which somebody must have measured."],
-  ["Hands", "Keep right, and stick your arm out before you turn. Your phone stays in your pocket. There is a fine, and also a canal."],
-  ["Lights", "On when it gets dark. There is a fine for that too. The Dutch are relaxed about most things that are not bicycles."],
+  ["Get one", "From a shop with a counter. Never from a man on a bridge.", "shop"],
+  ["Lock it twice", "Once to itself, once to the city.", "locks"],
+  ["Red is for bikes", "On foot? Then you are the problem.", "lane"],
+  ["Cross rails at an angle", "Your wheel fits the groove exactly. Somebody must have measured.", "tram"],
+  ["Arm out to turn", "Keep right. Your phone stays in your pocket, or there’s a fine.", "hands"],
+  ["Lights on at night", "Also a fine. The Dutch are relaxed about most other things.", "lamps"],
 ];
 
-// Each stop: [when, place]. The rain stop only joins when it rains.
-const canals = { title: "The canals", stops: [["Morning", "sense"], ["Before lunch", "heren"], ["Lunch", "madras"], ["If it rains", "tusch", "rain"], ["Early evening", "smalle"], ["Night", "paradiso"]] };
-const south = { title: "Trees, then noodles", stops: [["Morning", "black"], ["Before lunch", "loman"], ["Lunch", "otemba"], ["Afternoon", "laurier"], ["Evening", "dilet"]] };
-const east = { title: "East, mostly to eat", stops: [["Morning", "five"], ["Lunch", "tigris"], ["If it rains", "kriterion", "rain"], ["Dinner", "sham"]] };
+// Each stop: [when, place, "rain" or "dry" if it only belongs to that weather].
+const canals = { title: "The canals", stops: [["Morning", "sense"], ["Then", "noordermarkt"], ["Before lunch", "heren"], ["Lunch", "madras"], ["Afternoon", "begijnhof", "dry"], ["Afternoon", "tusch", "rain"], ["Early evening", "smalle"], ["Night", "paradiso"]] };
+const south = { title: "A museum, then a blanket", stops: [["Morning", "black"], ["Before lunch", "rijks"], ["Lunch on the grass", "vondel", "dry"], ["Lunch", "otemba", "rain"], ["Afternoon", "loman"], ["Still hungry", "cuyp"], ["Evening", "dilet"]] };
+const east = { title: "East, past a windmill", stops: [["Morning", "five"], ["Lunch", "tigris"], ["Afternoon", "gooyer"], ["Sit on a roof", "nemo", "dry"], ["Hide in a cinema", "kriterion", "rain"], ["Dinner", "sham"], ["After dark", "magere"]] };
 export const PLANS = [
   { id: "one", name: "One day", line: "You have a flight. Stay near the water and don’t try to see everything.", days: [canals] },
   { id: "weekend", name: "A weekend", line: "Enough time to get lost once and enjoy it.", days: [canals, south] },

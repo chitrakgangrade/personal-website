@@ -260,7 +260,7 @@ test("touch targets are 44px, the music button has room, and the section is full
   assert.match(hours, /\.ams-btn \{[^}]*min-height: 44px/);
   assert.match(hours, /\.ams-more \{ padding-bottom: 76px;/);
   assert.match(hours, /section\.grid\.amswide \{ grid-template-columns: minmax\(0, 1fr\); \}/);
-  assert.match(hours, /`<div id="amsterdam" class="ams"><\/div><p class="ams-more">.*<\/p>`, "amswide"\)/);
+  assert.match(hours, /`<div id="amsterdam" class="ams"><\/div><a class="ams-more" .*<\/a>`, "amswide"\)/);
 });
 
 test("the page loads the scene's script and the page's inline script still parses", () => {

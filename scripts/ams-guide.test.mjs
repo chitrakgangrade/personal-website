@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
-import { BEEN, LIST, PLACES, SEASONS, PLANS, STAY, OUT, KINDS } from "../src/data/amsterdam.mjs";
+import { BEEN, LIST, SIGHTS, PLACES, SEASONS, PLANS, STAY, OUT, BIKE, KINDS } from "../src/data/amsterdam.mjs";
 
 const read = (f) => readFileSync(f, "utf8"), map = JSON.parse(read("public/site/ams-map.json")), page = read("src/pages/amsterdam.astro"), guide = read("public/site/ams-guide.js");
 const { SCENES } = vm.runInNewContext(`${read("public/site/amsterdam.js")}\n${read("public/site/ams-scenes.js")}\n;({ SCENES: AMS_SCENES })`, { console });
@@ -13,6 +13,7 @@ test("every place is on the map, has a kind and a line, and only places I have b
   assert.equal(known.size, PLACES.length);
   for (const p of PLACES) { const [x, y] = map.at[p.id]; assert.ok(x > 0 && x < map.w && y > 0 && y < map.h, p.id); assert.ok(KINDS[p.kind] && p.line.length > 20, p.id); }
   for (const p of LIST) assert.equal(p.stars, 0, `${p.id} is not tried yet`);
+  for (const p of SIGHTS) assert.ok(p.sight && p.stars === 0, `${p.id} is a landmark, not a review`);
   for (const p of BEEN) assert.ok([0, 4, 5].includes(p.stars), p.id);
 });
 
@@ -21,13 +22,21 @@ test("there is a real road between any two places I have been to, and from the s
   for (const [i, a] of ids.entries()) for (const b of ids.slice(i + 1)) { const w = way(a, b); assert.ok(w, `${a} to ${b}`); assert.ok(w[0] > 20 && w[0] < 12000 && w[1] >= 1 && w[1] < 60 && w[2].length >= 4, `${a} to ${b}`); }
 });
 
-test("plans and places to sleep only use places on the page, and every leg can be ridden, rain or not", () => {
-  for (const wet of [false, true]) for (const d of PLANS.flatMap((p) => p.days).filter((d) => !d.out)) { const s = d.stops.filter(([, , r]) => !r || wet).map((x) => x[1]); for (const id of s) assert.ok(known.has(id), id); s.slice(1).forEach((b, i) => assert.ok(way(s[i], b), `${s[i]} to ${b}`)); }
+test("plans and places to sleep only use places on the page, and every place can be reached by road from every other", () => {
+  for (const wet of ["rain", "dry"]) for (const d of PLANS.flatMap((p) => p.days).filter((d) => !d.out)) { const s = d.stops.filter(([, , only]) => !only || only === wet).map((x) => x[1]); assert.ok(s.length >= 5 && new Set(s).size === s.length); for (const id of s) assert.ok(known.has(id), id); }
   for (const [, id] of STAY) assert.ok(known.has(id), id);
+  const next = {}; for (const k of Object.keys(map.way)) { const [a, b] = k.split("-"); (next[a] ??= []).push(b); (next[b] ??= []).push(a); }
+  const got = new Set(["centraal"]), open = ["centraal"]; while (open.length) for (const n of next[open.pop()] ?? []) if (!got.has(n)) { got.add(n); open.push(n); }
+  for (const id of known) assert.ok(got.has(id), id);
+});
+
+test("a day is not only food: every plan has things to look at and somewhere to sit outside", () => {
+  const kind = Object.fromEntries(PLACES.map((p) => [p.id, p.kind]));
+  for (const d of PLANS.at(-1).days.filter((d) => !d.out)) { const k = d.stops.filter(([, , only]) => only !== "rain").map(([, id]) => kind[id]); assert.ok(k.includes("out") && k.filter((x) => x === "eat" || x === "coffee").length <= 3, d.title); }
 });
 
 test("every picture exists and draws dots at any moment", () => {
-  for (const id of [...PLACES.map((p) => p.scene), ...OUT.map((o) => o.scene), "tulips", "lakes", "ferry", "lights"]) {
+  for (const id of [...PLACES.map((p) => p.scene), ...OUT.map((o) => o.scene), ...BIKE.map((b) => b[2]), "robot", "tulips", "lakes", "ferry", "lights"]) {
     assert.ok(SCENES.ids.includes(id), id);
     for (const t of [0, 1.7, 40.3]) { let n = 0; SCENES.paint({ fillRect() {}, beginPath() {}, fill() { n++; }, arc(x, y, r) { assert.ok([x, y, r].every(Number.isFinite) && r >= 0, `${id} at ${t}`); } }, id, 480, 280, t); assert.ok(n > 80, `${id} at ${t}: ${n}`); }
   }
@@ -47,5 +56,5 @@ test("no other site is asked for anything, and OpenStreetMap is credited", () =>
 });
 
 test("the Travel page leads here", () => {
-  assert.match(read("src/hours/hours.html"), /<a href="\{\{BASE\}\}amsterdam\/">/);
+  assert.match(read("src/hours/hours.html"), /href="\{\{BASE\}\}amsterdam\/"/);
 });

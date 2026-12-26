@@ -150,7 +150,7 @@ const AMS = (() => {
     } }
 
     // The place the cyclist has reached lights up in its own way.
-    const a = s.season ? 0 : s.arrive;
+    const a = s.arrive;
     if (a > 0.02) {
       const h = houseAt(g, s.idx), ex = Math.round((h.x0 + h.x1 - 1) / 2), ey = h.top + 4;
       const steam = (x, y, n, tone) => { for (let k = 0; k < n; k++) { const p = (t * 0.6 + k / n) % 1; dot(x + k * 1.1 + Math.sin(t * 2 + k * 2) * 0.7, y - 1 - p * 6, tone, a * (1 - p), 0.32); } };
@@ -253,7 +253,7 @@ const AMS = (() => {
     const draw = () => {
       if (!g || !ctx) return;
       const i = nearest(d), a = 1 - smooth(0, 0.07, Math.abs(d - STOP_AT[i]));
-      paint(ctx, g, cell, { d, rk, t, face, idx: i, arrive: a, act: active() });
+      paint(ctx, g, cell, { season: o.season, d, rk, t, face, idx: i, arrive: a, act: active() });
       sync(i, a);
     };
     const size = () => {

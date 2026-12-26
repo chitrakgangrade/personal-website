@@ -1,6 +1,7 @@
 // Plain-text and Markdown versions of the whole site, for AI assistants and for the "Copy for Claude" button.
 // Built from the same files the tabs draw from (public/site/me.js and reading.js), so the text can't drift from the page.
 // Only what those files and the published posts already say. Drafts never get here: the caller passes published posts only.
+import * as AMS from "../data/amsterdam.mjs";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
@@ -102,6 +103,24 @@ function postText(p, url) {
   return [`# ${p.title}`, "", `${p.date}. ${p.description}`, "", `Online: ${url}`, "", body, ""].join("\n");
 }
 
+// The Amsterdam guide as plain text, for people who hand it to an AI.
+function amsterdam(siteUrl) {
+  const row = (p) => `- ${p.name} (${AMS.KINDS[p.kind].toLowerCase()}, ${p.where})${p.stars ? `, ${p.stars} out of 5` : ""}: ${p.line}`, name = Object.fromEntries(AMS.PLACES.map((p) => [p.id, p.name]));
+  return [
+    "# Coming to Amsterdam", "", `Chitrak lives in Amsterdam. This is the text of ${siteUrl}amsterdam/, checked in December 2026. Check opening hours before you go.`, "",
+    "## When to come", "", ...Object.values(AMS.SEASONS).flatMap((s) => [`### ${s.name}`, "", s.say, "", ...s.facts.map(([a, b]) => `- ${a}: ${b}.`), ""]),
+    "## Places I have been to and rated or starred", "", ...AMS.BEEN.map(row), "",
+    "## Landmarks", "", ...AMS.SIGHTS.map(row), "",
+    "## Saved on my map, not tried yet", "", ...AMS.LIST.map(row), "",
+    "## Plans", "", ...AMS.PLANS.find((p) => p.id === "four").days.filter((d) => !d.out).flatMap((d, i) => [`### Day ${i + 1}: ${d.title}`, "", ...d.stops.map(([when, id, only]) => `- ${when}: ${name[id]}${only ? ` (only if it is ${only === "rain" ? "raining" : "dry"})` : ""}`), ""]),
+    "## Cycling", "", ...AMS.BIKE.map(([a, b]) => `- ${a}. ${b}`), "",
+    "## Where to sleep", "", ...AMS.STAY.map(([n, , l]) => `- ${n}: ${l}`), "",
+    "## On the water", "", "- You can hire a small electric boat and steer it yourself, without a licence. Keep right and go slowly.", "- The ferries behind Centraal are free, take bikes, and cross to Noord in a few minutes.", "",
+    "## Out of town, and by season", "", ...AMS.OUT.map((o) => `- ${o.name} (best in ${o.when}): ${o.line}`), "",
+    "## What I would skip", "", ...AMS.SKIP.map((l) => `- ${l}`), "",
+  ].join("\n");
+}
+
 /**
  * Everything, as { file: text }. `base` is the absolute address of the text folder, ending in "/".
  * `posts` is published posts only: { id, title, date (text), description, body }.
@@ -128,7 +147,7 @@ export function buildTexts(d, posts, { base, siteUrl, links }) {
     `- Working: ${base}working.md`,
     `- Tinkering: ${base}tinkering.md`,
     `- Travel: ${base}travel.md`,
-    `- A guide for people coming to Amsterdam (web page): ${siteUrl}amsterdam/`,
+    `- Coming to Amsterdam, a guide: ${base}amsterdam.md`,
     `- Reading, my favourites: ${base}reading.md`,
     `- Reading, the full list: ${base}reading-all.md`,
     "",
@@ -143,6 +162,7 @@ export function buildTexts(d, posts, { base, siteUrl, links }) {
     ...linkLines,
     "",
   ].join("\n");
+  files["amsterdam.md"] = amsterdam(siteUrl);
   files["index.txt"] = intro;
 
   // What "Copy for Claude" copies: the index and every tab, and the posts in full.
