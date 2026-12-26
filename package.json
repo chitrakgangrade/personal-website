@@ -12,6 +12,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "test": "node --test scripts/",
+    "draw": "node scripts/draw.mjs",
     "sync-books": "node scripts/sync-books.mjs",
     "stats-update": "node scripts/stats-update.mjs",
     "astro": "astro"
