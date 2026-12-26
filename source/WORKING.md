@@ -12,7 +12,8 @@ Checked on 26 December 2026. Only public sources. Check again before changing a 
 - EU platforms and short stays (30 nights or fewer), 2028 to 2030: https://business.gov.nl/amendments/digital-platforms-liable-for-vat-rentals-transport/
 
 ## Stripe
-- The six sales: https://docs.stripe.com/tax/custom
+- The requests and answers: https://docs.stripe.com/tax/custom (Ireland, tax number, Seattle, Illinois, Colorado), https://docs.stripe.com/tax/payment-intent/custom (New York clothing, the refund) and https://docs.stripe.com/tax/zero-tax (reverse_charge, not_collecting). Three answers are put together from the rule the docs state, because the docs don't print the whole answer: the tax number, New York and not registered.
+- Prices: https://support.stripe.com/questions/understanding-stripe-tax-pricing
 - Who owes the tax on Connect: https://docs.stripe.com/tax/connect
 - Registration and state deadlines: https://docs.stripe.com/tax/use-stripe-to-register
 

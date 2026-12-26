@@ -12,10 +12,24 @@
       const tick = () => { $(".since b").textContent = Math.floor((Date.now() - came) / 1000 * 1235e6 / 31536e3).toLocaleString("en"); }; tick(); setInterval(tick, 500);
       choose(names, (n) => all("dd").forEach((d, i) => { d.textContent = BOOKED.in[names[n]][i]; }));
     },
-    grew() { box.innerHTML = `<ol class="steps">${GREW.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ol>`; },
+    grew() { box.innerHTML = `<ol class="steps">${GREW.map(([a, b, slug]) => `<li><b><a href="../${slug}/">${a}</a></b><span>${b}</span></li>`).join("")}</ol>`; },
+    // The request on one side, the answer on the other. The line that makes the difference is marked.
     edges() {
-      box.innerHTML = `<h2>Same question, different sale</h2>${tabs(EDGES.map(([n]) => n), "The sale")}<div class="answer" role="status"><b></b><p></p></div><p class="soft">All six are from Stripe’s own documentation.</p>`;
-      choose(EDGES, (n) => { $(".answer b").textContent = EDGES[n][1]; $(".answer p").textContent = EDGES[n][2]; });
+      const lines = (l) => l.map(([k, v, on]) => `<div${on ? ' class="on"' : ""}><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+      box.innerHTML = `<h2>Same question, different sale</h2>${tabs(EDGES.map((e) => e.name), "The sale")}<div class="api"><section><h3>You send</h3><p class="path"></p><dl class="send"></dl></section><section role="status"><h3>You get back</h3><p class="path said"></p><dl class="got"></dl></section></div><p class="why"></p><p class="soft">The rules and the examples are from Stripe’s own documentation. I’ve shortened the names. Amounts are in cents.</p>`;
+      choose(EDGES, (n) => { const e = EDGES[n]; $(".path").textContent = `POST ${e.to}`; $(".said").textContent = e.answer; $(".send").innerHTML = lines(e.send); $(".got").innerHTML = lines(e.back); $(".why").textContent = e.why; });
+    },
+    // Three ways to charge for the same work. Moving the price of a sale changes only one of them.
+    pricing() {
+      const money = (x) => `$${x.toLocaleString("en", { maximumFractionDigits: 0 })}`, { sales, plans, names } = FEES; let plan = 1;
+      box.innerHTML = `<h2>One month of tax, three ways to pay</h2><p class="soft">Sales in the month</p>${tabs(plans.map(([n]) => n.toLocaleString("en")), "Sales in the month")}<label class="slide">Each sale is <b></b><input type="range" min="0" max="${sales.length - 1}" value="2"></label><ul class="shops fees">${names.map((n) => `<li><span>${n}</span><i></i><span></span></li>`).join("")}</ul><p class="why" role="status"></p><p class="soft">${FEES.note}</p>`;
+      const draw = () => {
+        const worth = sales[+$("input").value], [n, sub] = plans[plan], bills = [FEES.share * worth * n, FEES.fee * n, sub], most = Math.max(...bills), least = Math.min(...bills);
+        $(".slide b").textContent = money(worth); $("input").setAttribute("aria-valuetext", money(worth));
+        all(".fees li").forEach((li, i) => { li.classList.toggle("least", bills[i] === least); li.children[1].style.setProperty("--w", `${Math.max(2, bills[i] / most * 100)}%`); li.children[2].textContent = money(bills[i]); });
+        $(".why").textContent = worth < 50 ? "Small sales. A share is by far the cheapest, because fifty cents is a lot to pay on a coffee." : worth < 100 ? "Still cheapest as a share, but it’s catching up." : worth === 100 ? "At $100 a sale, the share and the fee are the same. After this they swap places." : worth < 1000 ? "Now the share is the expensive one. The work hasn’t changed." : "Same sums, same work, and a very different bill. This is who the fee was for.";
+      };
+      $("input").oninput = draw; choose(plans, (i) => { plan = i; draw(); }, 1);
     },
     deadlines() {
       const [ask, states, end] = DEADLINES; box.innerHTML = `<h2>${ask}</h2>${tabs(states.map(([n]) => n), "State")}<div class="answer" role="status"><b></b><p></p></div><p class="soft">${end}</p>`;
@@ -23,7 +37,7 @@
     },
     prices() {
       const [what, shops] = PRICES, home = shops[0][1], most = Math.max(...shops.map(([, p]) => p));
-      box.innerHTML = `<h2>${what}</h2><ul class="shops">${shops.map(([city, price], i) => `<li><button type="button" aria-pressed="false" data-i="${i}"><span>${city}</span><i style="--w:${price / most * 100}%"></i><span>€${price.toLocaleString("en")}</span></button></li>`).join("")}</ul><div class="answer" role="status"><b></b><p></p></div>`;
+      box.innerHTML = `<h2>${what}</h2><ul class="shops">${shops.map(([city, price], i) => `<li><button type="button" aria-pressed="false" data-i="${i}"><span>${city}</span><i style="--w:${price / most * 100}%"></i><span>€${price.toLocaleString("en")}</span></button></li>`).join("")}</ul><div class="answer" role="status"><b></b><p></p></div><h2>${TRIP[0]}</h2><ol class="steps">${TRIP[1].map(([x, y]) => `<li><b>${x}</b><span>${y}</span></li>`).join("")}</ol>`;
       const b = all(".shops button"), on = (n) => { const d = shops[n][1] - home; b.forEach((x, i) => x.setAttribute("aria-pressed", String(i === n))); $(".answer b").textContent = d ? `€${Math.abs(d)} ${d < 0 ? "less" : "more"}` : "Home"; $(".answer p").textContent = shops[n][2]; };
       b.forEach((x, i) => { x.onclick = () => on(i); }); on(1);
     },

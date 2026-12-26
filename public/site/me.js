@@ -87,7 +87,7 @@ const WORKS = [
     what: ["I joined Stripe Tax early, soon after its first customers had shown they wanted it. It could work out the tax, but only if you sold through Stripe’s own checkout and billing. Plenty of large businesses didn’t, so for them it might as well not have existed.", "Three things stood in the way, and we took them on one at a time."],
     show: "grew",
     mine: "I led the work on all three. I spoke to more than 500 users, and sold it to the first large ones myself, before there was a playbook for selling it.",
-    hard: "Every step needed people who wanted different things. The price change alone took sales, finance, legal and communications, across three time zones, and it had to be fair to the people already paying.",
+    hard: "None of the three was worth much without the others. There is no point in reaching a business that can’t sign up, or in signing up one that doesn’t like the price.",
     go: ["Stripe Tax", "https://stripe.com/tax"] },
   { slug: "stripe-tax-api", name: "Stripe Tax API", state: "stripe", place: "Stripe", since: "2022 to 2025", line: "What’s the tax on this? It sounds like a simple question.",
     what: ["A business sends a price and an address, and gets the tax back. That sentence hides most of the work. The answer depends on what you sell, where it goes, where it ships from, who is buying and who is selling.", "It became the layer other things are built on. Stripe’s own products use it, and so do platforms and marketplaces on Stripe Connect. There the first question is who owes the tax at all: the platform, or the seller on it."],
@@ -102,12 +102,19 @@ const WORKS = [
     mine: "I led it to launch in about six months. Behind it was a team of specialists, which we built up as we went.",
     hard: "Every state wants something slightly different, and a mistake lands on the customer. So people did much of the work by hand first, and we automated what they had learned.",
     go: ["Read the documentation", "https://docs.stripe.com/tax/use-stripe-to-register"] },
+  { slug: "stripe-tax-pricing", name: "Stripe Tax pricing", state: "stripe", place: "Stripe", since: "2022 to 2025", line: "What should it cost to work out the tax on a $5 sale? And on a $5,000 one?",
+    what: ["Working out the tax on a $5 sale and on a $5,000 sale is about the same amount of work. But if the price is a share of the sale, the second one costs a thousand times more.", "So we changed what we charged for. Businesses using the API pay a fee per transaction, whatever they sell. Then we added subscriptions, with the registrations and the filings in them, so a company knows its bill before the month begins."],
+    show: "pricing",
+    mine: "I led the change: what we charged for, how much, and how the businesses already using it would move across. I also took it through the approvals, all the way up.",
+    hard: "Nobody enjoys a message about a new price. Sales had to explain it, legal had to agree with it and finance had to believe it, across three time zones. We built it so that the next change would hurt less.",
+    go: ["Stripe’s prices, explained by Stripe", "https://support.stripe.com/questions/understanding-stripe-tax-pricing"] },
   { slug: "time-off", name: "A sabbatical", state: "off", since: "2025", line: "Mountains in Nepal, a lot of Japan, and some cricket. The stamps are here.", to: "travel/" },
-  { slug: "shopping", name: "Shopping at Booking.com", state: "first", place: "Booking.com", since: "2018 to 2022", line: "Helping people shop when they travel.",
-    what: ["The same thing can cost half as much in the next country, and most people find out after they’re home. The idea was to help people shop when they travel: what to look for, where it costs less, and where to find it."],
+  { slug: "shopping", name: "Shopping at Booking.com", state: "first", place: "Booking.com", since: "2018 to 2022", line: "Helping people shop when they travel, from the idea to the receipt.",
+    what: ["Many people travel to shop, and most of the rest end up shopping anyway. The same thing can cost half as much in the next country, and they find out after they’re home.", "That’s the easy part to explain. We looked at the whole trip: how people decide what to buy, where they go, what makes them give up, and how they pay."],
     show: "prices",
+    after: "To see it for ourselves we spent time in China, Japan, Dubai and the US, where a lot of travel shopping happens. We watched how people shop, picked the problems worth solving, and built small versions to find out which ones they wanted.",
     mine: "It was a new business, started from a blank page. I set the direction and put the first team together, and we ran five pilots in seven cities.",
-    hard: "The price is the easy half. The other half is discovery. Nobody searches for a thing they don’t know is cheaper here." },
+    hard: "Each part only works if the others do. A good price is no use if you never hear about it, can’t find the shop, or can’t pay when you get there." },
   { slug: "restaurants", name: "Restaurants at Booking.com", state: "first", place: "Booking.com", since: "2018 to 2022", line: "Booking a table while you travel, in 189 cities.",
     what: ["You have booked the room, and now you need dinner. This let travellers book a table as well."],
     mine: "I led the product as it grew to 189 cities and 45 languages.",
@@ -135,16 +142,40 @@ const BOOKED = {
   },
   note: "Much simplified. This is how the public rules work, not how Booking.com handles them.",
 };
-const GREW = [["Reaching it", "The Tax API opened it up to any checkout, and then to platforms and marketplaces."], ["Starting with it", "Registrations signed businesses up with the tax office. For many, that form was the reason they hadn’t started."], ["Paying for it", "The price went from a share of your sales to a fee per transaction, and then to a subscription. It’s easier to plan for, and closer to the work it does."]];
-// [the sale, the answer, why]. Every one is from Stripe's own documentation.
+// [step, what changed, its page]
+const GREW = [["Reaching it", "The Tax API opened it up to any checkout, and then to platforms and marketplaces.", "stripe-tax-api"], ["Starting with it", "Registrations signed businesses up with the tax office. For many, that form was the reason they hadn’t started.", "stripe-tax-registrations"], ["Paying for it", "A fee per transaction for the API, instead of a share of the sale. Then subscriptions, so you know the bill in advance.", "stripe-tax-pricing"]];
+// What you send to the Tax API and what comes back. The requests and answers are the ones in Stripe's documentation, with the field names shortened.
+// name, answer in plain words, why, send and back as [field, value]. A third value of 1 marks the line that makes the difference. to: the address the request goes to.
+const CALCULATE = "/v1/tax/calculations";
 const EDGES = [
-  ["A simple sale", "€18.70", "€100 in Ireland, tax included, at 23%. If they were all like this I’d have been done by lunch."],
-  ["The buyer is a business", "€0", "With a tax number from another EU country, the buyer accounts for the tax. The invoice has to say so."],
-  ["The buyer is in Seattle", "10.25%", "Four taxes in one: the state, the city, the transit authority and a transport district. The county wants nothing, but you have to ask."],
-  ["It ships from Illinois", "7.75%", "The seller is in Florida and the buyer is in Springfield. The one that counts is the warehouse, in Naperville."],
-  ["It’s delivered in Colorado", "+ $0.31", "A flat fee on the delivery, even when shipping is free. It isn’t a percentage, so there goes the sum."],
-  ["The seller isn’t registered", "€0", "No registration, nothing to collect. Whether they should have registered is the next question, and the next product."],
+  { name: "Simple sale", to: CALCULATE, answer: "€18.70 of tax", why: "€100 in Ireland, with the tax already in the price. If they were all like this I’d have been done by lunch.",
+    send: [["currency", "eur"], ["amount", "10000"], ["tax_behavior", "inclusive"], ["country", "IE"]],
+    back: [["amount_total", "10000"], ["tax_amount", "1870", 1], ["tax_type", "vat"], ["percentage", "23.0"]] },
+  { name: "Business buyer", to: CALCULATE, answer: "No tax", why: "One extra line, and the tax is gone. With a tax number from another EU country, the buyer accounts for it instead, and the invoice has to say so.",
+    send: [["currency", "usd"], ["amount", "1000"], ["country", "IE"], ["tax_id", "eu_vat DE123456789", 1]],
+    back: [["amount_total", "1000"], ["tax_amount", "0"], ["reason", "reverse_charge", 1]] },
+  { name: "Seattle", to: CALCULATE, answer: "$1.03, for four different offices", why: "One address, five authorities. The county wants nothing, but you only know that after you’ve asked.",
+    send: [["currency", "usd"], ["amount", "1000"], ["line1", "920 5th Ave", 1], ["city", "Seattle", 1], ["state", "WA 98104", 1]],
+    back: [["amount_total", "1103"], ["state", "65 at 6.5%", 1], ["county", "0", 1], ["city", "22 at 2.2%", 1], ["transit authority", "14 at 1.4%", 1], ["transport district", "2 at 0.15%", 1]] },
+  { name: "Three T-shirts", to: CALCULATE, answer: "No tax", why: "In New York, clothes under $110 each aren’t taxed. So three things for $150 are free of tax, and one thing for $150 isn’t. Leave out the quantity and you get it wrong.",
+    send: [["currency", "usd"], ["amount", "15000"], ["quantity", "3", 1], ["tax_code", "clothing", 1], ["state", "NY 10001"]],
+    back: [["amount_total", "15000"], ["tax_amount", "0", 1]] },
+  { name: "Ships from Illinois", to: CALCULATE, answer: "$0.78 of tax", why: "The seller is in Florida and the buyer is in Springfield. Neither of them decides the tax. The warehouse does.",
+    send: [["currency", "usd"], ["amount", "1000"], ["ship to", "Springfield, IL"], ["ship_from", "Naperville, IL 60540", 1]],
+    back: [["amount_total", "1078"], ["tax_amount", "78"], ["state", "IL"], ["percentage", "7.75", 1]] },
+  { name: "Colorado", to: CALCULATE, answer: "$0.71, of which $0.31 is for the van", why: "A flat fee on the delivery, even when the shipping is free. It isn’t a percentage, so there goes the sum.",
+    send: [["currency", "usd"], ["amount", "1000"], ["tax_code", "clothing"], ["shipping", "0", 1], ["state", "CO 80202", 1]],
+    back: [["amount_total", "1071"], ["sales_tax", "40 at 4.0%"], ["retail_delivery_fee", "31, flat", 1]] },
+  { name: "Half refunded", to: "/v1/tax/transactions/create_reversal", answer: "$1.50 of tax, undone", why: "A $33 order with two things in it, and half the money goes back. A sale that has been recorded can’t be edited, so you add a second one that undoes part of it, line by line.",
+    send: [["mode", "partial", 1], ["original_transaction", "tax_1NVc…"], ["flat_amount", "-1650", 1]],
+    back: [["type", "reversal", 1], ["line 1", "-500, tax -50"], ["line 2", "-1000, tax -100"]] },
+  { name: "Not registered", to: CALCULATE, answer: "No tax", why: "The request is the same as the first one, letter for letter. The seller hasn’t signed up with the Irish tax office, so there is nothing to collect. Whether they should have is the next question, and the next product.",
+    send: [["currency", "eur"], ["amount", "10000"], ["tax_behavior", "inclusive"], ["country", "IE"]],
+    back: [["amount_total", "10000"], ["tax_amount", "0"], ["reason", "not_collecting", 1]] },
 ];
+// Stripe's published prices in dollars, December 2026. plans: [sales a month, subscription a month].
+const FEES = { share: .005, fee: .5, sales: [5, 20, 50, 100, 250, 1000, 5000], plans: [[200, 90], [1000, 430], [2500, 1000], [5000, 1500]],
+  names: ["A share of the sale", "A fee per transaction", "A subscription"], note: "Stripe’s published prices in December 2026: 0.5% of the sale, $0.50 a transaction through the API, or a plan. The plan also has registrations and filings in it. This assumes tax is due on every sale." };
 const DEADLINES = ["A shop in another state sells enough to owe sales tax on 10 March. When does it have to be registered?", [
   ["California", "10 March", "The same day. I hope somebody was watching."],
   ["New York", "9 April", "Thirty days."],
@@ -152,7 +183,9 @@ const DEADLINES = ["A shop in another state sells enough to owe sales tax on 10 
   ["Florida", "1 January", "Next year. Florida is relaxed about it."],
 ], "That’s four. There are more than forty."];
 // The same phone in Apple's own shops on 18 December 2026, in euros at that day's rate. Home first. The US price is before sales tax.
-const PRICES = ["An iPhone 17, in Apple’s own shops, on 18 December 2026", [["Amsterdam", 1119, "This is home. Everything else is compared with this."], ["Tokyo", 923, "Tax included. The flight is not."], ["New York", 867, "Before sales tax, which they mention at the till."], ["Dubai", 965, "Next to a very large aquarium."], ["Delhi", 1009, "I would have guessed cheaper. That’s the point."], ["São Paulo", 1352, "Buy the coffee."], ["Istanbul", 1816, "Bring your own."]]];
+const PRICES = ["An iPhone 17, in Apple’s own shops, on 18 December 2026", [["Amsterdam", 1119, "This is home. Everything else is compared with this."], ["Tokyo", 923, "Tax included. The flight is not."], ["Shanghai", 945, "About sixteen per cent off. Bring an adapter."], ["New York", 867, "Before sales tax, which they mention at the till."], ["Dubai", 965, "Next to a very large aquarium."], ["Delhi", 1009, "I would have guessed cheaper. That’s the point."], ["São Paulo", 1352, "Buy the coffee."], ["Istanbul", 1816, "Bring your own."]]];
+// The rest of the shopping trip, under the prices.
+const TRIP = ["Then there’s the rest of the trip", [["Finding out", "Nobody searches for a thing they don’t know is cheaper here."], ["Being sure", "Is it still cheaper after the tax, the refund and the exchange rate?"], ["Getting it", "You have two days, one suitcase and no idea where the shop is."], ["Paying", "The way you pay at home isn’t always the way they take money there."]]];
 
 // ---------- Tinkering ----------
 // Everything I have made. The Tinkering page is this list, and each thing has a page of its own at /tinkering/<slug>/.
