@@ -72,18 +72,22 @@ test("workouts: counts per kind and month, and only the two weights on a lift ch
   assert.deepEqual(values.lifts, [["Deadlift", 95, 120, "kg", "February to April"]]);
 });
 
-test("notion days: asks only for the date column, counts distinct days, and never carries weights or food text out", async () => {
+test("notion days: asks only for the date and the protein total, counts distinct days, and never carries weights, calories or food text out", async () => {
   const calls = [];
-  const page = (date) => ({ properties: { Date: { date: { start: date } }, Weight: { number: 81.2345 }, Meal: { title: [{ plain_text: "SECRET-LUNCH" }] } } });
+  const page = (date, grams = null) => ({ properties: { Date: { date: { start: date } }, Weight: { number: 81.2345 }, "Total Protein (g)": { number: grams }, "Total Calories (kcal)": { number: 2345 }, Meal: { title: [{ plain_text: "SECRET-LUNCH" }] } } });
   const fetchFn = async (url, init) => {
     calls.push([url, init?.body]);
-    if (!init?.method) return { ok: true, json: async () => ({ properties: { Date: { id: "dd" }, Weight: { id: "ww" } } }) };
-    return { ok: true, json: async () => ({ results: [page("2026-03-01"), page("2026-03-01T08:00:00"), page("2026-03-02")], has_more: false }) };
+    if (!init?.method) return { ok: true, json: async () => ({ properties: { Date: { id: "dd" }, Weight: { id: "ww" }, "Total Protein (g)": { id: "pp" }, "Total Calories (kcal)": { id: "cc" } } }) };
+    return { ok: true, json: async () => ({ results: [page("2026-03-01", 100), page("2026-03-01T08:00:00", 100), page("2026-03-02", 131), page("2026-03-03"), page("2026-04-01")], has_more: false }) };
   };
   const out = await notionDays.read({ year: "2026", env: { NOTION_TOKEN: "t", NOTION_FOOD_DATABASE_ID: "f", NOTION_WEIGHIN_DATABASE_ID: "w" }, fetchFn, config });
-  assert.equal(out.values.foodDays[2], 2);
-  assert.ok(calls.filter(([u]) => u.includes("/query")).every(([u]) => u.includes("filter_properties=dd") && !u.includes("ww")));
-  assert.ok(!JSON.stringify(out).includes("SECRET") && !JSON.stringify(out).includes("81.2"));
+  assert.equal(out.values.foodDays[2], 3);
+  // A day without a total is a logged day, but never a day with 0 g.
+  assert.equal(out.values.protein.avg[2], 115.5); assert.equal(out.values.protein.days[2], 2);
+  assert.equal(out.values.protein.avg[3], 0); assert.equal(out.values.protein.days[3], 0);
+  assert.ok(calls.filter(([u]) => u.includes("/query")).every(([u]) => u.includes("filter_properties=dd") && !u.includes("ww") && !u.includes("cc")));
+  assert.deepEqual(calls.filter(([u]) => u.includes("/query")).map(([u]) => [u.includes("/f/"), u.includes("pp")]), [[true, true], [false, false]]);
+  assert.ok(!JSON.stringify(out).includes("SECRET") && !JSON.stringify(out).includes("81.2") && !JSON.stringify(out).includes("2345"));
 });
 
 test("notion days: a missing token fails clearly and without a value", async () => {
@@ -231,6 +235,12 @@ test("the 2027 panel reads workouts and food days from the data, not from a fixe
   assert.match(page, /nextYear\[key as string\]/);
   assert.match(page, /food: sum\(G\.foodDays/);
   assert.doesNotMatch(page, /key === "merges" \? next\?\.n \?\? 0 : 0/);
+});
+
+test("the 2027 protein goal is 130 g on logged days, beside 200 logged days", () => {
+  const { goals } = JSON.parse(readFileSync(new URL("../src/data/life.json", import.meta.url), "utf8")).years["2027"];
+  assert.equal(goals.find((g) => g[2] === "protein")[1], 130);
+  assert.equal(goals.find((g) => g[2] === "food")[1], 200);
 });
 
 test("the CSV reader handles quotes, commas and blank lines", () => {

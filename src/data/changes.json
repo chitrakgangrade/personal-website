@@ -1,0 +1,274 @@
+[
+  {
+    "date": "2026-12-26",
+    "changes": [
+      {
+        "part": "site",
+        "line": "A change log: this page, linked from the footer."
+      },
+      {
+        "part": "reading",
+        "line": "The books got cloth covers, and a bookcase that holds all 107 of them.",
+        "small": [
+          "Each book has its own small stamp, drawn from something in the book.",
+          "Pressing a book in the bookcase slides it out and shows its cover."
+        ],
+        "picture": {
+          "name": "shelf",
+          "before": "The first shelf: flat books in bright colours.",
+          "after": "The shelf now: clothbound books with stamps, filters and a button to the bookcase."
+        }
+      },
+      {
+        "part": "tinkering",
+        "line": "Tinkering became a short list, with a page for each project.",
+        "small": [
+          "Each line says what the project is."
+        ],
+        "picture": {
+          "name": "tinkering",
+          "before": "Tinkering before: two games side by side, as large pictures.",
+          "after": "Tinkering now: a list of projects in groups, with one picture."
+        }
+      },
+      {
+        "part": "working",
+        "line": "Working became a list of products, with a page for each.",
+        "small": [
+          "Most of the pages have something to press.",
+          "Five new questions about tax."
+        ],
+        "picture": {
+          "name": "working",
+          "before": "Working before: one quiz question, whether a Jaffa Cake is a cake or a biscuit.",
+          "after": "Working now: a list of products, grouped by company and year."
+        }
+      },
+      {
+        "part": "blog",
+        "line": "Drawings in the posts, and a small kit for making more of them.",
+        "small": [
+          "Posts sat on a tint of their side’s colour for a day. Now every post is violet."
+        ]
+      },
+      {
+        "part": "stats",
+        "line": "Protein on the days I log food, and a goal for 2027.",
+        "small": [
+          "Stats has its own colour, orange.",
+          "Numbers up to 26 December."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-12-25",
+    "changes": [
+      {
+        "part": "tinkering",
+        "line": "Two games: 97, about karma, and bingo for two phones."
+      },
+      {
+        "part": "blog",
+        "line": "A Blog page with every post on it.",
+        "small": [
+          "Comments and email sign-up were built. They started switched off."
+        ]
+      },
+      {
+        "part": "site",
+        "line": "Every side has its own address, so a shared link shows what it is about.",
+        "small": [
+          "More room between the names in the header on phones.",
+          "The quiet minute shows a peek of its words."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-12-24",
+    "changes": [
+      {
+        "part": "blog",
+        "line": "New post: I Am Probably a Graphics Card."
+      },
+      {
+        "part": "stats",
+        "line": "How I sleep, and how much I use AI.",
+        "small": [
+          "The AI numbers update every night.",
+          "The page says when its numbers were last updated.",
+          "Every side and post links to the part of Stats that fits it."
+        ]
+      },
+      {
+        "part": "site",
+        "line": "The line under the clock changes through the day.",
+        "small": [
+          "The icon in the browser tab spells CG, in the colour of the open page.",
+          "Logos in the AI menu."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "changes": [
+      {
+        "part": "travel",
+        "line": "Walking became Travel, with an atlas and a stamp for each country.",
+        "small": [
+          "Russia, and memories on ten of the stamps.",
+          "A play mode, the hikes and a dive you do by scrolling."
+        ]
+      },
+      {
+        "part": "site",
+        "line": "Fixed a blank page that could show right after an update."
+      },
+      {
+        "part": "stats",
+        "line": "Numbers up to 23 December."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "changes": [
+      {
+        "part": "reading",
+        "line": "The shelf grew to 107 books, with filters and search.",
+        "small": [
+          "A few lines about each book, and why I would recommend it.",
+          "Books link to Goodreads.",
+          "A script fills the reading lists from Notion."
+        ]
+      },
+      {
+        "part": "stats",
+        "line": "Chart details stay open after a tap.",
+        "small": [
+          "The squash ranking is my club’s, and it shows the climb.",
+          "A link to Stats in the footer."
+        ]
+      },
+      {
+        "part": "site",
+        "line": "Shared links have a picture.",
+        "small": [
+          "Changing sides is quicker.",
+          "An RSS link in the footer.",
+          "Each change gets a preview address before it goes live."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "changes": [
+      {
+        "part": "stats",
+        "line": "Building shows a running total and a strip for each project.",
+        "small": [
+          "Corrected the number of countries to 34."
+        ]
+      },
+      {
+        "part": "reading",
+        "line": "The books I am reading now, and the last two I finished."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "changes": [
+      {
+        "part": "stats",
+        "line": "The first Stats page.",
+        "small": [
+          "What I lift."
+        ]
+      },
+      {
+        "part": "blog",
+        "line": "Three new posts: buying a laptop, The Courage to Be Happy and Kafka on the Shore.",
+        "small": [
+          "Reviews are linked from their books.",
+          "Posts no longer end with a dot."
+        ]
+      },
+      {
+        "part": "reading",
+        "line": "The notes on the shelf are all in my own words."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-11",
+    "changes": [
+      {
+        "part": "site",
+        "line": "The front page became one day in four colours: Working, Tinkering, Walking and Reading.",
+        "small": [
+          "New letters, a new icon and a new link picture."
+        ],
+        "picture": {
+          "name": "front",
+          "before": "The front page as a window envelope: a white letter on pale blue, with a postage stamp.",
+          "after": "The front page in four colours, here the blue Reading side with the dotted clock."
+        }
+      }
+    ]
+  },
+  {
+    "date": "2026-12-09",
+    "changes": [
+      {
+        "part": "site",
+        "line": "The whole site redrawn as a window envelope, with a night version.",
+        "small": [
+          "Each post got a postage stamp, drawn from the lengths of its sentences."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-23",
+    "changes": [
+      {
+        "part": "blog",
+        "line": "Drafted The Chore Tracker I Never Open."
+      }
+    ]
+  },
+  {
+    "date": "2026-08-20",
+    "changes": [
+      {
+        "part": "blog",
+        "line": "Drafted Life Principles and Optimizing Life Around Longevity."
+      }
+    ]
+  },
+  {
+    "date": "2026-08-16",
+    "changes": [
+      {
+        "part": "site",
+        "line": "The first version with my own words on it, and two redesigns on the same day.",
+        "small": [
+          "The first had cards. The second had a red seal and heavier letters."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-12",
+    "changes": [
+      {
+        "part": "site",
+        "line": "The first version of this site went online."
+      }
+    ]
+  }
+]

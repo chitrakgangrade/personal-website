@@ -17,5 +17,6 @@ export default defineConfig({
   // Draws the pictures for shared links at build time. It has a compiled part, which can't be bundled.
   vite: { ssr: { external: ["@resvg/resvg-js"] }, optimizeDeps: { exclude: ["@resvg/resvg-js"] } },
   // /projects/ only points at the front page now, so search engines can skip it. /blog/ is a real page.
-  integrations: [sitemap({ filter: (page) => !/\/(projects|icon-preview)\/$/.test(page) })],
+  // /changes/ is the change log, only linked from the footer.
+  integrations: [sitemap({ filter: (page) => !/\/(projects|icon-preview|changes)\/$/.test(page) })],
 });

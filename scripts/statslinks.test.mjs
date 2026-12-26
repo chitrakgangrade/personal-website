@@ -20,8 +20,8 @@ test("every section a link points to exists on the stats page", () => {
 const me = readFileSync(new URL("../public/site/me.js", import.meta.url), "utf8");
 const slugs = [...me.matchAll(/^    slug: "(\w+)", name: "(\w+)"/gm)].map((m) => [m[1], m[2]]);
 
-test("the header has a plain Stats link with no dot, after the four sides", () => {
-  assert.match(hours, /<nav id="sides"[^>]*><\/nav><a href="\{\{BASE\}\}stats\/" id="statslink">Stats<\/a>/);
+test("the header has a Stats link with its own orange dot, after the four sides", () => {
+  assert.match(hours, /<nav id="sides"[^>]*><\/nav><a href="\{\{BASE\}\}stats\/" id="statslink"><i class="of" style="--c: var\(--orange\)"><\/i>Stats<\/a>/);
   assert.match(hours, /#statslink \{[^}]*color: var\(--soft\)/);
   assert.match(hours, /#statslink \{[^}]*min-height: 44px/);
 });
@@ -44,7 +44,7 @@ test("the stats header matches the front page: name, dotted sides, Stats as curr
   assert.match(head, /id="home"/);
   const nav = head.slice(head.indexOf('<nav id="sides"'), head.indexOf("</nav>"));
   assert.ok(nav.includes("SIDES.map") && nav.includes('class="of"'), "sides carry their dots");
-  assert.match(head, /id="statslink" aria-current="page">Stats<\/a>/);
+  assert.match(head, /id="statslink" aria-current="page"><i class="of" style="--c: var\(--orange\)"><\/i>Stats<\/a>/);
   for (const t of ["Copy for Claude", "Open in Claude", "Open in ChatGPT", "Text version"]) assert.ok(head.includes(t), t);
   // Same sizes and spacing as the front page: these rules are copied, so compare them.
   for (const rule of ["#sides a { display: flex; align-items: center; gap: 7px; padding: 6px 0; }", "width: 14px; height: 14px; border-radius: 50%;", "#home { margin-right: 20px;"]) {
@@ -99,6 +99,18 @@ test("no 'Back to the … side' links; sections link out only with a reason to g
     assert.ok(next.includes(`back("${slug}")`) && next.includes(`>${words}</a>`), `${id}: ${words}`);
     assert.ok(slugs.some((s) => s[0] === slug));
   }
+});
+
+test("Stats has a colour of its own, the same on every page, and text on it is readable", () => {
+  const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+  for (const p of ["src/hours/hours.html", "src/hours/ThingPage.astro", "src/pages/blog/index.astro", "src/pages/stats.astro"]) assert.ok(read(p).includes("--orange: #ff8a4c") && read(p).includes('style="--c: var(--orange)"></i>Stats'), p);
+  const [, bg, ink, soft] = stats.match(/--bg: (#\w{6}); --ink: (#\w{6}); --soft: (#\w{6})/);
+  assert.equal(bg, "#ff8a4c");
+  assert.ok(stats.includes(`name="theme-color" content="${bg}"`), "browser bar");
+  assert.ok(read("src/og/card.ts").includes(`stats: { bg: "${bg}"`), "link preview picture");
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+  assert.ok(ratio(ink, bg) >= 7 && ratio(soft, bg) >= 4.5);
 });
 
 test("the loud front-page line is gone, and the footer link stays", () => {

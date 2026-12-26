@@ -9,9 +9,9 @@ const stats = read("src/pages/stats.astro");
 const blog = read("src/pages/blog/index.astro");
 
 test("every header has a Blog link right after Stats", () => {
-  assert.match(hours, /id="statslink">Stats<\/a><a href="\{\{BASE\}\}blog\/" id="bloglink"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
-  assert.match(stats, /id="statslink"[^>]*>Stats<\/a>\s*<a href=\{withBase\("\/blog\/"\)\} id="bloglink"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
-  assert.match(blog, /id="statslink">Stats<\/a>\s*<a href=\{withBase\("\/blog\/"\)\} id="bloglink" aria-current="page"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
+  assert.match(hours, /id="statslink"><i class="of" style="--c: var\(--orange\)"><\/i>Stats<\/a><a href="\{\{BASE\}\}blog\/" id="bloglink"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
+  assert.match(stats, /id="statslink"[^>]*><i class="of" style="--c: var\(--orange\)"><\/i>Stats<\/a>\s*<a href=\{withBase\("\/blog\/"\)\} id="bloglink"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
+  assert.match(blog, /id="statslink"><i class="of" style="--c: var\(--orange\)"><\/i>Stats<\/a>\s*<a href=\{withBase\("\/blog\/"\)\} id="bloglink" aria-current="page"><i class="of" style="--c: var\(--violet\)"><\/i>Blog<\/a>/);
 });
 
 test("the Blog link is styled like Stats and sits in the same row on phones", () => {
@@ -31,17 +31,20 @@ test("the blog header rules are copied from the stats page", () => {
   for (const c of ["--pink: #ffa9c2", "--green: #3fcf8a", "--yellow: #ffcd1f", "--blue: #1b3c9c"]) assert.ok(blog.includes(c), c);
 });
 
-test("the blog page lists published posts only, newest first, with title, month, one-liner and side dot", () => {
+test("the blog page lists published posts only, newest first, with title, month, one-liner and a violet dot", () => {
   assert.match(blog, /await getPosts\(\)/); // getPosts drops drafts and sorts newest first
   assert.ok(!blog.includes("moved("), "no redirect any more");
-  for (const bit of ["p.data.title", "monthYear(p.data.date)", "p.data.line ?? p.data.description", "POST_DOT[p.data.side"]) assert.ok(blog.includes(bit), bit);
+  for (const bit of ["p.data.title", "monthYear(p.data.date)", "p.data.line ?? p.data.description", `<i class="of" style="--c: var(--violet)"></i>\n              <b>`]) assert.ok(blog.includes(bit), bit);
   assert.match(blog, /href=\{withBase\(`\/blog\/\$\{p\.id\}\/`\)\}/); // post addresses unchanged
   assert.match(blog, /rss\.xml/);
 });
 
-test("the post dot colours match the four sides", () => {
-  const map = blog.match(/POST_DOT[^=]*= (\{[^}]*\})/)[1];
-  for (const [side, v] of [["work", "--pink"], ["make", "--green"], ["walk", "--yellow"], ["read", "--blue"]]) assert.ok(map.includes(`${side}: "${v}"`), side);
+test("every post is violet, whatever side lists it: its page, its dot, the next post and its link preview", () => {
+  assert.ok(read("src/hours/page.ts").includes('data-face="blog" data-start="blog"'));
+  for (const bit of ['{ kind: "post", i, face: "blog" }', '${dot("blog")}<b>', 'next = "blog"', 'blog: "--violet"']) assert.ok(hours.includes(bit), bit);
+  assert.ok(read("src/pages/og/[slug].png.ts").includes('title: post.data.title, side: "blog"'));
+  assert.ok(!blog.includes("wears the colour of"));
+  assert.match(hours, /const tuned = \(\) => \(face === "blog" \? "read" : face\)/); // the music button needs a side
 });
 
 test("the AI menu script exists and the page has the markup it needs", () => {
@@ -57,14 +60,14 @@ test("the sides list only their own posts, then one link to all posts", () => {
   assert.match(code, /<li class="allposts"><a href="\{\{BASE\}\}blog\/">All posts<\/a><\/li>/);
 });
 
-test("the sitemap keeps /blog/ and every published post has a side that the page can colour", () => {
+test("the sitemap keeps /blog/ and a post only names a side that exists", () => {
   assert.ok(!read("astro.config.mjs").includes("(blog|"));
   const dir = new URL("../src/content/blog/", import.meta.url);
   for (const f of readdirSync(dir).filter((x) => x.endsWith(".md"))) {
     const text = readFileSync(new URL(f, dir), "utf8");
     if (/^draft: true/m.test(text)) continue;
-    const side = /^side: (\w+)/m.exec(text)?.[1] ?? "read"; // the schema default
-    assert.ok(["work", "make", "walk", "read"].includes(side), f);
+    const side = /^side: (\w+)/m.exec(text)?.[1]; // optional
+    assert.ok([undefined, "work", "make", "walk", "read"].includes(side), f);
   }
 });
 

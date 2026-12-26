@@ -1,4 +1,4 @@
-// Checks that each side's post background is a clear tint and that text on it stays readable.
+// Checks that the paper behind posts (violet) and behind the versions list (the side's colour) is a clear tint and that text on it stays readable.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -17,17 +17,17 @@ const ratio = (a, b) => {
 const face = (name) => {
   const line = html.split("\n").find((l) => l.includes(`[data-face="${name}"] {`) || (name === "work" && l.startsWith(":root, ")));
   const get = (v) => line.match(new RegExp(`--${v}: (#[0-9a-fA-F]{6})`))[1];
-  return { paper: get("paper"), ink: get("ink"), soft: get("soft") };
+  return { paper: get("paper"), ink: get("ink"), soft: get("soft"), on: get("on") };
 };
 const linkColour = (name) => {
   const m = html.match(new RegExp(`\\[data-face="${name}"\\] \\.reading \\{ --on: (#[0-9a-fA-F]{6})`));
   return m && m[1];
 };
 
-const tints = { work: "#ffcddb", make: "#a9e6c8", walk: "#ffe58f" };
+const tints = { work: "#ffcddb", make: "#a9e6c8", walk: "#ffe58f", blog: "#dcd0ff" };
 
 for (const [name, tint] of Object.entries(tints)) {
-  test(`${name}: post background is the side's tint, not near-white`, () => {
+  test(`${name}: paper is a tint of its own colour, not near-white`, () => {
     const f = face(name);
     assert.equal(f.paper.toLowerCase(), tint);
     assert.ok(lum(f.paper) < 0.85, "too pale");
@@ -36,6 +36,6 @@ for (const [name, tint] of Object.entries(tints)) {
     const f = face(name);
     assert.ok(ratio(f.ink, f.paper) >= 7, "body text");
     assert.ok(ratio(f.soft, f.paper) >= 4.5, "small text");
-    assert.ok(ratio(linkColour(name), f.paper) >= 4.5, "links");
+    assert.ok(ratio(linkColour(name) ?? f.on, f.paper) >= 4.5, "links");
   });
 }

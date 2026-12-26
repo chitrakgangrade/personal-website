@@ -30,7 +30,7 @@ export function validateLife(life) {
 
 function year(w, y, b) {
   is(w, /^\d{4}$/.test(y) && isObj(b), "not a year");
-  only(w, b, ["months", "steps", "stepDays", "tenKDays", "biggestDay", "workouts", "squashRank", "squashRankStart", "overHundredYears", "lifts", "sleep", "foodDays", "weighIns", "books", "trips", "countriesEver", "goals", "squashTarget", "newSkills", "frozen"]);
+  only(w, b, ["months", "steps", "stepDays", "tenKDays", "biggestDay", "workouts", "squashRank", "squashRankStart", "overHundredYears", "lifts", "sleep", "foodDays", "protein", "weighIns", "books", "trips", "countriesEver", "goals", "squashTarget", "newSkills", "frozen"]);
   if ("months" in b) is(`${w}.months`, months12(b.months, (m) => SHORT.includes(m)), "not twelve months");
   for (const k of ["steps", "foodDays", "weighIns"]) if (k in b) is(`${w}.${k}`, months12(b[k], (n) => int(n, k === "steps" ? 7e6 : 31)), "not twelve counts");
   for (const k of ["stepDays", "tenKDays"]) if (k in b) is(`${w}.${k}`, int(b[k], 366), "not a count");
@@ -50,6 +50,12 @@ function year(w, y, b) {
     only(`${w}.sleep`, b.sleep, ["avg", "nights", "sevenPlus"]);
     is(`${w}.sleep.avg`, months12(b.sleep.avg, (n) => num(n) && n <= 24), "not twelve averages");
     for (const k of ["nights", "sevenPlus"]) is(`${w}.sleep.${k}`, months12(b.sleep[k], (n) => int(n, 31)), "not twelve counts");
+  }
+  if ("protein" in b) {
+    // Grams a day, averaged over the days with a total, and how many days that is.
+    only(`${w}.protein`, b.protein, ["avg", "days"]);
+    is(`${w}.protein.avg`, months12(b.protein.avg, (n) => num(n) && n <= 500), "not twelve averages");
+    is(`${w}.protein.days`, months12(b.protein.days, (n) => int(n, 31)), "not twelve counts");
   }
   if ("lifts" in b) b.lifts.forEach((r, i) => is(`${w}.lifts[${i}]`, Array.isArray(r) && r.length === 5 && words(r[0]) && num(r[1]) && num(r[2]) && words(r[3]) && words(r[4]), "wrong shape"));
   if ("books" in b) b.books.forEach((r, i) => is(`${w}.books[${i}]`, Array.isArray(r) && r.length === 4 && words(r[0]) && words(r[1]) && int(r[2], 5) && r[2] >= 1 && MONTHS.includes(r[3]), "wrong shape"));
