@@ -7,7 +7,7 @@ import { SOURCE_NAMES, checkTrips, totalsOf, lower, validateLife, validateShippe
 export const OWNED = {
   garmin: ["steps", "stepDays", "tenKDays", "biggestDay"],
   workouts: ["workouts", "lifts"],
-  "notion-days": ["foodDays", "weighIns"],
+  "notion-days": ["foodDays", "protein", "weighIns"],
   books: ["books"],
   trips: ["trips"],
   github: ["prs"],
@@ -16,7 +16,7 @@ const SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "O
 
 const blankYear = () => ({
   months: SHORT, steps: zeros(), stepDays: 0, tenKDays: 0, biggestDay: { steps: 0, month: "" },
-  workouts: { strength: zeros(), squash: zeros(), other: zeros() }, foodDays: zeros(), weighIns: zeros(), books: [], trips: [],
+  workouts: { strength: zeros(), squash: zeros(), other: zeros() }, foodDays: zeros(), protein: { avg: zeros(), days: zeros() }, weighIns: zeros(), books: [], trips: [],
 });
 
 function apply(life, shipped, year, name, values) {

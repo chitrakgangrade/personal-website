@@ -13,7 +13,7 @@ const html = hoursPage({
   site: Astro.site!,
   path: `/blog/${post.id}/`,
   description: post.data.description,
-  post: { slug: post.id, side: post.data.side, title: post.data.title, meta: metaLine(post), body, published: post.data.date },
+  post: { slug: post.id, title: post.data.title, meta: metaLine(post), body, published: post.data.date },
 });
 ---
 
