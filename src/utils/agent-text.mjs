@@ -7,7 +7,7 @@ import vm from "node:vm";
 /** The pieces of the page's own data files that the text uses. */
 export function loadSiteData(root = new URL("../../", import.meta.url)) {
   const read = (f) => readFileSync(new URL(`public/site/${f}`, root), "utf8");
-  const pick = "\n;({ ME, PHASES, WORKS, STATES, THINGS, HILLS, DIVE, BEFORE, AFTER, ATLAS, MEMORY, VISIT, BOOKS })";
+  const pick = "\n;({ ME, TRY, CASES, PHASES, WORKS, BOOKED, GREW, EDGES, DEADLINES, PRICES, STATES, THINGS, HILLS, DIVE, BEFORE, AFTER, ATLAS, MEMORY, VISIT, BOOKS })";
   const data = vm.runInNewContext(read("me.js") + pick, {});
   const lists = vm.runInNewContext(read("reading.js") + "\n;({ TABLE, LAST })", {});
   return { ...data, ...lists };
@@ -29,10 +29,17 @@ function header(me, extra = "") {
 }
 
 function working(d) {
-  const table = ([caption, heads, rows]) => ["", `${caption}: ${rows.map(([what, ...cells]) => `${what} ${cells.map((c, i) => `${c} in ${heads[i + 1]}`).join(", ")}`).join(". ")}.`];
-  const asked = ([q, a, note]) => ["", [q, a].map(([head, rows]) => `${head}: ${rows.map(([k, v]) => `${k.toLowerCase()} ${v}`).join(", ")}.`).join(" ") + ` ${note}`];
-  const groups = Object.entries(d.PHASES).flatMap(([state, [head, note]]) => ["", `## ${head}`, "", note, ...d.WORKS.filter((w) => w.state === state).flatMap((w) => ["", `### ${w.name} (${w.place}, ${w.since})`, "", w.line, ...w.what.flatMap((p) => ["", p]), ...(w.table ? table(w.table) : []), ...(w.ask ? asked(w.ask) : []), ...(w.after ? ["", w.after] : []), "", `My part: ${w.mine}`, ...(w.hard ? ["", `The hard part: ${w.hard}`] : []), "", `https://chitrakgangrade.github.io/personal-website/working/${w.slug}/`, ...(w.go ? [`${w.go[0]}: ${w.go[1]}`] : [])])]);
-  return [header(d.ME.work), ...groups, ""].join("\n");
+  // What you press on each page, written out.
+  const shown = {
+    booking: () => [...Object.entries(d.BOOKED.in).map(([country, facts]) => `- One booking in ${country}. ${d.BOOKED.rows.map((r, i) => `${r}: ${facts[i]}`).join(" ")}`), "", d.BOOKED.note],
+    grew: () => d.GREW.map(([a, b]) => `- ${a}: ${b}`),
+    edges: () => d.EDGES.map(([sale, answer, why]) => `- ${sale}: ${answer}. ${why}`),
+    deadlines: () => [d.DEADLINES[0], ...d.DEADLINES[1].map(([state, when, why]) => `- ${state}: ${when}. ${why}`), d.DEADLINES[2]],
+    prices: () => [`${d.PRICES[0]}:`, ...d.PRICES[1].map(([city, price]) => `- ${city}: €${price}`)],
+  };
+  const groups = Object.entries(d.PHASES).flatMap(([state, [head, note]]) => ["", `## ${head}`, "", note, ...d.WORKS.filter((w) => w.state === state).flatMap((w) => w.to ? ["", `### ${w.name} (${w.since})`, "", w.line] : ["", `### ${w.name} (${w.place}, ${w.since})`, "", w.line, ...w.what.flatMap((p) => ["", p]), ...(shown[w.show] ? ["", ...shown[w.show]()] : []), ...(w.after ? ["", w.after] : []), "", `My part: ${w.mine}`, ...(w.hard ? ["", `The hard part: ${w.hard}`] : []), ...(w.stake ? ["", `What’s at stake: ${w.stake}`] : []), "", `https://chitrakgangrade.github.io/personal-website/working/${w.slug}/`, ...(w.go ? [`${w.go[0]}: ${w.go[1]}`] : [])])]);
+  const cases = d.CASES.map(([q, choices, right, where, why]) => `- **${q}** (${where}) Answer: ${choices[right]}. ${why}`);
+  return [header(d.ME.work), ...groups, "", `## ${d.TRY[0]}`, "", d.TRY[1], "", ...cases, "", d.TRY[2], ""].join("\n");
 }
 
 function tinkering(d) {

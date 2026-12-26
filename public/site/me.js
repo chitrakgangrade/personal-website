@@ -5,7 +5,7 @@ const ME = {
   work: {
     slug: "working", name: "Working", colour: "pink", like: "the third copy of any form",
     say: "I build products that don’t exist yet. The current one is for tax",
-    about: ["I’m a group product manager at Booking.com, where I lead a team of product managers. Before this I was at Stripe, at Booking.com the first time, and at Flipkart.", "Here is what I’ve worked on. Open one to see what it does and what was hard about it."],
+    about: ["I’m a group product manager at Booking.com, where I lead a team of product managers. Before this I was at Stripe, at Booking.com the first time, and at Flipkart.", "Here is what I’ve worked on, newest first. Most of them have something to press."],
     position: "I’d like the tax to be the least interesting line on any bill.",
     led: ["SOMEBODY IS BEING CHARGED THE RIGHT TAX.", "NO COMPLAINTS TODAY. CHECKING THAT THE INBOX WORKS."],
     write: ["If you’re starting something of your own,", "write to me"],
@@ -44,52 +44,115 @@ const ME = {
 const MUSIC = { work: { ask: "What I work to" }, make: { ask: "What I tinker to" }, walk: { ask: "What I travel to" }, read: { ask: "What I read to" } };
 
 // ---------- Working ----------
-// What I have worked on. The Working page is this list, and each product has a page of its own at /working/<slug>/.
-// PHASES: the heading of each group and its note. To add something: add one entry here.
-// line: one sentence for the list. what: what it is, one paragraph each. mine: my part. hard: the hard part. mine and hard can be left out.
-// table: figures to show, as [caption, headings, rows]. ask: a question the product is asked, and its answer. go: a public page about the product.
-// Public facts only: nothing internal, no customers, no revenue. If a figure is not published by the company, it does not go here.
+// What I have worked on, newest first. The Working page is this list, and each product has a page of its own at /working/<slug>/.
+// PHASES: the heading of each group and its note. To add something: add one entry to WORKS.
+// line: one sentence for the list. what: what it is, one paragraph each. show: what you press on its page (public/site/works.js).
+// after: a paragraph under that. mine: my part. hard: the hard part. stake: why it matters. All but line, what and mine can be left out.
+// go: a public page about it. to: a row that links to another part of the site and has no page of its own.
+// Public facts only: nothing internal, no customers' names, no revenue. If the company has not published a figure, it does not go here.
+// The five questions under the list: question, choices, which one is right, where, why, and the line for the end. Sources are in source/WORKING.md.
+const TRY = ["Is tax that hard?", "Five questions from the kind of work I do. The rate is hardly ever the problem.", "And two from the courts: a Jaffa Cake is a cake, and the X-Men are not people. Both were about tax."];
+const CASES = [
+  ["A hotel in Paris pays commission to a Dutch website. Who pays the VAT to the state?", ["The hotel", "The website"], 0, "EU", "Between businesses in two EU countries, it’s usually the buyer. The website sends an invoice with no VAT on it, and has to say why.", "Sometimes the buyer owes the tax."],
+  ["In Mexico, when is an invoice an invoice?", ["When you send it", "When it’s approved"], 1, "Mexico", "It’s checked first, by a company the tax office has approved. Until then you have a file with numbers in it.", "An invoice can need permission."],
+  ["You book in December and sleep there in January. The rate goes up in between. Which one counts?", ["December’s", "January’s"], 1, "Netherlands", "The night decides, not the booking. VAT on rooms went from 9% to 21% at midnight, in the middle of people’s holidays.", "The tax is on the night, not the booking."],
+  ["A company makes a loss. Can it still owe tax on its sales?", ["Yes", "No"], 0, "France, for one", "A digital services tax is on what you sell, not on what you earn. So yes, and it will not feel fair.", "You can owe tax on a loss."],
+  ["Somebody rents out their flat on a website and charges no VAT. By 2030, who owes it?", ["Nobody", "The website"], 1, "EU", "For many short stays the platform will count as the seller. It has a few years to find out what every host is up to.", "The website can become the hotel."],
+];
+const VERDICTS = [
+  "None. That’s about how my first week went.",
+  "One. The people who wrote the rules also needed a while.",
+  "Two. The people who wrote the rules also needed a while.",
+  "Three. That is enough to hold a meeting about it.",
+  "Four. Keep this quiet, or somebody will send you the next one.",
+  "Either you work in tax, or you once sat next to someone who does.",
+];
 const PHASES = {
-  now: ["Now", "The most consequential work I’ve done."],
-  new: ["Started from nothing", "Nobody could use these yet when I started on them."],
-  more: ["Took further", "These were already going. The job was to take them further."],
+  now: ["Booking.com, now", "The most consequential work I’ve done."],
+  stripe: ["Stripe, 2022 to 2025", "I joined Stripe Tax early, when few businesses could use it. Over three years we opened it up to far more of them, and these were my parts."],
+  off: ["In between", "Seven months, no meetings."],
+  first: ["Booking.com, the first time", "2018 to 2022. One product to grow, and one to start."],
+  early: ["Earlier, and on the side", "Where I learned most of it."],
 };
 const WORKS = [
-  { slug: "tax-at-booking", name: "Tax at Booking.com", state: "now", place: "Booking.com", since: "2026 to now", line: "One tax platform, in a group that sells 2,300 nights a minute.",
-    what: ["Booking.com lists about 4.7 million places to stay. Its parent group works in more than 220 countries and territories, and sold 1.2 billion nights in 2025. That’s roughly 2,300 a minute, day and night.", "Now take one of them, in Amsterdam. In January 2026 the VAT on the room went from 9% to 21%. What counts is the night you sleep there, not the day you book. The city adds a tax of its own."],
-    table: ["One night in Amsterdam, on a room that costs €200 before tax", ["", "2025", "2026", "2027"], [["VAT", "€18", "€42", "€42"], ["City tax", "€25", "€25", "€32"], ["You pay", "€243", "€267", "€274"]]],
-    after: "That’s one city. In the Netherlands alone, more than 400 local governments set their own tax. Every country has its own version of this, and they keep changing the rules.",
-    mine: "I lead the product managers building one platform to work out, invoice and report the tax Booking.com handles, in dozens of countries. Get it wrong and a guest, a property owner or a government has the wrong number.",
-    hard: "None of it can stop while we replace what runs it. The goal is that a new country becomes a setting, not a project.",
+  { slug: "tax-at-booking", name: "Tax at Booking.com", state: "now", place: "Booking.com", since: "2026 to now", line: "Taxes on stays, commission and partners’ earnings, in dozens of countries.",
+    what: ["When you book a room you see one price. Behind it are taxes on the stay, taxes on our commission and, in some countries, tax that has to be held back from what the partner earns. Each has its own invoice, its own report and its own deadline.", "Booking.com lists about 4.7 million places to stay. Its parent group sold 1.2 billion nights in 2025, in more than 220 countries and territories. That’s about 39 every second."],
+    show: "booking",
+    after: "And none of it holds still. Brazil is replacing five taxes with two, and both sets run side by side until 2033. In the EU, platforms will owe the VAT on many short stays when the host doesn’t charge it, by 2030 at the latest. So we build for rules that are still being written.",
+    mine: "I lead the product managers building one platform for all of it: working out the tax, invoicing it, reporting it and paying it. That means working with tax, legal, finance and engineering, with every team whose product touches a price, and with the outside vendors we depend on.",
+    hard: "Everything that is live today has to keep working while we replace what runs it. The goal is that a new country, or a new law, becomes a setting and not a project.",
+    stake: "Most product teams try to push a number up. Part of our job is to protect one: the share price. Booking is a listed company, and in Europe a serious tax mistake is the kind of news investors read.",
     go: ["The numbers, from Booking Holdings", "https://ir.bookingholdings.com/"] },
-  { slug: "stripe-tax-api", name: "Stripe Tax API", state: "new", place: "Stripe", since: "2022 to 2025", line: "Send a price and an address, and get the tax back.",
-    what: ["When you sell online, the tax depends on what you’re selling and where the buyer is. The Stripe Tax API works it out. A business sends the price and the address, and gets the tax back. It works even if the payment doesn’t go through Stripe."],
-    ask: [["What you ask", [["Price, tax included", "€100.00"], ["Buyer is in", "Ireland"]]], ["What it answers", [["Irish VAT", "23%"], ["Tax inside the price", "€18.70"]]], "The example is from Stripe’s own documentation."],
-    mine: "I led it, from more than 500 user interviews to launch in about six months. I onboarded nine of its ten largest users myself. Of everything here, it’s the one I’m proudest of.",
-    hard: "Once people build on an API, every change can break something of theirs. And tax has exceptions everywhere. So it had to be simple, and still bend.",
+  { slug: "stripe-tax", name: "Growing Stripe Tax", state: "stripe", place: "Stripe", since: "2022 to 2025", line: "Early on the team: who could use it, what stopped them, and what it cost.",
+    what: ["I joined Stripe Tax early, soon after its first customers had shown they wanted it. It could work out the tax, but only if you sold through Stripe’s own checkout and billing. Plenty of large businesses didn’t, so for them it might as well not have existed.", "Three things stood in the way, and we took them on one at a time."],
+    show: "grew",
+    mine: "I led the work on all three. I spoke to more than 500 users, and sold it to the first large ones myself, before there was a playbook for selling it.",
+    hard: "Every step needed people who wanted different things. The price change alone took sales, finance, legal and communications, across three time zones, and it had to be fair to the people already paying.",
+    go: ["Stripe Tax", "https://stripe.com/tax"] },
+  { slug: "stripe-tax-api", name: "Stripe Tax API", state: "stripe", place: "Stripe", since: "2022 to 2025", line: "What’s the tax on this? It sounds like a simple question.",
+    what: ["A business sends a price and an address, and gets the tax back. That sentence hides most of the work. The answer depends on what you sell, where it goes, where it ships from, who is buying and who is selling.", "It became the layer other things are built on. Stripe’s own products use it, and so do platforms and marketplaces on Stripe Connect. There the first question is who owes the tax at all: the platform, or the seller on it."],
+    show: "edges",
+    mine: "I led it, from more than 500 user interviews to launch in about six months, and onboarded nine of its ten largest users myself. AI companies, games, software and marketplaces use it, usually because they built their own checkout. It’s the work I’m proudest of.",
+    hard: "Once people build on an API, every change can break something of theirs. And a checkout can’t wait, so the answer has to be right and it has to be quick. It had to look simple from the outside and bend a lot on the inside.",
     go: ["Read the documentation", "https://docs.stripe.com/tax/custom"] },
-  { slug: "stripe-tax-registrations", name: "Stripe Tax Registrations", state: "new", place: "Stripe", since: "2022 to 2025", line: "Signs a business up with the tax office, so it can start collecting.",
-    what: ["Before a business can charge tax, it has to register with the tax office, and often with more than one. This does it for them."],
-    mine: "The launch had been shelved. I got it approved again, we cut the scope, and it went out in six months instead of 18.",
-    hard: "Every tax office wants something different. So people did much of the work by hand first, behind the product, and we automated it later.",
+  { slug: "stripe-tax-registrations", name: "Stripe Tax Registrations", state: "stripe", place: "Stripe", since: "2022 to 2025", line: "Signs a business up with the tax office, so nobody there has to.",
+    what: ["Before a business can charge tax somewhere, it has to sign up with the tax office there. In the US that goes state by state, and each has its own form, its own questions and its own deadline.", "With this, a business gives its details once and Stripe does the rest. The application goes in, the registration comes back, and the tax starts being collected."],
+    show: "deadlines",
+    after: "Nobody starts a company to fill in these forms. But being late can mean paying the missed tax yourself, with penalties and interest. It’s a small, dull worry that never quite goes away, and we could take it off people’s hands.",
+    mine: "I led it to launch in about six months. Behind it was a team of specialists, which we built up as we went.",
+    hard: "Every state wants something slightly different, and a mistake lands on the customer. So people did much of the work by hand first, and we automated what they had learned.",
     go: ["Read the documentation", "https://docs.stripe.com/tax/use-stripe-to-register"] },
-  { slug: "shopping", name: "Shopping at Booking.com", state: "new", place: "Booking.com", since: "2018 to 2022", line: "Helping people shop when they travel.",
-    what: ["A new business, started from a blank page, to help people shop when they travel."],
-    mine: "I set the direction and put the first team together. We ran five pilots in seven cities." },
-  { slug: "restaurants", name: "Restaurants at Booking.com", state: "more", place: "Booking.com", since: "2018 to 2022", line: "Booking a table while you travel, in 189 cities.",
+  { slug: "time-off", name: "A sabbatical", state: "off", since: "2025", line: "Mountains in Nepal, a lot of Japan, and some cricket. The stamps are here.", to: "travel/" },
+  { slug: "shopping", name: "Shopping at Booking.com", state: "first", place: "Booking.com", since: "2018 to 2022", line: "Helping people shop when they travel.",
+    what: ["The same thing can cost half as much in the next country, and most people find out after they’re home. The idea was to help people shop when they travel: what to look for, where it costs less, and where to find it."],
+    show: "prices",
+    mine: "It was a new business, started from a blank page. I set the direction and put the first team together, and we ran five pilots in seven cities.",
+    hard: "The price is the easy half. The other half is discovery. Nobody searches for a thing they don’t know is cheaper here." },
+  { slug: "restaurants", name: "Restaurants at Booking.com", state: "first", place: "Booking.com", since: "2018 to 2022", line: "Booking a table while you travel, in 189 cities.",
     what: ["You have booked the room, and now you need dinner. This let travellers book a table as well."],
     mine: "I led the product as it grew to 189 cities and 45 languages.",
     hard: "It took a lot of teams, inside the company and outside it, and they all had to move at the same time." },
-  { slug: "flipkart-lite", name: "Flipkart Lite", state: "more", place: "Flipkart", since: "2016 to 2017", line: "Shopping for slow phones and patchy networks.",
-    what: ["Flipkart is one of India’s largest online shops. Flipkart Lite was its mobile website, made to feel like an app without anyone having to install one."],
+  { slug: "flipkart-lite", name: "Flipkart Lite", state: "early", place: "Flipkart", since: "2016 to 2017", line: "Shopping for slow phones and patchy networks.",
+    what: ["Flipkart is one of India’s largest online shops. Flipkart Lite was its mobile website, made to feel like an app without anyone having to install one. For many people it was one of the first things they did on the internet."],
+    show: "slow",
     mine: "It was live when I joined, and I ran it from there.",
-    hard: "Many people came on a cheap phone and a bad connection. If it only worked on a good one, it didn’t work.",
+    hard: "About 63% of its visitors were on a 2G connection. If it only worked on a good one, it didn’t work.",
     go: ["Google’s case study of the product", "https://web.dev/case-studies/flipkart"] },
-  { slug: "essentiallysports", name: "EssentiallySports", state: "more", place: "Part-time", since: "2019 to 2022", line: "A sports news site that grew from 10 people to 110.",
+  { slug: "essentiallysports", name: "EssentiallySports", state: "early", place: "Part-time", since: "2019 to 2022", line: "A young sports news company, and the people who started it.",
     what: ["A sports news website with a large audience in the United States."],
-    mine: "I coached the founder part-time for three years, while the company grew from 10 people to 110.",
+    mine: "I worked closely with the founding team in the early years. First as someone to think out loud with, and later hands-on, with a small team trying out sports apps.",
+    hard: "The company grew from about 10 people to 110 in that time. The hard part was theirs, and they did it.",
     go: ["Visit the site", "https://www.essentiallysports.com/"] },
 ];
+// What you press on those pages. Checked in December 2026; the sources are in source/WORKING.md.
+const BOOKED = {
+  rows: ["The stay", "The commission", "The invoice", "The report"],
+  in: {
+    "Netherlands": ["21% VAT since January 2026. It was 9%. Then the city adds a tax of its own.", "The platform is Dutch and so is the hotel, so there is Dutch VAT on the commission too.", "A normal one. For now.", "Once a year, the platform tells the tax office what many of its partners earned."],
+    "France": ["VAT, and a tourist tax that the town sets.", "The platform’s invoice has no VAT on it. The hotel accounts for it instead, in France.", "Since September 2026, every business there must be able to receive them electronically.", "The yearly one again. For some sales, a running one as well."],
+    "Mexico": ["16% VAT, and a lodging tax that depends on the state.", "Taxed too. And before the partner is paid, the platform has to hold back part of their tax.", "It has to be approved before it counts. The tax held back needs one of its own.", "Since April 2026 the tax office can look into the platform’s records directly, at any time."],
+    "Brazil": ["Five taxes are turning into two. Until 2033, both sets apply.", "When the seller is abroad, the platform can owe the tax together with the buyer.", "It goes to the government first. Until they approve it, it isn’t an invoice.", "Every transaction: who bought, who sold and what was taxed."],
+  },
+  note: "Much simplified. This is how the public rules work, not how Booking.com handles them.",
+};
+const GREW = [["Reaching it", "The Tax API opened it up to any checkout, and then to platforms and marketplaces."], ["Starting with it", "Registrations signed businesses up with the tax office. For many, that form was the reason they hadn’t started."], ["Paying for it", "The price went from a share of your sales to a fee per transaction, and then to a subscription. It’s easier to plan for, and closer to the work it does."]];
+// [the sale, the answer, why]. Every one is from Stripe's own documentation.
+const EDGES = [
+  ["A simple sale", "€18.70", "€100 in Ireland, tax included, at 23%. If they were all like this I’d have been done by lunch."],
+  ["The buyer is a business", "€0", "With a tax number from another EU country, the buyer accounts for the tax. The invoice has to say so."],
+  ["The buyer is in Seattle", "10.25%", "Four taxes in one: the state, the city, the transit authority and a transport district. The county wants nothing, but you have to ask."],
+  ["It ships from Illinois", "7.75%", "The seller is in Florida and the buyer is in Springfield. The one that counts is the warehouse, in Naperville."],
+  ["It’s delivered in Colorado", "+ $0.31", "A flat fee on the delivery, even when shipping is free. It isn’t a percentage, so there goes the sum."],
+  ["The seller isn’t registered", "€0", "No registration, nothing to collect. Whether they should have registered is the next question, and the next product."],
+];
+const DEADLINES = ["A shop in another state sells enough to owe sales tax on 10 March. When does it have to be registered?", [
+  ["California", "10 March", "The same day. I hope somebody was watching."],
+  ["New York", "9 April", "Thirty days."],
+  ["North Carolina", "9 May", "Sixty days."],
+  ["Florida", "1 January", "Next year. Florida is relaxed about it."],
+], "That’s four. There are more than forty."];
+// The same phone in Apple's own shops on 18 December 2026, in euros at that day's rate. Home first. The US price is before sales tax.
+const PRICES = ["An iPhone 17, in Apple’s own shops, on 18 December 2026", [["Amsterdam", 1119, "This is home. Everything else is compared with this."], ["Tokyo", 923, "Tax included. The flight is not."], ["New York", 867, "Before sales tax, which they mention at the till."], ["Dubai", 965, "Next to a very large aquarium."], ["Delhi", 1009, "I would have guessed cheaper. That’s the point."], ["São Paulo", 1352, "Buy the coffee."], ["Istanbul", 1816, "Bring your own."]]];
 
 // ---------- Tinkering ----------
 // Everything I have made. The Tinkering page is this list, and each thing has a page of its own at /tinkering/<slug>/.

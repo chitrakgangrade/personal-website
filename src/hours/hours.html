@@ -109,12 +109,37 @@ h2 { font-weight: 640; }
 .seen .lamps i.on::after, .lamps.seen i.on::after { opacity: 1; transform: none; }
 .lamps i.miss { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
 
+/* Working. You are the judge. */
+.ask { font-size: clamp(30px, 18px + 2.9vw, 60px); font-weight: 620; line-height: 1.08; letter-spacing: -.034em; text-wrap: balance; max-width: 17em; min-height: 2.16em; }
+.ask:focus { outline: none; }
+.judge { display: grid; gap: 28px clamp(32px, 5vw, 80px); margin-top: clamp(24px, 3vw, 40px); align-items: center; }
+@media (min-width: 860px) { .judge { grid-template-columns: auto minmax(0, 1fr); } }
+.picks { display: flex; gap: clamp(14px, 1.8vw, 24px); }
+.pick { --s: clamp(138px, 17.5vw, 224px); width: var(--s); height: var(--s); border-radius: 50%; border: 1.5px solid var(--ink); font-size: clamp(20px, 14px + .95vw, 28px); font-weight: 600; letter-spacing: -.02em; padding: 0 12px; line-height: 1.1; transition: transform 620ms cubic-bezier(.3, 1.5, .5, 1), background-color 420ms, color 300ms, opacity 420ms; }
+@media (hover: hover) { .pick:not([aria-disabled]):hover { transform: scale(1.045); } }
+.pick:not([aria-disabled]):active { transform: scale(.97); }
+.pick[aria-disabled] { cursor: default; }
+.pick.right { background: var(--ink); color: var(--bg); }
+.pick.wrong { transform: scale(.74); opacity: .62; }
+.ruling { min-height: 11em; max-width: 30em; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.ruling b { font-weight: 640; }
+.ruling .lead { margin: .25em 0 .75em; }
+.law li { display: grid; grid-template-columns: 15px minmax(0, 1fr) auto; gap: 0 16px; align-items: center; padding: 9px 0; }
+.law li:first-child { padding-top: 0; }
+.law .lead + .lead { margin: 0; }
+.over .judge { grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+@media (min-width: 860px) { .over .judge { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 28px clamp(32px, 6vw, 96px); align-items: start; } .over .picks { order: 2; } }
+.over .picks { display: block; width: 100%; }
+.over .ask { min-height: 1.3em; }
+.over .ruling { min-height: 0; }
+.over .ruling .soft { margin-bottom: 18px; }
+.lamp.hit { background: var(--on); }
 .go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 99px; background: var(--ink); color: var(--bg); font-weight: 560; transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
 .go:hover { transform: scale(1.04); }
 
 /* Tinkering. A list of things, in three groups, with the same rows as Writing. */
 .things + .things { margin-top: clamp(64px, 8vw, 112px); }
-.at-state { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink); align-self: start; margin-top: calc(.625 * clamp(21px, 1.8vw, 25px) - 7px); } .at-state.try, .at-state.new { background: var(--ink); } .at-state.home, .at-state.now { background: var(--on); }
+.at-state { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink); align-self: start; margin-top: calc(.625 * clamp(21px, 1.8vw, 25px) - 7px); } .at-state.try { background: var(--ink); } .at-state.home, .at-state.now { background: var(--on); } .at-state.stripe, .at-state.first { background: var(--ink); } .trynote { max-width: 34em; margin: 0 0 clamp(26px, 3vw, 40px); }
 .things .posts li { border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); } .things .posts a, .things .shown + .posts li:first-child a { padding: 16px 0; }
 .shown { display: block; margin-bottom: 6px; } .shown img { display: block; width: 100%; height: auto; border-radius: 14px; }
 /* The panel that tells you about one book or place. */
@@ -403,7 +428,7 @@ footer .forai p { flex-basis: 100%; }
 .n-hours i { width: 15px; height: 15px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); margin-top: 3px; }
 .n-hours i:first-of-type { margin-left: 8px; }
 
-@media (max-width: 859px) { #intro { row-gap: 40px; } .shelf { margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: auto; overflow-y: clip; scrollbar-width: none; overscroll-behavior-x: contain; } .shelf::-webkit-scrollbar { display: none; } .book { flex: 0 0 auto; width: calc(var(--w) * .235px); height: calc(268px * var(--t)); } .book span { font-size: 15px; } .book.wide span { font-size: 21px; } .book.fat span { font-size: 30px; } .moods { gap: 7px; } .moods button { padding: 5px 13px; } .book { min-width: 27px; } .sift { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .sift input { grid-column: 1 / -1; font-size: 16px; } .sift select { width: 100%; font-size: 16px; } }
+@media (max-width: 859px) { #intro { row-gap: 40px; } .shelf { margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: auto; overflow-y: clip; scrollbar-width: none; overscroll-behavior-x: contain; } .shelf::-webkit-scrollbar { display: none; } .book { flex: 0 0 auto; width: calc(var(--w) * .235px); height: calc(268px * var(--t)); } .book span { font-size: 15px; } .book.wide span { font-size: 21px; } .book.fat span { font-size: 30px; } .ruling { min-height: 0; } .moods { gap: 7px; } .moods button { padding: 5px 13px; } .book { min-width: 27px; } .sift { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .sift input { grid-column: 1 / -1; font-size: 16px; } .sift select { width: 100%; font-size: 16px; } }
 @media (max-width: 700px) { body { font-size: 17px; } header { font-size: 16px; } #sides { width: 100%; justify-content: space-between; gap: 6px; font-size: clamp(14px, 4vw, 16px); } #sides a { gap: 5px; } #sides .of { width: 12px; height: 12px; } .prose { font-size: 18px; } .posts .year { display: none; } .names { display: none; } .peg i { width: 11px; height: 11px; border-width: 2.5px; } .day { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 7px; } .day i { grid-column: var(--h2); grid-row: var(--m2); } .day::before { content: ""; grid-column: 1 / -1; grid-row: 7; height: 6px; } .ticks { display: none; } .visit li { grid-template-columns: minmax(0, 1fr); } .chores li { grid-template-columns: 15px minmax(0, 1fr) auto; } .chores .how { display: none; } .judge { justify-items: center; } .picks { justify-content: center; } .ruling { width: 100%; } }
 
 /* The dot grows until it is the page. Going back, the page shrinks into the dot it came from. */
@@ -511,9 +536,10 @@ footer .forai p { flex-basis: 100%; }
   // Each stamp sits a little crooked, like a used passport page. Every stamp keeps its tilt, so the page looks the same each visit.
   const stampStyle = (a, i) => `--rot:${(((i * 37) % 7) - 3) * 1.1}deg;--dx:${((i * 13) % 7) - 3}px;--dy:${(((i * 5) % 5) - 2) * 2}px;--d:${a[3] ? Math.max(0, a[3] - ATLAS_YEARS[0]) * 28 : 0}ms`;
   // A page that is a list: groups with a heading, and a row for each thing in them. Working and Tinkering are both this.
-  const listed = (groups, all, at) => Object.entries(groups).map(([state, [head, note]]) => { const of = all.filter((t) => t.state === state), [first, alt] = (state === "try" && of[0]?.card) || []; return `<section class="grid things"><div class="about"><h2>${head}</h2><p class="soft">${note}</p></div><div>${first ? `<a class="shown" href="{{BASE}}${at}/${of[0].slug}/" tabindex="-1" aria-hidden="true"><img src="{{BASE}}${first}" width="960" height="504" alt="${alt}" decoding="async"></a>` : ""}<ul class="posts">${of.map((t) => `<li><a href="{{BASE}}${at}/${t.slug}/"><i class="at-state ${state}" aria-hidden="true"></i><b>${t.name}</b><span class="soft year">${t.since}</span><span class="dry">${t.line}</span></a></li>`).join("")}</ul></div></section>`; }).join("");
+  const listed = (groups, all, at) => Object.entries(groups).map(([state, [head, note]]) => { const of = all.filter((t) => t.state === state), [first, alt] = (state === "try" && of[0]?.card) || []; return `<section class="grid things"><div class="about"><h2>${head}</h2><p class="soft">${note}</p></div><div>${first ? `<a class="shown" href="{{BASE}}${at}/${of[0].slug}/" tabindex="-1" aria-hidden="true"><img src="{{BASE}}${first}" width="960" height="504" alt="${alt}" decoding="async"></a>` : ""}<ul class="posts">${of.map((t) => `<li><a href="{{BASE}}${t.to ?? `${at}/${t.slug}/`}"><i class="at-state ${state}" aria-hidden="true"></i><b>${t.name}</b><span class="soft year">${t.since}</span><span class="dry">${t.line}</span></a></li>`).join("")}</ul></div></section>`; }).join("");
   const EXHIBIT = {
-    work: () => listed(PHASES, WORKS, "working"),
+    work: () => listed(PHASES, WORKS, "working") +
+      `<section class="big" aria-label="Five cases"><div class="bighead"><h2>${TRY[0]}</h2><span class="lamps seen" id="tally"></span></div><p class="soft trynote">${TRY[1]}</p><p class="ask" id="ask" tabindex="-1"></p><div class="judge"><div class="picks" id="picks"></div><div class="ruling" id="ruling" role="status"></div></div></section>`,
     make: () => listed(STATES, THINGS, "tinkering"),
     walk: () => `<section class="big atlas"><div class="bighead"><h2>Everywhere, so far</h2><p>${ATLAS.length} countries, counting the one I live in and the one I come from. A stamp for each. The number is how many times I went. The darker the ink, the more often I went back.</p></div><button type="button" class="watchit" id="watchit"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg>Play it, year by year</button><div class="atlas-bar"><label>Year <input type="range" id="year" min="${ATLAS_YEARS[0]}" max="${ATLAS_YEARS[1] + 1}" value="${ATLAS_YEARS[1] + 1}" aria-describedby="yearsay"><output id="yearsay" role="status"></output></label><div class="moods" role="group" aria-labelledby="whysay"><span class="whysay" id="whysay">Why I went</span><button type="button" data-kept="all" aria-pressed="true">Everything</button>${Object.entries(REASONS).map(([k, [name]]) => `<button type="button" data-kept="${k}" aria-pressed="false">${name}</button>`).join("")}</div><div class="moods" role="group" aria-label="Order"><button type="button" data-sort="year" aria-pressed="true">By year</button><button type="button" data-sort="most" aria-pressed="false">Most visited</button></div></div>` +
       `<div class="atlas-told" id="atlas-told" role="status"></div>` +
@@ -537,6 +563,29 @@ footer .forai p { flex-basis: 100%; }
       `</div><p class="found soft" id="found" role="status"></p>`;
   };
   const SPINE = { pink: ["var(--pink)", "#35061a"], green: ["var(--green)", "#04291a"], yellow: ["var(--yellow)", "#271c00"], paper: ["#f5f3ff", "#14245e"] };
+
+  // ---------- working: the cases ----------
+  const game = { i: 0, got: [] }, NUM = ["None", "One", "Two", "Three", "Four", "Five"];
+  const words = (el, wait = 0) => { if (!calm.matches) el.querySelectorAll(".w").forEach((w, i) => w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, delay: wait + i * 55, easing: "ease-out", fill: "backwards" })); };
+  const tally = () => ($("tally").innerHTML = CASES.map((_, i) => `<i style="--i:0" class="${game.got[i] === true ? "on" : game.got[i] === false ? "miss" : ""}"></i>`).join(""), $("tally").setAttribute("role", "img"), $("tally").setAttribute("aria-label", `${game.got.filter(Boolean).length} right so far`));
+  const hear = (fresh) => {
+    const c = CASES[game.i], answered = c && game.got[game.i] !== undefined; tally(); $("ask").parentElement.classList.toggle("over", !c);
+    if (!c) {
+      const s = game.got.filter(Boolean).length; $("ask").innerHTML = inWords(`${NUM[s]} out of five`, "."); $("picks").innerHTML = `<ul class="law">${CASES.map((k, i) => `<li><i class="lamp ${game.got[i] ? "hit" : ""}"></i><span class="lead">${k[5]}</span><span class="soft">${k[3]}</span></li>`).join("")}</ul>`;
+      $("ruling").innerHTML = `<p class="lead">${VERDICTS[s]} So, for the record:</p><p class="soft">${TRY[2]}</p><button type="button" class="go" data-again>Start again</button>`;
+    } else {
+      $("ask").innerHTML = inWords(c[0]); $("picks").innerHTML = c[1].map((t, i) => `<button type="button" class="pick" data-pick="${i}">${t}</button>`).join("");
+      $("ruling").innerHTML = `<p class="soft">Case ${NUM[game.i + 1].toLowerCase()} of five. ${c[3]}.</p>`; if (answered) rule(null);
+    }
+    if (fresh) { words($("ask")); if (!calm.matches) for (const [i, b] of (c ? [...$("picks").children] : [$("ruling"), ...$("picks").querySelectorAll("li")]).entries()) b.animate([{ opacity: 0, transform: c ? "scale(.8)" : "none" }, { opacity: 1, transform: "none" }], { duration: 620, delay: 380 + i * 110, easing: "cubic-bezier(.3, 1.5, .5, 1)", fill: "backwards" }); $("ask").focus({ preventScroll: true }); }
+  };
+  const rule = (pick) => {
+    const c = CASES[game.i]; if (pick !== null) game.got[game.i] = pick === c[2];
+    [...$("picks").children].forEach((b, i) => { b.setAttribute("aria-disabled", "true"); b.classList.add(i === c[2] ? "right" : "wrong"); }); tally();
+    $("ruling").innerHTML = `<p><b>${c[1][c[2]]}.</b> <span class="soft">${c[3]}</span></p><p class="lead">${c[4]}</p><button type="button" class="go" data-next>${game.i === CASES.length - 1 ? "See how you did" : "Next case"}</button>`;
+    if (pick !== null && !calm.matches) [...$("ruling").children].forEach((el, i) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 620, delay: 260 + i * 260, easing: "ease-out", fill: "backwards" }));
+    if (pick !== null) $("ruling").querySelector("button").focus({ preventScroll: true });
+  };
 
     // ---------- travelling: from under the sea to the Himalaya ----------
   let hill = HILLS.length - 1, rising = 0, risen = 0;
@@ -638,14 +687,15 @@ footer .forai p { flex-basis: 100%; }
   };
 
   const WIRE = {
-    work: () => {},
+    work: () => hear(),
     make: () => {},
     walk: () => { atlasDraw(); risen = calm.matches ? 1 : 0; alps(); sea(); climb(hill); $("hill").classList.add("seen"); },
     read: () => { mood = null; scored = false; book = BOOKS.findIndex((b) => b[6]); sift(); open1(book); $("book").classList.add("seen"); },
   };
   $("exhibit").addEventListener("click", (e) => {
     const d = (n) => e.target.closest(`[data-${n}]`); let b; if ((b = e.target.closest("#watchit"))) return watch(b);
-    if ((b = d("hill"))) climb(+b.dataset.hill, true); else if ((b = d("stamp"))) { stamp = +b.dataset.stamp === stamp ? -1 : +b.dataset.stamp; atlasDraw(); if (stamp >= 0) { atlasTell(true); $("atlas-told").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" }); } } else if ((b = d("kept"))) { kept = b.dataset.kept === kept ? "all" : b.dataset.kept; stamp = -1; atlasDraw(); atlasTell(true); } else if ((b = d("sort"))) { order = b.dataset.sort; atlasDraw(); } else if ((b = d("book"))) open1(+b.dataset.book, true); else if ((b = d("mood"))) feel(b.dataset.mood); else if (d("clear")) { startOver(); $("hunt").focus({ preventScroll: true }); }
+    if ((b = d("pick")) && !b.hasAttribute("aria-disabled")) rule(+b.dataset.pick); else if (d("next")) { game.i++; hear(true); } else if (d("again")) { game.i = 0; game.got = []; hear(true); }
+    else if ((b = d("hill"))) climb(+b.dataset.hill, true); else if ((b = d("stamp"))) { stamp = +b.dataset.stamp === stamp ? -1 : +b.dataset.stamp; atlasDraw(); if (stamp >= 0) { atlasTell(true); $("atlas-told").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" }); } } else if ((b = d("kept"))) { kept = b.dataset.kept === kept ? "all" : b.dataset.kept; stamp = -1; atlasDraw(); atlasTell(true); } else if ((b = d("sort"))) { order = b.dataset.sort; atlasDraw(); } else if ((b = d("book"))) open1(+b.dataset.book, true); else if ((b = d("mood"))) feel(b.dataset.mood); else if (d("clear")) { startOver(); $("hunt").focus({ preventScroll: true }); }
   });
   $("exhibit").addEventListener("change", (e) => { if (!e.target.matches("[data-sift]")) return; if (e.target.id === "stars") scored = true; sift(); });
   $("exhibit").addEventListener("input", (e) => { if (e.target.id === "year") { year = +e.target.value; atlasDraw(); } if (e.target.id === "hunt") { clearTimeout(sift.t); sift.t = setTimeout(() => $("hunt") && sift(true), 220); } });
