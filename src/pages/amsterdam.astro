@@ -120,6 +120,24 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       .bell { display: grid; gap: 26px; margin-top: 28px; }
       .bell .btn { position: absolute; right: 16px; top: 16px; background: #fff3dc; color: #271c00; border-color: #271c00; min-width: 128px; min-height: 52px; }
       .bell .btn:active { transform: scale(.95); }
+      .bell #toplay { right: auto; left: 16px; background: #271c00; color: #fff3dc; min-width: 0; }
+      .game { position: fixed; inset: 0; z-index: 50; background: #8fd8f2; color: #271c00; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; overscroll-behavior: contain; }
+      .game canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+      .game button { touch-action: manipulation; }
+      .g-top { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 16px 0; pointer-events: none; }
+      .g-top > * { pointer-events: auto; }
+      .g-far { font-size: 30px; font-weight: 660; letter-spacing: -.03em; font-variant-numeric: tabular-nums; background: #fff3dc; border-radius: 99px; padding: 3px 18px; }
+      .g-best { font-weight: 600; font-size: 15px; background: #fff3dc; border-radius: 99px; padding: 5px 13px; } .g-best:empty { display: none; }
+      .g-shut { margin-left: auto; width: 48px; height: 48px; border-radius: 50%; background: #271c00; color: #fff3dc; font-size: 24px; line-height: 1; }
+      .g-pads { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px max(20px, env(safe-area-inset-bottom)); }
+      .g-pads button { min-height: 84px; border-radius: 26px; font-size: 21px; font-weight: 660; background: #fff3dc; color: #271c00; border: 2px solid #271c00; position: relative; overflow: hidden; }
+      .g-pads button:active { transform: scale(.97); }
+      .g-pads span { position: relative; } .g-pads small { display: block; font-size: 13px; font-weight: 520; }
+      .g-bell::before { content: ""; position: absolute; inset: 0; background: var(--yellow); transform-origin: left; transform: scaleX(var(--p, 1)); }
+      .g-card { position: absolute; left: 16px; right: 16px; top: 17%; margin-inline: auto; max-width: 440px; background: #fff3dc; border-radius: 28px; padding: 24px 24px 22px; }
+      .g-head { font-size: 34px; font-weight: 660; line-height: 1.04; letter-spacing: -.036em; } .g-text { margin-top: 10px; }
+      .g-card .row { margin-top: 18px; } .g-card .btn { border-color: #271c00; color: #271c00; background: none; } .g-card .g-go { background: #271c00; color: #fff3dc; min-width: 116px; }
+      @media (min-width: 860px) { .g-pads { left: auto; width: 420px; } }
       .rules { list-style: none; display: grid; gap: 26px clamp(24px, 4vw, 64px); }
       @media (min-width: 720px) { .rules { grid-template-columns: 1fr 1fr; } }
       .rules p { margin-top: 5px; max-width: 30em; }
@@ -240,7 +258,7 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
         <h2>First, get a bike</h2>
         <p class="lead">Everything here is closer than you think. You will need the bell.</p>
         <div class="bell">
-          <div class="stage"><canvas id="lane" role="img" aria-label="Somebody cycles along a bike lane with visitors standing in it"></canvas><button type="button" class="btn" id="ring">Ring the bell</button></div>
+          <div class="stage"><canvas id="lane" role="img" aria-label="Somebody cycles along a bike lane with visitors standing in it"></canvas><button type="button" class="btn" id="ring">Ring the bell</button><button type="button" class="btn" id="toplay">Play the game</button></div>
           <ul class="lessons">{BIKE.map(([a, b, pic]) => <li><canvas data-scene={pic} aria-hidden="true"></canvas><h3>{a}</h3><p>{b}</p></li>)}</ul>
         </div>
       </section>
@@ -331,10 +349,18 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       <footer>Places and stars are from my own Google Maps. Check the opening hours before you cycle across town. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors. Checked in December 2026.</footer>
     </main>
 
+    <div class="game" id="game" role="dialog" aria-modal="true" aria-label="The bike game" hidden>
+      <canvas aria-hidden="true"></canvas>
+      <div class="g-top"><p class="g-far">0 m</p><p class="g-best"></p><button type="button" class="g-shut" aria-label="Close the game">×</button></div>
+      <div class="g-pads"><button type="button" class="g-hop"><span>Hop<small>or tap anywhere</small></span></button><button type="button" class="g-bell"><span>Ring<small>people only</small></span></button></div>
+      <div class="g-card" role="status"><p class="g-head"></p><p class="g-text"></p><div class="row"><button type="button" class="btn g-go">Start</button><button type="button" class="btn g-send" hidden>Challenge somebody</button></div></div>
+    </div>
+
     <script type="application/json" id="ams-data" is:inline set:html={data}></script>
     <script is:inline src={withBase("/site/aimenu.js")}></script>
     <script is:inline src={withBase("/site/amsterdam.js")}></script>
     <script is:inline src={withBase("/site/ams-scenes.js")}></script>
+    <script is:inline src={withBase("/site/ams-game.js")}></script>
     <script is:inline src={withBase("/site/ams-guide.js")}></script>
   </body>
 </html>

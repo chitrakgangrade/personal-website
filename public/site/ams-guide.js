@@ -80,9 +80,14 @@
     for (let i = 0; i < n; i++) { const t = i / rate, v = tone(t) + tone(t - 0.17) * 1.05; b.setInt16(44 + i * 2, clamp(v * 0.62, -1, 1) * 32767, true); }
     return new Audio(URL.createObjectURL(new Blob([b.buffer], { type: "audio/wav" })));
   };
-  const ring = () => {
-    ding = laneT;
+  const sound = () => {
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; audio ??= bellSound(); audio.currentTime = 0; audio.play()?.catch(() => {}); navigator.vibrate?.([30, 90, 30]); } catch { /* a silent bell still works */ }
+  };
+  const game = AMS_GAME.mount({ bell: sound }); let rung = -9999;
+  $("toplay").addEventListener("click", game.open); if (location.hash === "#play") game.open();
+  const ring = () => {
+    ding = laneT; sound();
+    const now = performance.now(); if (now - rung < 900) { rung = -9999; setTimeout(game.open, 260); return; } rung = now; // twice quickly opens the game
     for (const p of crowd) if (p.x > 14 && p.x < 46) p.gone ||= 0.001;
     wake();
   };
