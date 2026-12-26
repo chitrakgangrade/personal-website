@@ -111,7 +111,7 @@ function amsterdam(siteUrl) {
     "## When to come", "", ...Object.values(AMS.SEASONS).flatMap((s) => [`### ${s.name}`, "", s.say, "", ...s.facts.map(([a, b]) => `- ${a}: ${b}.`), ""]),
     "## Places I have been to and rated or starred", "", ...AMS.BEEN.map(row), "",
     "## Landmarks", "", ...AMS.SIGHTS.map(row), "",
-    "## Saved on my map, not tried yet", "", ...AMS.LIST.map(row), "",
+    "## Also recommended: saved on my map, and rated 4.5 or more by other people on Google Maps", "", ...AMS.SAVED.map(row), "",
     "## Plans", "", ...AMS.PLANS.find((p) => p.id === "four").days.filter((d) => !d.out).flatMap((d, i) => [`### Day ${i + 1}: ${d.title}`, "", ...d.stops.map(([when, id, only]) => `- ${when}: ${name[id]}${only ? ` (only if it is ${only === "rain" ? "raining" : "dry"})` : ""}`), ""]),
     "## Cycling", "", ...AMS.BIKE.map(([a, b]) => `- ${a}. ${b}`), "",
     "## Where to sleep", "", ...AMS.STAY.map(([n, , l]) => `- ${n}: ${l}`), "",

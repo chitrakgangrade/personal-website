@@ -1,5 +1,5 @@
 // Everything the Amsterdam guide says. Change words here, not in the page.
-// Places come from my own Google Maps: "been" means I reviewed it or starred it as a favourite, "list" means I saved it and haven't tried it.
+// Places come from my own Google Maps. BEEN: I reviewed it or starred it. SIGHTS: the famous ones. SAVED: on my list, and rated 4.5 or more by others.
 // Only add a place I have really been to or saved. The dates in SEASONS were checked on 26 December 2026.
 
 export const KINDS = { coffee: "Coffee", eat: "Eat", drink: "Drink", see: "See", out: "Outside", sleep: "Sleep" };
@@ -23,7 +23,7 @@ export const BEEN = [
   ["tusch", "Tuschinski", "see", "Near Rembrandtplein", "A cinema that is often better looking than the film.", 5],
   ["paradiso", "Paradiso", "see", "Leidseplein", "It used to be a church. I go for the concerts.", 5],
   ["morgan", "Morgan & Mees", "sleep", "West, next to the Jordaan", "I live here, so I have never needed a hotel. This is the one I starred anyway. It also has a restaurant.", 0],
-].map(([id, name, kind, where, line, stars]) => ({ id, name, kind, where, line, stars, been: true, scene: id }));
+].map(([id, name, kind, where, line, stars]) => ({ id, name, kind, where, line, stars, scene: id }));
 
 // The famous ones. I have not rated these on Google Maps, so they have no stars and say "Landmark".
 export const SIGHTS = [
@@ -38,38 +38,49 @@ export const SIGHTS = [
   ["begijnhof", "Begijnhof", "out", "Behind the Spui", "Go through a small door off a loud street and it goes quiet. People live here, so you go quiet as well."],
   ["noordermarkt", "Noordermarkt", "eat", "Jordaan", "Go on a Saturday, for the farmers’ market. You will leave with cheese you have no plan for."],
   ["westerpark", "Westerpark", "out", "West", "An old gasworks with grass around it. Fewer visitors, more frisbees."],
-].map(([id, name, kind, where, line]) => ({ id, name, kind, where, line, stars: 0, been: true, sight: true, scene: id }));
+].map(([id, name, kind, where, line]) => ({ id, name, kind, where, line, stars: 0, sight: true, scene: id }));
 
-// Saved on my map, not tried yet. [.., picture]
-export const LIST = [
-  ["ceuvel", "Café de Ceuvel", "drink", "Noord", "Old houseboats, pulled up onto dry land and turned into offices and a café. I need to see this.", "ceuvel"],
+// Saved on my map, and rated 4.5 or more by other people on Google Maps (checked on 26 December 2026). Anything lower came off.
+// These lines describe the place. They must not claim that I have been.  [.., picture]
+export const SAVED = [
+  ["ceuvel", "Café de Ceuvel", "drink", "Noord", "Old houseboats, pulled up onto dry land and given a café. The boats seem fine with it.", "ceuvel"],
   ["sluisje", "Café ’t Sluisje", "drink", "Nieuwendammerdijk, Noord", "On an old dike in what used to be a village. The ride there is half the reason.", "sluisje"],
   ["koffie", "De Koffieschenkerij", "coffee", "In the Oude Kerk", "Coffee and cake inside the oldest church in the city.", "church"],
   ["fockink", "Wynand Fockink", "drink", "Behind Dam square", "A tasting room for jenever. You bow to the glass for the first sip, so stretch first.", "jenever"],
-  ["wildeman", "In de Wildeman", "drink", "Centre", "A beer tasting room. If you go first, take notes while you can.", "beer"],
-  ["skate", "Skatecafe", "drink", "Noord", "A bar with a skate ramp in it, so choose your order.", "skate"],
-  ["nnea", "nNea", "eat", "Bilderdijkstraat", "Pizza, and people get serious when they talk about it.", "pizza"],
-  ["pazzi", "Pazzi", "eat", "Staatslieden", "More pizza. You can’t judge one without the other.", "pizza"],
-  ["zoccola", "La Zoccola del Pacioccone", "eat", "Centre", "Also pizza. I notice a pattern.", "pizza"],
-  ["toscanini", "Toscanini", "eat", "Jordaan", "Italian. Has been on my list so long that it feels like a memory.", "pasta"],
+  ["wildeman", "In de Wildeman", "drink", "Near Centraal", "A beer tasting room. Take notes while you can.", "beer"],
+  ["nnea", "nNea", "eat", "Bilderdijkstraat", "Pizza that people get serious about. Book, or stand outside and smell it.", "pizza"],
+  ["zoccola", "La Zoccola del Pacioccone", "eat", "Near Dam square", "Pizza in the middle of town that locals also eat, which is rarer than it sounds.", "slice"],
   ["santini", "Santi & Santini", "eat", "Jordaan", "Food from Puglia, on a street you would walk down anyway.", "pasta"],
+  ["pastai", "Pastai", "eat", "Jan Pieter Heijestraat", "Fresh pasta near the Vondelpark. Useful after lying down all afternoon.", "ravioli"],
   ["azuma", "Azuma", "eat", "Oud-Zuid", "Japanese, and close to the museums.", "sushi"],
-  ["soju", "Soju Bar", "eat", "De Pijp", "Korean food and small green bottles.", "soju"],
+  ["soju", "Soju Bar", "eat", "De Pijp", "Korean fried chicken and small green bottles.", "soju"],
   ["bonboon", "Bonboon", "eat", "Jordaan", "Vegan, and dressed up for the evening.", "greens"],
-  ["robin", "Robin Food Kollektief", "eat", "West", "A kitchen run by volunteers. The name does most of the explaining.", "greens"],
-  ["rasoi", "Rasoi", "eat", "Rivierenbuurt", "Indian. I will report back, and I will be strict.", "curry"],
-  ["lakhay", "Lakhay", "eat", "De Pijp", "Nepali and Tibetan. Sherpa has competition.", "curry"],
+  ["robin", "Robin Food Kollektief", "eat", "West", "A kitchen run by volunteers. The name does most of the explaining.", "pot"],
+  ["rasoi", "Rasoi", "eat", "Rivierenbuurt", "Indian food, a little south of where the visitors stop.", "curry"],
+  ["lakhay", "Lakhay", "eat", "De Pijp", "Nepali and Tibetan. Sherpa has competition.", "soup"],
+  ["esh", "Esh Pitabar", "eat", "Van Baerlestraat", "Things in a pita, round the corner from the museums. Bend forward while you eat.", "pita"],
   ["omelegg", "Omelegg", "eat", "De Pijp", "Omelettes. They have thought about this more than you have.", "egg"],
-  ["koeke", "Het Koekemannetje", "eat", "The Nine Streets", "The name means the little cookie man. That is enough for me.", "cookies"],
-  ["screaming", "Screaming Beans", "coffee", "Utrechtsestraat", "Coffee. I assume the name is about the roasting.", "scream"],
+  ["koeke", "Het Koekemannetje", "eat", "The Nine Streets", "The name means the little cookie man. That should be enough.", "cookies"],
   ["kafenion", "Kafenion", "coffee", "Bloemgracht", "Coffee with a Greek name, on one of the prettier canals.", "greek"],
+  ["moods", "Moods Coffee Corner", "coffee", "Lindengracht", "A small corner for coffee. It closes in the afternoon, so be a morning person for once.", "moods"],
+  ["fuku", "Friedhats FUKU Cafe", "coffee", "Bos en Lommer", "Roasters with a cafe. A bit out of the way, which keeps the queue honest.", "hats"],
   ["cavia", "Filmhuis Cavia", "see", "West", "A very small cinema up a flight of stairs.", "film"],
-  ["kriterion", "Kriterion", "see", "Weesperbuurt", "A cinema run by students, which explains a lot and excuses the rest.", "film"],
+  ["kriterion", "Kriterion", "see", "Weesperbuurt", "A cinema run by students, which explains a lot and excuses the rest.", "popcorn"],
   ["anita", "De Nieuwe Anita", "see", "West", "Looks like somebody’s living room, with a band in it.", "gig"],
-  ["ot301", "OT301", "see", "Overtoom", "An old film academy that was squatted and never quite calmed down.", "gig"],
-].map(([id, name, kind, where, line, scene]) => ({ id, name, kind, where, line, stars: 0, been: false, scene }));
+  ["ot301", "OT301", "see", "Overtoom", "An old film academy that was squatted and never quite calmed down.", "dance"],
+].map(([id, name, kind, where, line, scene]) => ({ id, name, kind, where, line, stars: 0, scene }));
 
-export const PLACES = [...BEEN, ...SIGHTS, ...LIST];
+// The parts of town, for browsing. Every place is in exactly one.
+export const AREAS = [
+  ["jordaan", "Jordaan and the canals", "smalle sense anne heren noordermarkt laurier koeke kafenion company santini bonboon moods"],
+  ["centre", "The centre", "tusch madras magere paradiso begijnhof fockink koffie wildeman zoccola sherpa"],
+  ["south", "Museums and De Pijp", "loman vondel gogh rijks cuyp dilet black esh soju azuma omelegg lakhay rasoi"],
+  ["east", "East and the water", "gooyer nemo sham tigris five kriterion"],
+  ["west", "West", "otemba westerpark nnea anita fuku ot301 pastai robin cavia morgan"],
+  ["noord", "Noord, across the water", "ceuvel sluisje"],
+].map(([id, name, ids]) => ({ id, name, ids: ids.split(" ") }));
+
+export const PLACES = [...BEEN, ...SIGHTS, ...SAVED].map((p) => ({ ...p, area: AREAS.find((a) => a.ids.includes(p.id))?.id }));
 
 export const SEASONS = {
   spring: { name: "Spring", bg: "#ff9f86", ink: "#33100a", soft: "#6e2f22", day: "#ffb9a3",
@@ -107,17 +118,17 @@ export const PLANS = [
 ];
 
 export const STAY = [
-  ["Jordaan", "smalle", "Small streets, small canals and most of my pins. You will hear bells, bicycles and people saying how nice it is."],
-  ["West", "morgan", "Ten minutes from the canals, with more normal people in it. Morgan & Mees is here, and so is the ramen."],
-  ["De Pijp", "dilet", "Wine, cafés and stairs. Pack a bag you can carry up a ladder."],
-  ["East", "tigris", "Where I send people who come to eat. It is a little further out, and you have a bike now."],
+  ["Jordaan", "jordaan", "Small streets, small canals and most of my places. You will hear bells, bicycles and people saying how nice it is."],
+  ["West", "west", "Ten minutes from the canals, with more normal people in it. Morgan & Mees is here, and so is the ramen."],
+  ["De Pijp", "south", "Wine, cafés and stairs. Pack a bag you can carry up a ladder."],
+  ["East", "east", "Where I send people who come to eat. It is a little further out, and you have a bike now."],
 ];
 
 export const OUT = [
   { scene: "tulips", name: "The tulip fields", when: "spring", line: "Near Lisse and Hillegom, southwest of the city. I have one field saved on my map, with the note “Tulip fields”. The fields themselves are free to look at. Stay on the path, because somebody is growing those." },
   { scene: "lakes", name: "Lakes, by bike", when: "summer", line: "My idea of a good weekend: take the bikes, ride from lake to lake, swim, and end up with friends in a house with a big table. Look at the Loosdrechtse Plassen and the river Vecht. Vinkeveen is the same idea a little further south." },
   { scene: "ferry", name: "Waterland", when: "autumn", line: "Put your bike on the free ferry behind Centraal and keep going north. In half an hour there are cows, dikes and very small villages, and no reason to turn round." },
-  { scene: "swim", name: "A swim in town", when: "summer", line: "Sloterparkbad is an actual swimming pool, and I gave it four stars. If you prefer a lake, the Nieuwe Meer and the Ouderkerkerplas are on my list." },
+  { scene: "swim", name: "A swim in town", when: "summer", line: "Sloterparkbad is an actual swimming pool, and I gave it four stars. If you prefer a lake, try the Nieuwe Meer or the Ouderkerkerplas." },
   { scene: "lights", name: "Lights on the canals", when: "winter", line: "No train needed. The Light Festival hangs works over the water in the centre, and you can walk past all of it for nothing. By boat it costs money, and somebody else is steering." },
 ];
 

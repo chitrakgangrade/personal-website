@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
-import { BEEN, LIST, SIGHTS, PLACES, SEASONS, PLANS, STAY, OUT, BIKE, KINDS } from "../src/data/amsterdam.mjs";
+import { BEEN, SAVED, SIGHTS, AREAS, PLACES, SEASONS, PLANS, STAY, OUT, BIKE, KINDS } from "../src/data/amsterdam.mjs";
 
 const read = (f) => readFileSync(f, "utf8"), map = JSON.parse(read("public/site/ams-map.json")), page = read("src/pages/amsterdam.astro"), guide = read("public/site/ams-guide.js");
 const { SCENES } = vm.runInNewContext(`${read("public/site/amsterdam.js")}\n${read("public/site/ams-scenes.js")}\n;({ SCENES: AMS_SCENES })`, { console });
@@ -12,7 +12,8 @@ const way = (a, b) => map.way[`${a}-${b}`] ?? map.way[`${b}-${a}`], known = new 
 test("every place is on the map, has a kind and a line, and only places I have been to have stars", () => {
   assert.equal(known.size, PLACES.length);
   for (const p of PLACES) { const [x, y] = map.at[p.id]; assert.ok(x > 0 && x < map.w && y > 0 && y < map.h, p.id); assert.ok(KINDS[p.kind] && p.line.length > 20, p.id); }
-  for (const p of LIST) assert.equal(p.stars, 0, `${p.id} is not tried yet`);
+  for (const p of SAVED) { assert.equal(p.stars, 0, p.id); assert.doesNotMatch(p.line, /\bI\b|\bmy\b/, `${p.id} must not sound as if I have been`); }
+  assert.deepEqual(AREAS.flatMap((a) => a.ids).sort(), [...known].sort(), "every place is in exactly one part of town");
   for (const p of SIGHTS) assert.ok(p.sight && p.stars === 0, `${p.id} is a landmark, not a review`);
   for (const p of BEEN) assert.ok([0, 4, 5].includes(p.stars), p.id);
 });
@@ -24,7 +25,7 @@ test("there is a real road between any two places I have been to, and from the s
 
 test("plans and places to sleep only use places on the page, and every place can be reached by road from every other", () => {
   for (const wet of ["rain", "dry"]) for (const d of PLANS.flatMap((p) => p.days).filter((d) => !d.out)) { const s = d.stops.filter(([, , only]) => !only || only === wet).map((x) => x[1]); assert.ok(s.length >= 5 && new Set(s).size === s.length); for (const id of s) assert.ok(known.has(id), id); }
-  for (const [, id] of STAY) assert.ok(known.has(id), id);
+  for (const [, id] of STAY) assert.ok(AREAS.some((a) => a.id === id), id);
   const next = {}; for (const k of Object.keys(map.way)) { const [a, b] = k.split("-"); (next[a] ??= []).push(b); (next[b] ??= []).push(a); }
   const got = new Set(["centraal"]), open = ["centraal"]; while (open.length) for (const n of next[open.pop()] ?? []) if (!got.has(n)) { got.add(n); open.push(n); }
   for (const id of known) assert.ok(got.has(id), id);
@@ -59,6 +60,4 @@ test("the Travel page leads here", () => {
   assert.match(read("src/hours/hours.html"), /href="\{\{BASE\}\}amsterdam\/"/);
 });
 
-test("every kind of place has its own colour on the map", () => {
-  const colours = guide.match(/const KIND = \{([^}]*)\}/)[1]; for (const k of Object.keys(KINDS)) assert.match(colours, new RegExp(`\\b${k}: "#`), k);
-});
+test("every place has its own picture", () => { const l = PLACES.map((p) => p.scene); assert.equal(new Set(l).size, l.length); });

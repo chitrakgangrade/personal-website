@@ -4,15 +4,17 @@
 import { withBase } from "../utils/url";
 import { iconLinks } from "../utils/icon-links";
 import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
-import { KINDS, PLACES, BEEN, SIGHTS, SEASONS, BIKE, PLANS, STAY, OUT, SKIP } from "../data/amsterdam.mjs";
+import { KINDS, PLACES, AREAS, SEASONS, BIKE, PLANS, STAY, OUT, SKIP } from "../data/amsterdam.mjs";
 
 const SIDES = [["working", "Working"], ["tinkering", "Tinkering"], ["travel", "Travel"], ["reading", "Reading"]];
 const DOT: Record<string, string> = { working: "--pink", tinkering: "--green", travel: "--yellow", reading: "--blue" };
 const askText = `Read ${new URL(withBase("/text/index.txt"), Astro.site).href} and the files it links to. Then tell me who Chitrak is, what he works on and what he likes to read, travel and write about.`;
-const tripText = `Read ${new URL(withBase("/text/amsterdam.md"), Astro.site).href}. It is Chitrak’s own guide to Amsterdam. Ask me when I am coming, for how long and what I like. Then plan my days with his places, keep his cycling times in mind, and say which ones he has not tried yet.`;
+const tripText = `Read ${new URL(withBase("/text/amsterdam.md"), Astro.site).href}. It is Chitrak’s own guide to Amsterdam. Ask me when I am coming, for how long and what I like. Then plan my days with his places and keep the cycling between them short.`;
 const desc = "What I tell people who are coming to Amsterdam: when to come, how to get a bike, and the places I go back to, on a map you can cycle around.";
-const data = JSON.stringify({ kinds: KINDS, places: PLACES, seasons: SEASONS, plans: PLANS, map: withBase("/site/ams-map.json") }).replace(/</g, "\\u003c");
+const data = JSON.stringify({ kinds: KINDS, places: PLACES, areas: AREAS, seasons: SEASONS, plans: PLANS, map: withBase("/site/ams-map.json") }).replace(/</g, "\\u003c");
 const kindName: Record<string, string> = KINDS;
+const place = Object.fromEntries(PLACES.map((p) => [p.id, p]));
+const rows = AREAS.map((a) => ({ ...a, places: a.ids.map((id: string) => place[id]) }));
 const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(n + " Amsterdam");
 ---
 
@@ -150,16 +152,11 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       @media (min-width: 1000px) { .lessons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 26px; } }
 
       .mapbox { margin-top: 24px; display: grid; gap: 12px; scroll-margin-top: 8px; }
-      #browse { display: grid; gap: 4px; }
       .mapbox .stage { background: #fff3dc; }
       #map { touch-action: pan-y; cursor: grab; width: 100%; }
       .slide { display: flex; gap: 8px; overflow-x: auto; margin-inline: calc(-1 * clamp(20px, 4.4vw, 64px)); padding: 3px clamp(20px, 4.4vw, 64px); scrollbar-width: none; }
       .slide::-webkit-scrollbar { display: none; }
       .slide .btn { flex: none; min-height: 44px; padding: 0 17px; }
-      #kinds .btn { border-color: transparent; padding: 0 13px; font-size: 16px; } #kinds .btn[aria-pressed="true"] { border-color: var(--ink); background: none; color: var(--ink); }
-      .names .btn { flex: none; font-size: 16px; min-height: 44px; padding: 0 16px; }
-      .names .btn i { width: 11px; height: 11px; border-radius: 50%; background: var(--c); border: 1.5px solid currentColor; }
-      .names .wish { border-style: dashed; }
       /* The map, the ride and the card stay together, so nothing on the page has to jump. */
       .deck { display: grid; gap: 12px; }
       .deck .where { position: relative; }
@@ -178,10 +175,31 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       .card .trip { margin-top: 8px; font-weight: 560; font-variant-numeric: tabular-nums; }
       #told { min-height: 15em; }
       @media (max-width: 700px) { .card .stage canvas { aspect-ratio: 2 / 1; } .card { gap: 9px; } }
+      #more { display: block; width: 100%; padding: 0; }
+      .trip { font-weight: 560; font-variant-numeric: tabular-nums; }
       .plan { min-height: 0; }
       .plan .row { margin-top: 10px; }
       .plan p { margin-top: 10px; }
       @media (min-width: 860px) { .deck { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 28px; } .mapbox { gap: 20px; } }
+
+      /* The gallery: one row for each part of town, and the pictures do the talking. */
+      #nearsay:not(:empty) { margin-top: 12px; }
+      .area { margin-top: 34px; scroll-margin-top: 16px; }
+      .area h3 small { font-size: 15px; font-weight: 560; color: var(--soft); letter-spacing: 0; }
+      .cards { display: flex; gap: 12px; overflow-x: auto; margin: 12px calc(-1 * clamp(20px, 4.4vw, 64px)) 0; padding: 0 clamp(20px, 4.4vw, 64px) 4px; scroll-snap-type: x proximity; scroll-padding-inline: clamp(20px, 4.4vw, 64px); scrollbar-width: none; }
+      .cards::-webkit-scrollbar { display: none; }
+      .pick { flex: 0 0 min(62vw, 264px); scroll-snap-align: start; text-decoration: none; display: block; }
+      .pick canvas { width: 100%; aspect-ratio: 12 / 8; border-radius: 20px; transition: transform 300ms cubic-bezier(.3, 1.5, .5, 1); }
+      @media (hover: hover) { .pick:hover canvas { transform: scale(1.025); } } .pick:active canvas { transform: scale(.97); }
+      .pick b { display: block; margin-top: 10px; font-weight: 640; font-size: 19px; line-height: 1.2; letter-spacing: -.02em; }
+      .pick span { display: block; margin-top: 2px; font-size: 15px; line-height: 1.35; color: var(--soft); }
+
+      .sheet { position: fixed; inset: 0; z-index: 40; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); color: var(--ink); }
+      .s-pic { position: relative; } .s-pic canvas { width: 100%; height: min(58vw, 52vh); min-height: 230px; }
+      .s-shut { position: fixed; right: 16px; top: max(14px, env(safe-area-inset-top)); width: 48px; height: 48px; border-radius: 50%; background: #271c00; color: #fff3dc; font-size: 25px; line-height: 1; z-index: 2; }
+      .s-body { max-width: 1240px; margin: 0 auto; padding: 22px clamp(20px, 4.4vw, 64px) max(48px, env(safe-area-inset-bottom)); display: grid; gap: 30px clamp(32px, 6vw, 96px); }
+      .s-body h2 { margin: 4px 0 12px; } .s-body h2:focus { outline: none; } .s-body .row { margin-top: 20px; } .s-body .trip { margin-top: 11px; }
+      @media (min-width: 860px) { .s-body { grid-template-columns: 1fr 1fr; padding-top: 40px; } .s-near { grid-column: 1 / -1; } }
 
       .ai { display: grid; gap: 22px clamp(28px, 5vw, 72px); align-items: center; }
       .ai canvas { width: 100%; aspect-ratio: 12 / 7; }
@@ -239,7 +257,7 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       <section class="hero">
         <h1>So you’re coming to <span class="keep">Amsterdam<i class="stop"></i></span></h1>
         <p class="lead" style="margin-bottom: 10px">I live here, and people ask. This is everywhere I send them, on one page, so that I can stop typing it.</p>
-        <nav class="jump" aria-label="On this page">{[["bike", "Get a bike"], ["places", "Map and plans"], ["ai", "Ask your AI"], ["stay", "Sleep"], ["boat", "Boats"], ["out", "Out of town"], ["skip", "Skip"]].map(([id, n]) => <a href={`#${id}`}>{n}</a>)}</nav>
+        <nav class="jump" aria-label="On this page">{[["bike", "Get a bike"], ["ride", "Ride a day"], ["places", "Places"], ["ai", "Ask your AI"], ["stay", "Sleep"], ["boat", "Boats"], ["out", "Out of town"], ["skip", "Skip"]].map(([id, n]) => <a href={`#${id}`}>{n}</a>)}</nav>
         <div class="stage"><canvas id="town" role="img" aria-label="A row of canal houses. Somebody cycles past, and a boat goes by on the canal."></canvas></div>
         <p class="soft" style="margin-top: 20px; font-weight: 560">When are you coming?</p>
         <div class="row" style="margin-top: 10px" id="seasons" role="group" aria-label="When are you coming?">
@@ -263,29 +281,18 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
         </div>
       </section>
 
-      <section id="places">
-        <h2>Now ride around</h2>
-        <p class="lead">These are my own pins, and a few you came for anyway. Tap one, or let the bike show you a whole day.</p>
+      <section id="ride">
+        <h2>Let the bike show you a day</h2>
+        <p class="lead">Pick how long you have, press ride, and watch. The roads and the minutes are real.</p>
         <div class="mapbox">
-          <div class="slide" id="modes" role="tablist" aria-label="What to show">
-            <button type="button" class="btn" role="tab" data-plan="all" aria-selected="true">All places</button>
-            {PLANS.map((p) => <button type="button" class="btn" role="tab" data-plan={p.id} aria-selected="false">{p.name}</button>)}
+          <div class="slide" id="modes" role="tablist" aria-label="How long have you got?">
+            {PLANS.map((p, i) => <button type="button" class="btn" role="tab" data-plan={p.id} aria-selected={i === 0 ? "true" : "false"}>{p.name}</button>)}
           </div>
-          <div id="plan" class="plan" hidden></div>
-          <div id="browse">
-            <div class="slide" id="kinds" role="group" aria-label="Show">
-              <button type="button" class="btn" data-kind="all" aria-pressed="true">Everything</button>
-              {["coffee", "eat", "drink", "see", "out"].map((k) => <button type="button" class="btn" data-kind={k} aria-pressed="false">{kindName[k]}</button>)}
-              <button type="button" class="btn" data-kind="list" aria-pressed="false">Not tried yet</button>
-            </div>
-            <div class="slide names" id="names" role="group" aria-label="Places">
-              {PLACES.map((p) => <button type="button" class:list={["btn", { wish: !p.been }]} data-place={p.id} data-of={p.been ? p.kind : "list"} aria-pressed="false">{p.name}</button>)}
-            </div>
-          </div>
+          <div id="plan" class="plan"></div>
           <div class="deck" id="deck">
             <div class="where">
               <div class="stage"><canvas id="map" aria-hidden="true"></canvas></div>
-              <div class="bar" id="bar2" hidden>
+              <div class="bar" id="bar2">
                 <button type="button" id="play" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg><span>Ride it</span></button>
                 <div class="segs" id="segs" role="group" aria-label="Stops"></div>
                 <button type="button" id="prev" aria-label="Previous stop"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11 .8 1 7l10 6.2z"/></svg></button>
@@ -293,12 +300,30 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
               </div>
             </div>
             <div class="card">
-              <div class="stage"><canvas id="scene" aria-hidden="true"></canvas></div>
-              <div id="told" aria-live="polite"><p class="soft">Pick a place.</p></div>
+              <button type="button" class="stage" id="more" aria-label="More about this place"><canvas id="scene" aria-hidden="true"></canvas></button>
+              <div id="told" aria-live="polite"></div>
             </div>
           </div>
         </div>
-        <noscript><ul>{[...BEEN, ...SIGHTS].map((p) => <li><a href={gmaps(p.name)}>{p.name}</a>, {p.where}. {p.line}</li>)}</ul></noscript>
+      </section>
+
+      <section id="places">
+        <h2>Everywhere I’d send you</h2>
+        <p class="lead">{PLACES.length} places, by part of town. Tap one to go in.</p>
+        <div class="slide" id="kinds" role="group" aria-label="Show" style="margin-top: 20px">
+          <button type="button" class="btn" id="near" aria-pressed="false">Near me</button>
+          <button type="button" class="btn" data-kind="all" aria-pressed="true">Everything</button>
+          {["coffee", "eat", "drink", "see", "out"].map((k) => <button type="button" class="btn" data-kind={k} aria-pressed="false">{kindName[k]}</button>)}
+        </div>
+        <p id="nearsay" class="soft" role="status"></p>
+        <div class="area" id="nearest" hidden><h3>Closest to you</h3><div class="cards"></div></div>
+        {rows.map((a) => (
+          <div class="area" id={`area-${a.id}`} data-area={a.id}>
+            <h3>{a.name} <small>{a.places.length}</small></h3>
+            <div class="cards">{a.places.map((p) => <a class="pick" href={`#${p.id}`} data-place={p.id} data-of={p.kind}><canvas data-scene={p.scene} aria-hidden="true"></canvas><b>{p.name}</b><span>{kindName[p.kind]} · {p.where}</span></a>)}</div>
+          </div>
+        ))}
+        <noscript><ul>{PLACES.map((p) => <li><a href={gmaps(p.name)}>{p.name}</a>, {p.where}. {p.line}</li>)}</ul></noscript>
       </section>
 
       <section id="ai" class="ai">
@@ -317,7 +342,7 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       <section id="stay">
         <h2>Where to sleep</h2>
         <p class="lead">Near the pins. That is the whole method.</p>
-        <ul class="stay">{STAY.map(([n, id, line]) => <li><h3>{n}</h3><p>{line}</p><button type="button" class="btn" data-go={id}>Show me</button></li>)}</ul>
+        <ul class="stay">{STAY.map(([n, id, line]) => <li><h3>{n}</h3><p>{line}</p><button type="button" class="btn" data-go={id}>See what’s there</button></li>)}</ul>
       </section>
 
       <section id="boat">
@@ -348,6 +373,15 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       </section>
       <footer>Places and stars are from my own Google Maps. Check the opening hours before you cycle across town. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors. Checked in December 2026.</footer>
     </main>
+
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-name" hidden>
+      <div class="s-pic"><canvas id="s-scene" aria-hidden="true"></canvas><button type="button" class="s-shut" id="s-shut" aria-label="Close">×</button></div>
+      <div class="s-body">
+        <div><p class="soft" id="s-tag"></p><h2 id="s-name" tabindex="-1"></h2><p class="lead" id="s-line"></p><div class="row"><a class="btn" id="s-maps" target="_blank" rel="noopener">Open in Google Maps</a><button type="button" class="btn" id="s-next">Next place</button></div></div>
+        <div><div class="stage"><canvas id="s-map" aria-hidden="true"></canvas></div><p class="trip" id="s-trip"></p></div>
+        <div class="s-near"><h3>A short ride from here</h3><div class="cards" id="s-near"></div></div>
+      </div>
+    </div>
 
     <div class="game" id="game" role="dialog" aria-modal="true" aria-label="The bike game" hidden>
       <canvas aria-hidden="true"></canvas>
