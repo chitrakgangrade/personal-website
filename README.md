@@ -144,7 +144,7 @@ every night (06:30 UTC) and the footer says when. Each source is one small file 
 | --- | --- | --- |
 | `garmin` | steps, step days, 10,000-step days, biggest day | `daily-steps.json` (date and steps only), pushed by the Garmin sync to a private repo |
 | `workouts` | workouts by month and kind, the two weights on each lift | the shared workout sheet, read as CSV |
-| `notion-days` | days of food logged, mornings on the scale | two Notion logs, date column only |
+| `notion-days` | days of food logged, average protein on those days, mornings on the scale | two Notion logs: the date column, and the food log's daily protein total |
 | `books` | books finished and rated this year | the Books list, same columns as the reading lists |
 | `trips` | countries visited this year | Travel History, only trips that have ended |
 | `github` | merged changes | pull requests merged this year in the repos in `scripts/stats-config.json` |

@@ -1,7 +1,7 @@
 ---
 // My year in numbers. Life numbers live in src/data/life.json (from my Notion logs, Garmin and my workout sheet),
 // building numbers in src/data/shipped.json (from GitHub). Both are rebuilt every night by scripts/stats-update.mjs.
-// Only counts go public: never body weight, what I ate, exact dates of trips, or money.
+// Only counts go public, plus the average protein on logged days: never body weight, meals, calories, exact dates of trips, or money.
 import { getCollection } from "astro:content";
 import { withBase } from "../utils/url";
 import { iconLinks } from "../utils/icon-links";
@@ -29,16 +29,20 @@ const posts = published.filter((p) => p.data.date.getUTCFullYear() === 2026);
 const updated = lastUpdated(life);
 const W = Y.workouts, workouts = sum(W.strength) + sum(W.squash) + sum(W.other);
 const steps = sum(Y.steps), food = sum(Y.foodDays), weighs = sum(Y.weighIns);
+// Protein: averaged over the days with a total, so a day I didn't log never counts as zero.
+const perDay = (p?: { avg: number[]; days: number[] }) => { const n = sum(p?.days ?? []); return n ? Math.round(p!.avg.reduce((s, a, i) => s + a * p!.days[i], 0) / n) : 0; };
+const P = Y.protein, protein = perDay(P), proteinDays = sum(P.days), proteinGoal = G.goals.find((g) => g[2] === "protein")![1] as number;
 const bestMonth = Y.steps.indexOf(Math.max(...Y.steps));
 const dim = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const avgRating = (Y.books.reduce((s, b) => s + (b[2] as number), 0) / Y.books.length).toFixed(1);
-const thisYear: Record<string, number> = { workouts, food, merges: code.n, posts: posts.length };
+const thisYear: Record<string, number> = { workouts, food, protein, merges: code.n, posts: posts.length };
 // What 2027 has counted so far, read from the same nightly data as 2026.
 const W27 = G.workouts;
 const nextYear: Record<string, number> = {
   merges: next?.n ?? 0,
   workouts: W27 ? sum(W27.strength) + sum(W27.squash) + sum(W27.other) : 0,
   food: sum(G.foodDays ?? []),
+  protein: perDay(G.protein),
   posts: published.filter((p) => p.data.date.getUTCFullYear() === 2027).length,
 };
 const initials = Y.months.map((m) => m[0]);
@@ -368,7 +372,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       </section>
 
       <section class="part" aria-labelledby="habits">
-        <h2 id="habits">Habits<small>Counted as days.</small></h2>
+        <h2 id="habits">Habits<small>Counted as days, and one in grams.</small></h2>
         <div class="grid2">
           <div>
             <h3>{food} days of food logged</h3>
@@ -379,6 +383,11 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
             <h3>{weighs} mornings on the scale</h3>
             <p class="soft">Started in July.</p>
             <Bars labels={initials} series={[{ cls: "mid", values: Y.weighIns }]} tips={Y.weighIns.map((d, i) => `${MONTHS[i]}: ${d} mornings`)} />
+          </div>
+          <div>
+            <h3>{protein} g of protein a day</h3>
+            <p class="soft">Averaged over the {proteinDays} days I logged a total, half-logged days included. A day I didn’t log isn’t a day I didn’t eat. For 2027 I’m aiming for {proteinGoal} g.</p>
+            <Bars labels={initials} series={[{ cls: "", values: P.avg }]} tips={P.avg.map((a, i) => P.days[i] ? `${MONTHS[i]}: ${Math.round(a)} g a day, from ${P.days[i]} days` : `${MONTHS[i]}: nothing logged`)} peakText={(n) => `${Math.round(n)} g`} />
           </div>
         </div>
       </section>
@@ -457,8 +466,8 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
         <summary>The numbers behind the charts</summary>
         <div class="scroll">
           <table>
-            <thead><tr><th>Month</th><th>Steps</th><th>Strength</th><th>Squash</th><th>Other</th><th>Food logged</th><th>Weigh-ins</th></tr></thead>
-            <tbody>{Y.months.map((_, i) => <tr><td>{MONTHS[i]}</td><td>{fmt(Y.steps[i])}</td><td>{W.strength[i]}</td><td>{W.squash[i]}</td><td>{W.other[i]}</td><td>{Y.foodDays[i]}</td><td>{Y.weighIns[i]}</td></tr>)}</tbody>
+            <thead><tr><th>Month</th><th>Steps</th><th>Strength</th><th>Squash</th><th>Other</th><th>Food logged</th><th>Protein, g a day</th><th>Weigh-ins</th></tr></thead>
+            <tbody>{Y.months.map((_, i) => <tr><td>{MONTHS[i]}</td><td>{fmt(Y.steps[i])}</td><td>{W.strength[i]}</td><td>{W.squash[i]}</td><td>{W.other[i]}</td><td>{Y.foodDays[i]}</td><td>{P.days[i] ? Math.round(P.avg[i]) : "–"}</td><td>{Y.weighIns[i]}</td></tr>)}</tbody>
           </table>
           {A && (
             <table>
@@ -468,7 +477,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
           )}
         </div>
         {A && <p class="note">Claude Code tokens come from my own computer's logs, saved every night. They are counts only.</p>}
-        <p class="note">Steps come from my Garmin watch. Workouts come from the sheet I keep with friends. Sleep hours come from the same watch, as a monthly average over the nights it recorded; one night in January looked like a recording error, so I left it out. Food and weigh-ins come from logs I keep in Notion, counted as days or sessions. A merged change is a pull request on GitHub, and it changed how something works if it touched any file that isn't a note.</p>
+        <p class="note">Steps come from my Garmin watch. Workouts come from the sheet I keep with friends. Sleep hours come from the same watch, as a monthly average over the nights it recorded; one night in January looked like a recording error, so I left it out. Food and weigh-ins come from logs I keep in Notion, counted as days or sessions. Protein is the plain average of the daily totals in the food log, over the days that have one. A merged change is a pull request on GitHub, and it changed how something works if it touched any file that isn't a note.</p>
       </details>
 
       <footer><span>Last updated {updated}</span><nav><a href={withBase("/")}>Back to the front page</a></nav></footer>
@@ -491,7 +500,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
               <li>
                 <span><b>{target}</b> {what}</span>
                 <span class="meter" aria-hidden="true"><span style={`width:${(done / (target as number)) * 100}%`} /><s style={`left:calc(${Math.min(100, (before / (target as number)) * 100)}% - 3px)`} /></span>
-                <span class="soft">{done} so far · 2026: {before}</span>
+                <span class="soft">{key === "protein" && !done ? "Nothing yet" : key === "protein" ? `${done} g so far` : `${done} so far`} · 2026: {before}{key === "protein" && " g"}</span>
               </li>
             );
           })}
