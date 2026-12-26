@@ -7,7 +7,7 @@ import vm from "node:vm";
 /** The pieces of the page's own data files that the text uses. */
 export function loadSiteData(root = new URL("../../", import.meta.url)) {
   const read = (f) => readFileSync(new URL(`public/site/${f}`, root), "utf8");
-  const pick = "\n;({ ME, TRY, CASES, PHASES, WORKS, BOOKED, GREW, EDGES, FEES, DEADLINES, PRICES, TRIP, STATES, THINGS, HILLS, DIVE, BEFORE, AFTER, ATLAS, MEMORY, VISIT, BOOKS })";
+  const pick = "\n;({ ME, TRY, CASES, PHASES, WORKS, BOOKED, GREW, EDGES, FEES, ORDER, CLOCK, PRICES, TRIP, LITE, STATES, THINGS, HILLS, DIVE, BEFORE, AFTER, ATLAS, MEMORY, VISIT, BOOKS })";
   const data = vm.runInNewContext(read("me.js") + pick, {});
   const lists = vm.runInNewContext(read("reading.js") + "\n;({ TABLE, LAST })", {});
   return { ...data, ...lists };
@@ -31,12 +31,13 @@ function header(me, extra = "") {
 function working(d) {
   // What you press on each page, written out.
   const shown = {
-    booking: () => [...Object.entries(d.BOOKED.in).map(([country, facts]) => `- One booking in ${country}. ${d.BOOKED.rows.map((r, i) => `${r}: ${facts[i]}`).join(" ")}`), "", d.BOOKED.note],
+    booking: () => [...Object.entries(d.BOOKED.in).map(([country, { say, rows }]) => `- One booking in ${country}, ${rows.length} things to get right: ${rows.map(([what, from, to]) => `${what} (${d.BOOKED.lanes[from].toLowerCase()} to ${d.BOOKED.lanes[to].toLowerCase()})`).join(", ")}. ${say}`), "", d.BOOKED.note],
     grew: () => d.GREW.map(([a, b]) => `- ${a}: ${b}`),
     edges: () => { const say = (l) => l.map(([k, v]) => `${k} ${v}`).join(", "); return d.EDGES.map((e) => `- ${e.name}: ${e.answer}. You send (${e.to}): ${say(e.send)}. You get back: ${say(e.back)}. ${e.why}`); },
-    pricing: () => [...d.FEES.plans.map(([n, sub]) => `- ${n} sales of $100 in a month: $${d.FEES.share * 100 * n} as a share, $${d.FEES.fee * n} as a fee per transaction, $${sub} as a subscription`), "", d.FEES.note],
-    deadlines: () => [d.DEADLINES[0], ...d.DEADLINES[1].map(([state, when, why]) => `- ${state}: ${when}. ${why}`), d.DEADLINES[2]],
-    prices: () => [`${d.PRICES[0]}:`, ...d.PRICES[1].map(([city, price]) => `- ${city}: €${price}`), "", `${d.TRIP[0]}:`, ...d.TRIP[1].map(([a, b]) => `- ${a}: ${b}`)],
+    pricing: () => [...d.FEES.ways.map(([a, b]) => `- ${a}: ${b}`), "", `As a share, working out the tax on a ${d.FEES.sales.map((x) => `$${x} sale costs $${d.FEES.share * x}`).join(", on a ")}. As a fee it is $${d.FEES.fee} each time.`, "", d.FEES.note],
+    states: () => [`A shop that sells across the US may have to register in up to ${d.ORDER.length} places (45 states and Washington, D.C.). With this it gives its details once.`, "", d.CLOCK],
+    trip: () => [...d.TRIP.map(([a, b]) => `- ${a}: ${b}`), "", `${d.PRICES[0]}, ${d.PRICES[2]}`, ...d.PRICES[1].map(([city, price]) => `- ${city}: €${price}`)],
+    slow: () => d.LITE.tricks.map(([a, b]) => `- ${a}: ${b}`),
   };
   const groups = Object.entries(d.PHASES).flatMap(([state, [head, note]]) => ["", `## ${head}`, "", note, ...d.WORKS.filter((w) => w.state === state).flatMap((w) => w.to ? ["", `### ${w.name} (${w.since})`, "", w.line] : ["", `### ${w.name} (${w.place}, ${w.since})`, "", w.line, ...w.what.flatMap((p) => ["", p]), ...(shown[w.show] ? ["", ...shown[w.show]()] : []), ...(w.after ? ["", w.after] : []), "", `My part: ${w.mine}`, ...(w.hard ? ["", `The hard part: ${w.hard}`] : []), ...(w.stake ? ["", `What’s at stake: ${w.stake}`] : []), "", `https://chitrakgangrade.github.io/personal-website/working/${w.slug}/`, ...(w.go ? [`${w.go[0]}: ${w.go[1]}`] : [])])]);
   const cases = d.CASES.map(([q, choices, right, where, why]) => `- **${q}** (${where}) Answer: ${choices[right]}. ${why}`);

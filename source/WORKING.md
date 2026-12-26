@@ -22,3 +22,10 @@ Checked on 26 December 2026. Only public sources. Check again before changing a 
 
 ## Flipkart Lite
 - 63% on 2G: https://web.dev/case-studies/flipkart
+- Page shells with grey boxes before the data: https://medium.com/@boopathi/flipkart-lite-the-how-f6eb311dc943
+- Code split by page, a saved copy of the shell, offline first: https://speakerdeck.com/adityapunjani/offline-first-progressive-web-apps
+- The timings in the two phones are made up for the page, and it says so.
+
+## From Chitrak, 26 December 2026
+- Shopping: the content app, duty-free and airport partnerships, free hotel delivery, easy payment, research in China, Japan, Dubai and the US.
+- The Tokyo guide and route on that page are examples drawn for it.
