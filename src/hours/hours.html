@@ -27,7 +27,7 @@ document.documentElement.dataset.face = { working: "work", tinkering: "make", tr
    that is still up, yellow is a Lisbon tram, blue is a Hiroshige sky.
    A dot is how you get anywhere: it always wears the colour of where it goes,
    and it gets there by growing. */
-:root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --orange: #ff8a4c; color-scheme: light; --slow: cubic-bezier(.6, 0, .15, 1); }
+:root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --sky: #8fd0f5; color-scheme: light; --slow: cubic-bezier(.6, 0, .15, 1); }
 :root, [data-face="work"] { --bg: var(--pink); --ink: #35061a; --soft: #6e2540; --next: var(--green); --on: #d3003f; --paper: #ffcddb; --line: #35061a33; }
 [data-face="make"] { --bg: var(--green); --ink: #04291a; --soft: #0a4a30; --next: var(--yellow); --on: #f4fff9; --paper: #a9e6c8; --line: #04291a33; }
 [data-face="walk"] { --bg: var(--yellow); --ink: #271c00; --soft: #5c4700; --next: var(--blue); --on: #d42a00; --paper: #ffe58f; --line: #271c0033; }
@@ -493,7 +493,7 @@ footer .forai p { flex-basis: 100%; }
 </head>
 <body>
 <div class="band" id="band">
-  <header>{{VISIT}}<div class="wrap"><a href="{{BASE}}" id="home">Chitrak Gangrade</a><nav id="sides" aria-label="Parts of me"></nav><a href="{{BASE}}stats/" id="statslink"><i class="of" style="--c: var(--orange)"></i>Stats</a><a href="{{BASE}}blog/" id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a></div></header>
+  <header>{{VISIT}}<div class="wrap"><a href="{{BASE}}" id="home">Chitrak Gangrade</a><nav id="sides" aria-label="Parts of me"></nav><a href="{{BASE}}stats/" id="statslink"><i class="of" style="--c: var(--sky)"></i>Stats</a><a href="{{BASE}}blog/" id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a></div></header>
   <div class="board" id="board"><canvas id="glass" aria-hidden="true"></canvas><div class="wrap"><h1 class="say" id="say" tabindex="-1"></h1></div></div>
   <h1 class="wrap title" id="title" tabindex="-1" hidden></h1>
 </div>

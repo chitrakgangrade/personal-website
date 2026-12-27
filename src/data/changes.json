@@ -13,6 +13,14 @@
       {
         "part": "site",
         "line": "The site has its own address now: chitrakgangrade.com. Old links still work."
+      },
+      {
+        "part": "stats",
+        "line": "Three more lifts on the stats page: incline press, leg extension and preacher curl."
+      },
+      {
+        "part": "stats",
+        "line": "Stats is sky blue now, not orange."
       }
     ]
   },

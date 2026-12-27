@@ -1,18 +1,18 @@
 {
- "counted": "25 December 2026",
+ "counted": "26 December 2026",
  "sources": {
-  "garmin": "2026-12-25",
-  "workouts": "2026-12-26",
-  "notion-days": "2026-12-26",
-  "books": "2026-12-26",
-  "trips": "2026-12-26",
-  "github": "2026-12-26"
+  "garmin": "2026-12-26",
+  "workouts": "2026-12-27",
+  "notion-days": "2026-12-27",
+  "books": "2026-12-27",
+  "trips": "2026-12-27",
+  "github": "2026-12-27"
  },
  "years": {
   "2026": {
    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-   "steps": [153210, 153978, 179527, 231423, 197653, 144417, 181315, 157201, 127413, 151608, 129991, 117929],
-   "stepDays": 352,
+   "steps": [153210, 153978, 179527, 231423, 197653, 144417, 181315, 157201, 127413, 151608, 129991, 120295],
+   "stepDays": 353,
    "tenKDays": 37,
    "biggestDay": {
     "steps": 35281,
@@ -29,20 +29,23 @@
    "lifts": [
     ["Deadlift", 85, 100, "kg", "February to April"],
     ["Dumbbell bench press", 22, 30, "kg a hand", "January to December"],
+    ["Incline dumbbell press", 21, 24, "kg a hand", "July to November"],
     ["Split squat", 12, 24, "kg", "Doubled since January"],
     ["Single-leg deadlift", 20, 30, "kg a hand", "A new lift, in one week of November"],
     ["Leg press", 178, 198, "kg", "August to October"],
-    ["Leg curl", 50, 55, "kg", "January to December"]
+    ["Leg curl", 50, 55, "kg", "January to December"],
+    ["Leg extension", 42, 45, "kg", "October to December"],
+    ["Preacher curl", 20, 25, "kg", "October to November, bar included"]
    ],
    "sleep": {
     "avg": [7.4, 7.29, 6.87, 7.2, 6.8, 7.06, 6.97, 7.05, 7.41, 7.54, 7.47, 7.25],
     "nights": [29, 22, 22, 23, 27, 19, 26, 25, 19, 25, 22, 17],
     "sevenPlus": [20, 15, 10, 13, 12, 11, 13, 14, 12, 18, 16, 11]
    },
-   "foodDays": [0, 0, 0, 0, 14, 17, 22, 31, 8, 15, 13, 2],
+   "foodDays": [0, 0, 0, 0, 14, 17, 22, 31, 8, 15, 13, 3],
    "protein": {
-    "avg": [0, 0, 0, 0, 109.2, 103.8, 125.9, 129.5, 124.6, 117.6, 117.4, 133.5],
-    "days": [0, 0, 0, 0, 13, 17, 21, 31, 8, 15, 13, 2]
+    "avg": [0, 0, 0, 0, 109.2, 103.8, 125.9, 129.5, 124.6, 117.6, 117.4, 119.6],
+    "days": [0, 0, 0, 0, 13, 17, 21, 31, 8, 15, 13, 3]
    },
    "weighIns": [0, 0, 0, 0, 0, 0, 17, 29, 14, 24, 26, 19],
    "books": [

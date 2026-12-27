@@ -36,7 +36,7 @@ const words = t.name.split(" "), last = words.pop();
     <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
     <style is:inline set:html={`:root { --bg: ${colours.bg}; --ink: ${colours.ink}; --soft: ${colours.soft}; --on: ${colours.on}; }`}></style>
     <style is:inline>
-      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --orange: #ff8a4c; color-scheme: light; }
+      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --sky: #8fd0f5; color-scheme: light; }
       * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
       body { background: var(--bg); color: var(--ink); font: 450 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; }
       a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
@@ -145,7 +145,7 @@ const words = t.name.split(" "), last = words.pop();
       <nav id="sides" aria-label="Parts of me">
         {SIDES.map(([slug, name]) => <a href={withBase(`/${slug}/`)} aria-current={slug === side ? "true" : undefined}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
       </nav>
-      <a href={withBase("/stats/")} id="statslink"><i class="of" style="--c: var(--orange)"></i>Stats</a>
+      <a href={withBase("/stats/")} id="statslink"><i class="of" style="--c: var(--sky)"></i>Stats</a>
       <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a>
       <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
         <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>

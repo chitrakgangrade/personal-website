@@ -15,7 +15,7 @@ Amsterdam right now:
 | Travel | yellow, a Lisbon tram | weekends |
 | Reading | blue, a Hiroshige sky | 22:00 to 8:00 |
 
-The Blog and its posts are violet. Stats is orange.
+The Blog and its posts are violet. Stats is sky blue.
 
 At weekends the note says I’m out for a walk, not travelling, so the site never hints that nobody is home.
 The tab is `#travel`. Old links to `#walking` and `#travelling` still open it.

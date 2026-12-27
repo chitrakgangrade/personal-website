@@ -11,7 +11,7 @@ const COLOURS: Record<string, { bg: string; ink: string; dot: string }> = {
   walk: { bg: "#ffcd1f", ink: "#271c00", dot: "#1b3c9c" },
   read: { bg: "#1b3c9c", ink: "#f5f3ff", dot: "#ffa9c2" },
   blog: { bg: "#b9a2ff", ink: "#1c0a42", dot: "#ffa9c2" },
-  stats: { bg: "#ff8a4c", ink: "#2e1000", dot: "#ffcd1f" },
+  stats: { bg: "#8fd0f5", ink: "#06263a", dot: "#ffcd1f" },
 };
 // The build runs from another folder than the source, so the fonts are found from the project's root.
 const font = (name: string) => {
