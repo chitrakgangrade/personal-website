@@ -19,7 +19,7 @@
     "month": "May"
    },
    "workouts": {
-    "strength": [7, 8, 7, 6, 6, 7, 11, 9, 10, 10, 8, 8],
+    "strength": [7, 8, 7, 6, 6, 7, 11, 9, 10, 10, 8, 9],
     "squash": [4, 8, 11, 7, 8, 0, 3, 3, 1, 5, 6, 3],
     "other": [0, 0, 2, 0, 1, 1, 5, 5, 3, 2, 2, 0]
    },
@@ -27,9 +27,9 @@
    "squashRankStart": 220,
    "overHundredYears": 3,
    "lifts": [
-    ["Deadlift", 85, 100, "kg", "February to April"],
+    ["Deadlift", 80, 100, "kg", "February to April"],
     ["Dumbbell bench press", 22, 30, "kg a hand", "January to December"],
-    ["Incline dumbbell press", 21, 24, "kg a hand", "July to November"],
+    ["Incline dumbbell press", 22, 24, "kg a hand", "July to November"],
     ["Split squat", 12, 24, "kg", "Doubled since January"],
     ["Single-leg deadlift", 20, 30, "kg a hand", "A new lift, in one week of November"],
     ["Leg press", 178, 198, "kg", "August to October"],
