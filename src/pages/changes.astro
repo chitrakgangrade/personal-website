@@ -10,7 +10,7 @@ import days from "../data/changes.json";
 type Change = { part: string; line: string; small?: string[]; picture?: { name: string; before: string; after: string } };
 
 const SIDES = [["working", "Working"], ["tinkering", "Tinkering"], ["travel", "Travel"], ["reading", "Reading"]];
-const DOT: Record<string, string> = { working: "--pink", tinkering: "--green", travel: "--yellow", reading: "--blue", stats: "--orange", blog: "--violet", site: "--paper" };
+const DOT: Record<string, string> = { working: "--pink", tinkering: "--green", travel: "--yellow", reading: "--blue", stats: "--sky", blog: "--violet", site: "--paper" };
 const NAME: Record<string, string> = { ...Object.fromEntries(SIDES), stats: "Stats", blog: "Blog", site: "The whole site" };
 const askText = `Read ${new URL(withBase("/text/index.txt"), Astro.site).href} and the files it links to. Then tell me who Chitrak is, what he works on and what he likes to read, travel and write about.`;
 const say = (d: string, o: Intl.DateTimeFormatOptions) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", ...o });
@@ -37,7 +37,7 @@ const picture = (name: string, when: string) => withBase(`/site/changes/${name}-
     <Fragment set:html={iconLinks()} />
     <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
     <style is:inline>
-      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --orange: #ff8a4c; --paper: #f4efe4; --bg: #f4efe4; --ink: #211a12; --soft: #5d5243; color-scheme: light; }
+      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --sky: #8fd0f5; --paper: #f4efe4; --bg: #f4efe4; --ink: #211a12; --soft: #5d5243; color-scheme: light; }
       * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
       body { background: var(--bg); color: var(--ink); font: 450 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; }
       a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
@@ -111,7 +111,7 @@ const picture = (name: string, when: string) => withBase(`/site/changes/${name}-
       <nav id="sides" aria-label="Parts of me">
         {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
       </nav>
-      <a href={withBase("/stats/")} id="statslink"><i class="of" style="--c: var(--orange)"></i>Stats</a>
+      <a href={withBase("/stats/")} id="statslink"><i class="of" style="--c: var(--sky)"></i>Stats</a>
       <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a>
       <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
         <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>

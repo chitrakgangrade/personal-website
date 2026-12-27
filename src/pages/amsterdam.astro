@@ -41,7 +41,7 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
         document.documentElement.dataset.season = m < 3 || m > 11 ? "winter" : m < 6 ? "spring" : m < 9 ? "summer" : "autumn"; }
     </script>
     <style is:inline>
-      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --orange: #ff8a4c; color-scheme: light; }
+      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --sky: #8fd0f5; color-scheme: light; }
       :root[data-season="spring"] { --bg: #ff9f86; --ink: #33100a; --soft: #6e2f22; }
       :root[data-season="summer"] { --bg: #7fd0ee; --ink: #06283a; --soft: #1c4d64; }
       :root[data-season="autumn"] { --bg: #f2a640; --ink: #2b1500; --soft: #603404; }
@@ -251,7 +251,7 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       <nav id="sides" aria-label="Parts of me">
         {SIDES.map(([slug, name]) => <a href={withBase(`/${slug}/`)} aria-current={slug === "travel" ? "true" : undefined}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
       </nav>
-      <a href={withBase("/stats/")} id="statslink"><i class="of" style="--c: var(--orange)"></i>Stats</a>
+      <a href={withBase("/stats/")} id="statslink"><i class="of" style="--c: var(--sky)"></i>Stats</a>
       <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a>
       <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
         <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>
