@@ -3,6 +3,10 @@
     "date": "2026-12-27",
     "changes": [
       {
+        "part": "site",
+        "line": "Tap the clock and it puts on a little show, with a tram, a cat, a snail and a few punchlines."
+      },
+      {
         "part": "tinkering",
         "line": "Tinkering has the clock and the sentence about my day again, like the other pages."
       }
