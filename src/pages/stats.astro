@@ -1,25 +1,57 @@
 ---
 // My year in numbers. Life numbers live in src/data/life.json (from my Notion logs, Garmin and my workout sheet),
-// building numbers in src/data/shipped.json (from GitHub). Both are written outside this repo.
-// Only counts go public: never body weight, what I ate, exact dates of trips, or money.
+// building numbers in src/data/shipped.json (from GitHub). Both are rebuilt every night by scripts/stats-update.mjs.
+// Only counts go public, plus the average protein on logged days: never body weight, meals, calories, exact dates of trips, or money.
+import { visitAmsterdam } from "../utils/visit-amsterdam.mjs";
 import { getCollection } from "astro:content";
 import { withBase } from "../utils/url";
+import { iconLinks } from "../utils/icon-links";
 import life from "../data/life.json";
 import { MONTHS, fmt, board, all } from "../data/stats";
+import ai from "../data/ai.json";
+import { aiView, shortNum } from "../data/ai-view.mjs";
+import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
 import Bars from "../components/stats/Bars.astro";
 import Climb from "../components/stats/Climb.astro";
+import { lastUpdated } from "../../scripts/stats/util.mjs";
 
+// The four sides of the front page. A test checks these against public/site/me.js.
+const SIDES = [["working", "Working"], ["tinkering", "Tinkering"], ["travel", "Travel"], ["reading", "Reading"]];
+const back = (slug: string) => SIDES.find((s) => s[0] === slug)!;
+// The dot colour of each side, as on the front page.
+const DOT: Record<string, string> = { working: "--pink", tinkering: "--green", travel: "--yellow", reading: "--blue" };
+// The AI menu in the header is the front page's menu: the same four items.
+const askText = `Read ${new URL(withBase("/text/index.txt"), Astro.site).href} and the files it links to. Then tell me who Chitrak is, what he works on and what he likes to read, travel and write about.`;
 const Y = life.years["2026"], G = life.years["2027"], code = all["2026"], next = all["2027"];
 const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
 const short = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
-const posts = (await getCollection("blog", ({ data }) => !data.draft)).filter((p) => p.data.date.getUTCFullYear() === 2026);
+const published = await getCollection("blog", ({ data }) => !data.draft);
+const posts = published.filter((p) => p.data.date.getUTCFullYear() === 2026);
+const updated = lastUpdated(life);
 const W = Y.workouts, workouts = sum(W.strength) + sum(W.squash) + sum(W.other);
 const steps = sum(Y.steps), food = sum(Y.foodDays), weighs = sum(Y.weighIns);
+// Protein: averaged over the days with a total, so a day I didn't log never counts as zero.
+const perDay = (p?: { avg: number[]; days: number[] }) => { const n = sum(p?.days ?? []); return n ? Math.round(p!.avg.reduce((s, a, i) => s + a * p!.days[i], 0) / n) : 0; };
+const P = Y.protein, protein = perDay(P), proteinDays = sum(P.days), proteinGoal = G.goals.find((g) => g[2] === "protein")![1] as number;
 const bestMonth = Y.steps.indexOf(Math.max(...Y.steps));
 const dim = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const avgRating = (Y.books.reduce((s, b) => s + (b[2] as number), 0) / Y.books.length).toFixed(1);
-const thisYear: Record<string, number> = { workouts, food, merges: code.n, posts: posts.length };
+const thisYear: Record<string, number> = { workouts, food, protein, merges: code.n, posts: posts.length };
+// What 2027 has counted so far, read from the same nightly data as 2026.
+const W27 = G.workouts;
+const nextYear: Record<string, number> = {
+  merges: next?.n ?? 0,
+  workouts: W27 ? sum(W27.strength) + sum(W27.squash) + sum(W27.other) : 0,
+  food: sum(G.foodDays ?? []),
+  protein: perDay(G.protein),
+  posts: published.filter((p) => p.data.date.getUTCFullYear() === 2027).length,
+};
 const initials = Y.months.map((m) => m[0]);
+const A = aiView(ai); // null until the first nightly snapshot, and then the section is left out
+// Sleep: averages are weighted by nights recorded, and a month with no nights never counts as zero.
+const S = Y.sleep, sleepNights = sum(S.nights), sleepSeven = sum(S.sevenPlus);
+const sleepAvg = (S.avg.reduce((s, a, i) => s + a * S.nights[i], 0) / sleepNights).toFixed(2);
+const sleepBest = S.avg.indexOf(Math.max(...S.avg));
 ---
 
 <html lang="en">
@@ -28,7 +60,7 @@ const initials = Y.months.map((m) => m[0]);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>My year in numbers | Chitrak Gangrade</title>
     <meta name="description" content="My year, counted: steps, workouts, habits, what I built, what I read and where I went." />
-    <meta name="theme-color" content="#3fcf8a" />
+    <meta name="theme-color" content="#ff8a4c" />
     <link rel="canonical" href={new URL(withBase("/stats/"), Astro.site)} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="My year in numbers" />
@@ -39,11 +71,11 @@ const initials = Y.months.map((m) => m[0]);
     <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content="Chitrak Gangrade" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
+    <Fragment set:html={iconLinks()} />
     <link rel="alternate" type="application/rss+xml" title="Chitrak Gangrade" href={withBase("/rss.xml")} />
     <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
     <style is:inline>
-      :root { --bg: #3fcf8a; --ink: #04291a; --soft: #0a4a30; --pop: #ffcd1f; --paper: #f5f3ff; --faint: color-mix(in srgb, var(--ink) 13%, transparent); --mid: color-mix(in srgb, var(--ink) 34%, var(--bg)); color-scheme: light; }
+      :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --orange: #ff8a4c; --bg: #ff8a4c; --ink: #2e1000; --soft: #521f00; --pop: #ffcd1f; --paper: #f5f3ff; --faint: color-mix(in srgb, var(--ink) 13%, transparent); --mid: color-mix(in srgb, var(--ink) 34%, var(--bg)); color-scheme: light; }
       * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
       body { background: var(--bg); color: var(--ink); font: 450 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; }
       a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
@@ -51,9 +83,39 @@ const initials = Y.months.map((m) => m[0]);
       button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
       :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
       .wrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4.4vw, 64px); }
-      header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 18px; }
-      header a { text-decoration: none; font-weight: 640; padding: 6px 0; }
-      .years { display: flex; gap: 8px; }
+      /* The header is the front page's header: name, the four sides with their dots, Stats (here the current page) and the AI menu. */
+      /* Same 18px as the front page at every width, so the four sides fit one row on a phone. */
+      header { position: relative; z-index: 6; font-size: 18px; }
+      header .wrap { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 0; column-gap: 0; padding-block: 18px; }
+      header a { text-decoration: none; white-space: nowrap; }
+      #home { margin-right: 20px; font-weight: 640; padding: 6px 0; }
+      #sides { margin-left: auto; display: flex; gap: clamp(14px, 2.2vw, 30px); }
+      #sides a { display: flex; align-items: center; gap: 7px; padding: 6px 0; }
+      #sides a:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+      .of { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
+      a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
+      #statslink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; gap: 7px; color: var(--ink); font-weight: 640; cursor: default; }
+      #bloglink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; gap: 7px; color: var(--soft); font-weight: 450; }
+      #bloglink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+      .aimenu { position: relative; order: 3; margin-block: -8px; }
+      .aibtn { display: flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; padding: 0 6px; justify-content: center; color: var(--soft); font-size: 14px; }
+      .aibtn svg { width: 16px; height: 16px; }
+      .aibtn:hover, .aibtn[aria-expanded="true"], .aibtn:focus-visible { color: var(--ink); }
+      .aipop { position: absolute; top: calc(100% - 4px); right: 0; z-index: 7; min-width: 210px; padding: 6px 0; background: var(--bg); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 10px; box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 12%, transparent); }
+      .aiitem { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 16px; font-size: 15px; color: inherit; text-align: left; text-decoration: none; white-space: nowrap; }
+      .aiitem svg { flex: none; width: 18px; height: 18px; margin-right: 12px; }
+      .aiitem:hover, .aiitem:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+      .aimsg-top { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      @media (max-width: 720px) { header .wrap > #home { order: 1; } header .wrap > .aimenu { order: 2; } header .wrap > #sides { order: 3; flex-basis: 100%; } }
+      @media (max-width: 700px) { #statslink { order: 1; margin-left: auto; } #bloglink { order: 1; } #sides { margin-left: 0; } }
+      @media (max-width: 700px) { header { font-size: 16px; } }
+      /* Narrow phones: slightly smaller names and dots so the four sides keep visible gaps on their row. */
+      @media (max-width: 480px) { #sides { gap: 10px; } #sides a { font-size: 16px; gap: 5px; } #sides .of { width: 11px; height: 11px; } }
+@media (max-width: 480px) { #statslink, #bloglink { gap: 5px; margin-left: 12px; } #statslink .of, #bloglink .of { width: 11px; height: 11px; } #statslink { margin-left: auto; } }
+      .more { margin-top: 2px; font-size: 16px; }
+      .more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
+      .more a:hover { color: var(--ink); }
+      .years { display: flex; gap: 8px; margin-top: 28px; }
       .years button { border: 1.5px solid var(--ink); border-radius: 99px; min-height: 44px; padding: 0 18px; transition: background 260ms, color 260ms; }
       .years button:hover, .years [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
       h1 { font-size: clamp(34px, 22px + 3.5vw, 74px); font-weight: 640; line-height: 1.06; letter-spacing: -.036em; text-wrap: balance; max-width: 15em; padding-block: clamp(32px, 5.4vw, 80px) 24px; }
@@ -109,7 +171,7 @@ const initials = Y.months.map((m) => m[0]);
       .col.on i:not(.pop):not(.paper) { background: var(--soft); }
       .col.on i.pop, .col.on i.paper { filter: brightness(1.08); }
       .col b { position: absolute; left: 50%; transform: translateX(-50%); font-size: 15px; font-weight: 640; white-space: nowrap; }
-      .axis { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(3px, .7vw, 10px); margin-top: 8px; font-size: 13px; color: var(--soft); text-align: center; }
+      .axis { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(3px, .7vw, 10px); margin-top: 8px; font-size: 13px; color: var(--soft); text-align: center; white-space: nowrap; }
       .tip { position: absolute; top: -24px; pointer-events: none; background: var(--ink); color: var(--bg); padding: 7px 12px; border-radius: 10px; font-size: 15px; line-height: 1.3; white-space: nowrap; transform: translateX(-50%); opacity: 0; transition: opacity 160ms; z-index: 2; }
       .tip.shown { opacity: 1; }
       .key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; list-style: none; font-size: 16px; }
@@ -205,24 +267,40 @@ const initials = Y.months.map((m) => m[0]);
       th:first-child, td:first-child { text-align: left; padding-left: 0; }
       .scroll { overflow-x: auto; }
       .note { color: var(--soft); margin-top: 16px; max-width: 44em; font-size: 16px; }
-      footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin-top: clamp(64px, 8vw, 112px); padding-bottom: 56px; color: var(--soft); }
+      footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+      footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 32px; margin-top: clamp(64px, 8vw, 112px); padding-bottom: 56px; color: var(--soft); }
       [hidden] { display: none !important; }
       @media (max-width: 700px) { body { font-size: 17px; } }
       @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
   </head>
   <body>
-    <header class="wrap">
-      <a href={withBase("/")}>Chitrak Gangrade</a>
-      <div class="years" role="group" aria-label="Year">
-        <button type="button" data-year="2026" aria-pressed="true">2026</button>
-        <button type="button" data-year="2027" aria-pressed="false">2027</button>
+    <header><Fragment set:html={visitAmsterdam(withBase("/amsterdam/"))} /><div class="wrap">
+      <a href={withBase("/")} id="home">Chitrak Gangrade</a>
+      <nav id="sides" aria-label="Parts of me">
+        {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
+      </nav>
+      <a href={withBase("/stats/")} id="statslink" aria-current="page"><i class="of" style="--c: var(--orange)"></i>Stats</a>
+      <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a>
+      <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
+        <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>
+        <div class="aipop" id="aimenu-list" role="group" aria-label="Use this site with an AI" hidden>
+          <button type="button" class="aiitem copyai"><Fragment set:html={claudeMark} />Copy for Claude</button>
+          <a class="aiitem" href={`https://claude.ai/new?q=${encodeURIComponent(askText)}`} target="_blank" rel="noopener"><Fragment set:html={claudeMark} />Open in Claude</a>
+          <a class="aiitem" href={`https://chatgpt.com/?q=${encodeURIComponent(askText)}`} target="_blank" rel="noopener"><Fragment set:html={openaiMark} />Open in ChatGPT</a>
+          <a class="aiitem" href={withBase("/text/index.txt")}><Fragment set:html={pageMark} />Text version</a>
+        </div>
+        <span class="aimsg-top" role="status"></span>
       </div>
-    </header>
+    </div></header>
 
     <main class="wrap" data-panel="2026">
       <h1>I finish more things when I have to count them<i></i></h1>
       <p class="intro">So here is my 2026, counted: what I walked, lifted, logged, built, read, and where I went.</p>
+      <div class="years" role="group" aria-label="Year">
+        <button type="button" data-year="2026" aria-pressed="true">2026</button>
+        <button type="button" data-year="2027" aria-pressed="false">2027</button>
+      </div>
 
       <ul class="hero">
         <li><b>{short(steps)}</b><span>steps</span></li>
@@ -274,8 +352,28 @@ const initials = Y.months.map((m) => m[0]);
         </ul>
       </section>
 
+      <section class="part" aria-labelledby="sleeping">
+        <h2 id="sleeping">Sleeping<small>Hours from my Garmin watch, averaged by month. Nights it missed are left out, not counted as zero.</small></h2>
+        <ul class="facts">
+          <li><b>{sleepAvg}</b><span>hours a night on average, over {sleepNights} recorded nights</span></li>
+          <li><b>{sleepSeven}</b><span>of those nights were 7 hours or more</span></li>
+        </ul>
+        <div class="grid2">
+          <div>
+            <h3>Average hours each month</h3>
+            <p class="soft">{MONTHS[sleepBest]} was the best. Every month lands within an hour of seven, which is less dramatic than it sounds. December is still going.</p>
+            <Bars labels={initials} series={[{ cls: "", values: S.avg }]} tips={S.avg.map((a, i) => `${MONTHS[i]}: ${a.toFixed(2)} hours, from ${S.nights[i]} nights`)} peakText={(n) => n.toFixed(1)} />
+          </div>
+          <div>
+            <h3>Nights of 7 hours or more</h3>
+            <p class="soft">Out of the nights the watch recorded.</p>
+            <Bars labels={initials} series={[{ cls: "mid", values: S.sevenPlus }]} tips={S.sevenPlus.map((d, i) => `${MONTHS[i]}: ${d} of ${S.nights[i]} nights`)} peakText={String} />
+          </div>
+        </div>
+      </section>
+
       <section class="part" aria-labelledby="habits">
-        <h2 id="habits">Habits<small>Counted as days.</small></h2>
+        <h2 id="habits">Habits<small>Counted as days, and one in grams.</small></h2>
         <div class="grid2">
           <div>
             <h3>{food} days of food logged</h3>
@@ -287,11 +385,17 @@ const initials = Y.months.map((m) => m[0]);
             <p class="soft">Started in July.</p>
             <Bars labels={initials} series={[{ cls: "mid", values: Y.weighIns }]} tips={Y.weighIns.map((d, i) => `${MONTHS[i]}: ${d} mornings`)} />
           </div>
+          <div style="grid-column: 1 / -1">
+            <h3>{protein} g of protein a day</h3>
+            <p class="soft">Averaged over the {proteinDays} days I logged a total, half-logged days included. A day I didn’t log isn’t a day I didn’t eat. For 2027 I’m aiming for {proteinGoal}&nbsp;g.</p>
+            <Bars labels={initials} series={[{ cls: "", values: P.avg }]} tips={P.avg.map((a, i) => P.days[i] ? `${MONTHS[i]}: ${Math.round(a)} g a day, from ${P.days[i]} days` : `${MONTHS[i]}: nothing logged`)} peakText={(n) => `${Math.round(n)} g`} />
+          </div>
         </div>
       </section>
 
       <section class="part" aria-labelledby="building">
         <h2 id="building">Building<small>Changes merged into my own projects on GitHub, added up as they land.</small></h2>
+        <p class="more"><a href={withBase("/") + "#" + back("tinkering")[0]}>Check out what I have built</a></p>
         <ul class="facts">
           <li><b>{code.n}</b><span>changes merged</span></li>
           <li><b>{code.code}</b><span>changed how something works</span></li>
@@ -302,8 +406,29 @@ const initials = Y.months.map((m) => m[0]);
         <Climb steps={code.climb.steps} lanes={code.climb.lanes} daily={!!code.climb.zoom} before={code.climb.before} beforeMonths={code.climb.beforeMonths} />
       </section>
 
+      {A && (
+        <section class="part" aria-labelledby="ai">
+          <h2 id="ai">Working with AI<small>Claude Code, counted from {A.since}. Updated {A.counted}. It builds up from there.</small></h2>
+          <ul class="facts">
+            <li><b>{shortNum(A.facts.total)}</b><span>tokens in total</span></li>
+            <li><b>{A.facts.share}%</b><span>of them from my team of agents</span></li>
+            <li><b>{shortNum(A.facts.busy)}</b><span>tokens on my busiest day, {A.facts.busyDay}</span></li>
+            <li><b>{A.facts.days}</b><span>days counted</span></li>
+          </ul>
+          <h3 class="climb-title">Day by day</h3>
+          <p class="soft">Me on the bottom, my team of agents on top.</p>
+          <Bars labels={A.labels} series={[{ cls: "", values: A.me }, { cls: "pop", values: A.team }]} tips={A.tips} peakText={shortNum} />
+          <ul class="key">
+            <li><i></i>Me</li>
+            <li><i class="pop"></i>My team of agents</li>
+          </ul>
+          <p class="note">Tokens here means what went in, what came out and what was saved to the cache. Text re-read from the cache is left out of these numbers, because it runs many times bigger and would drown everything else. It is in the table below.</p>
+        </section>
+      )}
+
       <section class="part" aria-labelledby="reading">
         <h2 id="reading">Reading and writing</h2>
+        <p class="more"><a href={withBase("/") + "#" + back("reading")[0]}>See the bookshelf</a></p>
         <div class="grid2">
           <div>
             <h3>{Y.books.length} books</h3>
@@ -326,6 +451,7 @@ const initials = Y.months.map((m) => m[0]);
 
       <section class="part" aria-labelledby="places">
         <h2 id="places">Going places<small>Trips show up here once I'm home.</small></h2>
+        <p class="more"><a href={withBase("/") + "#" + back("travel")[0]}>See the stamps</a></p>
         <div class="grid2">
           <ul class="rows">
             {Y.trips.map(([c, m, where]) => <li><span><b>{c}</b><br /><span class="soft">{where}</span></span><span class="soft">{m}</span></li>)}
@@ -341,30 +467,41 @@ const initials = Y.months.map((m) => m[0]);
         <summary>The numbers behind the charts</summary>
         <div class="scroll">
           <table>
-            <thead><tr><th>Month</th><th>Steps</th><th>Strength</th><th>Squash</th><th>Other</th><th>Food logged</th><th>Weigh-ins</th></tr></thead>
-            <tbody>{Y.months.map((_, i) => <tr><td>{MONTHS[i]}</td><td>{fmt(Y.steps[i])}</td><td>{W.strength[i]}</td><td>{W.squash[i]}</td><td>{W.other[i]}</td><td>{Y.foodDays[i]}</td><td>{Y.weighIns[i]}</td></tr>)}</tbody>
+            <thead><tr><th>Month</th><th>Steps</th><th>Strength</th><th>Squash</th><th>Other</th><th>Food logged</th><th>Protein, g a day</th><th>Weigh-ins</th></tr></thead>
+            <tbody>{Y.months.map((_, i) => <tr><td>{MONTHS[i]}</td><td>{fmt(Y.steps[i])}</td><td>{W.strength[i]}</td><td>{W.squash[i]}</td><td>{W.other[i]}</td><td>{Y.foodDays[i]}</td><td>{P.days[i] ? Math.round(P.avg[i]) : "–"}</td><td>{Y.weighIns[i]}</td></tr>)}</tbody>
           </table>
+          {A && (
+            <table>
+              <thead><tr><th>Month (Claude Code)</th><th>Me</th><th>My team</th><th>Total</th><th>Re-read from cache</th></tr></thead>
+              <tbody>{A.months.map((m) => <tr><td>{m.name}</td><td>{fmt(m.me)}</td><td>{fmt(m.team)}</td><td>{fmt(m.me + m.team)}</td><td>{fmt(m.cache)}</td></tr>)}</tbody>
+            </table>
+          )}
         </div>
-        <p class="note">Steps come from my Garmin watch. Workouts come from the sheet I keep with friends. Food and weigh-ins come from logs I keep in Notion, counted as days or sessions. A merged change is a pull request on GitHub, and it changed how something works if it touched any file that isn't a note.</p>
+        {A && <p class="note">Claude Code tokens come from my own computer's logs, saved every night. They are counts only.</p>}
+        <p class="note">Steps come from my Garmin watch. Workouts come from the sheet I keep with friends. Sleep hours come from the same watch, as a monthly average over the nights it recorded; one night in January looked like a recording error, so I left it out. Food and weigh-ins come from logs I keep in Notion, counted as days or sessions. Protein is the plain average of the daily totals in the food log, over the days that have one. A merged change is a pull request on GitHub, and it changed how something works if it touched any file that isn't a note.</p>
       </details>
 
-      <footer><span>Counted on {life.counted}</span><a href={withBase("/")}>Back to the front page</a></footer>
+      <footer><span>Last updated {updated}</span><nav><a href={withBase("/")}>Back to the front page</a></nav></footer>
     </main>
 
     <main class="wrap" data-panel="2027" hidden>
       <h1>The plan for 2027<i></i></h1>
       <p class="intro">The same counting, with targets this time. It all starts on 1 January.</p>
+      <div class="years" role="group" aria-label="Year">
+        <button type="button" data-year="2026" aria-pressed="false">2026</button>
+        <button type="button" data-year="2027" aria-pressed="true">2027</button>
+      </div>
 
       <section class="part" aria-labelledby="targets">
         <h2 id="targets">Targets<small>The line on each bar is where 2026 ended.</small></h2>
         <ul class="rows goals">
           {G.goals.map(([what, target, key]) => {
-            const done = key === "merges" ? next?.n ?? 0 : 0, before = thisYear[key as string] ?? 0;
+            const done = nextYear[key as string] ?? 0, before = thisYear[key as string] ?? 0;
             return (
               <li>
                 <span><b>{target}</b> {what}</span>
                 <span class="meter" aria-hidden="true"><span style={`width:${(done / (target as number)) * 100}%`} /><s style={`left:calc(${Math.min(100, (before / (target as number)) * 100)}% - 3px)`} /></span>
-                <span class="soft">{done} so far · 2026: {before}</span>
+                <span class="soft">{key === "protein" && !done ? "Nothing yet" : key === "protein" ? `${done} g so far` : `${done} so far`} · 2026: {before}{key === "protein" && " g"}</span>
               </li>
             );
           })}
@@ -383,11 +520,41 @@ const initials = Y.months.map((m) => m[0]);
         <ol class="dots" aria-hidden="true">{Array.from({ length: 100 }, (_, i) => <li class={next?.dots[i] ?? ""} />)}</ol>
       </section>
 
-      <footer><span>Counted on {life.counted}</span><a href={withBase("/")}>Back to the front page</a></footer>
+      <footer><span>Last updated {updated}</span><nav><a href={withBase("/")}>Back to the front page</a></nav></footer>
     </main>
 
     <script is:inline>
-      document.querySelector(".years").addEventListener("click", (e) => {
+      // The AI menu, as on the front page: copy the whole text, open in a chat, or read the plain text. Nothing is sent from here.
+      {
+        const bar = document.getElementById("aimenu"), btn = bar.querySelector(".aibtn"), pop = bar.querySelector(".aipop"), note = bar.querySelector(".aimsg-top"), tx = bar.querySelector(".aibtn-t");
+        const TEXT = new URL(bar.dataset.text, location.href).href;
+        const get = () => fetch(TEXT + "all.txt").then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
+        const copy = async () => {
+          let say;
+          try {
+            // Safari only allows the copy if it starts inside the click, so the text is handed over as a promise.
+            if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ "text/plain": get().then((t) => new Blob([t], { type: "text/plain" })) })]);
+            else await navigator.clipboard.writeText(await get());
+            say = "Copied. Paste it into your chat.";
+          } catch { say = "Couldn't copy. The text is at " + TEXT + "all.txt"; }
+          note.textContent = say; tx.textContent = say.startsWith("Copied") ? "Copied" : "Failed";
+          setTimeout(() => { note.textContent = ""; tx.textContent = "AI"; }, 3500);
+        };
+        const items = () => [...pop.querySelectorAll(".aiitem")];
+        const shut = (back) => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); if (back) btn.focus({ preventScroll: true }); };
+        btn.addEventListener("click", () => { const open = pop.hidden; pop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) items()[0].focus({ preventScroll: true }); });
+        document.addEventListener("pointerdown", (e) => { if (!pop.hidden && !bar.contains(e.target)) shut(false); });
+        bar.addEventListener("keydown", (e) => {
+          if (pop.hidden) return;
+          if (e.key === "Escape") { e.preventDefault(); shut(true); return; }
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") { const l = items(), i = l.indexOf(document.activeElement); e.preventDefault(); l[(i + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length].focus(); }
+        });
+        bar.addEventListener("focusout", (e) => { if (!pop.hidden && e.relatedTarget && !bar.contains(e.relatedTarget)) shut(false); });
+        pop.addEventListener("click", (e) => { if (e.target.closest(".aiitem")) shut(e.target.closest(".copyai") !== null); });
+        pop.querySelector(".copyai").addEventListener("click", copy);
+      }
+      // One year switch sits under each year's title, so a click anywhere on either is handled here.
+      document.addEventListener("click", (e) => {
         const y = e.target.dataset?.year; if (!y) return;
         for (const b of document.querySelectorAll("[data-year]")) b.setAttribute("aria-pressed", String(b.dataset.year === y));
         for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.dataset.panel !== y;
@@ -436,5 +603,6 @@ const initials = Y.months.map((m) => m[0]);
       for (const type of ["pointerdown", "pointerup", "pointercancel"]) document.addEventListener(type, (e) => { if (e.pointerType !== "mouse") touched = performance.now(); }, true);
       document.addEventListener("pointerdown", (e) => { if (current && !current.contains(e.target)) current.hide(); });
     </script>
+    <script is:inline src={withBase("/site/quiet.js")}></script>
   </body>
 </html>

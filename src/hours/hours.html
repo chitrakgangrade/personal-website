@@ -9,21 +9,30 @@
 // The colour follows what I am probably doing in Amsterdam right now. Set before anything is drawn.
 const FACES = ["work", "make", "walk", "read"];
 const amsterdam = (o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", ...o }).format(new Date());
-const faceNow = () => { const h = +amsterdam({ hour: "2-digit", minute: "2-digit" }).slice(0, 2); return h >= 22 || h < 8 ? "read" : /Sat|Sun/.test(amsterdam({ weekday: "short" })) ? "walk" : h < 18 ? "work" : "make"; };
-document.documentElement.dataset.face = { working: "work", tinkering: "make", walking: "walk", reading: "read" }[location.hash.slice(1)] ?? document.documentElement.dataset.start ?? faceNow();
+// The wall clock in Amsterdam. "?clock=2026-12-25T04:25" shows the page as it would look then; it only changes the words and the colour.
+const wallNow = () => {
+  const set = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/.exec(new URLSearchParams(location.search).get("clock") ?? "");
+  const p = set ? { y: +set[1], mo: +set[2], d: +set[3], h: +set[4] % 24, m: +set[5] % 60 } : Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, +x.value]));
+  const q = set ? p : { y: p.year, mo: p.month, d: p.day, h: p.hour % 24, m: p.minute };
+  q.dow = new Date(Date.UTC(q.y, q.mo - 1, q.d)).getUTCDay(); // 0 is Sunday
+  return q;
+};
+const faceNow = () => { const { h, dow } = wallNow(); return h >= 22 || h < 8 ? "read" : dow === 0 || dow === 6 ? "walk" : h < 18 ? "work" : "make"; };
+document.documentElement.dataset.face = { working: "work", tinkering: "make", travel: "walk", travelling: "walk", walking: "walk", reading: "read" }[location.hash.slice(1)] ?? document.documentElement.dataset.start ?? faceNow();
 </script>
 <link rel="stylesheet" href="{{BASE}}site/fonts/fonts.css">
 {{HEAD}}
 <style>
 /* One flat colour at a time. Pink is the third copy of a form, green is a server
-   that is still up, yellow is an Austrian trail sign, blue is a Hiroshige sky.
+   that is still up, yellow is a Lisbon tram, blue is a Hiroshige sky.
    A dot is how you get anywhere: it always wears the colour of where it goes,
    and it gets there by growing. */
-:root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; color-scheme: light; --slow: cubic-bezier(.6, 0, .15, 1); }
-:root, [data-face="work"] { --bg: var(--pink); --ink: #35061a; --soft: #6e2540; --next: var(--green); --on: #d3003f; --paper: #fff3f6; --line: #35061a33; }
-[data-face="make"] { --bg: var(--green); --ink: #04291a; --soft: #0a4a30; --next: var(--yellow); --on: #f4fff9; --paper: #eefaf3; --line: #04291a33; }
-[data-face="walk"] { --bg: var(--yellow); --ink: #271c00; --soft: #5c4700; --next: var(--blue); --on: #d42a00; --paper: #fffae6; --line: #271c0033; }
+:root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --orange: #ff8a4c; color-scheme: light; --slow: cubic-bezier(.6, 0, .15, 1); }
+:root, [data-face="work"] { --bg: var(--pink); --ink: #35061a; --soft: #6e2540; --next: var(--green); --on: #d3003f; --paper: #ffcddb; --line: #35061a33; }
+[data-face="make"] { --bg: var(--green); --ink: #04291a; --soft: #0a4a30; --next: var(--yellow); --on: #f4fff9; --paper: #a9e6c8; --line: #04291a33; }
+[data-face="walk"] { --bg: var(--yellow); --ink: #271c00; --soft: #5c4700; --next: var(--blue); --on: #d42a00; --paper: #ffe58f; --line: #271c0033; }
 [data-face="read"] { --bg: var(--blue); --ink: #f5f3ff; --soft: #b9c6f5; --next: var(--pink); --on: #ffcd1f; --paper: #142d78; --line: #f5f3ff33; color-scheme: dark; }
+[data-face="blog"] { --bg: var(--violet); --ink: #1c0a42; --soft: #40296f; --next: var(--pink); --on: #5b21c9; --paper: #dcd0ff; --line: #1c0a4233; } /* posts */
 * { box-sizing: border-box; min-width: 0; }
 html { background: var(--bg); overflow-anchor: none; }
 body { margin: 0; color: var(--ink); font: 450 18px/1.55 "Mona Sans", system-ui, sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
@@ -39,13 +48,25 @@ h1:focus { outline: none; }
 .wrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4.4vw, 64px); }
 .soft { color: var(--soft); }
 
-header .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; padding-block: 18px; }
+header .wrap { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 0; column-gap: 0; padding-block: 18px; }
+#sides { margin-left: auto; }
+#statslink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; gap: 7px; color: var(--soft); font-weight: 450; }
+#statslink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+#statslink[aria-current] { color: var(--ink); font-weight: 640; text-decoration: none; cursor: default; }
+#bloglink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; gap: 7px; color: var(--soft); font-weight: 450; }
+#bloglink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+#bloglink[aria-current] { color: var(--ink); font-weight: 640; text-decoration: none; cursor: default; }
+#home { margin-right: 20px; }
+@media (max-width: 700px) { #statslink { order: 1; margin-left: auto; } #bloglink { order: 1; } #sides { order: 2; flex-basis: 100%; margin-left: 0; } }
 header a { text-decoration: none; white-space: nowrap; }
 #home { font-weight: 640; padding: 6px 0; }
 #sides { display: flex; gap: clamp(14px, 2.2vw, 30px); }
 #sides a { display: flex; align-items: center; gap: 7px; padding: 6px 0; }
 #sides a:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
 #sides a[aria-current] { font-weight: 640; text-decoration: none; cursor: default; }
+/* Narrow phones: slightly smaller names and dots so the four sides keep visible gaps on their row. */
+@media (max-width: 480px) { #sides { gap: 10px; } #sides a { font-size: 16px; gap: 5px; } #sides .of { width: 11px; height: 11px; } }
+@media (max-width: 480px) { #statslink, #bloglink { gap: 5px; margin-left: 12px; } #statslink .of, #bloglink .of { width: 11px; height: 11px; } #statslink { margin-left: auto; } }
 .of { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
 a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
 [aria-current] > .of { transform: none !important; }
@@ -68,6 +89,7 @@ a:hover > .of, a:focus-visible > .of { transform: scale(1.35); }
 section.grid, .aside { margin-top: clamp(72px, 9vw, 128px); }
 .about { max-width: 25em; }
 .about p + p { margin-top: .75em; }
+#note { min-height: 4lh; } /* room for the longest line, so the page below doesn't jump */
 h2 { font-weight: 640; }
 .lead { font-size: clamp(22px, 16px + .75vw, 27px); line-height: 1.36; letter-spacing: -.019em; font-weight: 500; text-wrap: pretty; }
 .lead + .lead { margin-top: .7em; }
@@ -111,51 +133,166 @@ h2 { font-weight: 640; }
 .over .picks { display: block; width: 100%; }
 .over .ask { min-height: 1.3em; }
 .over .ruling { min-height: 0; }
+.over .ruling .soft { margin-bottom: 18px; }
+.lamp.hit { background: var(--on); }
 .go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 99px; background: var(--ink); color: var(--bg); font-weight: 560; transition: transform 420ms cubic-bezier(.3, 1.7, .5, 1); }
 .go:hover { transform: scale(1.04); }
 
-/* Tinkering. 144 dots, ten minutes each. */
-.day { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: clamp(5px, .9vw, 13px); touch-action: pan-y; cursor: pointer; border-radius: 8px; }
-.day i { grid-column: var(--h); grid-row: var(--m); aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--ink) 15%, transparent); transition: transform 360ms cubic-bezier(.3, 1.7, .5, 1), box-shadow 200ms; }
-.day .me { background: var(--ink); }
-.day .run { background: var(--on); }
-.day .at { transform: scale(1.28); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
-.ticks { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 12px; color: var(--soft); font-size: 15px; }
-.ticks span { white-space: nowrap; }
+/* Tinkering. A list of things, in three groups, with the same rows as Writing. */
+.things + .things { margin-top: clamp(64px, 8vw, 112px); }
+.at-state { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink); align-self: start; margin-top: calc(.625 * clamp(21px, 1.8vw, 25px) - 7px); } .at-state.try, .at-state.build { background: var(--ink); } .at-state.home, .at-state.now { background: var(--on); } .at-state.stripe, .at-state.first { background: var(--ink); } .trynote { max-width: 34em; margin: 0 0 clamp(26px, 3vw, 40px); }
+.things .posts li { border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); } .things .posts a, .things .shown + .posts li:first-child a { padding: 16px 0; }
+.shown { display: block; margin-bottom: 6px; } .shown img { display: block; width: 100%; height: auto; border-radius: 14px; }
+/* The panel that tells you about one book or place. */
 .told { display: grid; gap: 10px clamp(20px, 3vw, 44px); align-items: center; margin-top: clamp(22px, 2.6vw, 34px); min-height: 4.2em; }
 @media (min-width: 700px) { .told { grid-template-columns: 176px minmax(0, 1fr); } }
 .told svg { display: block; height: 42px; width: auto; fill: currentColor; }
 
 /* The chore tracker, small enough to try. */
-.says { display: grid; gap: 8px; justify-items: start; margin-bottom: 22px; }
-.says button { text-align: start; border: 1.5px solid var(--ink); border-radius: 20px 20px 20px 5px; padding: 9px 17px; line-height: 1.35; transition: background 260ms, color 260ms; }
-.says button:hover, .says [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.reply { min-height: 1.55em; margin-bottom: 14px; font-weight: 600; }
-.chores li { display: grid; grid-template-columns: 15px minmax(0, 1.1fr) minmax(0, 1fr) 7em; gap: 0 16px; align-items: center; padding: 8px 0; transition: opacity 420ms; }
-.law .hit { background: var(--on); }
-.law .lamp:not(.hit) { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
-.chores .lamp { transition: background 420ms, box-shadow 420ms, transform 520ms cubic-bezier(.3, 1.8, .5, 1); background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
-.chores .late .lamp { background: var(--ink); }
-.chores .done .lamp { background: var(--on); transform: scale(1.2); box-shadow: none; }
-.chores.some li:not(.pickd) { opacity: .38; }
-.chores span:last-child { text-align: end; }
 
-/* Walking. Home on the left, the Alps on the right, to scale. */
+/* Travelling. The sea on the left, the Himalaya on the right, to scale. */
 .range { position: relative; margin-inline: calc(50% - 50vw); overflow: clip; }
 .range canvas { display: block; width: 100%; }
 .peg { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; }
 .peg i { width: 15px; height: 15px; border-radius: 50%; background: var(--bg); border: 3px solid var(--on); transition: transform 420ms cubic-bezier(.3, 1.8, .5, 1), background 260ms; }
 .peg:hover i { transform: scale(1.3); }
 .peg[aria-pressed="true"] i { background: var(--on); transform: scale(1.45); }
-.names { position: relative; height: 34px; margin-top: 6px; }
-.names button { position: absolute; transform: translateX(-50%); padding: 4px 6px; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+@media (max-width: 480px) { .peg { width: 36px; margin-left: -18px; } .peg i { width: 13px; height: 13px; } }
+.names { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 14px; }
+.names button { min-height: 44px; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 .names [aria-pressed="true"] { font-weight: 640; text-decoration: none; }
 .hill { display: grid; gap: 10px clamp(32px, 6vw, 96px); margin-top: clamp(20px, 2.6vw, 34px); min-height: 7.6em; align-content: start; }
 @media (min-width: 860px) { .hill { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); min-height: 6em; } }
 .hill b { display: block; font-size: clamp(26px, 18px + 1.5vw, 38px); line-height: 1.15; letter-spacing: -.027em; font-weight: 620; }
-.visit li { display: grid; grid-template-columns: 8.2em minmax(0, 1fr); gap: 0 20px; padding: 10px 0; }
-.visit li:first-child, .table li:first-child, .chores li:first-child { padding-top: 0; }
-.visit a, .table b { font-weight: 620; }
+/* The dive. The section is tall, the water stays put, and scrolling is the way down. */
+.dive { --sea: var(--bg); --m: 0; position: relative; height: 600vh; height: 600svh; margin: clamp(28px, 4vw, 56px) calc(50% - 50vw) 0; }
+.deep { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; display: grid; align-items: center; background: var(--sea); color: #271c00; }
+.dark .deep { color: #f5f3ff; }
+.deep::before { content: ""; position: absolute; inset: -80px 0; background: radial-gradient(circle, currentColor 1.5px, transparent 2px) 0 0 / 34px 34px; opacity: calc(.34 - var(--m) * .006); transform: translateY(calc(mod(var(--m) * -46px, 34px))); }
+.ruler { position: absolute; right: 0; top: 20%; width: 30px; height: 1602px; transform: translateY(calc(var(--m) * -40px)); background: repeating-linear-gradient(to bottom, currentColor 0 2px, transparent 2px 40px) right / 14px 100% no-repeat, repeating-linear-gradient(to bottom, currentColor 0 2px, transparent 2px 200px) right / 30px 100% no-repeat; opacity: .75; }
+.deep .wrap { position: relative; width: 100%; }
+.gauge { position: absolute; right: 44px; top: 20%; transform: translateY(-50%); font-weight: 600; line-height: 1; }
+.gauge b { font-size: clamp(40px, 5vw, 64px); font-weight: 640; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+#reef { min-height: clamp(270px, 25vw, 340px); }
+.when { font-weight: 600; }
+.spot { margin: 6px 0 18px; font-size: clamp(50px, 11.4vw, 150px); font-weight: 640; line-height: .95; letter-spacing: -.055em; text-wrap: balance; }
+.deep .lead { max-width: 24em; padding-right: 34px; font-size: clamp(20px, 16px + 1vw, 30px); line-height: 1.32; letter-spacing: -.018em; font-weight: 520; text-wrap: pretty; }
+.deep .gone { margin-top: 10px; font-size: 15px; }
+/* Five colours. In the water each one sinks into the sea around it, and only its outline is left. */
+.tints { display: flex; gap: clamp(12px, 2vw, 22px); list-style: none; padding: 0; margin: 28px 0 0; font-size: 15px; text-align: center; }
+.tints i { display: block; width: clamp(38px, 5vw, 56px); aspect-ratio: 1; margin: 0 auto 6px; border-radius: 50%; border: 2px solid currentColor; background: color-mix(in srgb, var(--c) var(--left, 100%), var(--sea, var(--bg))); }
+.deep .tints i { margin: 0; width: clamp(28px, 3.4vw, 42px); }
+.after .lead ~ p { margin-top: 14px; max-width: 34em; }
+.hike { margin-top: 18px; max-width: 30em; }
+.before .soft:last-child { margin-top: 18px; }
+@media (prefers-reduced-motion: reduce) { .deep::before { transform: none; } }
+
+/* Play mode. The map fills the middle, and a year off turns the lights down. */
+.watchit { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin-top: clamp(16px, 2vw, 24px); padding: 0 22px 0 18px; border-radius: 99px; background: var(--ink); color: var(--bg); font-weight: 600; }
+.watchit svg { width: 13px; fill: currentColor; }
+.watchit:disabled { opacity: .6; }
+.playing { overflow: hidden; }
+.play { --red: #d42a00; --bg: #ffcd1f; --ink: #271c00; position: fixed; inset: 0; width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: max(14px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom)); border: 0; background: var(--bg); color: var(--ink); transition: background 700ms, color 700ms; }
+.play[open] { display: flex; flex-direction: column; }
+.play.off { --red: #ff6a3d; --bg: #271c00; --ink: #ffcd1f; }
+.play > div { padding-inline: clamp(20px, 4.4vw, 64px); }
+.play canvas { flex: 1 1 0; width: 100%; min-height: 0; cursor: pointer; }
+.play-top { display: flex; align-items: center; gap: 18px; }
+#play-year svg { display: block; height: clamp(34px, min(8vh, 10vw), 74px); fill: currentColor; }
+#play-count { margin-left: auto; white-space: nowrap; font-weight: 560; font-variant-numeric: tabular-nums; }
+.play button { min-width: 44px; min-height: 44px; color: inherit; }
+.play [data-play="close"] { margin-right: -12px; font-size: 20px; }
+.play-say { height: 158px; padding-top: 14px; }
+.play-say b { display: block; max-width: 22em; font-size: clamp(27px, 20px + 1.7vw, 46px); line-height: 1.08; letter-spacing: -.035em; font-weight: 640; text-wrap: balance; }
+.play-say p { margin-top: 9px; max-width: 34em; font-size: clamp(17px, 15px + .6vw, 23px); line-height: 1.36; text-wrap: pretty; }
+.play-years { display: flex; gap: 3px; }
+.play .play-years button { flex: 1 1 0; min-width: 0; padding: 14px 0 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+.play-years .off { flex-grow: 1.6 !important; }
+.play-years i { display: block; height: 6px; border-radius: 3px; background: linear-gradient(currentColor, currentColor) left / calc(var(--p, 0) * 100%) 100% no-repeat, color-mix(in srgb, currentColor 24%, transparent); }
+.play-years span { opacity: .65; }
+.play-years [aria-current] span { opacity: 1; font-weight: 700; }
+.play-keys { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
+.play-keys button { border-radius: 99px; font-size: 20px; }
+.play-keys button:disabled { opacity: .3; }
+.play .play-keys .main { min-width: 116px; font-size: 17px; font-weight: 620; background: var(--ink); color: var(--bg); }
+@media (max-height: 560px) { .play-say { height: 84px; padding-top: 4px; } .play-say p { margin-top: 4px; } }
+
+/* The atlas. One stamp per country, one dot per trip, a dotted edge like a perforation. */
+.atlas-bar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: clamp(16px, 2vw, 24px); }
+.atlas-bar label { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.atlas-bar input[type="range"] { width: min(46vw, 320px); accent-color: var(--on); min-height: 44px; }
+#yearsay { min-width: 7.5em; font-weight: 620; font-variant-numeric: tabular-nums; }
+.atlas-bar .moods button { min-height: 44px; }
+.whysay { flex: 0 0 100%; }
+.stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px 0; margin-top: clamp(14px, 2vw, 22px); }
+.stamp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 4px; margin: var(--dy) var(--dx); text-align: center; }
+.stamp b { font-size: 13px; line-height: 1.2; font-weight: 620; letter-spacing: -.005em; }
+/* A seal is the print itself: a dotted edge in one of five shapes, the country drawn in dots inside. */
+.seal { display: grid; place-items: center; width: 82px; height: 82px; border: 2px dotted var(--ink); border-radius: 50%; transform: rotate(var(--rot)); transition: transform 560ms cubic-bezier(.3, 1.7, .5, 1), opacity 320ms, background 260ms; }
+.sh1 { height: 66px; margin-block: 8px; border-radius: 50%; }
+.sh2 { width: 76px; height: 76px; border-radius: 6px; }
+.sh3 { border-radius: 50% 50% 6px 6px / 42% 42% 6px 6px; }
+.sh4 { border-radius: 28%; }
+.glyph { grid-area: 1 / 1; width: 62%; height: auto; max-height: 66%; fill: var(--ink); transition: transform 560ms cubic-bezier(.3, 1.7, .5, 1), opacity 320ms, fill 260ms; }
+.sh1 .glyph { max-height: 78%; }
+.glyph.again { transform: translate(1.5px, 1px); }
+.stamp:not(.unseen) .seal { transition-delay: var(--d); }
+.stamp:hover .seal { transform: rotate(calc(var(--rot) * -1.8)) scale(1.05); }
+.stamp.unseen .seal { opacity: .16; border-style: dashed; transform: rotate(var(--rot)) scale(.9); }
+.stamp.unseen .glyph { opacity: 0 !important; transform: scale(1.5); }
+.stamp.dim { opacity: .25; }
+/* The postmark: how many trips, readable without tapping. */
+.pm { position: absolute; top: 0; left: calc(50% + 12px); z-index: 1; padding: 0 7px; border: 1.5px solid var(--ink); border-radius: 99px; background: var(--bg); font-size: 14px; line-height: 1.45; font-weight: 700; font-variant-numeric: tabular-nums; transform: rotate(-7deg); pointer-events: none; transition: opacity 320ms; }
+.stamp.unseen .pm { opacity: 0; }
+.stamp { order: var(--o, 0); }
+.stamp[aria-pressed="true"] .seal { background: var(--ink); }
+.stamp[aria-pressed="true"] .glyph { fill: var(--bg); }
+.atlas-told { display: flex; gap: 16px; align-items: center; margin-top: clamp(14px, 2vw, 22px); padding: 12px 0; border-block: 2px dotted var(--ink); min-height: 7.5em; scroll-margin-top: 12px; }
+.atlas-told:not(.open) { display: grid; align-content: center; }
+.atlas-told .why { font-size: clamp(20px, 16px + .8vw, 26px); line-height: 1.3; letter-spacing: -.02em; font-weight: 560; }
+.atlas-told b { display: block; font-size: clamp(24px, 18px + 1.1vw, 32px); line-height: 1.15; letter-spacing: -.025em; font-weight: 620; }
+.atlas-told .lead { font-size: 16px; line-height: 1.45; }
+.atlas-told p + p { margin-top: 6px; }
+.atlas-told .lead { text-wrap: pretty; }
+.atlas-told p.soft { font-size: 15px; line-height: 1.45; }
+.atlas-told .big-seal { flex: none; width: 76px; height: 76px; transform: rotate(var(--rot, -2deg)); background: var(--ink); }
+.atlas-told .big-seal.sh1 { height: 62px; }
+.atlas-told .glyph { fill: var(--bg); }
+.down { margin: clamp(28px, 4vw, 48px) 0 14px; }
+@media (prefers-reduced-motion: reduce) { .seal, .glyph { transition: none !important; } .stamp:hover .seal { transform: rotate(var(--rot)); } }
+
+.table li:first-child { padding-top: 0; }
+
+.table b { font-weight: 620; }
+
+/* One day in Amsterdam: a small scene in dots, drawn by public/site/amsterdam.js. */
+section.grid.amswide { grid-template-columns: minmax(0, 1fr); }
+section.grid.amswide > .about { position: static; max-width: 36em; }
+.ams-more { padding-bottom: 76px; display: grid; gap: 6px; justify-items: start; text-decoration: none; }
+.ams-more b { font-size: clamp(32px, 20px + 2.8vw, 60px); font-weight: 640; line-height: 1.04; letter-spacing: -.036em; text-wrap: balance; }
+.ams-more span { max-width: 26em; }
+.ams-more i { margin-top: 12px; display: inline-flex; align-items: center; min-height: 50px; padding: 0 24px; border-radius: 99px; background: var(--ink); color: var(--bg); font-weight: 600; }
+#amsterdam { padding-bottom: 28px; } /* the fixed music button sits below the last line, not on it */
+.ams-now { font-size: 15px; font-weight: 560; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
+.ams-stage { position: relative; margin-inline: calc(50% - 50vw); overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: #ffcd1f; }
+.ams-stage.ams-held { cursor: grabbing; }
+.ams-stage canvas { display: block; width: 100%; }
+.ams-stage:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.ams-place { margin-top: 18px; min-height: 11.5em; transition: opacity 320ms; }
+.ams-place.ams-far { opacity: .45; }
+.ams-when { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ams-nm { margin: 4px 0 8px; font-size: clamp(30px, 24px + 2.6vw, 56px); line-height: 1.02; font-weight: 640; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.ams-nm a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat; padding-bottom: 2px; }
+.ams-ln { max-width: 30em; }
+.ams-tools, .ams-stops { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.ams-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1.5px solid currentColor; border-radius: 99px; font-weight: 560; transition: background 260ms, color 260ms; }
+.ams-btn[hidden] { display: none; }
+.ams-btn[aria-pressed="true"] { background: currentColor; }
+.ams-btn[aria-pressed="true"] > span { color: var(--bg); }
+.ams-drop { width: 10px; height: 14px; border: 1.5px solid currentColor; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; }
+.ams-btn[aria-pressed="true"] .ams-drop { border-color: var(--bg); }
+.still .ams-play { display: none; }
+@media (prefers-reduced-motion: reduce) { .ams-place { transition: none; } }
 
 /* Reading. The width of a book is its real page count. */
 .moods { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -173,11 +310,27 @@ h2 { font-weight: 640; }
 .found { min-height: 1.5em; margin-top: 14px; }
 .found button { text-decoration: underline; text-underline-offset: 3px; padding: 0; margin-left: .5em; }
 .book[hidden] { display: none; }
-.shelf { display: flex; align-items: flex-end; gap: 4px; padding-top: 30px; overflow-y: clip; border-bottom: 3px solid var(--ink); }
-.book { position: relative; flex: var(--w) 1 0; height: calc(clamp(272px, 27vw, 340px) * var(--t)); background: var(--c); color: var(--bi); border-radius: 3px 3px 0 0; padding: 0; transition: transform 620ms cubic-bezier(.3, 1.3, .4, 1), opacity 420ms; transition-delay: var(--d, 0ms); display: flex; justify-content: center; overflow: clip; }
-.book span { writing-mode: vertical-rl; align-self: flex-start; padding-top: 14px; font-size: clamp(14px, 1.22vw, 17px); line-height: 1; font-weight: 600; letter-spacing: -.012em; white-space: nowrap; }
-.book.wide span { font-size: clamp(20px, 2vw, 28px); letter-spacing: -.028em; font-weight: 630; }
-.book.fat span { writing-mode: horizontal-tb; white-space: normal; text-align: start; width: 100%; padding: 14px 12px; font-size: clamp(22px, 2.3vw, 34px); line-height: 1.02; letter-spacing: -.035em; font-weight: 660; }
+.shelf { --H: clamp(272px, 27vw, 340px); display: flex; align-items: flex-end; gap: 4px; padding-top: 30px; overflow-y: clip; border-bottom: 3px solid var(--ink); }
+.book { position: relative; container-type: inline-size; /* cqw below is the width of the spine */ flex: var(--w) 1 0; height: calc(var(--H) * var(--t)); background: var(--c); color: var(--bi); border-radius: 3px 3px 0 0; padding: 0; transition: transform 620ms cubic-bezier(.3, 1.3, .4, 1), opacity 420ms; transition-delay: var(--d, 0ms); display: flex; justify-content: center; overflow: clip; }
+/* The title is as large as the spine and the room between the bands allow. What a book looks like is in public/site/bindings.js. */
+.book span { --fits: calc((var(--H) * var(--t) - var(--room)) / var(--long)); writing-mode: vertical-rl; align-self: flex-start; margin-top: var(--above); font-size: max(10.5px, min(24px, 48cqw, var(--fits))); line-height: 1.04; font-weight: 600; letter-spacing: -.012em; white-space: nowrap; }
+.book.two span { font-size: max(10.5px, min(19px, 38cqw, var(--fits))); }
+.book.fat span { writing-mode: horizontal-tb; white-space: normal; text-align: center; text-wrap: balance; width: 100%; padding: 2px 10px 0; font-size: clamp(14px, 14cqw, 30px); line-height: 1.04; letter-spacing: -.03em; font-weight: 640; }
+/* The spine is round: a dark edge on both sides and a soft shine left of the middle. The same in the bookcase. */
+.book::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / .26), rgb(255 255 255 / .1) 22%, transparent 45% 62%, rgb(0 0 0 / .24)); }
+.shelf .book { box-shadow: 2px 0 5px rgb(0 0 0 / .28); }
+/* The bindings. Everything printed on a book is in its one ink. */
+.book i { position: absolute; left: 0; right: 0; pointer-events: none; } .book .head { top: 0; } .book .foot { bottom: 0; }
+.book:is(.scales, .waves, .diamonds, .dots) i { height: 26px; } .book:is(.scales, .waves, .diamonds, .dots) i::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: .72; -webkit-mask: var(--print) center; mask: var(--print) center; } .book:is(.scales, .waves, .diamonds, .dots) .head { border-bottom: 1.5px solid; } .book:is(.scales, .waves, .diamonds, .dots) .foot { border-top: 1.5px solid; }
+.book.scales { --print: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 8a8 8 0 0 1 16 0M4 8a4 4 0 0 1 8 0M-8 4a8 8 0 0 1 16 0M8 4a8 8 0 0 1 16 0' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E"); } .book.waves { --print: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M-3 3q3 -3 6 0t6 0t6 0' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E"); } .book.diamonds { --print: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='12'%3E%3Cpath d='M5 2l3 4-3 4-3-4z' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E"); } .book.dots { --print: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M2.2 2.2h.1M6.7 6.7h.1' stroke-linecap='round' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E"); }
+.book.rules .head { top: 9px; height: 7px; border: solid; border-width: 1.5px 0 3px; } .book.rules .foot { bottom: 9px; height: 7px; border: solid; border-width: 3px 0 1.5px; } .book.rules.stamped .foot { bottom: 54px; }
+.book.line .head { top: 11px; height: 1.5px; background: currentColor; } .book.line .foot { display: none; }
+.book.frame .head { inset: 6px 5px; border: 1.5px solid; } .book.frame .foot { display: none; } .book.frame.stamped .foot { display: block; bottom: 62px; left: 5px; right: 5px; border-top: 1.5px solid; }
+.book.ribs i { height: 7px; background: color-mix(in srgb, var(--c) 86%, var(--bi)); border: solid; border-width: 1.5px 0; } .book.ribs .head { top: 10px; } .book.ribs .foot { bottom: 8px; } .book.ribs .rib { display: none; } .book.ribs.stamped .rib, .book.ribs.fat .rib { display: block; bottom: 76px; }
+.book.diamonds.stamped .foot { bottom: 50px; height: 0; } .book.diamonds.stamped .foot::before { display: none; }
+.book:is(.scales, .waves, .dots).stamped::after { content: ""; position: absolute; left: 0; right: 0; bottom: 74px; border-top: 1.5px solid; }
+.book .mark { position: absolute; bottom: 12px; left: 50%; translate: -50%; width: min(30px, 100cqw - 6px); height: auto; } .book:is(.scales, .waves, .dots) .mark { bottom: 35px; } .book.frame .mark { bottom: 15px; } .book.ribs .mark { bottom: 20px; } .book.fat .mark { width: min(48px, 60cqw); } .book.fat.frame .mark { width: min(42px, 60cqw); } .book.fat:is(.scales, .waves, .dots) .mark { width: min(34px, 60cqw); }
+.book-told .mark { display: block; fill: none; stroke: currentColor; width: 72px; height: 72px; margin: 14px 0 0 -4px; }
 @media (hover: hover) { .book:hover { transform: translateY(-10px); transition-delay: 0ms; } }
 .book.up { transform: translateY(-14px); }
 .book[aria-pressed="true"] { transform: translateY(-28px); }
@@ -212,13 +365,41 @@ h2 { font-weight: 640; }
 .posts .own b { font-size: clamp(30px, 18px + 2vw, 46px); line-height: 1.08; letter-spacing: -.034em; font-weight: 620; }
 .posts .own .of { margin-top: calc(.54 * clamp(30px, 18px + 2vw, 46px) - 7px); }
 .posts .own .dry { font-size: 18px; }
+/* On Tinkering the things come first, so its posts are the size of any other row. */
+[data-face="make"] .posts .own { padding-bottom: 0; } [data-face="make"] .posts .own b { font-size: clamp(21px, 1.8vw, 25px); line-height: 1.25; letter-spacing: -.022em; font-weight: 580; } [data-face="make"] .posts .own .of { margin-top: calc(.625 * clamp(21px, 1.8vw, 25px) - 7px); } [data-face="make"] .posts .own .dry { font-size: 17px; }
 .posts .dry { grid-column: 2 / -1; font-size: 17px; color: var(--soft); text-wrap: pretty; }
 .posts a:hover b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
+.posts .allposts a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; color: var(--soft); font-size: 17px; }
+.posts .allposts a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
 
 footer { margin-top: clamp(64px, 8vw, 112px); }
-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 8px 84px; }
-footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 32px; padding-block: 8px 84px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
+footer .left { display: flex; flex-wrap: wrap; gap: 2px 18px; align-items: baseline; }
+footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
 footer a { white-space: nowrap; }
+/* For AI: the quiet footer note, plus the header menu below. */
+/* For AI: one quiet line at the top, and a smaller note in the footer. Plain text links in the page's own type, no boxes. */
+.forai { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; font-size: 14px; line-height: 1.4; }
+.forai svg { flex: none; width: 15px; height: 15px; vertical-align: -3px; margin-right: 5px; }
+.forai b { font-weight: 560; }
+.forai .btn { padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); white-space: nowrap; }
+.forai .btn:hover, .forai .btn:focus-visible { text-decoration-color: currentColor; }
+.forai .aimsg { min-height: 1.4em; }
+/* The top control: a small button on the name's row, in the page's own ink, opening a short menu. */
+header { position: relative; z-index: 6; }
+.aimenu { position: relative; order: 3; margin-block: -8px; }
+.aibtn { display: flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; padding: 0 6px; justify-content: center; color: var(--soft); font: inherit; font-size: 14px; background: none; border: 0; cursor: pointer; }
+.aibtn svg { width: 16px; height: 16px; }
+.aibtn:hover, .aibtn[aria-expanded="true"], .aibtn:focus-visible { color: var(--ink); }
+.aipop { position: absolute; top: calc(100% - 4px); right: 0; z-index: 7; min-width: 210px; padding: 6px 0; background: var(--bg); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 10px; box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 12%, transparent); }
+.aiitem { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 16px; font: inherit; font-size: 15px; color: inherit; background: none; border: 0; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.aiitem svg { flex: none; width: 18px; height: 18px; margin-right: 12px; }
+.aiitem:hover, .aiitem:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.aimsg-top { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 720px) { header .wrap > #home { order: 1; } header .wrap > .aimenu { order: 2; } header .wrap > #sides { order: 3; flex-basis: 100%; } }
+footer .forai { flex-basis: 100%; order: -1; max-width: 620px; margin-bottom: clamp(16px, 2.4vw, 28px); color: var(--soft); text-wrap: pretty; }
+footer .forai p { flex-basis: 100%; }
 
 /* The end of every page is the start of the next one. Keep scrolling and the next colour comes up until it is the page. */
 #tail { height: 140svh; }
@@ -231,15 +412,19 @@ footer a { white-space: nowrap; }
 .ghost { position: fixed; z-index: 4; opacity: 1; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { #tail { display: none; } .rise { position: relative; inset: auto; display: block; height: min(94svh, 800px); } .then { opacity: 1; top: auto; bottom: 16vh; transform: translateX(-50%); } }
 
-/* Reading happens on paper. Only the title keeps the full colour. */
+/* Reading happens on paper: a tint of the blog's violet. Only the title keeps the full colour.
+   Link colours are darkened where the tint needs it (4.5:1 or better). */
 .reading { background: var(--paper); }
 .reading .band { background: var(--bg); }
-[data-face="make"] .reading { --on: #0b7d4c; }
+[data-face="make"] .reading { --on: #05502f; }
+[data-face="walk"] .reading { --on: #b82300; }
+[data-face="work"] .reading { --on: #b8002f; }
 .reading main { padding-top: clamp(36px, 4.5vw, 64px); }
 .reading section.grid { margin-top: 0; }
 .title { padding-block: clamp(36px, 6vw, 88px) clamp(28px, 4vw, 52px); font-size: clamp(34px, 24px + 2.2vw, 56px); font-weight: 600; line-height: 1.08; letter-spacing: -.032em; text-wrap: balance; }
 .prose { max-width: 37em; font-size: 19px; line-height: 1.62; }
 .prose > * + * { margin-top: 1.05em; }
+.prose img { display: block; width: min(100%, 27em); height: auto; margin: 1.6em 0; border-radius: 14px; }
 .prose h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.022em; margin-top: 2em; text-wrap: balance; font-weight: 620; }
 .prose h3 { font-weight: 620; margin-top: 1.7em; }
 .prose ul, .prose ol { padding-left: 1.15em; list-style: disc; }
@@ -249,6 +434,29 @@ footer a { white-space: nowrap; }
 .prose blockquote { margin-inline: 0; padding-left: 1.1em; border-left: 2px solid var(--on); }
 .prose code { font-size: .9em; }
 .prose pre, .prose table { display: block; overflow-x: auto; }
+/* Email sign-up and comments under each post: quiet, in the page's own colours. */
+.engage { margin-top: clamp(32px, 4vw, 52px); padding-top: 18px; border-top: 1px solid var(--line); max-width: 37em; font-size: 17px; }
+.engage p { margin: 0 0 10px; }
+.engage .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.engage form { display: flex; flex-wrap: wrap; gap: 10px; }
+.engage input[type="email"] { flex: 1 1 14em; min-width: 0; min-height: 44px; font: inherit; color: var(--ink); background: transparent; border: 1.5px solid var(--ink); border-radius: 99px; padding: 6px 18px; }
+.engage input::placeholder, .engage textarea::placeholder { color: var(--soft); opacity: 1; }
+.engage form button { min-height: 44px; border: 1.5px solid var(--ink); border-radius: 99px; padding: 6px 20px; }
+.engage form button:disabled { opacity: .5; }
+.engage .talkbox { margin-top: 28px; }
+.engage h2 { font: inherit; font-weight: 700; margin: 0 0 8px; }
+.engage .notes { list-style: none; margin: 0 0 22px; padding: 0; }
+.engage .notes li { padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.engage .notes p { margin: 4px 0 0; white-space: pre-wrap; }
+.engage form.talk { display: block; }
+.engage .talk input[name="name"], .engage .talk textarea { display: block; width: 100%; box-sizing: border-box; margin: 0 0 10px; font: inherit; color: var(--ink); background: transparent; border: 1.5px solid var(--ink); }
+.engage .talk input[name="name"] { min-height: 44px; border-radius: 99px; padding: 6px 18px; }
+.engage .talk textarea { border-radius: 18px; padding: 10px 18px; resize: vertical; }
+.engage .talk .row { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.engage .talk .soft { margin: 0 0 4px; font-size: 15px; }
+.engage .talk .status { min-height: 1.4em; margin: 0; font-size: 15px; }
+.engage .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.engage input:focus-visible, .engage textarea:focus-visible, .engage button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* The other versions */
 .themes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 24px; padding: 16px 0; border-top: 1px solid var(--line); }
@@ -269,7 +477,7 @@ footer a { white-space: nowrap; }
 .n-hours i { width: 15px; height: 15px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); margin-top: 3px; }
 .n-hours i:first-of-type { margin-left: 8px; }
 
-@media (max-width: 859px) { #intro { row-gap: 40px; } .shelf { margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: auto; overflow-y: clip; scrollbar-width: none; overscroll-behavior-x: contain; } .shelf::-webkit-scrollbar { display: none; } .book { flex: 0 0 auto; width: calc(var(--w) * .235px); height: calc(268px * var(--t)); } .book span { font-size: 15px; } .book.wide span { font-size: 21px; } .book.fat span { font-size: 30px; } .ruling { min-height: 0; } .moods { gap: 7px; } .moods button { padding: 5px 13px; } .book { min-width: 27px; } .sift { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .sift input { grid-column: 1 / -1; font-size: 16px; } .sift select { width: 100%; font-size: 16px; } }
+@media (max-width: 859px) { #intro { row-gap: 40px; } .shelf { --H: 268px; margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: auto; overflow-y: clip; scrollbar-width: none; overscroll-behavior-x: contain; } .shelf::-webkit-scrollbar { display: none; } .book { flex: 0 0 auto; width: calc(var(--w) * .235px); } .ruling { min-height: 0; } .moods { gap: 7px; } .moods button { padding: 5px 13px; } .book { min-width: 27px; } .sift { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .sift input { grid-column: 1 / -1; font-size: 16px; } .sift select { width: 100%; font-size: 16px; } }
 @media (max-width: 700px) { body { font-size: 17px; } header { font-size: 16px; } #sides { width: 100%; justify-content: space-between; gap: 6px; font-size: clamp(14px, 4vw, 16px); } #sides a { gap: 5px; } #sides .of { width: 12px; height: 12px; } .prose { font-size: 18px; } .posts .year { display: none; } .names { display: none; } .peg i { width: 11px; height: 11px; border-width: 2.5px; } .day { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 7px; } .day i { grid-column: var(--h2); grid-row: var(--m2); } .day::before { content: ""; grid-column: 1 / -1; grid-row: 7; height: 6px; } .ticks { display: none; } .visit li { grid-template-columns: minmax(0, 1fr); } .chores li { grid-template-columns: 15px minmax(0, 1fr) auto; } .chores .how { display: none; } .judge { justify-items: center; } .picks { justify-content: center; } .ruling { width: 100%; } }
 
 /* The dot grows until it is the page. Going back, the page shrinks into the dot it came from. */
@@ -278,11 +486,14 @@ footer a { white-space: nowrap; }
 .closing::view-transition-new(root) { z-index: 0; }
 .closing::view-transition-old(root) { z-index: 1; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::details-content { transition-duration: 1ms !important; transition-delay: 0s !important; animation: none !important; } }
+#count { font-size: 15px; line-height: 1.45; }
+#postcount { font-size: 15px; margin-top: 2.4em; }
+.dived li { display: grid; grid-template-columns: 4em minmax(0, 1fr); gap: 0 20px; padding: 7px 0; }
 </style>
 </head>
 <body>
 <div class="band" id="band">
-  <header><div class="wrap"><a href="#" id="home">Chitrak Gangrade</a><nav id="sides" aria-label="Parts of me"></nav></div></header>
+  <header>{{VISIT}}<div class="wrap"><a href="{{BASE}}" id="home">Chitrak Gangrade</a><nav id="sides" aria-label="Parts of me"></nav><a href="{{BASE}}stats/" id="statslink"><i class="of" style="--c: var(--orange)"></i>Stats</a><a href="{{BASE}}blog/" id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a></div></header>
   <div class="board" id="board"><canvas id="glass" aria-hidden="true"></canvas><div class="wrap"><h1 class="say" id="say" tabindex="-1"></h1></div></div>
   <h1 class="wrap title" id="title" tabindex="-1" hidden></h1>
 </div>
@@ -293,18 +504,19 @@ footer a { white-space: nowrap; }
       <div class="about">
         <button type="button" class="led" id="led"><canvas id="dots"></canvas></button>
         <p id="note" class="soft" role="status"></p>
+        <p id="count" class="soft"></p>
       </div>
       <div id="lead"></div>
     </div>
     <div id="exhibit"></div>
     <p class="aside" id="position"></p>
-    <section class="grid"><div class="about"><h2>Writing</h2><p class="soft" id="late"></p></div><ul class="posts" id="posts"></ul></section>
+    <section class="grid"><div class="about"><h2 id="writing">Writing</h2><p class="soft" id="late"></p></div><ul class="posts" id="posts"></ul></section>
     <p class="aside" id="write"></p>
   </div>
   <section id="themes" hidden><div class="grid"><div class="about"><p>I liked parts of all of them and could only ship one. The others are still here, if you want to try them on.</p></div><ul class="themes" id="tlist"></ul></div></section>
-  <article id="post" hidden><div class="grid"><p class="soft" id="meta"></p><div><div class="prose" id="prose"></div></div></div></article>
+  <article id="post" hidden><div class="grid"><p class="soft" id="meta"></p><div><div class="prose" id="prose"></div>{{ENGAGE}}<p class="soft" id="postcount">I count how much I write, too. <a href="{{BASE}}stats/#reading">It’s on the stats page</a>.</p></div></div></article>
 </main>
-<footer><div class="wrap"><span class="soft">Amsterdam</span><nav id="links"></nav></div></footer>
+<footer><div class="wrap"><div class="left"><span class="soft">Amsterdam</span><span class="soft">A few things here react when you press them.</span></div><nav id="links"></nav></div></footer>
 <div id="tail" aria-hidden="true"></div>
 <a class="rise" id="rise"><span class="sun" id="sun"></span><span class="then" id="then"></span></a>
 <div id="dock"><a id="tune" target="_blank" rel="noopener"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg><span><b id="tunename"></b></span></a><button type="button" id="hush" hidden>Stop the music</button><div id="card" hidden><div id="spot"></div></div></div>
@@ -312,39 +524,103 @@ footer a { white-space: nowrap; }
 <script src="{{BASE}}site/content.js"></script>
 <script src="{{BASE}}site/posts.js"></script>
 <script src="{{BASE}}site/me.js"></script>
+<script src="{{BASE}}site/board.js"></script>
+<script src="{{BASE}}site/stamps.js"></script>
+<script src="{{BASE}}site/bindings.js"></script>
+<script src="{{BASE}}site/bookcase.js"></script>
+<script src="{{BASE}}site/moments.js"></script>
+<script src="{{BASE}}site/amsterdam.js"></script>
 <script src="{{BASE}}site/reading.js"></script>
 <script src="{{BASE}}site/songs.js"></script>
+<script src="{{BASE}}site/quiet.js"></script>
+<script src="{{BASE}}site/engage.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
   const slug = (p) => p.url.split("/").at(-2);
+  // ---------- addresses ----------
+  // Every post and every side has its own address, because apps that show a preview of a shared link never see what comes after a "#".
+  // key() says which part of the site a link goes to: "" is the front, null is somewhere else. addr() is the way back.
+  const KEYS = new Set([...FACES.map((f) => ME[f].slug), ...POSTS.map(slug), "themes", "projects"]);
+  const key = (u) => {
+    if (u.origin !== location.origin || !u.pathname.startsWith(HOME)) return null;
+    if (/^blog\/?$/.test(u.pathname.slice(HOME.length))) return null; // the Blog page is a page of its own, so the browser opens it
+    const p = u.pathname.slice(HOME.length).replace(/^blog\//, "").replace(/\/$/, ""), h = u.hash.slice(1).replace(/^(walking|travelling)$/, "travel");
+    if (p && !KEYS.has(p)) return null;
+    return h ? (KEYS.has(h) ? h : null) : p; // an older link, like "#reading", still works
+  };
+  const addr = (k) => !k ? HOME : k === "themes" ? HOME + "#themes" : k === "projects" ? HOME + "tinkering/" : POSTS.some((p) => slug(p) === k) ? `${HOME}blog/${k}/` : `${HOME}${k}/`;
+  const at = () => key(new URL(location.href)) ?? key(new URL(location.pathname, location.origin)) ?? "";
   const n = daysLate();
   const after = (f) => FACES[(FACES.indexOf(f) + 1) % 4];
-  const C = { work: "--pink", make: "--green", walk: "--yellow", read: "--blue" };
-  const INK = { work: "#35061a", make: "#04291a", walk: "#271c00", read: "#f5f3ff" };
+  const C = { work: "--pink", make: "--green", walk: "--yellow", read: "--blue", blog: "--violet" };
+  const INK = { work: "#35061a", make: "#04291a", walk: "#271c00", read: "#f5f3ff", blog: "#1c0a42" };
   const dot = (f) => `<i class="of" data-dot style="--c: var(${C[f]})"></i>`;
   let face = document.documentElement.dataset.face, here = null, growing = null, origin = null, keepY = 0;
 
   // ---------- what each side shows ----------
-  const F = { " ": "0000000000", ".": "0060600000", ",": "0050300000", ":": "0036360000", "'": "0005030000", 0: "3E5149453E", 1: "00427F4000", 2: "4261514946", 3: "2141454B31", 4: "1814127F10", 5: "2745454539", 6: "3C4A494930", 7: "0171090503", 8: "3649494936", 9: "064949291E", A: "7E1111117E", B: "7F49494936", C: "3E41414122", D: "7F4141221C", E: "7F49494941", F: "7F09090101", G: "3E41415132", H: "7F0808087F", I: "00417F4100", J: "2040413F01", K: "7F08142241", L: "7F40404040", M: "7F0204027F", N: "7F0408107F", O: "3E4141413E", P: "7F09090906", Q: "3E4151215E", R: "7F09192946", S: "4649494931", T: "01017F0101", U: "3F4040403F", V: "1F2040201F", W: "7F2018207F", X: "6314081463", Y: "0304780403", Z: "6151494543" };
-  const strip = (s) => { const out = []; for (const c of s) { let g = (F[c] ?? F[" "]).match(/../g).map((h) => parseInt(h, 16)); if (c === " ") g = [0, 0, 0]; else { while (g.length > 1 && !g[0]) g = g.slice(1); while (g.length > 1 && !g.at(-1)) g = g.slice(0, -1); } out.push(...g, 0); } out.pop(); return out; };
+  const { F, strip } = BOARD; // the letters of the dot board, in board.js
   const lit = (word) => { const cols = strip(word); let out = ""; cols.forEach((c, x) => { for (let y = 0; y < 7; y++) if (c >> y & 1) out += `<circle cx="${x + .5}" cy="${y + .5}" r=".44"/>`; }); return `<svg viewBox="0 0 ${cols.length} 7" role="img" aria-label="${word}">${out}</svg>`; };
   const lamps = (score, row = 0) => `<span class="lamps" role="img" aria-label="${score} out of 5" style="--r: ${row}">${[0, 1, 2, 3, 4].map((i) => `<i style="--i: ${i}" class="${score > i ? "on" : ""}${score > i && score < i + 1 ? " half" : ""}"></i>`).join("")}</span>`;
   const part = (head, note, body, cls = "") => `<section class="grid ${cls}"><div class="about"><h2>${head}</h2>${note}</div><div>${body}</div></section>`;
   const lampsOf = (b) => (b.score ? lamps(b.score) : "");
   const map = (q) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+
+  // One day in Amsterdam: a small scene in dots (public/site/amsterdam.js). The places and words are VISIT in me.js.
+  // Which stop the day starts on, from the Amsterdam time. The rain stop is never the start. Never shown as clock times.
+  const visitStart = (h, m) => { const t = h * 60 + m; return t >= 1080 || t < 360 ? 4 : t >= 720 ? 2 : t >= 630 ? 1 : 0; };
+  const visitClock = () => { const { h, m } = wallNow(); return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0"); };
+  const visitLink = (n) => `<a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a>`;
+  // The scene draws itself into #amsterdam when the Travel side is shown. Leaving and coming back starts it fresh, so the old one is stopped first.
+  let visitStop = null;
+  const visitWire = () => {
+    const el = $("amsterdam");
+    visitStop?.(); visitStop = null;
+    if (!el || typeof AMS === "undefined") return;
+    const { h, m } = wallNow();
+    visitStop = AMS.mount(el, { stops: VISIT[2], start: visitStart(h, m), now: { h, m }, clock: visitClock(), link: visitLink, season: ["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter"][wallNow().mo - 1] });
+  };
   const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   const total = BOOKS.reduce((s, b) => s + b[2], 0);
+  // A country's stamp: its drawing in dots. Going back shows in the ink, so one trip is a light print and many are dark and printed twice.
+  const glyph = (a, again) => {
+    const rows = MOTIF[a[0]], h = rows.length, level = a[2] ? Math.min(1, a[2] / 6) : .5; let out = "";
+    rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === "#") out += `<circle cx="${x + .5}" cy="${y + .5}" r="${(.3 + .16 * level).toFixed(2)}"/>`; }));
+    return `<svg class="glyph${again ? " again" : ""}" viewBox="0 0 9 ${h}" aria-hidden="true" style="--h:${h};opacity:${again ? .4 : (.55 + .45 * level).toFixed(2)}">${out}</svg>`;
+  };
+  // A trip count is shown only where I have one: not for home, and not for a place in UNCOUNTED.
+  const counted = (a) => a[1] !== "Home" && a[2] > 0 && !UNCOUNTED.includes(a[0]);
+  const postmark = (a) => counted(a) ? `<i class="pm" aria-hidden="true">${a[2]}×</i>` : "";
+  const NUMWORD = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+  // "Nine trips, 2021 to 2026". Counts above nine stay as figures.
+  const tripsLine = (a) => {
+    const w = NUMWORD[a[2]] || String(a[2]), span = a[3] === null ? "year not written down" : a[6] && a[6] !== "about" ? a[6] : (a[6] === "about" ? "about " : "") + (a[3] === a[4] ? a[3] : `${a[3]} to ${a[4]}`);
+    return `${w} ${a[2] === 1 ? "trip" : "trips"}, ${span}`;
+  };
+  // Most visited first. Places with no count, and home, go last, in their usual order.
+  const SORTED = ATLAS.map((a, i) => i).sort((x, y) => (counted(ATLAS[y]) ? ATLAS[y][2] : -1) - (counted(ATLAS[x]) ? ATLAS[x][2] : -1) || x - y);
+  // The first visit decides. Places without a year come after the dated ones, and home goes last.
+  const BY_YEAR = ATLAS.map((a, i) => i).sort((x, y) => { const at = ([, where, , from]) => (where === "Home" ? 9999 : from ?? 9998); return at(ATLAS[x]) - at(ATLAS[y]) || x - y; });
+  // Each stamp sits a little crooked, like a used passport page. Every stamp keeps its tilt, so the page looks the same each visit.
+  const stampStyle = (a, i) => `--rot:${(((i * 37) % 7) - 3) * 1.1}deg;--dx:${((i * 13) % 7) - 3}px;--dy:${(((i * 5) % 5) - 2) * 2}px;--d:${a[3] ? Math.max(0, a[3] - ATLAS_YEARS[0]) * 28 : 0}ms`;
+  // A page that is a list: groups with a heading, and a row for each thing in them. Working and Tinkering are both this.
+  const listed = (groups, all, at) => Object.entries(groups).map(([state, [head, note]]) => { const of = all.filter((t) => t.state === state), [first, alt] = (state === "try" && of[0]?.card) || []; return `<section class="grid things"><div class="about"><h2>${head}</h2><p class="soft">${note}</p></div><div>${first ? `<a class="shown" href="{{BASE}}${at}/${of[0].slug}/" tabindex="-1" aria-hidden="true"><img src="{{BASE}}${first}" width="960" height="504" alt="${alt}" decoding="async"></a>` : ""}<ul class="posts">${of.map((t) => `<li><a href="{{BASE}}${t.to ?? `${at}/${t.slug}/`}"><i class="at-state ${state}" aria-hidden="true"></i><b>${t.name}</b><span class="soft year">${t.since}</span><span class="dry">${t.line}</span></a></li>`).join("")}</ul></div></section>`; }).join("");
   const EXHIBIT = {
-    work: () => `<section class="big" aria-label="Five cases"><div class="bighead"><h2>You decide</h2><span class="lamps seen" id="tally"></span></div><p class="ask" id="ask" tabindex="-1"></p><div class="judge"><div class="picks" id="picks"></div><div class="ruling" id="ruling" role="status"></div></div></section>` +
-      part(JOB[0], "", JOB.slice(1).map((p) => `<p class="lead">${p}</p>`).join("")),
-    make: () => `<section class="big"><div class="bighead"><h2>One day, ten minutes to a dot</h2><p>${DAYNOTE}</p></div><div class="day" id="day" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="143">${Array.from({ length: 144 }, (_, i) => { const h = Math.floor(i / 6), m = i % 6, who = DAY.find((d) => i * 10 < d[1])[2]; return `<i class="${who}" style="--h:${h + 1};--m:${m + 1};--h2:${h % 12 + 1};--m2:${m + 1 + (h > 11 ? 7 : 0)}"></i>`; }).join("")}</div><div class="ticks" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span></div><div class="told"><div id="told-at" aria-hidden="true"></div><p class="lead" id="told"></p></div></section>` +
-      part(CHORES.head, `<p class="soft">${CHORES.note}</p>`, `<div class="says" id="says">${CHORES.say.map(([t], i) => `<button type="button" data-say="${i}">${t}</button>`).join("")}</div><p class="reply" id="reply" role="status"></p><ul class="chores" id="chores"></ul>`),
-    walk: () => `<section class="big"><div class="bighead"><h2>Home, and where I would go back to</h2><p>Heights are to scale. One dot is 200 metres.</p></div><div class="range watch" id="range"><canvas id="alps" aria-hidden="true"></canvas>${HILLS.map((h, i) => `<button type="button" class="peg" data-hill="${i}" style="left:${h.at * 100}%" aria-label="${h.name}"><i></i></button>`).join("")}</div><div class="names range" aria-hidden="true">${HILLS.map((h, i) => `<button type="button" tabindex="-1" data-hill="${i}" style="left:${h.at * 100}%">${h.name}</button>`).join("")}</div><div class="hill" id="hill" role="status"></div></section>` +
-      part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<ul class="visit">${VISIT[2].map(([t, n, l]) => `<li><span class="soft">${t}</span><p><a href="${map(n + " Amsterdam")}" target="_blank" rel="noopener">${n}</a><br>${l}</p></li>`).join("")}</ul>`),
-    read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div>${SIFT()}<div class="shelf" id="shelf">${BOOKS.map(([t, by, n, c], i) => `<button type="button" class="book${n > 900 ? " fat" : n > 450 ? " wide" : ""}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .97, .78, 1, .98, .9, .74, .97, .88, .82, .9, .95, .86, 1, .91][i % 16]};--c:${SPINE[c][0]};--bi:${SPINE[c][1]};--d:${Math.min(i, 15) * 22}ms" aria-label="${t}, by ${by}"><span>${t}</span></button>`).join("")}</div><div class="told book-told" id="book" role="status"></div></section>` +
+    work: () => listed(PHASES, WORKS, "working") +
+      `<section class="big" aria-label="Five cases"><div class="bighead"><h2>${TRY[0]}</h2><span class="lamps seen" id="tally"></span></div><p class="soft trynote">${TRY[1]}</p><p class="ask" id="ask" tabindex="-1"></p><div class="judge"><div class="picks" id="picks"></div><div class="ruling" id="ruling" role="status"></div></div></section>`,
+    make: () => listed(STATES, THINGS, "tinkering"),
+    walk: () => `<section class="big atlas"><div class="bighead"><h2>Everywhere, so far</h2><p>${ATLAS.length} countries, counting the one I live in and the one I come from. A stamp for each. The number is how many times I went. The darker the ink, the more often I went back.</p></div><button type="button" class="watchit" id="watchit"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg>Play it, year by year</button><div class="atlas-bar"><label>Year <input type="range" id="year" min="${ATLAS_YEARS[0]}" max="${ATLAS_YEARS[1] + 1}" value="${ATLAS_YEARS[1] + 1}" aria-describedby="yearsay"><output id="yearsay" role="status"></output></label><div class="moods" role="group" aria-labelledby="whysay"><span class="whysay" id="whysay">Why I went</span><button type="button" data-kept="all" aria-pressed="true">Everything</button>${Object.entries(REASONS).map(([k, [name]]) => `<button type="button" data-kept="${k}" aria-pressed="false">${name}</button>`).join("")}</div><div class="moods" role="group" aria-label="Order"><button type="button" data-sort="year" aria-pressed="true">By year</button><button type="button" data-sort="most" aria-pressed="false">Most visited</button></div></div>` +
+      `<div class="atlas-told" id="atlas-told" role="status"></div>` +
+      `<div class="stamps">${ATLAS.map((a, i) => `<button type="button" class="stamp" data-stamp="${i}" aria-pressed="false" aria-label="${a[0]}${a[1] === "Home" ? ", home" : counted(a) ? ", " + tripsLine(a) : ""}" style="${stampStyle(a, i)}"><span class="seal sh${(i * 7 + 3) % 5}">${glyph(a)}${a[2] >= 5 ? glyph(a, "again") : ""}</span>${postmark(a)}<b>${SHORT[a[0]] ?? a[0]}</b></button>`).join("")}</div>` +
+      `</section>` +
+      `<section class="big"><div class="bighead"><h2>${HIKE[0]}</h2></div>${HIKE[1].map((t) => `<p class="lead hike">${t}</p>`).join("")}<p class="soft hike">${HIKE[2]}</p><div class="range watch" id="range"><canvas id="alps" aria-hidden="true"></canvas>${HILLS.map((h, i) => `<button type="button" class="peg" data-hill="${i}" style="left:${h.at * 100}%" aria-label="${h.name}"><i></i></button>`).join("")}</div><div class="hill" id="hill" role="status"></div><div class="names" aria-hidden="true">${HILLS.map((h, i) => `<button type="button" tabindex="-1" data-hill="${i}">${h.name}</button>`).join("")}</div>` +
+      `</section>` + part(BEFORE[0], `<p class="soft">${BEFORE[1]}</p>`, BEFORE[2].map((t) => `<p class="lead">${t}</p>`).join("") + `<ul class="tints">${TINTS.map(([n, c]) => `<li><i style="--c:${c}"></i>${n}</li>`).join("")}</ul><p class="soft">${BEFORE[3]}</p>`, "before") +
+      `<section class="dive" id="dive" role="img" aria-label="A dive, from the surface to a little over ${DEEPEST} metres, past the places I have dived. ${DIVE.map(([, a, b, c]) => `${a}. ${b}. ${c}`).join(" ")}"><div class="deep" aria-hidden="true"><div class="ruler"></div><p class="gauge"><b id="metres">0</b> m</p><div class="wrap"><div id="reef"></div><div class="tints">${TINTS.map(([, c]) => `<i style="--c:${c}"></i>`).join("")}</div><p class="gone" id="gone"></p></div></div></section>` +
+      part(AFTER[0], `<p class="soft">A book for the sofa.</p>`, `<p class="lead"><b>${AFTER[1]}</b>, by ${AFTER[2]}</p>${AFTER[3].map((t) => `<p>${t}</p>`).join("")}<p><a href="https://www.goodreads.com/book/show/35448424-shadow-divers" target="_blank" rel="noopener">See it on Goodreads</a>, or <a href="{{BASE}}reading/">look at the rest of my shelf</a>.</p>`, "after") +
+      part(VISIT[0], `<p class="soft">${VISIT[1]}</p>`, `<div id="amsterdam" class="ams"></div><a class="ams-more" href="{{BASE}}amsterdam/"><b>Coming to Amsterdam?</b><span>I made you a whole page. It has a map you can cycle around, and a bell.</span><i aria-hidden="true">Open the guide</i></a>`, "amswide"),
+    read: () => `<section class="big"><div class="bighead"><h2>What are you in the mood for?</h2><div class="moods" id="moods" role="group" aria-label="Find a book">${MOODS.map(([id, t]) => `<button type="button" data-mood="${id}">${t}</button>`).join("")}</div></div>${SIFT()}<div class="shelf" id="shelf">${BOOKS.map(([t, by, n], i) => `<button type="button" class="book ${SPINES[i].fat ? "fat " : ""}${spineOf(i).cls}" data-book="${i}" style="--w:${n};--t:${[.84, .94, .97, .78, 1, .98, .9, .74, .97, .88, .82, .9, .95, .86, 1, .91][i % 16]};${spineOf(i).style};--d:${Math.min(i, 15) * 22}ms" aria-label="${t}, by ${by}">${spineOf(i).html}</button>`).join("")}</div><button type="button" class="tocase" data-case>${CASE.open(BOOKS.length)}</button><div class="told book-told" id="book" role="status"></div></section>` +
       part(TABLE[0], `<p class="soft">${TABLE[1]}</p>`, `<ul class="table">${TABLE[2].map(([t, by, url]) => `<li>${url ? `<a href="${url}" target="_blank" rel="noopener"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}</span></li>`).join("")}</ul>`, "table") +
-      part(LAST[0], "", `<ul class="table">${LAST[1].map(([t, by, score, review]) => `<li>${review ? `<a href="#${review}"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}${score ? `, ${score} out of 5` : ""}</span></li>`).join("")}</ul>`, "table"),
+      part(LAST[0], "", `<ul class="table">${LAST[1].map(([t, by, score, review]) => `<li>${review ? `<a href="${addr(review)}"><b>${t}</b></a>` : `<b>${t}</b>`} <span class="soft">${by}${score ? `, ${score} out of 5` : ""}</span></li>`).join("")}</ul>`, "table"),
   };
   const SIFT = () => {
     const pick = (id, label, list) => `<select id="${id}" data-sift aria-label="${label}">${list.map(([v, x]) => `<option value="${v}">${x}</option>`).join("")}</select>`;
@@ -354,7 +630,6 @@ footer a { white-space: nowrap; }
       pick("size", "Length", [["", "Any length"], ["s", "Up to 200 pages"], ["m", "200 to 450 pages"], ["l", "Over 450 pages"]]) + pick("since", "Read since", [["", "Read any time"], ...years.map((y) => [y, `Read since ${y}`])]) +
       `</div><p class="found soft" id="found" role="status"></p>`;
   };
-  const SPINE = { pink: ["var(--pink)", "#35061a"], green: ["var(--green)", "#04291a"], yellow: ["var(--yellow)", "#271c00"], paper: ["#f5f3ff", "#14245e"] };
 
   // ---------- working: the cases ----------
   const game = { i: 0, got: [] }, NUM = ["None", "One", "Two", "Three", "Four", "Five"];
@@ -364,7 +639,7 @@ footer a { white-space: nowrap; }
     const c = CASES[game.i], answered = c && game.got[game.i] !== undefined; tally(); $("ask").parentElement.classList.toggle("over", !c);
     if (!c) {
       const s = game.got.filter(Boolean).length; $("ask").innerHTML = inWords(`${NUM[s]} out of five`, "."); $("picks").innerHTML = `<ul class="law">${CASES.map((k, i) => `<li><i class="lamp ${game.got[i] ? "hit" : ""}"></i><span class="lead">${k[5]}</span><span class="soft">${k[3]}</span></li>`).join("")}</ul>`;
-      $("ruling").innerHTML = `<p class="lead">${VERDICTS[s]} So, for the record:</p><button type="button" class="go" data-again>Start again</button>`;
+      $("ruling").innerHTML = `<p class="lead">${VERDICTS[s]} So, for the record:</p><p class="soft">${TRY[2]}</p><button type="button" class="go" data-again>Start again</button>`;
     } else {
       $("ask").innerHTML = inWords(c[0]); $("picks").innerHTML = c[1].map((t, i) => `<button type="button" class="pick" data-pick="${i}">${t}</button>`).join("");
       $("ruling").innerHTML = `<p class="soft">Case ${NUM[game.i + 1].toLowerCase()} of five. ${c[3]}.</p>`; if (answered) rule(null);
@@ -379,52 +654,70 @@ footer a { white-space: nowrap; }
     if (pick !== null) $("ruling").querySelector("button").focus({ preventScroll: true });
   };
 
-  // ---------- tinkering: the day, and the chores ----------
-  let spot = -1;
-  const tellTime = (i) => {
-    i = Math.max(0, Math.min(143, i)); if (i === spot && $("told").textContent) return; const dots = $("day").children; dots[spot]?.classList.remove("at"); dots[i].classList.add("at"); spot = i;
-    const line = DAY.find((d) => i * 10 < d[1])[3]; $("told-at").innerHTML = lit(hhmm(i * 10)); $("told").textContent = line; $("day").setAttribute("aria-valuenow", i); $("day").setAttribute("aria-valuetext", `${hhmm(i * 10)}. ${line}`);
-  };
-  const nearest = (e) => { let best = 0, far = 1e9; [...$("day").children].forEach((d, i) => { const b = d.getBoundingClientRect(), x = Math.hypot(b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY); if (x < far) { far = x; best = i; } }); return best; };
-  const nowDot = () => { const [h, m] = amsterdam({ hour: "2-digit", minute: "2-digit" }).split(":").map(Number); return h * 6 + Math.floor(m / 10); };
-  const chores = { left: [], pick: null };
-  const sayDue = (d) => (d < -1 ? `${-d} days late` : d === -1 ? "1 day late" : d === 0 ? "today" : `in ${d} days`);
-  const drawChores = (done = []) => {
-    $("chores").classList.toggle("some", !!chores.pick);
-    $("chores").innerHTML = CHORES.list.map(([t, how], i) => { const d = chores.left[i]; return `<li class="${d <= 0 ? "late" : ""}${chores.pick?.includes(i) ? " pickd" : ""}"><i class="lamp"></i><span>${t}</span><span class="soft how">${how}</span><span>${sayDue(d)}</span></li>`; }).join("");
-    done.forEach((i, k) => setTimeout(() => { const li = $("chores")?.children[i]; if (!li) return; chores.left[i] = CHORES.list[i][3]; li.className = "done"; li.lastElementChild.textContent = "done today"; }, calm.matches ? 0 : 260 + k * 340));
-  };
-  const hearChore = (n) => {
-    const [, kind, which, reply] = CHORES.say[n]; let text = reply; for (const b of $("says").children) b.setAttribute("aria-pressed", String(+b.dataset.say === n));
-    if (kind === "done") { chores.left = CHORES.list.map((c) => c[2]); chores.pick = null; drawChores(which); }
-    if (kind === "quick") { const q = CHORES.list.map((c, i) => i).filter((i) => CHORES.list[i][4] && chores.left[i] <= 0); chores.pick = q.length ? q : [4]; const names = q.map((i) => CHORES.list[i][0].toLowerCase()); text = q.length > 1 ? `${NUM[q.length]} quick ones: ${names.slice(0, -1).join(", ")} and ${names.at(-1)}.` : q.length ? `Just the ${names[0]}. You have done the rest.` : "The quick ones are done. There is still the extractor fan."; drawChores(); }
-    if (kind === "ask") { chores.pick = which; drawChores(); }
-    $("reply").textContent = text; if (!calm.matches) $("reply").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: 180, fill: "backwards" });
-  };
-
-  // ---------- walking: home and the Alps ----------
-  let hill = 4, rising = 0, risen = 0;
+    // ---------- travelling: from under the sea to the Himalaya ----------
+  let hill = HILLS.length - 1, rising = 0, risen = 0;
   const height = (x) => { let k = 1; while (k < RIDGE.length - 1 && RIDGE[k][0] < x) k++; const [a, ya] = RIDGE[k - 1], [b, yb] = RIDGE[k], t = Math.max(0, Math.min(1, (x - a) / (b - a))), base = ya + (yb - ya) * t, wild = Math.min(1, Math.max(0, base - 500) / 900) * Math.sin(Math.PI * t) ** 2; return base + wild * (190 * Math.sin(x * 211) + 120 * Math.sin(x * 97 + 2)); };
   const alps = () => {
-    const c = $("alps"); if (!c) return; const w = c.parentElement.clientWidth, r = Math.min(3, devicePixelRatio || 1), n = Math.round(Math.max(64, Math.min(150, w / 11.6))), s = w / n, rows = 24, top = Math.ceil(s * rows), x = c.getContext("2d");
+    const c = $("alps"); if (!c) return; const w = c.parentElement.clientWidth, r = Math.min(3, devicePixelRatio || 1), n = Math.round(Math.max(64, Math.min(150, w / 11.6))), s = w / n, rows = 30, top = Math.ceil(s * rows), x = c.getContext("2d");
     c.width = Math.round(w * r); c.height = Math.round((top + s * .5) * r); c.style.height = top + s * .5 + "px"; x.scale(r, r); x.fillStyle = getComputedStyle(root).getPropertyValue("--ink").trim();
     for (let i = 0; i < n; i++) {
-      const at = (i + .5) / n, high = height(at) / 200, p = Math.max(0, Math.min(1, risen * 1.9 - at * .9)), up = high * (1 - (1 - p) ** 3), slope = height(at + .5 / n) - height(at - .5 / n);
+      const at = (i + .5) / n, high = height(at) / DOT, p = Math.max(0, Math.min(1, risen * 1.9 - at * .9)), up = high * (1 - (1 - p) ** 3), slope = height(at + .5 / n) - height(at - .5 / n);
       // The sea, then whatever is above it. Dots shrink with depth, and the side facing left is in the shade.
       for (let y = 0; y <= Math.max(0, Math.ceil(up - .5)) && y < rows; y++) { const deep = Math.max(0, up - y), size = y === 0 && up < .5 ? .2 : Math.max(.13, .44 - deep * .021) * (slope < -60 ? .74 : 1); x.beginPath(); x.arc((i + .5) * s, top - (y + .5) * s, size * s, 0, 7); x.fill(); }
     }
-    for (const b of document.querySelectorAll(".peg")) { const h = HILLS[b.dataset.hill]; b.style.top = top - (h.high / 200 + .5) * s + "px"; }
+    for (const b of document.querySelectorAll(".peg")) { const h = HILLS[b.dataset.hill]; b.style.top = top - (Math.max(0, h.high) / DOT + .5) * s + "px"; }
   };
+  // The dive. Scrolling is the only thing that moves it, so you can stop anywhere and come back up.
+  const sea = () => {
+    const el = $("dive"); if (!el) return; const box = el.getBoundingClientRect(), room = box.height - innerHeight; if (box.bottom < 0 || box.top > innerHeight) return;
+    // A little room at both ends, so the surface and the bottom each get a moment.
+    const m = DEEPEST * Math.max(0, Math.min(1, (-box.top / room - .04) / .84)), k = Math.max(1, WATER.findIndex(([d]) => d >= m)), [d0, a] = WATER[k - 1], [d1, b] = WATER[k], t = (m - d0) / (d1 - d0);
+    el.style.setProperty("--sea", `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(" ")})`); el.style.setProperty("--m", m.toFixed(2)); el.classList.toggle("dark", m > 12.5);
+    $("metres").textContent = m >= DEEPEST ? DEEPEST + "+" : Math.floor(m);
+    el.querySelectorAll(".tints i").forEach((i, n) => i.style.setProperty("--left", Math.round(100 * Math.max(0, Math.min(1, 1 - (m - TINTS[n][2]) / (TINTS[n][3] - TINTS[n][2])))) + "%"));
+    const at = DIVE.findLastIndex(([d]) => m >= d), spot = $("reef"); $("gone").textContent = TINTS.findLast((t) => t[4] && m >= t[3])?.[4] ?? "All five, so far";
+    if (spot.dataset.at !== String(at)) { const [, name, when, line] = DIVE[at]; spot.dataset.at = at; spot.innerHTML = `<p class="when">${when}</p><p class="spot">${name}</p><p class="lead">${line}</p>`; if (!calm.matches) spot.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "ease-out" }); }
+  };
+  addEventListener("scroll", sea, { passive: true });
   const grow = () => { cancelAnimationFrame(rising); if (calm.matches) { risen = 1; alps(); return; } const t0 = performance.now(), step = (t) => { risen = Math.min(1, (t - t0) / 1900); alps(); if (risen < 1 && $("alps")) rising = requestAnimationFrame(step); }; rising = requestAnimationFrame(step); };
   const climb = (i, fresh) => { hill = i; const h = HILLS[i]; for (const b of document.querySelectorAll("[data-hill]")) b.setAttribute("aria-pressed", String(+b.dataset.hill === i)); $("hill").innerHTML = `<div><b>${h.name}</b><span class="soft">${h.where[0].toUpperCase() + h.where.slice(1)}</span></div><div>${lampsOf(h)}<p class="lead">${h.line}</p></div>`; if (fresh) light($("hill")); };
+  // ---------- travelling: the atlas ----------
+  let year = ATLAS_YEARS[1] + 1, kept = "all", order = "year", stamp = -1; // one past the last year means "all of it", including trips I did not date
+  // At "all of it" every stamp shows, including the two trips with no year. Moving the slider back hides them, as it should.
+  const known = (a) => year > ATLAS_YEARS[1] || a[3] === 0 || (a[3] !== null && a[3] <= year);
+  const atShow = (a) => kept === "all" || (kept === "dived" ? !!a[7] : kept === "back" ? a[2] >= 3 : REASONS[kept][1].includes(a[0]));
+  const when = (a) => a[1] === "Home" ? (a[6] ? `Home ${a[6]}` : "Where I am from") : a[3] === null ? "I did not write the year down" : (a[6] === "about" ? "about " : "") + (a[3] === a[4] ? a[3] : `${a[3]} to ${a[4]}`);
+  const atlasTell = (fresh) => {
+    const a = ATLAS[stamp], el = $("atlas-told"); if (!a) { el.classList.remove("open"); el.innerHTML = kept === "all" ? `<p class="soft">Tap a stamp to open it, or a reason to see where it took me.</p>` : `<p class="lead why">${REASONS[kept][2]}</p>`; return; }
+    const where = a[5].length ? a[5].join(", ") + "." : "", memory = MEMORY[a[0]];
+    el.classList.add("open");
+    el.innerHTML = `<span class="seal big-seal sh${(stamp * 7 + 3) % 5}">${glyph(a)}</span><div><b>${a[0]}</b><span class="soft">${counted(a) ? tripsLine(a) : when(a)}</span>${memory ? `<p class="lead">${memory}</p>` : ""}${where ? `<p class="${memory ? "soft" : "lead"}">${where}</p>` : ""}${a[7] ? `<p class="soft">Under water: ${a[7]}</p>` : ""}${a[8] ? `<p class="soft">Up high: ${a[8]}</p>` : ""}</div>`; if (fresh) light(el);
+  };
+  const atlasDraw = () => {
+    const all = year > ATLAS_YEARS[1], here = ATLAS.filter(known).length;
+    $("yearsay").textContent = all ? `All of it, ${here}` : `Up to ${year}, ${here}`; $("year").setAttribute("aria-valuetext", $("yearsay").textContent);
+    for (const b of document.querySelectorAll(".stamp")) { const a = ATLAS[b.dataset.stamp]; b.classList.toggle("unseen", !known(a)); b.classList.toggle("dim", known(a) && !atShow(a)); b.setAttribute("aria-pressed", String(+b.dataset.stamp === stamp)); }
+    for (const b of document.querySelectorAll("[data-kept]")) b.setAttribute("aria-pressed", String(b.dataset.kept === kept));
+    if (stamp >= 0 && !known(ATLAS[stamp])) stamp = -1;
+    for (const b of document.querySelectorAll("[data-sort]")) b.setAttribute("aria-pressed", String(b.dataset.sort === order));
+    SORTED.forEach((i, r) => document.querySelector(`.stamp[data-stamp="${i}"]`).style.setProperty("--o", (order === "most" ? r : BY_YEAR.indexOf(i)) + (atShow(ATLAS[i]) ? 0 : 100)));
+    atlasTell();
+  };
+  // Play mode lives in its own file, and nobody downloads it before asking for it.
+  const fetchOnce = (name) => (fetchOnce[name] ??= new Promise((yes, no) => { const s = document.createElement("script"); s.src = "{{BASE}}site/" + name; s.onload = yes; s.onerror = () => { delete fetchOnce[name]; s.remove(); no(); }; document.head.append(s); }));
+  const watch = async (from) => { if (from.disabled) return; from.disabled = true; try { await Promise.all([fetchOnce("world.js"), fetchOnce("play.js")]); from.disabled = false; window.playTravels({ lit, calm, from }); } catch { from.disabled = false; from.lastChild.textContent = "That did not load. Try again"; } };
   const light = (el) => { el.classList.remove("seen"); void el.offsetWidth; el.classList.add("seen"); if (!calm.matches) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" }); };
 
   // ---------- reading: the shelf ----------
   let book = BOOKS.findIndex((b) => b[6]), mood = null; // opens on a book with a review
+  const about = (i) => { const [t, by, n, , , year, review, line, why, score] = BOOKS[i]; return {
+    head: `<div><b>${t}</b><span class="soft">${by}, ${n.toLocaleString("en")} pages</span>${markOf(t)}</div>`,
+    body: `<div>${lamps(score)}${year || review ? `<p class="lead">${[year && `Read in ${year}.`, review && `<a href="${addr(review)}">Read my review</a>`].filter(Boolean).join(" ")}</p>` : ""}${line ? `<p class="about">${line}</p>` : ""}${why ? `<p class="about"><b>Why I’d recommend it:</b> ${why}</p>` : ""}</div>`,
+  }; };
   const open1 = (i, fresh) => {
-    book = i; const [t, by, n, , , year, review, about, why, score] = BOOKS[i];
+    book = i; const { head, body } = about(i);
     for (const b of $("shelf").children) b.setAttribute("aria-pressed", String(+b.dataset.book === i));
-    $("book").innerHTML = `<div><b>${t}</b><span class="soft">${by}, ${n.toLocaleString("en")} pages</span></div><div>${lamps(score)}${year || review ? `<p class="lead">${[year && `Read in ${year}.`, review && `<a href="#${review}">Read my review</a>`].filter(Boolean).join(" ")}</p>` : ""}${about ? `<p class="about">${about}</p>` : ""}${why ? `<p class="about"><b>Why I’d recommend it:</b> ${why}</p>` : ""}</div>`;
+    $("book").innerHTML = head + body;
     if (fresh) { light($("book")); const b = $("shelf").children[i], sh = $("shelf"); if (sh.scrollWidth > sh.clientWidth + 2) sh.scrollTo({ left: b.offsetLeft - (sh.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? "instant" : "smooth" }); }
   };
   // The filters and the search. Nothing typed here leaves the page.
@@ -466,37 +759,48 @@ footer a { white-space: nowrap; }
 
   const WIRE = {
     work: () => hear(),
-    make: () => { spot = -1; tellTime(nowDot()); chores.left = CHORES.list.map((c) => c[2]); chores.pick = null; drawChores(); $("reply").textContent = "Press one. I usually just type it."; },
-    walk: () => { risen = calm.matches ? 1 : 0; alps(); climb(hill); $("hill").classList.add("seen"); },
+    make: () => {},
+    walk: () => { atlasDraw(); risen = calm.matches ? 1 : 0; alps(); sea(); climb(hill); $("hill").classList.add("seen"); visitWire(); },
     read: () => { mood = null; scored = false; book = BOOKS.findIndex((b) => b[6]); sift(); open1(book); $("book").classList.add("seen"); },
   };
   $("exhibit").addEventListener("click", (e) => {
-    const d = (n) => e.target.closest(`[data-${n}]`); let b;
+    const d = (n) => e.target.closest(`[data-${n}]`); let b; if ((b = e.target.closest("#watchit"))) return watch(b);
     if ((b = d("pick")) && !b.hasAttribute("aria-disabled")) rule(+b.dataset.pick); else if (d("next")) { game.i++; hear(true); } else if (d("again")) { game.i = 0; game.got = []; hear(true); }
-    else if ((b = d("say"))) hearChore(+b.dataset.say); else if ((b = d("hill"))) climb(+b.dataset.hill, true); else if ((b = d("book"))) open1(+b.dataset.book, true); else if ((b = d("mood"))) feel(b.dataset.mood); else if (d("clear")) { startOver(); $("hunt").focus({ preventScroll: true }); }
+    else if ((b = d("hill"))) climb(+b.dataset.hill, true); else if ((b = d("stamp"))) { stamp = +b.dataset.stamp === stamp ? -1 : +b.dataset.stamp; atlasDraw(); if (stamp >= 0) { atlasTell(true); $("atlas-told").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" }); } } else if ((b = d("kept"))) { kept = b.dataset.kept === kept ? "all" : b.dataset.kept; stamp = -1; atlasDraw(); atlasTell(true); } else if ((b = d("sort"))) { order = b.dataset.sort; atlasDraw(); } else if ((b = d("book"))) open1(+b.dataset.book, true); else if (d("case")) bookcase.open(about); else if ((b = d("mood"))) feel(b.dataset.mood); else if (d("clear")) { startOver(); $("hunt").focus({ preventScroll: true }); }
   });
   $("exhibit").addEventListener("change", (e) => { if (!e.target.matches("[data-sift]")) return; if (e.target.id === "stars") scored = true; sift(); });
-  $("exhibit").addEventListener("input", (e) => { if (e.target.id === "hunt") { clearTimeout(sift.t); sift.t = setTimeout(() => $("hunt") && sift(true), 220); } });
-  for (const t of ["pointermove", "pointerdown"]) $("exhibit").addEventListener(t, (e) => { if (e.target.closest("#day")) tellTime(nearest(e)); });
-  $("exhibit").addEventListener("keydown", (e) => { if (e.target.id !== "day") return; const by = { ArrowRight: 6, ArrowLeft: -6, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (by) { e.preventDefault(); tellTime(spot + by); } });
-  let wideNow = innerWidth; addEventListener("resize", () => { if (innerWidth !== wideNow) { wideNow = innerWidth; alps(); } });
+  $("exhibit").addEventListener("input", (e) => { if (e.target.id === "year") { year = +e.target.value; atlasDraw(); } if (e.target.id === "hunt") { clearTimeout(sift.t); sift.t = setTimeout(() => $("hunt") && sift(true), 220); } });
+  let wideNow = innerWidth; addEventListener("resize", () => { if (innerWidth !== wideNow) { wideNow = innerWidth; alps(); sea(); } });
 
   // Some things wait until somebody is there to see them.
   const eye = new IntersectionObserver((list) => { for (const x of list) if (x.isIntersecting) { x.target.classList.add("seen"); eye.unobserve(x.target); if (x.target.id === "range") grow(); } }, { rootMargin: "0px 0px -22% 0px" });
 
+  // One line is picked per moment of the day, when the page opens, and kept so the words don't change while someone reads.
+  const chosen = {};
   const note = () => {
-    const now = faceNow(), s = ME[face], day = amsterdam({ weekday: "long" }), early = +amsterdam({ hour: "2-digit", minute: "2-digit" }).slice(0, 2) < 12, Colour = s.colour[0].toUpperCase() + s.colour.slice(1);
-    const when = { work: `It’s ${day} in Amsterdam`, make: `It’s ${day} evening in Amsterdam`, walk: `It’s ${day} in Amsterdam`, read: `It’s ${early ? "early" : "late"} in Amsterdam` }[now];
-    return face === now ? `${when}, so I’m probably ${s.name.toLowerCase()}. The page is ${s.colour}, like ${s.like}.` : `${Colour}, like ${s.like}. ${when}, so I’m probably ${ME[now].name.toLowerCase()}, but have a look around.`;
+    const p = wallNow(), key = momentOf(p), now = MOMENTS[key].face, s = ME[face], Colour = s.colour[0].toUpperCase() + s.colour.slice(1);
+    chosen[key] ??= Math.floor(Math.random() * MOMENTS[key].lines.length);
+    const line = momentLine(p, chosen[key]);
+    return face === now ? `${line} The page is ${s.colour}, like ${s.like}.` : `${Colour}, like ${s.like}. ${line} Have a look around.`;
   };
   const inWords = (text, tail = "") => { const w = text.split(" "), last = w.pop(); return w.map((x) => `<span class="w">${x}</span>`).join(" ") + ` <span class="keep"><span class="w">${last}</span>${tail}</span>`; };
-  const reviews = () => `My review of ${BOOKS.filter((b) => b[6]).map((b) => `<a href="#${b[6]}">${b[0]}</a>`).join(", ")}`; // near the top, because the one under the shelf is easy to miss
+  const reviews = () => `My review of ${BOOKS.filter((b) => b[6]).map((b) => `<a href="${addr(b[6])}">${b[0]}</a>`).join(", ")}`; // near the top, because the one under the shelf is easy to miss
+  // One quiet line per side, pointing at the part of the stats page that is about it.
+  const COUNTED = {
+    work: `I count the rest of my days too: <a href="{{BASE}}stats/#moving">steps, sleep, habits</a>.`,
+    make: `Every change I merge is counted, <a href="{{BASE}}stats/#building">one dot each</a>.`,
+    walk: `The trips are counted <a href="{{BASE}}stats/#places">on the stats page</a>.`,
+    read: `Books and posts are counted <a href="{{BASE}}stats/#reading">here</a>, for the record.`,
+  };
   const dress = () => {
     const s = ME[face], next = after(face);
-    $("say").innerHTML = inWords(s.say, `<a class="stop" id="stop" data-dot href="#${ME[next].slug}" aria-label="Full stop. Next: ${ME[next].name.toLowerCase()}."></a>`);
-    $("note").textContent = note(); $("lead").innerHTML = [...s.about, ...(face === "read" ? [reviews()] : [])].map((p) => `<p class="lead">${p}</p>`).join("");
+    $("say").innerHTML = inWords(s.say, `<a class="stop" id="stop" data-dot href="${addr(ME[next].slug)}" aria-label="Full stop. Next: ${ME[next].name.toLowerCase()}."></a>`);
+    $("note").textContent = note(); $("count").innerHTML = COUNTED[face]; $("lead").innerHTML = [...s.about, ...(face === "read" ? [reviews()] : [])].map((p) => `<p class="lead">${p}</p>`).join("");
     $("exhibit").innerHTML = EXHIBIT[face](); $("position").textContent = s.position; WIRE[face]();
-    $("posts").innerHTML = [...POSTS].sort((a, b) => (ABOUT[slug(b)] === face) - (ABOUT[slug(a)] === face)).map((p) => `<li${ABOUT[slug(p)] === face ? ' class="own"' : ""}><a href="#${slug(p)}">${dot(ABOUT[slug(p)])}<b>${p.title}</b><span class="soft year">${p.date.split(" ")[1]}</span><span class="dry">${p.line}</span></a></li>`).join("");
+    $("writing").hidden = !POSTS.some((p) => ABOUT[slug(p)] === face); // no heading over an empty list
+    // Only this side's posts here; every post is on the Blog page, one link away.
+    $("posts").innerHTML = POSTS.filter((p) => ABOUT[slug(p)] === face).map((p) => `<li class="own"><a href="${addr(slug(p))}">${dot("blog")}<b>${p.title}</b><span class="soft year">${p.date.split(" ")[1]}</span><span class="dry">${p.line}</span></a></li>`).join("")
+      + `<li class="allposts"><a href="{{BASE}}blog/">All posts</a></li>`;
     $("late").textContent = n ? `If these were quarterly returns, the next one would be ${n} days late.` : "";
     $("write").innerHTML = `${s.write[0]} <a href="${LINKS[1].url}" target="_blank" rel="noopener">${s.write[1]}</a>.`;
     for (const el of document.querySelectorAll(".watch")) eye.observe(el);
@@ -514,21 +818,24 @@ footer a { white-space: nowrap; }
   // ---------- going places ----------
   const middle = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 }; };
   const place = () => {
-    const h = location.hash.slice(1), i = POSTS.findIndex((p) => slug(p) === h), side = FACES.find((f) => ME[f].slug === h);
-    return i >= 0 ? { kind: "post", i, face: ABOUT[h] } : h === "themes" ? { kind: "versions", face } : { kind: "side", face: side ?? (h === "projects" ? "make" : faceNow()) };
+    const h = at(), i = POSTS.findIndex((p) => slug(p) === h), side = FACES.find((f) => ME[f].slug === h);
+    return i >= 0 ? { kind: "post", i, face: "blog" } : h === "themes" ? { kind: "versions", face } : { kind: "side", face: side ?? (h === "projects" ? "make" : faceNow()) };
   };
   const draw = (to, back) => {
-    here = to; face = to.face; root.dataset.face = face; sleep(); $("bar").content = getComputedStyle(root).getPropertyValue("--bg").trim();
+    here = to; face = to.face; root.dataset.face = face; sleep();
+    // Phones share this address, not the one in the bar, so it has to keep up.
+    document.querySelector('link[rel="canonical"]').href = document.querySelector('meta[property="og:url"]').content = location.origin + addr(at()).split("#")[0]; $("bar").content = getComputedStyle(root).getPropertyValue("--bg").trim();
     const side = to.kind === "side", p = to.kind === "post" && POSTS[to.i];
     document.body.classList.toggle("reading", !side);
     board.hidden = $("front").hidden = !side; $("title").hidden = side; $("post").hidden = !p; $("themes").hidden = to.kind !== "versions"; $("rise").hidden = to.kind === "versions";
-    $("sides").innerHTML = FACES.map((f) => `<a href="#${ME[f].slug}"${side && f === face ? ' aria-current="page"' : ""}>${dot(f)}${ME[f].name}</a>`).join("");
+    $("sides").innerHTML = FACES.map((f) => `<a href="${addr(ME[f].slug)}"${side && f === face ? ' aria-current="page"' : ""}>${dot(f)}${ME[f].name}</a>`).join("");
     let next = after(face);
-    if (side) { dress(); $("rise").href = "#" + ME[next].slug; $("then").textContent = ME[face].then; document.title = `Chitrak Gangrade, ${ME[face].name.toLowerCase()}`; }
+    if (side) { dress(); $("rise").href = addr(ME[next].slug); $("then").textContent = ME[face].then; document.title = `Chitrak Gangrade, ${ME[face].name.toLowerCase()}`; }
     if (p) {
-      const q = POSTS[(to.i + 1) % POSTS.length]; next = ABOUT[slug(q)];
+      const q = POSTS[(to.i + 1) % POSTS.length]; next = "blog";
       $("title").innerHTML = inWords(p.title); $("meta").textContent = `${p.date}. ${p.min} min.`; $("prose").innerHTML = BODY[slug(p)]; document.title = p.title;
-      $("rise").href = "#" + slug(q); $("then").innerHTML = `<small>Next</small>${q.title}`;
+      window.engage?.show(slug(p)); // comments arrive after the post is showing; if they can't, the post is unaffected
+      $("rise").href = addr(slug(q)); $("then").innerHTML = `<small>Next</small>${q.title}`;
       for (const a of $("prose").querySelectorAll('a[href^="http"]')) { a.target = "_blank"; a.rel = "noopener"; }
     }
     if (to.kind === "versions") { $("title").innerHTML = inWords("Five versions of the same site"); drawVersions(); }
@@ -546,20 +853,24 @@ footer a { white-space: nowrap; }
     growing = document.startViewTransition(() => { draw(to, back); if (!back) arrive(430); $(to.kind === "side" ? "say" : "title").focus({ preventScroll: true }); });
     growing.finished.finally(() => { growing = null; root.classList.remove("closing"); }).catch(() => {});
     growing.ready.then(() => {
-      const home = back ? document.querySelector(`#posts [href="#${slug(POSTS[left.i])}"] .of`) : null, d = home ? middle(home) : from ?? middle(document.querySelector(`#sides [href="#${ME[to.face].slug}"] .of`));
+      const home = back ? document.querySelector(`#posts [href="${addr(slug(POSTS[left.i]))}"] .of`) : null, d = home ? middle(home) : from ?? middle(document.querySelector(to.face === "blog" ? "#bloglink .of" : `#sides [href="${addr(ME[to.face].slug)}"] .of`));
       const far = Math.hypot(Math.max(d.x, innerWidth - d.x), Math.max(d.y, innerHeight - d.y)), small = `circle(${d.r}px at ${d.x}px ${d.y}px)`, big = `circle(${far}px at ${d.x}px ${d.y}px)`;
       root.animate({ clipPath: back ? [big, small] : [small, big] }, { duration: back ? 820 : 1050, easing: "cubic-bezier(.62, 0, .16, 1)", fill: "both", pseudoElement: `::view-transition-${back ? "old" : "new"}(root)` });
     }).catch(() => {});
   };
   addEventListener("click", (e) => {
-    const a = e.target.closest?.('a[href^="#"]'); if (!a) return;
+    const a = e.target.closest?.("a[href]"), to = a && key(new URL(a.href)); if (to == null || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
     const d = a.id === "rise" ? $("sun") : a.matches("[data-dot]") ? a : a.querySelector("[data-dot]");
     origin = { ...(d ? middle(d) : e.detail ? { x: e.clientX, y: e.clientY, r: 0 } : { ...middle(a), r: 0 }), at: performance.now() };
     if (here.kind === "side") keepY = scrollY;
-    if ((a.getAttribute("href") === (location.hash || "#"))) { e.preventDefault(); move(place()); }
+    e.preventDefault(); if (to !== at()) history.pushState(null, "", addr(to)); move(place());
   }, true);
-  const route = () => { if (!location.hash.startsWith("#user-content")) move(place()); };
-  history.scrollRestoration = "manual"; addEventListener("hashchange", route);
+  const route = () => { // footnotes look after themselves
+    if (location.hash.startsWith("#user-content")) return;
+    if (location.hash && key(new URL(location.href)) !== null) history.replaceState(null, "", addr(at()));
+    move(place());
+  };
+  history.scrollRestoration = "manual"; addEventListener("popstate", route);
 
   // ---------- the next colour, coming up ----------
   // You scroll to the end of one side and you are at the start of the next. Posts wait to be pressed.
@@ -583,7 +894,7 @@ footer a { white-space: nowrap; }
   };
   const turn = () => {
     const to = { kind: "side", face: after(face) }, ghost = $("then").cloneNode(true); ghost.removeAttribute("id"); ghost.classList.add("ghost"); ghost.style.color = INK[to.face]; document.body.append(ghost);
-    history.replaceState(null, "", "#" + ME[to.face].slug); draw(to); arrive(120, true);
+    history.replaceState(null, "", addr(ME[to.face].slug)); draw(to); arrive(120, true);
     ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "ease-in-out", fill: "forwards" }).finished.finally(() => ghost.remove());
     $("say").focus({ preventScroll: true });
     // A flick of the trackpad keeps going for a moment. It should not carry on down the new page.
@@ -594,19 +905,75 @@ footer a { white-space: nowrap; }
   addEventListener("scroll", () => { moved = performance.now(); $("dock").classList.toggle("away", scrollY > 90 || here.kind !== "side"); if (!due2) due2 = requestAnimationFrame(up); }, { passive: true }); addEventListener("resize", up);
   $("rise").addEventListener("focus", () => { if ($("rise").matches(":focus-visible") && !calm.matches) scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }); });
 
-  $("links").innerHTML = `<a href="{{BASE}}stats/">Stats</a>` + LINKS.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("") + `<a href="#themes">Other versions</a>`;
+  $("links").innerHTML = `<a href="{{BASE}}stats/">Stats</a><a href="{{BASE}}rss.xml">RSS</a>` + LINKS.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("") + `<a href="${addr("themes")}">Other versions</a><a href="{{BASE}}changes/">Change log</a>`;
+
+  // ---------- for AI ----------
+  // The same site as plain text, written at build time. Copy puts all of it on the clipboard. Open starts a chat with a question and
+  // the address of the short index, because a link can't carry the whole text. Nothing is sent from here and nothing is counted.
+  {
+    const TEXT = new URL("{{BASE}}text/", location.href).href;
+    // Logos are drawn inline so nothing is fetched; the document icon takes the page's ink.
+    const page = `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></g></svg>`;
+    // The real Claude and OpenAI marks for the top menu, inline and in the page's own ink so they stay quiet in every tab colour.
+    const claudeMark = `<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z"/></svg>`;
+    const openaiMark = `<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"/></svg>`;
+    const ask = `Read ${TEXT}index.txt and the files it links to. Then tell me who Chitrak is, what he works on and what he likes to read, travel and write about.`;
+    const get = () => fetch(TEXT + "all.txt").then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
+    const copy = async (say) => {
+      try {
+        // Safari only allows the copy if it starts inside the click, so the text is handed over as a promise.
+        if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ "text/plain": get().then((t) => new Blob([t], { type: "text/plain" })) })]);
+        else await navigator.clipboard.writeText(await get());
+        say("Copied. Paste it into your chat.");
+      } catch { say("Couldn't copy. The text is at " + TEXT + "all.txt"); }
+    };
+    const make = (html, label) => {
+      const el = document.createElement("div");
+      el.className = "forai"; el.setAttribute("aria-label", label); el.setAttribute("role", "group");
+      el.innerHTML = html;
+      return el;
+    };
+    // At the top there is only a small button on the name's row, which adds no height. It opens a short menu.
+    const bar = document.createElement("div");
+    bar.className = "aimenu";
+    bar.innerHTML = `<button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI">${page}<span class="aibtn-t" aria-hidden="true">AI</span></button>`
+      + `<div class="aipop" id="aimenu-list" role="group" aria-label="Use this site with an AI" hidden><button type="button" class="aiitem copyai">${claudeMark}Copy for Claude</button><a class="aiitem" href="https://claude.ai/new?q=${encodeURIComponent(ask)}" target="_blank" rel="noopener">${claudeMark}Open in Claude</a><a class="aiitem" href="https://chatgpt.com/?q=${encodeURIComponent(ask)}" target="_blank" rel="noopener">${openaiMark}Open in ChatGPT</a><a class="aiitem" href="${TEXT}index.txt">${page}Text version</a></div>`
+      + `<span class="aimsg-top" role="status"></span>`;
+    document.querySelector("header .wrap").append(bar);
+    {
+      const btn = bar.querySelector(".aibtn"), pop = bar.querySelector(".aipop"), note = bar.querySelector(".aimsg-top"), tx = bar.querySelector(".aibtn-t");
+      const shut = (back) => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); if (back) btn.focus({ preventScroll: true }); };
+      const items = () => [...pop.querySelectorAll(".aiitem")];
+      btn.addEventListener("click", () => { const open = pop.hidden; pop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) items()[0].focus({ preventScroll: true }); });
+      document.addEventListener("pointerdown", (e) => { if (!pop.hidden && !bar.contains(e.target)) shut(false); });
+      bar.addEventListener("keydown", (e) => {
+        if (pop.hidden) return;
+        if (e.key === "Escape") { e.preventDefault(); shut(true); return; }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { const l = items(), i = l.indexOf(document.activeElement); e.preventDefault(); l[(i + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length].focus(); }
+      });
+      // Tabbing out of the menu closes it too.
+      bar.addEventListener("focusout", (e) => { if (!pop.hidden && e.relatedTarget && !bar.contains(e.relatedTarget)) shut(false); });
+      pop.addEventListener("click", (e) => { if (e.target.closest(".aiitem")) shut(e.target.closest(".copyai") !== null); });
+      pop.querySelector(".copyai").addEventListener("click", () => copy((t) => {
+        note.textContent = t; tx.textContent = t.startsWith("Copied") ? "Copied" : "Failed"; setTimeout(() => { note.textContent = ""; tx.textContent = "AI"; }, 3500);
+      }));
+    }
+    // The footer keeps one short line; everything else lives in the menu at the top.
+    $("links").after(make(`<a class="btn" href="${TEXT}index.txt">Text version</a><a class="btn" href="${TEXT}all.txt">All in one file</a>`, "Plain text versions"));
+  }
 
   // ---------- music ----------
   // Nothing is fetched from Spotify until somebody asks for it. Where Spotify is not allowed in, the button is an ordinary link.
-  const PLAYS = /^(localhost|127\.0\.0\.1|chitrakgangrade\.github\.io)$/.test(location.hostname);
+  const PLAYS = /^(localhost|127\.0\.0\.1|chitrakgangrade\.com)$/.test(location.hostname);
   const LISTS = { work: 0, make: 0, walk: 0, read: 0 };
   let remote = null, on = null, paused = true, asked = null, change = 0, far = 0;
   const uriOf = (f) => { const l = SONGS[f].playlist.match(/playlist[/:](\w+)/); return l ? "spotify:playlist:" + l[1] : "spotify:track:" + SONGS[f].songs[LISTS[f]]; };
-  const tune = () => { const m = MUSIC[face]; $("tunename").textContent = m.ask; $("tune").href = "https://open.spotify.com/" + uriOf(face).split(":").slice(1).join("/"); $("tune").setAttribute("aria-label", m.ask + (PLAYS ? ", played here by Spotify" : ", opens Spotify")); };
+  const tuned = () => (face === "blog" ? "read" : face); // a post has no music of its own, so it plays what I read to
+  const tune = () => { const m = MUSIC[tuned()]; $("tunename").textContent = m.ask; $("tune").href = "https://open.spotify.com/" + uriOf(tuned()).split(":").slice(1).join("/"); $("tune").setAttribute("aria-label", m.ask + (PLAYS ? ", played here by Spotify" : ", opens Spotify")); };
   const spotify = () => asked ??= new Promise((yes, no) => { window.onSpotifyIframeApiReady = yes; const s = document.createElement("script"); s.src = "https://open.spotify.com/embed/iframe-api/v1"; s.onerror = () => { asked = null; no(); }; document.head.append(s); });
   const put1 = () => { far = 0; remote.loadUri(uriOf(on)); remote.play(); };
   const play = async () => {
-    on = face; $("tune").hidden = true; $("card").hidden = $("hush").hidden = false;
+    on = tuned(); $("tune").hidden = true; $("card").hidden = $("hush").hidden = false;
     try {
       const api = await spotify(); if (!on) return;
       api.createController($("spot"), { uri: uriOf(on), width: "100%", height: 80 }, (c) => {
@@ -627,33 +994,9 @@ footer a { white-space: nowrap; }
   $("hush").addEventListener("click", () => { hush(); $("tune").focus({ preventScroll: true }); });
 
   // ---------- the small board ----------
-  const led = $("led"), dots = $("dots"), dx = dots.getContext("2d"), COLS = 56, ROWS = 7;
-  const want = new Uint8Array(COLS * ROWS), have = new Float32Array(COLS * ROWS);
-  let inkNow = "#000", cell = 7, spin = 0, running = null, said = 0;
-  const ledInk = () => { inkNow = getComputedStyle(root).getPropertyValue("--ink").trim(); ledDraw(); };
-  const put = (cols, at = 0) => { for (let x = 0; x < COLS; x++) for (let y = 0; y < ROWS; y++) want[y * COLS + x] = (cols[x + at] ?? 0) >> y & 1; };
-  const ledDraw = () => {
-    let busy = false; dx.clearRect(0, 0, dots.width, dots.height); dx.fillStyle = inkNow;
-    for (let i = 0; i < want.length; i++) {
-      if (have[i] !== want[i]) { const d = want[i] - have[i], v = running || calm.matches ? 1 : .09; have[i] = Math.abs(d) <= v ? want[i] : have[i] + Math.sign(d) * v; busy ||= have[i] !== want[i]; }
-      const p = have[i], r = cell * .41; dx.globalAlpha = p > .5 ? 1 : .15; dx.beginPath(); dx.ellipse((i % COLS + .5) * cell, (Math.floor(i / COLS) + .5) * cell, r * Math.max(.12, Math.abs(2 * p - 1)), r, 0, 0, 7); dx.fill();
-    }
-    cancelAnimationFrame(spin); if (busy) spin = requestAnimationFrame(ledDraw);
-  };
-  const clock = () => { const t = `${amsterdam({ weekday: "short" }).toUpperCase()} ${amsterdam({ hour: "2-digit", minute: "2-digit" })}`; led.setAttribute("aria-label", `${t} in Amsterdam. Press for news.`); if (!running) { put(strip(t)); ledDraw(); } };
-  const news = () => [...ME[face].led, n ? `THE NEXT POST IS ${n} DAYS LATE. NO PENALTY HAS BEEN ISSUED.` : "THE NEXT POST IS ON TIME. NOBODY IS MORE SURPRISED.", "THAT IS EVERYTHING THIS BOARD KNOWS."];
-  const tell = (text) => {
-    led.setAttribute("aria-label", text);
-    if (calm.matches) { $("note").textContent = text[0] + text.slice(1).toLowerCase(); return; }
-    cancelAnimationFrame(running?.id); const cols = [...Array(COLS).fill(0), ...strip(text)], t0 = performance.now(); running = { id: 0 };
-    const step = (t) => { const at = Math.floor((t - t0) / 21); if (at > cols.length) { running = null; clock(); return; } put(cols, at); ledDraw(); running.id = requestAnimationFrame(step); };
-    running.id = requestAnimationFrame(step);
-  };
-  led.addEventListener("click", () => { const list = news(); tell(list[said++ % list.length]); });
-  const ledSize = () => { const w = led.clientWidth, r = Math.min(3, devicePixelRatio || 1); if (!w) return; cell = w * r / COLS; dots.width = Math.round(w * r); dots.height = Math.round(cell * ROWS); dots.style.aspectRatio = `${COLS} / ${ROWS}`; ledDraw(); };
-  new ResizeObserver(ledSize).observe(led);
+  const { ink: ledInk, size: ledSize, clock } = BOARD.mount({ led: $("led"), dots: $("dots"), face: () => face, facts: () => ({ late: n, books: BOOKS.length }), hour: () => wallNow().h, less: () => calm.matches, tell: (t) => { $("note").textContent = t; }, time: () => `${amsterdam({ weekday: "short" }).toUpperCase()} ${amsterdam({ hour: "2-digit", minute: "2-digit" })}` });
   // At 18:00 the page goes home by itself, if you have not gone anywhere first.
-  setInterval(() => { clock(); if (!location.hash && here.kind === "side" && faceNow() !== face && scrollY < 200 && !growing && !document.hidden) { origin = { ...middle($("stop")), at: performance.now() }; move(place()); } }, 5000);
+  setInterval(() => { clock(); if (!at() && here.kind === "side" && faceNow() !== face && scrollY < 200 && !growing && !document.hidden) { origin = { ...middle($("stop")), at: performance.now() }; move(place()); } }, 5000);
 
   // ---------- versions ----------
   const G = { D: ["11110", "10001", "10001", "10001", "10001", "10001", "11110"], I: ["111", "010", "010", "010", "010", "010", "111"], S: ["01111", "10000", "10000", "01110", "00001", "00001", "11110"], P: ["11110", "10001", "10001", "11110", "10000", "10000", "10000"], L: ["10000", "10000", "10000", "10000", "10000", "10000", "11111"], A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"], Y: ["10001", "10001", "01010", "00100", "00100", "00100", "00100"] };
@@ -745,8 +1088,7 @@ footer a { white-space: nowrap; }
   document.addEventListener("pointerleave", () => { if (awake) { inside = false; mx = my = -1e4; tick(); } });
   let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; sleep(); } });
 
-  // A post’s own address opens the page with that post in it. From there on it is the same page as the front.
-  if (document.body.dataset.post && !location.hash) history.replaceState(null, "", HOME + "#" + document.body.dataset.post);
+  // A post’s own address opens the page with that post in it, and a side’s with that side. From there on it is one page.
   route();
 }
 </script>

@@ -4,29 +4,26 @@
 const ME = {
   work: {
     slug: "working", name: "Working", colour: "pink", like: "the third copy of any form",
-    say: "I work in tax, where a cake once had to prove it was not a biscuit",
-    about: ["I’m a group product manager at Booking.com, in tax technology. Before this I worked on tax at Stripe.", "Much of the job is deciding what a thing is. Here are five real decisions. See if you would have made the same ones."],
+    say: "I build products that don’t exist yet. The current one is for tax",
+    about: ["I’m a group product manager at Booking.com, where I lead a team of product managers. Before this I was at Stripe, at Booking.com the first time, and at Flipkart.", "Here is what I’ve worked on, newest first. Most of them have something to press."],
     position: "I’d like the tax to be the least interesting line on any bill.",
-    led: ["SOMEBODY IS BEING CHARGED THE RIGHT TAX.", "NO COMPLAINTS TODAY. CHECKING THAT THE INBOX WORKS."],
-    write: ["If you know a stranger case than these,", "please send it to me"],
+    write: ["If you’re starting something of your own,", "write to me"],
     then: "In the evening I go home and tinker",
   },
   make: {
     slug: "tinkering", name: "Tinkering", colour: "green", like: "a server that is still up",
-    say: "I automate small jobs at home, which has turned into a large job",
-    about: ["In the evenings I write small programs that save me two minutes a day. So far they have cost me the evenings.", "This is a normal weekday. Move along it to see who is doing what."],
-    position: "Any chore done twice deserves a program. The program deserves more time than the chore.",
-    led: ["SAVING TWO MINUTES A DAY. IT TOOK ALL WEEKEND.", "NOTHING IS ON FIRE. CHECKING AGAIN."],
-    write: ["If you have automated something that did not need it,", "show me"],
-    then: "At the weekend I look for a hill",
+    say: "I’m not an engineer, which hasn’t stopped me building things",
+    about: ["These are my side projects: two games, this website, and a few small programs that help run my home.", "I come up with the idea, decide what’s good enough and test it. AI writes most of the code."],
+    position: "A few years ago most of these would have stayed ideas. I still have more ideas than evenings.",
+    write: ["If you’re building something with AI too,", "tell me about it"],
+    then: "At the weekend I go somewhere",
   },
   walk: {
-    slug: "walking", name: "Walking", colour: "yellow", like: "a trail sign in Austria",
-    say: "I like walking uphill, so naturally I live in the Netherlands",
-    about: ["On weekends I look for a hill. The country keeps them all in one corner, so I usually leave it.", "I like villages with more mountains than people, and then I like to sit down."],
+    slug: "travel", name: "Travel", doing: "out for a walk", colour: "yellow", like: "a tram in Lisbon",
+    say: "35 countries so far, and Italy nine times, which says something about Italy",
+    about: ["I like a new place, and I like going back even more. Italy, the UK and Spain make up 26 of my trips.", "Some trips are an hour on a plane. A few are a long way up or down, and they are at the bottom of the page."],
     position: "I like holidays with no plan. I plan them carefully.",
-    led: ["HIGHEST POINT NEARBY: A BRIDGE.", "YUZU IS THE BEST CITRUS. THIS IS NOT UP FOR DISCUSSION."],
-    write: ["A mountain hut with a good vegetarian dinner is reason enough to", "write to me"],
+    write: ["A tip for a place I have not been to yet is reason enough to", "write to me"],
     then: "After dark I read",
   },
   read: {
@@ -34,49 +31,229 @@ const ME = {
     say: "I give every book a score, and so far no author has complained",
     about: ["At night I read. Novels from Japan, long histories, and now and then a book that would like to improve me.", "The shelf opens on the ones I gave five out of five, and you can let in the fours and threes. The rest stay between me and the authors."],
     position: "Most samurai ended up in administration. I find this comforting.",
-    led: ["ONLY THE SCHEDULED JOBS ARE UP.", "ONE MORE CHAPTER. THIS IS THE FOURTH."],
     write: ["There are more than a hundred books on my list already.", "Please recommend another"],
     then: "In the morning I go to work",
   },
 };
 
 // What the music button says on each side. The songs are in songs.js, which source/pick-songs writes.
-const MUSIC = { work: { ask: "What I work to" }, make: { ask: "What I tinker to" }, walk: { ask: "What I walk to" }, read: { ask: "What I read to" } };
+const MUSIC = { work: { ask: "What I work to" }, make: { ask: "What I tinker to" }, walk: { ask: "What I travel to" }, read: { ask: "What I read to" } };
 
 // ---------- Working ----------
-// Real rulings: question, choices, which one is right, where, why, and the line for the end. Sources are in source/FACTS.md.
+// What I have worked on, newest first. The Working page is this list, and each product has a page of its own at /working/<slug>/.
+// PHASES: the heading of each group and its note. To add something: add one entry to WORKS.
+// line: one sentence for the list. what: what it is, one paragraph each. show: what you press on its page (public/site/works.js).
+// after: a paragraph under that. mine: my part. hard: the hard part. stake: why it matters. All but line, what and mine can be left out.
+// go: a public page about it. to: a row that links to another part of the site and has no page of its own.
+// Public facts only: nothing internal, no customers' names, no revenue. If the company has not published a figure, it does not go here.
+// The five questions under the list: question, choices, which one is right, where, why, and the line for the end. Sources are in source/WORKING.md.
+const TRY = ["Is tax that hard?", "Five questions from the kind of work I do. The rate is hardly ever the problem.", "And two from the courts: a Jaffa Cake is a cake, and the X-Men are not people. Both were about tax."];
 const CASES = [
-  ["Is a Jaffa Cake a cake or a biscuit?", ["Cake", "Biscuit"], 0, "United Kingdom, 1991", "It goes hard when it is stale, like a cake. Biscuits go soft. This was looked at carefully.", "A Jaffa Cake is a cake."],
-  ["Are the X-Men human?", ["Human", "Not human"], 1, "United States, 2003", "Dolls look like people, and were taxed at 12%. Toys look like anything else, at 6.8%. So the company that made the X-Men argued that they were not people, and won.", "The X-Men are not people."],
-  ["Is Subway’s bread bread?", ["Bread", "Not bread"], 1, "Ireland, 2020", "Bread may have sugar up to 2% of the weight of the flour. Subway’s had 10%. For tax, it stopped being bread.", "Subway’s bread is not bread."],
-  ["Is a tomato a fruit or a vegetable?", ["Vegetable", "Fruit"], 0, "United States, 1893", "The judges agreed that it was a fruit. Then they looked at how people eat it, which is with dinner and not for dessert.", "A tomato is a vegetable."],
-  ["Is caramel popcorn a snack or a sweet?", ["Snack", "Sweet"], 1, "India, 2024", "Salted popcorn was a snack, at 5%. Add caramel and it was a sweet, at 18%. This lasted nine months.", "Caramel popcorn is a sweet. Or it was."],
+  ["A hotel in Paris pays commission to a Dutch website. Who pays the VAT to the state?", ["The hotel", "The website"], 0, "EU", "Between businesses in two EU countries, it’s usually the buyer. The website sends an invoice with no VAT on it, and has to say why.", "Sometimes the buyer owes the tax."],
+  ["In Mexico, when is an invoice an invoice?", ["When you send it", "When it’s approved"], 1, "Mexico", "It’s checked first, by a company the tax office has approved. Until then you have a file with numbers in it.", "An invoice can need permission."],
+  ["You book in December and sleep there in January. The rate goes up in between. Which one counts?", ["December’s", "January’s"], 1, "Netherlands", "The night decides, not the booking. VAT on rooms went from 9% to 21% at midnight, in the middle of people’s holidays.", "The tax is on the night, not the booking."],
+  ["A company makes a loss. Can it still owe tax on its sales?", ["Yes", "No"], 0, "France, for one", "A digital services tax is on what you sell, not on what you earn. So yes, and it will not feel fair.", "You can owe tax on a loss."],
+  ["Somebody rents out their flat on a website and charges no VAT. By 2030, who owes it?", ["Nobody", "The website"], 1, "EU", "For many short stays the platform will count as the seller. It has a few years to find out what every host is up to.", "The website can become the hotel."],
 ];
 const VERDICTS = [
-  "You would have been overruled five times.",
-  "The judges also needed a while.",
-  "The judges also needed a while.",
-  "That is enough to hold a meeting about it.",
-  "Keep this quiet, or somebody will send you the next one.",
+  "None. That’s about how my first week went.",
+  "One. The people who wrote the rules also needed a while.",
+  "Two. The people who wrote the rules also needed a while.",
+  "Three. That is enough to hold a meeting about it.",
+  "Four. Keep this quiet, or somebody will send you the next one.",
   "Either you work in tax, or you once sat next to someone who does.",
 ];
-const JOB = ["What this has to do with my job", "Someone books a room, then adds breakfast, a bicycle and a late checkout. In one country that is one thing. In the next it is four, each with its own rate, and one of the rates changed on Monday.", "The software has to know all this before the guest has finished typing their name."];
+const PHASES = {
+  now: ["Booking.com, now", "The most consequential work I’ve done."],
+  stripe: ["Stripe, 2022 to 2025", "I joined Stripe Tax early, when few businesses could use it. Over three years we opened it up to far more of them, and these were my parts."],
+  off: ["In between", "Seven months, no meetings."],
+  first: ["Booking.com, the first time", "2018 to 2022. One product to grow, and one to start."],
+  early: ["Earlier, and on the side", "Where I learned most of it."],
+};
+const WORKS = [
+  { slug: "tax-at-booking", name: "Tax at Booking.com", state: "now", place: "Booking.com", since: "2026 to now", line: "Taxes on stays, commission and partners’ earnings, in dozens of countries.",
+    what: ["When you book a room you see one price. Behind it are taxes on the stay, on our commission and sometimes on what the partner earns, each with its own paperwork.", "Booking.com lists about 4.7 million places to stay. Its parent group sold 1.2 billion nights in 2025, in more than 220 countries and territories. That’s about 39 every second."],
+    show: "booking",
+    after: "And none of it holds still. By 2030, platforms in the EU will owe the VAT on many short stays themselves. So we build for rules that are still being written.",
+    mine: "I lead the product managers building one platform for all of it: working out the tax, invoicing it, reporting it and paying it. That means working with tax, legal, finance and engineering, with every team whose product touches a price, and with the outside vendors we depend on.",
+    hard: "Everything that is live today has to keep working while we replace what runs it. The goal is that a new country, or a new law, becomes a setting and not a project.",
+    stake: "This work reaches the bottom line. Tax is part of every booking and every invoice, so what we build shows up in the company’s results. And being ready for a new country or a new law helps decide where the company goes next.",
+    go: ["The numbers, from Booking Holdings", "https://ir.bookingholdings.com/"] },
+  { slug: "stripe-tax", name: "Growing Stripe Tax", state: "stripe", place: "Stripe", since: "2022 to 2025", line: "Early on the team: who could use it, what stopped them, and what it cost.",
+    what: ["I joined Stripe Tax early, soon after its first customers had shown they wanted it. It could work out the tax, but only if you sold through Stripe’s own checkout and billing. Plenty of large businesses didn’t, so for them it might as well not have existed.", "Three things stood in the way, and we took them on one at a time."],
+    show: "grew",
+    mine: "I led the work on all three. I spoke to more than 500 users, and sold it to the first large ones myself, before there was a playbook for selling it.",
+    hard: "None of the three was worth much without the others. There is no point in reaching a business that can’t sign up, or in signing up one that doesn’t like the price.",
+    go: ["Stripe Tax", "https://stripe.com/tax"] },
+  { slug: "stripe-tax-api", name: "Stripe Tax API", state: "stripe", place: "Stripe", since: "2022 to 2025", line: "What’s the tax on this? It sounds like a simple question.",
+    what: ["A business sends a price and an address, and gets the tax back. That sentence hides most of the work. The answer depends on what you sell, where it goes, where it ships from, who is buying and who is selling.", "It became the layer other things are built on. Stripe’s own products use it, and so do platforms and marketplaces on Stripe Connect. There the first question is who owes the tax at all: the platform, or the seller on it."],
+    show: "edges",
+    mine: "I led it, from more than 500 user interviews to launch in about six months, and onboarded nine of its ten largest users myself. AI companies, games, software and marketplaces use it, usually because they built their own checkout. It’s the work I’m proudest of.",
+    hard: "Once people build on an API, every change can break something of theirs. And a checkout can’t wait, so the answer has to be right and it has to be quick. It had to look simple from the outside and bend a lot on the inside.",
+    go: ["Read the documentation", "https://docs.stripe.com/tax/custom"] },
+  { slug: "stripe-tax-registrations", name: "Stripe Tax Registrations", state: "stripe", place: "Stripe", since: "2022 to 2025", line: "Signs a business up with the tax office, so nobody there has to.",
+    what: ["Before a business can charge tax somewhere, it has to sign up with the tax office there. In the US that goes state by state, and each has its own form.", "With this, a business gives its details once and Stripe does the rest."],
+    show: "states",
+    after: "Nobody starts a company to fill in these forms. But being late can mean paying the missed tax yourself, with interest. It’s a small, dull worry, and we could take it off people’s hands.",
+    mine: "I led it to launch in about six months. Behind it was a team of specialists, which we built up as we went.",
+    hard: "Every state wants something slightly different, and a mistake lands on the customer. So people did much of the work by hand first, and we automated what they had learned.",
+    go: ["Read the documentation", "https://docs.stripe.com/tax/use-stripe-to-register"] },
+  { slug: "stripe-tax-pricing", name: "Stripe Tax pricing", state: "stripe", place: "Stripe", since: "2022 to 2025", line: "Charging for the work, and not for the size of the sale.",
+    what: ["Working out the tax on a large sale takes about as much work as on a small one. A price that grows with every sale doesn’t suit a business with large orders.", "So we changed what we charged for. First a fee per transaction for the API, and then subscriptions with the registrations and filings in them."],
+    show: "pricing",
+    mine: "I led the change: what we charged for, how much, and how the businesses already using it would move across. I also took it through the approvals, all the way up.",
+    hard: "Nobody enjoys a message about a new price. Sales had to explain it, legal had to agree with it and finance had to believe it, across three time zones. We built it so that the next change would hurt less.",
+    go: ["Stripe’s prices, explained by Stripe", "https://support.stripe.com/questions/understanding-stripe-tax-pricing"] },
+  { slug: "time-off", name: "A sabbatical", state: "off", since: "2025", line: "Mountains in Nepal, a lot of Japan, and some cricket. The stamps are here.", to: "travel/" },
+  { slug: "shopping", name: "Shopping at Booking.com", state: "first", place: "Booking.com", since: "2018 to 2022", line: "Helping people shop when they travel, from the idea to the hotel room.",
+    what: ["Many people travel to shop, and most of the rest end up shopping anyway. We set out to help with all of it: knowing what to buy, finding it, paying for it and getting it home."],
+    show: "trip",
+    after: "To get there we spent time in China, Japan, Dubai and the US, the big travel shopping hubs. We watched how people shop, picked the problems worth solving, and built small versions until we had something people wanted.",
+    mine: "It was a new business, started from a blank page. I set the direction and put the first team together, and we ran five pilots in seven cities.",
+    hard: "Each part only works if the others do. A good price is no use if you never hear about it, can’t find the shop, or have to carry the thing around all day." },
+  { slug: "restaurants", name: "Restaurants at Booking.com", state: "first", place: "Booking.com", since: "2018 to 2022", line: "Booking a table while you travel, in 189 cities.",
+    what: ["You have booked the room, and now you need dinner. This let travellers book a table as well."],
+    mine: "I led the product as it grew to 189 cities and 45 languages.",
+    hard: "It took a lot of teams, inside the company and outside it, and they all had to move at the same time." },
+  { slug: "flipkart-lite", name: "Flipkart Lite", state: "early", place: "Flipkart", since: "2016 to 2017", line: "Shopping for slow phones and patchy networks.",
+    what: ["Flipkart is one of India’s largest online shops. Flipkart Lite was its mobile website, made to feel like an app without anyone having to install one.", "The network was slow and we couldn’t change that. What we could change was what you saw while you waited."],
+    show: "slow",
+    mine: "It was live when I joined, and I ran it from there.",
+    hard: "About 63% of its visitors were on a 2G connection, and many were new to the internet. If it only worked on a good phone and a good network, it didn’t work.",
+    go: ["Google’s case study of the product", "https://web.dev/case-studies/flipkart"] },
+  { slug: "essentiallysports", name: "EssentiallySports", state: "early", place: "Part-time", since: "2019 to 2022", line: "A young sports news company, and the people who started it.",
+    what: ["A sports news website with a large audience in the United States."],
+    mine: "I worked closely with the founding team in the early years. First as someone to think out loud with, and later hands-on, with a small team trying out sports apps.",
+    hard: "The company grew from about 10 people to 110 in that time. The hard part was theirs, and they did it.",
+    go: ["Visit the site", "https://www.essentiallysports.com/"] },
+];
+// What you press on those pages. Checked in December 2026; the sources are in source/WORKING.md.
+// One booking, and everything that has to go somewhere because of it. lanes: who is involved.
+// rows: [what, from lane, to lane, 1 if it is paperwork and not money]. Much simplified on purpose; "say" is the one thing to remember.
+const BOOKED = {
+  lanes: ["Town or state", "Partner", "Platform", "Tax office"],
+  in: {
+    "Netherlands": { say: "The simple one. And even here, VAT on rooms went from 9% to 21% in January.",
+      rows: [["City tax", 1, 0], ["VAT on the stay", 1, 3], ["VAT on the commission", 2, 3], ["Invoice", 2, 1, 1], ["Yearly report", 2, 3, 1]] },
+    "France": { say: "Here the partner owes the VAT on the commission, not the platform. And invoices have gone electronic.",
+      rows: [["Tourist tax", 1, 0], ["VAT on the stay", 1, 3], ["VAT on the commission", 1, 3], ["Electronic invoice", 2, 1, 1], ["Sales report", 1, 3, 1], ["Yearly report", 2, 3, 1]] },
+    "Brazil": { say: "Five old taxes are turning into two new ones. Until 2033, both sets run side by side.",
+      rows: [["Old city tax", 1, 0], ["Old taxes", 1, 3], ["New taxes", 1, 3], ["Tax on the commission", 2, 3], ["Invoice, please approve", 2, 3, 1], ["Approved", 3, 2, 1], ["Report on every sale", 2, 3, 1]] },
+    "Mexico": { say: "The platform holds back part of the partner’s tax. And the tax office can look at its records at any time.",
+      rows: [["Lodging tax", 1, 0], ["VAT on the stay", 1, 3], ["VAT on the commission", 2, 3], ["Partner’s tax, held back", 2, 3], ["Proof of that", 2, 1, 1], ["Invoice, please approve", 2, 3, 1], ["Approved", 3, 2, 1], ["Live access", 3, 2, 1]] },
+  },
+  note: "Much simplified. This is how the public rules work, not how Booking.com handles them.",
+};
+// [step, what changed, its page]
+const GREW = [["Reaching it", "The Tax API opened it up to any checkout, and then to platforms and marketplaces.", "stripe-tax-api"], ["Starting with it", "Registrations signed businesses up with the tax office. For many, that form was the reason they hadn’t started.", "stripe-tax-registrations"], ["Paying for it", "A fee per transaction for the API, instead of a share of the sale. Then subscriptions, so you know the bill in advance.", "stripe-tax-pricing"]];
+// What you send to the Tax API and what comes back. The requests and answers are the ones in Stripe's documentation, with the field names shortened.
+// name, answer in plain words, why, send and back as [field, value]. A third value of 1 marks the line that makes the difference. to: the address the request goes to.
+const CALCULATE = "/v1/tax/calculations";
+const EDGES = [
+  { name: "Simple sale", to: CALCULATE, answer: "€18.70 of tax", why: "€100 in Ireland, with the tax already in the price. If they were all like this I’d have been done by lunch.",
+    send: [["currency", "eur"], ["amount", "10000"], ["tax_behavior", "inclusive"], ["country", "IE"]],
+    back: [["amount_total", "10000"], ["tax_amount", "1870", 1], ["tax_type", "vat"], ["percentage", "23.0"]] },
+  { name: "Business buyer", to: CALCULATE, answer: "No tax", why: "One extra line, and the tax is gone. With a tax number from another EU country, the buyer accounts for it instead, and the invoice has to say so.",
+    send: [["currency", "usd"], ["amount", "1000"], ["country", "IE"], ["tax_id", "eu_vat DE123456789", 1]],
+    back: [["amount_total", "1000"], ["tax_amount", "0"], ["reason", "reverse_charge", 1]] },
+  { name: "Seattle", to: CALCULATE, answer: "$1.03, for four different offices", why: "One address, five authorities. The county wants nothing, but you only know that after you’ve asked.",
+    send: [["currency", "usd"], ["amount", "1000"], ["line1", "920 5th Ave", 1], ["city", "Seattle", 1], ["state", "WA 98104", 1]],
+    back: [["amount_total", "1103"], ["state", "65 at 6.5%", 1], ["county", "0", 1], ["city", "22 at 2.2%", 1], ["transit authority", "14 at 1.4%", 1], ["transport district", "2 at 0.15%", 1]] },
+  { name: "Three T-shirts", to: CALCULATE, answer: "No tax", why: "In New York, clothes under $110 each aren’t taxed. So three things for $150 are free of tax, and one thing for $150 isn’t. Leave out the quantity and you get it wrong.",
+    send: [["currency", "usd"], ["amount", "15000"], ["quantity", "3", 1], ["tax_code", "clothing", 1], ["state", "NY 10001"]],
+    back: [["amount_total", "15000"], ["tax_amount", "0", 1]] },
+  { name: "Ships from Illinois", to: CALCULATE, answer: "$0.78 of tax", why: "The seller is in Florida and the buyer is in Springfield. Neither of them decides the tax. The warehouse does.",
+    send: [["currency", "usd"], ["amount", "1000"], ["ship to", "Springfield, IL"], ["ship_from", "Naperville, IL 60540", 1]],
+    back: [["amount_total", "1078"], ["tax_amount", "78"], ["state", "IL"], ["percentage", "7.75", 1]] },
+  { name: "Colorado", to: CALCULATE, answer: "$0.71, of which $0.31 is for the van", why: "A flat fee on the delivery, even when the shipping is free. It isn’t a percentage, so there goes the sum.",
+    send: [["currency", "usd"], ["amount", "1000"], ["tax_code", "clothing"], ["shipping", "0", 1], ["state", "CO 80202", 1]],
+    back: [["amount_total", "1071"], ["sales_tax", "40 at 4.0%"], ["retail_delivery_fee", "31, flat", 1]] },
+  { name: "Half refunded", to: "/v1/tax/transactions/create_reversal", answer: "$1.50 of tax, undone", why: "A $33 order with two things in it, and half the money goes back. A sale that has been recorded can’t be edited, so you add a second one that undoes part of it, line by line.",
+    send: [["mode", "partial", 1], ["original_transaction", "tax_1NVc…"], ["flat_amount", "-1650", 1]],
+    back: [["type", "reversal", 1], ["line 1", "-500, tax -50"], ["line 2", "-1000, tax -100"]] },
+  { name: "Not registered", to: CALCULATE, answer: "No tax", why: "The request is the same as the first one, letter for letter. The seller hasn’t signed up with the Irish tax office, so there is nothing to collect. Whether they should have is the next question, and the next product.",
+    send: [["currency", "eur"], ["amount", "10000"], ["tax_behavior", "inclusive"], ["country", "IE"]],
+    back: [["amount_total", "10000"], ["tax_amount", "0"], ["reason", "not_collecting", 1]] },
+];
+// Stripe's published prices, December 2026: 0.5% of a sale, or $0.50 a transaction. ways: [name, what it means].
+const FEES = { share: .005, fee: .5, sales: [100, 1000, 5000],
+  ways: [["A share of the sale", "The work is the same each time, but the price grows with the sale."], ["A fee per transaction", "The same work, so the same price."], ["A subscription", "One price for the month, with the registrations and filings in it. You know the bill before the month begins."]],
+  note: "Stripe’s published prices in December 2026. The fee is for businesses that use the API. Through Stripe’s own checkout it’s still a share, which suits smaller sales." };
+// The US as tiles: [state, column, row]. ORDER is where a growing shop has to register, the largest states first. The ones in NONE have no state sales tax.
+const TILES = "AK00 ME100 VT91 NH101 WA02 ID12 MT22 ND32 MN42 IL52 WI62 MI72 NY82 RI92 MA102 OR03 NV13 WY23 SD33 IA43 IN53 OH63 PA73 NJ83 CT93 CA04 UT14 CO24 NE34 MO44 KY54 WV64 VA74 MD84 DE94 AZ15 NM25 KS35 AR45 TN55 NC65 SC75 DC85 OK36 LA46 MS56 AL66 GA76 HI07 TX37 FL87".split(" ").map((t) => [t.slice(0, 2), +t.slice(2, -1), +t.slice(-1)]);
+const ORDER = "CA TX FL NY PA IL OH GA NC MI NJ VA WA AZ TN MA IN MO MD WI CO MN SC AL LA KY OK CT UT IA NV AR KS MS NM NE ID WV HI ME RI SD ND DC VT WY".split(" "), NONE = "OR MT NH DE AK".split(" ");
+const CLOCK = "Each has its own deadline too. California wants it the same day, New York within 30 days, North Carolina within 60, and Florida next year.";
+// The same phone in Apple's own shops on 18 December 2026, in euros at that day's rate. Home first. The US price is before sales tax.
+const PRICES = ["An iPhone 17 in Apple’s own shops", [["Amsterdam", 1119], ["Dubai", 965], ["Shanghai", 945], ["Tokyo", 923], ["New York", 867]], "18 December 2026. New York is before sales tax."];
+// The shopping trip, one part at a time: [part, what we did, what the picture shows]. The picture is a drawing for this page, not a real screen.
+const TRIP = [
+  ["Discover", "A content app with guides: what to buy, where to buy it, and which souvenirs are the best ones to bring home.", { head: "What to bring home from Tokyo", rows: [["Kitchen knives", "Kappabashi"], ["Stationery", "Ginza"], ["Matcha", "Department store food halls"]] }],
+  ["Compare", "Is it really cheaper here? The same thing, priced at home and where you are.", { prices: 1 }],
+  ["Plan", "Shopping and sightseeing in one route, so an afternoon covers both.", { head: "An afternoon in Asakusa", path: [["Sensō-ji", "the temple"], ["Kappabashi", "the kitchen street, knives"], ["Ueno Park", "sit down"]] }],
+  ["Buy", "Partnerships with duty-free shops and airports, and an easy way to pay when you’re abroad.", { head: "Where you can buy it", rows: [["In town", "Duty-free shops"], ["On the way home", "The airport"], ["At the till", "Easy to pay"]] }],
+  ["Deliver", "Free delivery to your hotel, so you don’t carry it around all day.", { head: "Where your bags are", path: [["The shop", "you pay"], ["On the way", "you go and see something"], ["Your hotel", "it’s there before you are"]] }],
+];
+// How Flipkart Lite made a slow network feel faster. visits: [name, [[when in ms, how far the page is, which trick]], the line at the end].
+// How far: 1 the frame, 2 grey boxes, 3 words, 4 pictures. plain: when a page without the tricks shows up; 0 is never.
+const LITE = {
+  tricks: [["The frame first", "The top bar shows up at once, like in an app."], ["Grey boxes", "They hold the place, so nothing jumps and you know something is coming."], ["Words before pictures", "You can start reading before the photos arrive."], ["A copy on the phone", "What you’ve seen is kept, so it opens at once next time, even with no network."]],
+  visits: [["First visit", [[350, 1, 0], [900, 2, 1], [2300, 3, 2], [4300, 4, 2]], "Both took a while. Only one of them looked broken."], ["Coming back", [[120, 3, 3], [1300, 4, 3]], "One of them remembered you."], ["No network", [[120, 4, 3]], "The train is in a tunnel. You can still look around."]],
+  plain: [5600, 5600, 0], note: "The order is how it worked. The timing is only for this page.",
+};
 
 // ---------- Tinkering ----------
-// Minutes of the day: from, to, who is busy ("run" is a program, "me" is me), what is going on.
-const DAY = [
-  [0, 480, "", "This page is blue. I’m asleep, or telling people I was reading."],
-  [480, 490, "run", "This page turns pink by itself. I’ve started work."],
-  [490, 1080, "", "I’m at work, looking after much larger programs."],
-  [1080, 1090, "run", "This page turns green by itself. I’m home."],
-  [1090, 1320, "me", "I’m at home, improving something that was already working."],
-  [1320, 1330, "run", "This page turns blue by itself. I’m reading."],
-  [1330, 1440, "", "I’m reading. The page gets some time to itself."],
+// Everything I have made. The Tinkering page is this list, and each thing has a page of its own at /tinkering/<slug>/.
+// STATES: the heading of each group, its note, and the words on the thing's own page.
+// To add something: add one entry here. "state" says where it is: "build" (how I make the others), "try" (anyone can), "home" (it runs, for me) or "desk" (not finished).
+// line: one sentence for the list. what: what it is. why: how it started. wrong: what is still wrong with it. show: what you see or press on its page (public/site/things.js).
+// go: a button, as [words, address]. post: a blog post about it. card: a picture on the list, for one thing at a time.
+const STATES = {
+  build: ["How I build", "The newest project, and the one that helps with the rest.", "Runs at home"],
+  try: ["Games, and this site", "Open to anyone. No account, nothing to install.", "You can try it"],
+  home: ["Running at home", "Three helpers that work every day. They run on my own data, so what you see here is a copy.", "Runs at home"],
+  desk: ["Not finished yet", "Two I’m still working on.", "Not finished yet"],
+};
+const THINGS = [
+  { slug: "a-team-of-programs", name: "A team of AI agents", state: "build", since: "December 2026", line: "I write an idea in a sentence. They plan it, build it and test it.", show: "team",
+    what: "The agents work like a small product team. They run on a computer at home and pass each idea along a shared board. Nothing goes live until I say yes.",
+    why: "I had more ideas than evenings.",
+    wrong: "They sometimes make up work that nobody asked for. That’s why the first one is allowed to say no." },
+  { slug: "97", name: "97, a game about karma", state: "try", since: "December 2026", line: "Snakes and ladders, but your own choices decide how big the snake gets.", card: ["play/97/card.webp", "A snake winding through the number 97, with a cheerful child standing on top"], show: "picture", go: ["Play it", "play/97/"],
+    what: "You get one life and eleven rolls. On the way you’re offered shortcuts. Each one moves you ahead, and feeds the snake waiting at square 97.",
+    why: "Snakes and Ladders began in India as a game about karma. The version most of us grew up with kept the snakes and dropped the karma. I have put it back.",
+    wrong: "If you’re always good, you lose. I’m told that isn’t how karma works." },
+  { slug: "bingo", name: "Bingo for two", state: "try", since: "November 2026", line: "Send someone the link and play together from two phones.", card: ["play/bingo/card.webp", "A bingo card with one line crossed out"], show: "picture", go: ["Play it", "play/bingo/"],
+    what: "One of you starts a game and sends the link. You take turns calling numbers, and nobody needs an account.",
+    why: "I wanted to play bingo with my wife, and I was too lazy to get up and find a pen and paper.",
+    wrong: "It only works for two, for now." },
+  { slug: "this-website", name: "This website", state: "try", since: "August 2026", line: "Work, trips, books and numbers in one place. I rebuild it often.", show: "hours", go: ["See its numbers", "stats/"],
+    what: "Each part has its own colour. The front page opens on the part that fits the time in Amsterdam: work in the day, projects in the evening, travel at the weekend and books at night. Move the clock to see it change.",
+    why: "I needed one page with my name on it. Then it became the place where I try things out.",
+    wrong: "I have changed it more often than I have written for it." },
+  { slug: "chore-tracker", name: "A chore tracker you talk to", state: "home", since: "August 2026", line: "Say what you cleaned, in your own words, and it updates the list.", show: "chores", post: ["the-chore-tracker-i-never-open", "The Chore Tracker I Never Open"],
+    what: "I type what we did, and it works out which chores I mean and when they’re next due. Try it below. The chores are real and the dates are made up.",
+    why: "Nobody at home could say when we last cleaned the extractor fan. The first version was a checklist. I read it, felt mildly guilty and did nothing.",
+    wrong: "It keeps score of who does more, my wife or me. That was my idea." },
+  { slug: "news-bot", name: "News about companies I follow", state: "home", since: "December 2026", line: "A WhatsApp message when something happens, and how much it matters.", show: "news",
+    what: "It reads the news about the companies I follow. When something has happened, I get a short message with what it was and whether it changes anything.",
+    why: "I was checking the news several times a day, mostly to confirm that there was none.",
+    wrong: "In a quiet week it says nothing, and then I check whether it’s broken." },
+  { slug: "daily-report", name: "A morning health report", state: "home", since: "July 2026", line: "Sleep and training from my watch, in one WhatsApp message a day.", show: "morning",
+    what: "At six in the morning a program collects what my watch recorded. Twenty minutes later there’s a summary on WhatsApp.",
+    why: "I wanted all of it in one message, in a place I look at anyway.",
+    wrong: "On some days I feel fine until I read it." },
+  { slug: "colouring-book", name: "Photos into colouring pages", state: "desk", since: "December 2026", line: "Upload a photo and get a page to colour by numbers.", show: "duck",
+    what: "It turns a photo into numbered shapes, so you find out what it is while you colour it. Try it on this duck, which is a drawing standing in for a photo.",
+    why: "Every colouring book has the same lion in it. I thought it could be your own dog.",
+    wrong: "It does well on a toy, and badly on anything with fur." },
+  { slug: "triangle-keychain", name: "A keychain from a book", state: "desk", since: "December 2026", line: "A 3D-printed triangle for the moment when something goes wrong.", show: "triangle", post: ["courage-to-be-happy-review", "The Courage to Be Happy, and the Triangle I Want in My Pocket"],
+    what: "Two sides say what people usually say when something goes wrong. The third asks the only useful question. Turn it to see all three.",
+    why: "The idea is from The Courage to Be Happy. I wanted to carry it around, and the book doesn’t fit on a key ring.",
+    wrong: "The letters need walls thinner than my printer can print." },
 ];
-const DAYNOTE = "The three lit dots are this page changing colour on its own. The 23 dark ones are me, improving it anyway.";
 // A small copy of the chore tracker. The chores are real, the dates are not.
 const CHORES = {
-  head: "A chore tracker I talk to", note: "This is a small working copy. The chores are real. I made up the dates, for my own protection.",
+  head: "A chore tracker I talk to",
   // name, how often, days until it is due (minus is late), days after doing it, quick
   list: [["Bathroom mats", "weekly", -3, 7, 1], ["Spider webs", "weekly", -1, 7, 1], ["Stove top", "every two weeks", 0, 14, 1], ["Mop the house", "every two weeks", 2, 14, 0], ["Extractor fan", "every three months", -40, 90, 0], ["Smoke detectors", "once a year", 210, 365, 0]],
   say: [
@@ -86,16 +263,161 @@ const CHORES = {
   ],
 };
 
-// ---------- Walking ----------
+// ---------- Travelling ----------
 // Heights in metres. "at" is where along the drawing it sits. Scores are my own.
+// Only places I have been to and years I am sure of. Never a future date, or anything that says I'm away now.
+const DOT = 300; // metres to one dot
+const HIKE = ["I hike anyway", ["I have torn my ACL twice, and my trainer advises against all of this. I listen carefully, and then I go and look at another mountain."], `Tap a red ring. The drawing starts in Amsterdam and ends at Everest, and one dot is ${DOT} metres.`];
 const HILLS = [
-  { at: .07, name: "Amsterdam", where: "two metres below the sea", high: 0, score: 5, line: "Home. I gave one of the canals five out of five. It’s a canal, but I reviewed it anyway." },
-  { at: .235, name: "Vaalserberg", where: "322 metres", high: 322, line: "The small bump. It is the highest point in the European Netherlands, and there is a road to the top." },
-  { at: .425, name: "Bovec", where: "Slovenia, 434 metres", high: 434, score: 5, line: "I rented a bike and the shop chose the route. Nothing went wrong, because I wasn’t asked." },
-  { at: .585, name: "Mühlbach", where: "Austria, 860 metres", high: 860, score: 4.5, line: "Dramatic mountains and almost nobody there. Half a point held back, in case there is a better one." },
-  { at: .815, name: "Zermatt", where: "Switzerland, 1,608 metres", high: 1608, score: 5, line: "For the Indian restaurant. There is also a mountain." },
+  { at: .145, name: "Amsterdam", where: "two metres below the sea", high: 0, score: 5, line: "Home. I gave one of the canals five out of five. It’s a canal, but I reviewed it anyway." },
+  { at: .24, name: "Vaalserberg", where: "322 metres", high: 322, line: "The highest point in the European Netherlands. Local training options end here." },
+  { at: .335, name: "Bovec", where: "Slovenia, 434 metres", high: 434, score: 5, line: "I rented a bike and the shop chose the route. Nothing went wrong, because I wasn’t asked." },
+  { at: .43, name: "Mühlbach", where: "Austria, 860 metres", high: 860, score: 4.5, line: "Dramatic mountains and almost nobody there. Half a point held back, in case there is a better one." },
+  { at: .525, name: "Zermatt", where: "Switzerland, 1,608 metres", high: 1608, score: 5, line: "For the Indian restaurant. There is also a mountain." },
+  { at: .62, name: "Har Ki Dun", where: "India, about 3,566 metres", high: 3566, line: "2016. The first of the big ones, and already twice as high as the restaurant." },
+  { at: .72, name: "Dayara Bugyal", where: "India, about 3,639 metres", high: 3639, line: "2021. A bugyal is a meadow. This one is higher than the highest point in Germany." },
+  { at: .82, name: "Khayer Lake", where: "Nepal, about 4,660 metres", high: 4660, line: "2025. The walk goes to Khopra Ridge, at about 3,660 metres. The lake is another thousand up. I did both. Afterwards I stayed in a South Korean monastery in Lumbini, to sit down." },
+  { at: .93, name: "Everest Base Camp", where: "Nepal, 5,364 metres", high: 5364, line: "2017. As high as I have been. It is called base camp because that is where other people start." },
 ];
-const RIDGE = [[0, 0], [.17, 0], [.205, 60], [.235, 322], [.262, 40], [.318, 20], [.35, 700], [.368, 1150], [.388, 900], [.405, 470], [.425, 434], [.44, 620], [.476, 2587], [.505, 1500], [.53, 1750], [.56, 900], [.585, 860], [.6, 1200], [.648, 2941], [.685, 2000], [.71, 2250], [.75, 1300], [.79, 1700], [.815, 1608], [.84, 2300], [.895, 4478], [.925, 3250], [.955, 3700], [1, 2700]];
+// The sea, the Netherlands, the Alps, the plains of India and then the Himalaya. The last peak is Everest, at 8,849.
+const RIDGE = [[0, 0], [.185, 0], [.215, 60], [.24, 322], [.258, 40], [.272, 20], [.285, 700], [.295, 1150], [.306, 900], [.322, 470], [.335, 434], [.345, 620], [.367, 2587], [.385, 1500], [.398, 1750], [.416, 900], [.43, 860], [.438, 1200], [.462, 2941], [.478, 2000], [.488, 2250], [.502, 1300], [.515, 1700], [.525, 1608], [.535, 2300], [.553, 4478], [.566, 3000], [.578, 900], [.59, 250], [.603, 2100], [.62, 3566], [.645, 6200], [.664, 4100], [.69, 2500], [.72, 3639], [.742, 6300], [.76, 3300], [.778, 1000], [.798, 3660], [.82, 4660], [.836, 7200], [.85, 8091], [.866, 5200], [.885, 2900], [.908, 4300], [.93, 5364], [.947, 7861], [.965, 8849], [.983, 7600], [1, 6400]];
+// The dive on the Travel page: you go down by scrolling, and the places I have dived go past in the order I dived them.
+// [shown from this many metres, place, where and when, line]. The metres only space the stops out. They are not how deep each place was.
+const DEEPEST = 40;
+const DIVE = [
+  [0, "30+ dives", "Eight places, five countries", "They go past in the order I did them, not by how deep they were. Keep scrolling and you go down."],
+  [4, "Neil Island", "The Andamans, India, 2017", "Where I learned. I came back to the Andamans the next year and dived again, this time without an exam."],
+  [10, "Koh Tao", "Thailand, 2017", "The advanced course, a few months after the first one. Then straight on to Koh Lipe for more."],
+  [16, "Komodo", "Indonesia, 2017", "A drift dive, with sharks. The current carries you past them, whether or not you have finished looking. Nusa Penida, off Bali, came first."],
+  [22, "Okinawa", "Japan, 2018", "No boat. You put everything on and walk into the sea."],
+  [28, "Fulidhoo", "The Maldives, 2021", "Fifteen to twenty nurse sharks. It is hard to count politely. Three dives here, the deepest to 27.5 metres."],
+  [34, "Similan Islands", "Thailand, 2025", "From Khao Lak. The most recent ones, eight years after the first."],
+  [40, "40+ metres", "The deepest I have been", "Anything further down, I have only read about."],
+];
+// The colour of the water at each depth, from this page's yellow to the dark.
+const WATER = [[0, [255, 205, 31]], [3, [226, 196, 66]], [9, [122, 172, 126]], [14, [38, 128, 138]], [20, [20, 88, 124]], [27.5, [10, 58, 100]], [40, [5, 24, 56]]];
+// Five colours that come along, in the corner. [name, colour, metres where it starts to fade, metres where it is gone, what to say then]. Roughly right for clear water.
+const TINTS = [["Red", "#e5342b", 2, 8, "Red has gone"], ["Orange", "#ff7a1a", 7, 16, "Orange has gone too"], ["Yellow", "#ffe94a", 15, 30, "And yellow, which is awkward for this page"], ["Green", "#2fb457", 28, 58, ""], ["Blue", "#2f7bf0", 999, 1000, ""]];
+// What comes before the dive, for anyone who does not know I do this.
+const BEFORE = ["The other way is down", "I also dive.", [
+  "I learned to dive in 2017, the same year I walked to Everest Base Camp. It seemed fair to try both directions.",
+  "That was more than thirty dives ago. Here are the places, on the way down.",
+], "Bring these five. Water takes colours away as you go deeper, and red is always the first to leave."];
+const AFTER = ["If you would rather stay dry", "Shadow Divers", "Robert Kurson", [
+  "Two divers find a German submarine off New Jersey that no record can explain, and spend years working out which one it is.",
+  "It is a true story, and I enjoyed it a lot. The wreck is about 70 metres down. That is about 30 metres further than I have been.",
+]];
+// The atlas. [country, region, trips, first year, last year, cities, year note, where I dived, what I climbed]
+// The dives and the climbs live inside the country they happened in. Years only.
+// Years only, past trips only. A null year means I did not write it down. "about" years are not certain.
+// India and the Netherlands are home, so they are stamps without a trip count.
+const ATLAS_YEARS = [2013, 2026];
+const ATLAS = [
+  ["Italy", "Europe", 9, 2021, 2026, ["Rome", "Bologna", "Venice", "Pisa", "Bari", "Verona", "Cinque Terre", "Elba", "Tuscany", "Amalfi", "Naples"]],
+  ["United Kingdom", "Europe", 9, 2019, 2025, ["London", "Manchester", "Belfast", "Leeds", "Birmingham"]],
+  ["Spain", "Europe", 8, 2022, 2026, ["Barcelona", "Gran Canaria", "Benalmádena", "Ibiza", "Mallorca", "Alicante", "Altea", "Madrid", "Seville", "Granada", "Córdoba"]],
+  ["France", "Europe", 5, 2021, 2024, ["Paris", "Chamonix"]],
+  ["Germany", "Europe", 3, 2022, 2023, ["Munich", "Cologne", "Berlin"]],
+  ["Finland", "Europe", 1, 2021, 2021, ["Lapland"]],
+  ["Portugal", "Europe", 2, 2022, 2025, ["Lisbon", "Faro", "Albufeira"]],
+  ["Ireland", "Europe", 2, 2023, 2025, ["Dublin", "Cork"]],
+  ["Czech Republic", "Europe", 2, 2018, 2020, ["Prague", "Brno"]],
+  ["Austria", "Europe", 1, 2026, 2026, ["Salzburg", "Mühlbach"]],
+  ["Slovenia", "Europe", 1, 2025, 2025, ["Bovec"]],
+  ["Croatia", "Europe", 1, 2025, 2025, ["Zadar"]],
+  ["Switzerland", "Europe", 3, 2025, 2025, ["Geneva", "Zermatt", "Interlaken", "Lucerne", "Rigi"], "one of them in 2025"],
+  ["Iceland", "Europe", 1, 2025, 2025, ["Reykjavík area"]],
+  ["Norway", "Europe", 1, 2019, 2019, ["Bergen"]],
+  ["Greece", "Europe", 1, 2019, 2019, ["Athens"]],
+  ["Hungary", "Europe", 1, 2019, 2019, ["Budapest"]],
+  ["Russia", "Europe", 1, 2017, 2017, ["The Trans-Siberian railway", "Lake Baikal"]],
+  ["Denmark", "Europe", 1, 2018, 2018, ["Copenhagen"], "about"],
+  ["Belgium", "Europe", 1, 2018, 2018, ["Brussels", "Antwerp"]],
+  ["Faroe Islands", "Europe", 1, 2018, 2018, []],
+  ["Nepal", "Asia", 2, 2017, 2025, ["Kathmandu", "Pokhara", "Everest Base Camp", "Khopra Ridge", "Lumbini"], null, null, "Everest Base Camp in 2017, 5,364 metres. Khopra Ridge and Khayer Lake in 2025."],
+  ["Thailand", "Asia", 2, 2017, 2025, ["Koh Tao", "Koh Lipe", "Chiang Mai", "Bangkok", "Khao Lak"], null, "Koh Tao for the advanced course and Koh Lipe in 2017. The Similan Islands in 2025."],
+  ["Japan", "Asia", 2, 2018, 2025, ["Okinawa", "Tokyo", "Kyoto", "Osaka"], null, "Okinawa in 2018, straight in from the shore."],
+  ["Sri Lanka", "Asia", 2, 2016, 2025, ["Kandy", "Mirissa", "Galle", "Badulla", "Colombo"]],
+  ["Maldives", "Asia", 1, 2021, 2021, ["Fulidhoo"], null, "Fulidhoo in 2021. Three dives, the deepest to 27.5 metres."],
+  ["Indonesia", "Asia", 1, 2017, 2017, ["Bali", "Nusa Penida", "Labuan Bajo", "Komodo"], null, "Nusa Penida and Komodo in 2017."],
+  ["Malaysia", "Asia", 1, 2025, 2025, ["Langkawi", "Kuala Lumpur"]],
+  ["Singapore", "Asia", 1, 2025, 2025, []],
+  ["China", "Asia", 1, 2019, 2019, []],
+  ["Taiwan", "Asia", 1, 2014, 2014, ["Taipei"]],
+  ["United Arab Emirates", "Asia", 1, 2019, 2019, ["Dubai", "Abu Dhabi"], "about"],
+  ["United States", "North America", 5, 2013, 2025, ["New York", "San Francisco", "Chicago", "Seattle"]],
+  ["India", "Home", 0, 0, 0, ["Har Ki Dun", "Dayara Bugyal", "The Andamans", "Goa", "Dehradun", "Chandigarh", "Dharamshala", "Shillong", "Guwahati", "Mumbai", "Pune", "Bengaluru", "Mangaluru", "Chennai", "Coimbatore", "Tiruchirappalli", "Hyderabad", "New Delhi", "Jaipur", "Kumarakom"], null, "Neil Island in 2017, where I learned, and the Andamans again in 2018.", "Har Ki Dun in 2016, about 3,566 metres. Dayara Bugyal in 2021, about 3,639."],
+  ["Netherlands", "Home", 0, 2017, 2026, ["Amsterdam"], "since about 2017"],
+];
+// One small drawing per country, 9 dots across. "#" is a dot. One thing each, no flags.
+// This country has no trip count I trust, so its stamp shows years and no number.
+const UNCOUNTED = ["Maldives"];
+const MOTIF = {
+  "Italy": [".....##..", "....###..", "....##...", "...###...", "...##....", "..###....", "..##.....", ".#####..."],
+  "United Kingdom": ["....#....", "..#####..", ".#######.", "#########", "....#....", "....#....", "....#....", "..#.#....", "...##...."],
+  "Spain": ["....#....", ".#..#..#.", "..#####..", "#.#####.#", "..#####..", ".#..#..#.", "....#...."],
+  "France": ["....#....", "...###...", "...#.#...", "..#####..", "..#...#..", ".#.....#.", ".#.....#.", "##.....##"],
+  "Germany": [".##.##...", "#######..", "#########", "#######.#", "#########", "#######.."],
+  "Finland": ["..#..#...", "...#..#..", "..#..#...", ".#######.", "#########", "#.......#", "#.......#", "#########"],
+  "Portugal": ["....#....", "...#.#...", "..#...#..", ".#..#..#.", "#..###..#", ".#..#..#.", "..#...#..", "...#.#...", "....#...."],
+  "Ireland": ["...###...", "...###...", ".##.#.##.", "####.####", ".##.#.##.", "....#....", "....#....", "...#....."],
+  "Czech Republic": ["..#####..", ".#.....#.", "#...#...#", "#...#...#", "#...###.#", "#.......#", ".#.....#.", "..#####.."],
+  "Austria": ["...######", "...#....#", "...#....#", "...#....#", ".###..###", ".###..###"],
+  "Slovenia": [".##...##.", "#..#.#..#", ".........", ".##...##.", "#..#.#..#", ".........", ".##...##.", "#..#.#..#"],
+  "Croatia": ["....#....", "....##...", "....###..", "....####.", "....#....", "#########", ".#######."],
+  "Switzerland": ["....#....", "....##...", "...###...", "...####..", "..#####..", ".#######.", "#########"],
+  "Iceland": ["....#....", "...#.#...", "....#....", "...#.#...", "..#####..", ".#######."],
+  "Russia": ["....#....", "...###...", "..#####..", ".#######.", ".#######.", "..#####..", "...###...", "..#####..", "..#####.."],
+  "Norway": ["..#...#..", ".###.###.", "#########", "##.###.##", "#########"],
+  "Greece": ["....#....", "..#####..", "#########", ".#.#.#.#.", ".#.#.#.#.", ".#.#.#.#.", "#########"],
+  "Hungary": ["....#....", "....#....", "...###...", "..#####..", "#.#####.#", "#########", "#.#.#.#.#", "#########"],
+  "Denmark": [".#..#..#.", ".#..#..#.", "#########", "#########", "#########", "#########"],
+  "Belgium": ["..#####..", ".#######.", "#########", ".#######.", "..#####..", "...###...", "....#...."],
+  "Faroe Islands": [".####....", "######.##", "######.##", ".####....", ".#..#....", ".#..#...."],
+  "Nepal": ["....#....", "...###...", "...###...", "..#.#.#..", ".#######.", ".#######.", "#########"],
+  "Thailand": ["....#....", "...###...", "..#####..", "..#####..", "..#####..", "...###...", "....#....", "...#.#..."],
+  "Japan": ["#########", ".#######.", "..#...#..", "#########", "..#...#..", "..#...#..", "..#...#.."],
+  "Sri Lanka": ["......##.", "....####.", "..#####..", ".######..", "######...", "#.##.....", "#........"],
+  "Maldives": ["..###....", ".#####..#", "#.#######", ".#####..#", "..###...."],
+  "Indonesia": [".....####", "########.", "#.#...#.#", "..#...#.."],
+  "Malaysia": ["...#.#...", "...#.#...", "..##.##..", "..##.##..", "..#####..", "..##.##..", "..##.##..", "..##.##.."],
+  "Singapore": ["#########", ".##.##.##", ".##.##.##", ".##.##.##", ".##.##.##"],
+  "China": ["....#....", "..#####..", "...###...", ".#######.", "..#####..", "#########", "...###..."],
+  "Taiwan": [".....#...", "....#....", ".#######.", ".#######.", "..#####..", "..#.#.#..", "...###..."],
+  "United Arab Emirates": ["....#....", "....#....", "....#....", "...##....", "...##....", "..###....", "..###....", ".####...."],
+  "United States": ["....#....", ".#######.", "..#####..", "....#....", "....#....", "...#.#...", "..#...#.."],
+  "India": ["....#....", "...###...", "##.###.##", ".#######.", "..#####..", "#########", "#.#.#.#.#"],
+  "Netherlands": [".##...##.", "..#...#..", "..#####..", ".##.#.##.", "#..###..#", "#..#.#..#", ".##...##."],
+};
+// What I remember, or why I keep going. The first thing you read when a stamp opens. Only things I have said myself:
+// a country without one shows its places and nothing made up.
+const MEMORY = {
+  "Italy": "In Verona a kitchen rebuilt its truffle pasta without meat for me. It was the highlight of the trip, which is hard on Verona.",
+  "United Kingdom": "I have been to several Test matches. A sport that takes five days and stops for tea understands me.",
+  "Russia": "The Trans-Siberian, as far as Lake Baikal. The train goes on for days after that. I got off at the water.",
+  "Finland": "One trip to Lapland, and the northern lights turned up. I have not gone back to ask for more.",
+  "Austria": "Mühlbach. Dramatic mountains and almost nobody there. I now compare every holiday to it, which is not fair on the holidays.",
+  "Slovenia": "In Bovec I rented a bike and the shop chose the route. It made the trip, because I wasn’t asked.",
+  "Switzerland": "Zermatt has the Matterhorn. I gave five stars to the Indian restaurant.",
+  "Japan": "I collect goshuin, the stamps you get at shrines and temples. This page is that book, with worse calligraphy.",
+  "Nepal": "After the second trek I stayed in a South Korean monastery in Lumbini. I recommend it highly, and it is not for everyone.",
+  "Maldives": "I dived with fifteen to twenty nurse sharks.",
+  "Indonesia": "A drift dive at Komodo, with sharks. I had learned to dive that spring.",
+};
+// Why I went, in the order of the buttons. [button, countries, line]. Only reasons I have given myself. A country can have
+// several, or none yet. "back" and "dived" are worked out from the trips and the dives, so they keep themselves up to date.
+const REASONS = {
+  back: ["Going back", null, "Italy and the UK, nine times each. At some point it stops being a holiday and becomes a habit."],
+  up: ["Mountains", ["Nepal", "India", "Austria", "Slovenia", "Switzerland", "France"], "I live two metres below the sea. Almost anywhere else counts as up."],
+  dived: ["Under water", null, "Nobody has ever sent me a meeting request at twenty metres."],
+  food: ["Food", ["Italy", "Switzerland"], "A truffle pasta in Verona, and an Indian restaurant below the Matterhorn."],
+  cricket: ["Cricket", ["United Kingdom"], "Several Test matches. Five days each, if it doesn’t rain, and it’s England."],
+  train: ["One long train", ["Russia"], "The Trans-Siberian, as far as Lake Baikal."],
+  lights: ["Northern lights", ["Finland"], "They don’t take bookings."],
+  goshuin: ["Shrine stamps", ["Japan"], "Goshuin, one from each shrine or temple. This whole page is an imitation."],
+};
+// The name that fits under a stamp.
+const SHORT = { "United Kingdom": "UK", "United Arab Emirates": "UAE", "United States": "USA", "Czech Republic": "Czechia", "Faroe Islands": "Faroes", "Netherlands": "Home, NL", "India": "Home, India" };
 const VISIT = ["One day in Amsterdam", "For when you come over. I have given every one of these five out of five.", [
   ["Morning", "a Sense of Place", "Coffee. A relaxed room and a serious espresso."],
   ["Before lunch", "Herengracht", "Walk along it. It is completely flat, which I have forgiven."],

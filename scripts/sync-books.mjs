@@ -8,14 +8,16 @@ const OUT = new URL("../public/site/reading.js", import.meta.url);
 const json = async (name) => JSON.parse(await readFile(new URL(name, import.meta.url), "utf8"));
 
 // Follows pagination until Notion says there are no more rows. Only database rows are requested, never page content.
-export async function fetchAll(token, databaseId, fetchFn = fetch) {
+// The stats job passes `filter` and `propertyIds`, so Notion only sends the columns it needs.
+export async function fetchAll(token, databaseId, fetchFn = fetch, { filter, propertyIds = [] } = {}) {
   const pages = [];
   let cursor;
+  const query = propertyIds.map((id) => `filter_properties=${encodeURIComponent(id)}`).join("&");
   do {
-    const res = await fetchFn(`https://api.notion.com/v1/databases/${databaseId}/query`, {
+    const res = await fetchFn(`https://api.notion.com/v1/databases/${databaseId}/query${query ? `?${query}` : ""}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Notion-Version": "2022-06-28", "Content-Type": "application/json" },
-      body: JSON.stringify({ page_size: 100, ...(cursor ? { start_cursor: cursor } : {}) }),
+      body: JSON.stringify({ page_size: 100, ...(filter ? { filter } : {}), ...(cursor ? { start_cursor: cursor } : {}) }),
     });
     if (!res.ok) throw new Error(`Notion answered ${res.status}. Check the token and that the Books list is shared with it.`);
     const body = await res.json();

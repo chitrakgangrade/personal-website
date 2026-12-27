@@ -7,7 +7,7 @@ const posts = await getPosts();
 const html = hoursPage({
   site: Astro.site!,
   path: "/",
-  description: "I’m Chitrak, a product manager in Amsterdam. I work in tax, automate small jobs at home, walk uphill and give every book a score.",
+  description: "I’m Chitrak, a product manager in Amsterdam. I work in tax, automate small jobs at home, travel for mountains and give every book a score.",
   writing: posts.map((p) => ({ title: p.data.title, line: p.data.line ?? p.data.description, url: withBase(`/blog/${p.id}/`) })),
 });
 ---

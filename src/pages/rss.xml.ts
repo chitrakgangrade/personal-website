@@ -11,7 +11,7 @@ export async function GET(context: APIContext) {
     description: "Notes on automation, walking and how to live, from a product manager in Amsterdam.",
     // @astrojs/rss emits `site` as-is for the channel <link> -- it doesn't
     // know about astro.config.mjs's `base`, so join them here or the feed's
-    // top-level link points at the domain root instead of /personal-website.
+    // top-level link misses the /preview/<number> part in a preview.
     site: new URL(withBase("/"), context.site!),
     items: posts.map((post) => ({
       title: post.data.title,

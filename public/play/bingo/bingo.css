@@ -1,0 +1,57 @@
+/* A paper bingo card on a cobalt table, stamped with a coral dauber. */
+@font-face { font-family: "Bowlby One"; src: url(bowlby-one.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "DM Sans"; font-weight: 400; src: url(dm-sans-400.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "DM Sans"; font-weight: 800; src: url(dm-sans-800.woff2) format("woff2"); font-display: swap; }
+:root { color-scheme: light; --bg: #2340d8; --bg2: #1b33b5; --paper: #fffdf6; --ink: #16183d; --dab: #ff4f5e; --sun: #ffd23f; --muted: #d3daff; --line: #e6e0cf; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e1a5e; --bg2: #0a1347; --paper: #f1ecdc; --muted: #aab4ec; --line: #d9d2bd; } }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); color: #fff; font: 16px/1.5 "DM Sans", system-ui, sans-serif; overflow-x: clip; background-image: radial-gradient(circle at 15% 10%, rgba(255,255,255,.1) 0 2px, transparent 3px), radial-gradient(circle at 70% 40%, rgba(255,255,255,.07) 0 2px, transparent 3px); background-size: 38px 38px, 52px 52px; }
+main { max-width: 520px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 40px; }
+h1 { font: 400 clamp(52px, 17vw, 84px)/1 "Bowlby One", Impact, sans-serif; margin: 10px 0 0; text-align: center; color: var(--sun); text-shadow: 0 5px 0 var(--bg2); }
+.sub { text-align: center; color: var(--muted); margin: 8px 0 20px; }
+.panel { background: var(--paper); color: var(--ink); border-radius: 18px; padding: 18px; box-shadow: 0 8px 0 var(--bg2); margin-bottom: 22px; }
+.panel h2 { font-size: 18px; margin: 0 0 10px; }
+label { display: block; font-weight: 800; font-size: 15px; margin-bottom: 6px; }
+input { width: 100%; font: 800 17px "DM Sans", sans-serif; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+#codeIn { text-transform: uppercase; letter-spacing: .2em; }
+input::placeholder { color: #8b8fa9; font-weight: 400; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.row { display: flex; gap: 10px; } .row input { flex: 1; }
+button { font: 800 16px "DM Sans", sans-serif; min-height: 48px; padding: 0 18px; border: 0; border-radius: 12px; cursor: pointer; background: #d42f45; color: #fff; box-shadow: 0 4px 0 #96202f; }
+button:active { transform: translateY(2px); box-shadow: 0 2px 0 #96202f; }
+button.ghost { background: transparent; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5); }
+button.sun { background: var(--sun); color: var(--ink); box-shadow: 0 4px 0 #c99a00; }
+.full { width: 100%; }
+.small { font-size: 14px; color: #4f5379; margin: 10px 0 0; }
+.note { font-size: 15px; color: var(--muted); text-align: center; margin: 10px 0; min-height: 22px; }
+ol { font-size: 15px; color: #3f4369; margin: 0; padding-left: 20px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.code { font: 400 20px/1.2 "Bowlby One", sans-serif; letter-spacing: .12em; background: var(--bg2); padding: 7px 12px; border-radius: 10px; }
+.code small { display: block; font: 13px/1.1 "DM Sans", sans-serif; letter-spacing: 0; color: var(--muted); }
+.players { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-bottom: 12px; }
+.pl { background: var(--bg2); border-radius: 14px; padding: 9px 12px; border: 3px solid transparent; transition: border-color .2s; }
+.pl.turn { border-color: var(--sun); } .pl.r { text-align: right; }
+.pl b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pl span { font-size: 14px; color: var(--muted); }
+.vs { font-family: "Bowlby One", sans-serif; color: var(--sun); }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #7c86c4; margin-right: 5px; } .dot.on { background: #4ce38b; }
+.letters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 4px 0 10px; }
+.letters i { font: 400 clamp(26px, 9vw, 40px)/1 "Bowlby One", sans-serif; text-align: center; color: rgba(255,255,255,.28); transition: color .3s, transform .3s; }
+.letters .lit { color: var(--sun); transform: translateY(-3px); }
+.card { background: var(--paper); border-radius: 20px; padding: 8px; box-shadow: 0 8px 0 var(--bg2); }
+.box { position: relative; } .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 3px; }
+.cell { position: relative; aspect-ratio: 1; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: 12px; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); font: 400 clamp(22px, 8vw, 34px)/1 "Bowlby One", sans-serif; cursor: default; }
+.cell:active { transform: none; box-shadow: inset 0 0 0 2px var(--line); }
+.can .cell:not(.m) { cursor: pointer; box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--line); } .can .cell:not(.m):hover { background: #fff3c4; }
+.cell.m::before { content: ""; position: absolute; inset: 8%; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; background: #e13a4c; transform: rotate(var(--r)); }
+.cell.last::before { box-shadow: 0 0 0 4px var(--sun); animation: dab .25s ease-out; }
+.cell span { position: relative; } .cell.m span { color: #fff; }
+@keyframes dab { from { transform: scale(1.6); opacity: 0; } }
+.strokes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .strokes line { stroke: var(--ink); stroke-width: .11; stroke-linecap: round; opacity: .85; }
+#status { margin: 18px 0 6px; text-align: center; font-weight: 800; font-size: 19px; min-height: 28px; } #status.win { font: 400 30px/1.2 "Bowlby One", sans-serif; color: var(--sun); }
+#lastcall { text-align: center; color: var(--muted); min-height: 24px; } #lastcall b { font: 400 22px/1 "Bowlby One", sans-serif; color: #fff; margin-left: 6px; }
+.actions, .seg, #hist { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin: 14px 0; }
+.seg { gap: 6px; color: var(--muted); } .seg button { min-height: 44px; background: transparent; box-shadow: inset 0 0 0 2px rgba(255,255,255,.45); padding: 0 12px; } .seg .on { background: #fff; color: var(--ink); } .seg button:disabled:not(.on) { opacity: .5; }
+#hist { gap: 6px; margin-bottom: 4px; } #hist i { font-style: normal; font-weight: 800; font-size: 15px; min-width: 32px; padding: 3px 6px; border-radius: 8px; text-align: center; background: #d42f45; } #hist .o { background: var(--sun); color: var(--ink); }
+#theirs { margin-top: 22px; } #theirs h2 { font-size: 16px; text-align: center; margin: 0 0 8px; } #theirs .card { max-width: 260px; margin: 0 auto; padding: 5px; } #theirs .grid { gap: 3px; } #theirs .cell { font-size: 15px; border-radius: 7px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

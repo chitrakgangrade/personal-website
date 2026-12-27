@@ -1,7 +1,7 @@
 # personal-website
 
 Chitrak Gangrade's site, built with Astro and deployed to GitHub Pages at
-<https://chitrakgangrade.github.io/personal-website/>.
+<https://chitrakgangrade.com/>.
 
 ## The idea
 
@@ -12,8 +12,13 @@ Amsterdam right now:
 | --- | --- | --- |
 | Working | pink, the third copy of a form | weekdays, 8:00 to 18:00 |
 | Tinkering | green, a server that is still up | weekday evenings |
-| Walking | yellow, an Austrian trail sign | weekends |
+| Travel | yellow, a Lisbon tram | weekends |
 | Reading | blue, a Hiroshige sky | 22:00 to 8:00 |
+
+The Blog and its posts are violet. Stats is orange.
+
+At weekends the note says I’m out for a walk, not travelling, so the site never hints that nobody is home.
+The tab is `#travel`. Old links to `#walking` and `#travelling` still open it.
 
 Scrolling past the end of a side carries you into the next one. A dot is how you
 get anywhere: it wears the colour of where it goes, and it gets there by growing.
@@ -24,13 +29,15 @@ Three rules:
    still on the front.
 2. Tricks are rewards for looking, never the main thing.
 3. Everything comes from this site: fonts, scripts, pictures. No cookies, no
-   trackers. Spotify is only asked for once somebody presses play.
+   trackers. Spotify is only asked for once somebody presses play. The one other
+   outside call is the comments list under a post, which asks this site's own
+   small comments service (`comments-api/`) once the post is showing.
 
 ## Running it
 
 ```bash
 npm install
-npm run dev       # http://localhost:4321/personal-website
+npm run dev       # http://localhost:4321
 npm run build     # type check, then build to dist/
 npm run preview   # serve dist/ locally
 ```
@@ -47,6 +54,7 @@ A preview is still public, so the privacy check below applies before the pull re
 | `src/hours/page.ts` | Turns it into the front page or a post's own page. |
 | `src/hours/content.js` | Shared by every version. The post list is written into it at build time. |
 | `public/site/me.js` | Every word on the four sides, and the exhibits' data. |
+| `src/utils/agent-text.mjs`, `src/pages/text/` | The text version of the site (`/text/index.txt`, one `.md` per tab and post, `all.txt` for the "Copy for Claude" button). Built from `me.js`, `reading.js` and published posts, so it can't drift. |
 | `public/site/songs.js` | The music for each side: Spotify song codes or a public playlist link. |
 | `public/site/*.html` | The four other versions, linked from "Other versions". |
 | `public/site/fonts/` | Mona Sans, Recursive and Geist, self-hosted. |
@@ -67,8 +75,8 @@ draft: true
 ---
 ```
 
-- `side` is `work`, `make`, `walk` or `read`. It sets the post's colour and the
-  side it's listed first on. Leave it out and it's `read`.
+- Every post is violet, the blog's colour. `side` is optional: `work`, `make`, `walk` or `read`
+  also lists the post on that side. Use it only when the post really belongs there.
 - `draft: true` means no page is built at all, not just a hidden link.
 - The front page says how late the next post is, as if posts were quarterly
   returns. Publishing one resets it.
@@ -102,6 +110,131 @@ One-time setup, about 5 minutes:
 If a run goes red, open it: a 401 means the token or sharing needs renewing. If no sync pull request has appeared
 for 8 days while I'm reading, check the Actions tab.
 
+## AI usage numbers
+
+The "Working with AI" section on `/stats` reads `src/data/ai.json`, written by `scripts/ai-snapshot.mjs`. It saves four
+counts per day per bucket: input, output, cache writes and cache reads. No costs, model names, project names or prompts
+are read or saved. A stored day is never lowered, so the record survives logs being cleaned up. The section stays hidden
+while the file has no days.
+
+- **Me** comes from a pinned `ccusage` (`npx ccusage@20.1.4 claude daily --instances --json --offline`). Projects whose name
+  contains `autopilot` are skipped there.
+- **My team of agents** comes from Autopilot's own run logs, `logs/<run>/*.jsonl`, because every agent runs with session
+  saving off and ccusage can't see them. Each reply's usage counts once (by message id), and a day is the day the log file
+  was last written. The folder is `~/Claude/autopilot/logs`; set `AUTOPILOT_LOGS` or pass the folder as the first argument to change it.
+
+The snapshot script only writes the file. Publishing is `scripts/ai-publish.sh`: it resets its clone to `origin/main`,
+runs the snapshot, and commits and pushes `src/data/ai.json` to `main` only when it changed. It stops if any other file
+changed. Decided by Chitrak on 24 Dec 2026: publish nightly, straight to `main`.
+
+**Installed on the Mac (24 Dec 2026):** a clone used only for this job at `~/Claude/automation/website-ai-usage`, and
+`~/Library/LaunchAgents/com.chitrak.website-ai-usage.plist` (from `scripts/ai-snapshot.plist`), every night at 02:00.
+The log is `~/Library/Logs/website-ai-usage.log`. Run it by hand with
+`launchctl kickstart gui/$(id -u)/com.chitrak.website-ai-usage`. Turn it off with
+`launchctl bootout gui/$(id -u)/com.chitrak.website-ai-usage`.
+
+A "run logs not found" message means the logs folder is somewhere else. A "ccusage output" or "run log" message means a
+format changed: check it by hand, then adjust `parseUsage` or `parseRunLog`. The Mac must be awake at 02:00 (the
+keep-awake job does that while Chitrak is logged in).
+
+## The stats page updates itself
+
+`/stats` reads two files, `src/data/life.json` and `src/data/shipped.json`. `scripts/stats-update.mjs` rebuilds them
+every night (06:30 UTC) and the footer says when. Each source is one small file in `scripts/stats/sources/`:
+
+| Source | Fills in | Comes from |
+| --- | --- | --- |
+| `garmin` | steps, step days, 10,000-step days, biggest day | `daily-steps.json` (date and steps only), pushed by the Garmin sync to a private repo |
+| `workouts` | workouts by month and kind, the two weights on each lift | the shared workout sheet, read as CSV |
+| `notion-days` | days of food logged, average protein on those days, mornings on the scale | two Notion logs: the date column, and the food log's daily protein total |
+| `books` | books finished and rated this year | the Books list, same columns as the reading lists |
+| `trips` | countries visited this year | Travel History, only trips that have ended |
+| `github` | merged changes | pull requests merged this year in the repos in `scripts/stats-config.json` |
+
+What it never touches: the squash ranking, the "when" text on lifts, `projects`, the 2027 goals, and `countriesEver`
+(that comes from the atlas). Each source writes only its own fields.
+
+- **A source fails:** it keeps its old numbers and its old date. If a source's date is two days old, the run ends red.
+  Garmin counts as failed if its latest day is older than yesterday.
+- **Checks before anything is written:** only known fields and types, no digits in place names, no email-like or
+  web-address text, no trip that hasn't ended, no source writing a field it doesn't own. A year total going down holds that
+  source and ends the run red. The run then builds the site, runs the tests and stops if any file besides the two data files changed.
+- **The log** names sources and pass or fail, never numbers. The run logs of this repository are public.
+- **Year switch:** on the first run of a new year, the old year gets one last pass and is marked `frozen`. A frozen year is never
+  written again. If a source fails that night, the year stays open and tries again the next night.
+- **Try it:** `node scripts/stats-update.mjs --dry-run` says which files would change, without writing. `--today 2027-01-01` pretends it's that day.
+  Without the keys below, every source says "Not set up yet" and keeps its numbers.
+
+One-time setup (the first version is a pull request, so nothing publishes without a merge):
+
+1. Move `scripts/stats-update.workflow.yml` to `.github/workflows/stats-update.yml`.
+2. **Garmin:** have the Garmin sync push `daily-steps.json` to a private repo, as `{"2026-12-22": 8123, ...}`.
+   Create a read-only fine-grained token for that repo. Secret `GARMIN_TOKEN`, variable `GARMIN_DATA_REPO` (`owner/name`).
+3. **Workout sheet:** variable `WORKOUT_SHEET_ID`. Set the tab and column names in `scripts/stats-config.json`.
+   The sheet must allow "anyone with the link can view".
+4. **Notion:** share the Food log, Weigh-in log, Travel History and Books with the integration used for the reading lists
+   (`NOTION_TOKEN`). Variables `NOTION_FOOD_DATABASE_ID`, `NOTION_WEIGHIN_DATABASE_ID`, `NOTION_TRAVEL_DATABASE_ID`, `BOOKS_DATABASE_ID`.
+   Check the column names under `food`, `weighIns` and `trips` in `scripts/stats-config.json`.
+5. **GitHub:** a read-only token for the private repos, secret `STATS_GITHUB_TOKEN`. Check the repo to project map in `scripts/stats-config.json`.
+6. Run the workflow once from the Actions tab and read the pull request it opens. The first run will probably differ from the
+   hand-saved numbers. Because that can lower a total, run it with `accept_lower: all` this once.
+7. After merging, set the repository variable `STATS_AUTO_PUBLISH` to `true`. From then on it publishes only those two files, only when the checks pass.
+   It needs to be allowed to push to `main`. If `main` is protected, leave the variable unset and it stays in pull-request mode.
+
+## Email sign-up and comments under posts
+
+Both are set in `src/hours/engage.js` and each shows only once its setting is
+filled in (an empty setting hides it, so nothing broken ever shows).
+
+- **Sign-up (Kit):** set `KIT_FORM_ID` to the form's number (Kit > the form >
+  Embed > HTML; it is in the form's `action` address). The form posts straight
+  to Kit, no script.
+- **Comments:** name and comment, no login, no email asked. A comment shows at
+  once, and you get an email with the name, text, post and a delete link. They
+  are kept by a small service in `comments-api/` (a Vercel project with Upstash
+  Redis for storage and Resend for the email). The site stays on GitHub Pages.
+
+### Setting up comments (once)
+
+1. Vercel: Add New Project, import this repo, and set **Root Directory** to
+   `comments-api`.
+2. In the project: Storage > Create > Upstash Redis (free plan) > connect it to
+   the project. It adds its own settings.
+3. Settings > Environment Variables (never commit these):
+   - `RESEND_API_KEY`: a Resend key (the same one Warren uses is fine)
+   - `NOTIFY_EMAIL`: where the "new comment" emails go
+   - `FROM_EMAIL`: a sender Resend has verified, like `Comments <comments@your-domain>`
+   - `DELETE_SECRET`: any long random string; it signs the delete links
+   - `COMMENTS_ON`: `1`
+4. Redeploy. Copy the project address (like `https://comments-api-xyz.vercel.app`)
+   into `COMMENTS_API` in `src/hours/engage.js`.
+5. Put the Kit form number into `KIT_FORM_ID`.
+
+**Switching comments off everywhere:** set `COMMENTS_ON` to `0` in Vercel. The
+forms disappear and posting is refused; the site needs no redeploy.
+
+**New posts:** add the post's slug and title to `comments-api/posts.json`
+(a test fails if the list and the published posts differ). Words that block a
+comment live in `comments-api/blocked-words.json`.
+
+**What it checks, since nothing is approved first:** a hidden trap field, 3
+comments per visitor per hour and one per 20 seconds, name up to 40 and comment
+up to 1000 characters, no links, a blocked-words list, and comments always shown
+as plain text. The visitor limit uses a hash of the address with a salt that
+changes daily, kept for one hour at most; the address itself is never stored or
+logged. If the service is down, the post reads as normal and the comment area
+says "Comments are not available right now."
+
+**Delete link:** opening it shows one button; pressing it deletes. That extra tap
+stops mail scanners that open links from deleting by themselves.
+
+**Seeing it before it's wired up:** add `?demo` to a post's address. It shows
+both parts with clearly marked test data, entirely in the browser; nothing is
+saved or sent. Without `?demo` nothing shows until the settings above are filled.
+
+**Tests:** `npm test` covers the service with fake storage and email. Not covered
+by tests, because they need real accounts: the live Upstash and Resend calls.
+
 ## Before anything goes public
 
 Every score shown is 4 out of 5 or better. Nothing about money, health, family plans,
@@ -119,3 +252,31 @@ Spoilers, mostly so future me doesn't delete them as dead code.
 | Any bad address | Nothing to declare. |
 | The end of a post | Press the last dot. |
 | Other versions | Four earlier designs, kept running. |
+
+The footer says "A few things here react when you press them." It is the only hint, and it is static. Any new trick goes in this table and gets no banner, badge or label.
+
+## Where to find what
+
+| Page | How you get there |
+| --- | --- |
+| The four sides (`#working`, `#tinkering`, `#travel`, `#reading`) | The header, the dots, or the full stop of a headline. |
+| Posts | The list on each side. |
+| Stats (`stats/`) | "Stats" in the header of the front page, sides and posts (on the stats page it is the current page), "Stats" in the footer, and a soft line on each side. |
+| Text version of the site | "Text version" and "All in one file" in the footer, plus the AI menu at the top. |
+| Stats, back to a side | The stats header is the front page's header (name, four sides with dots, Stats as the current page, the AI menu); the 2026/2027 buttons sit under the page title. Three sections link out where there is a reason: "Check out what I have built" (Tinkering), "See the bookshelf" (Reading), "See the stamps" (Travel). |
+| RSS (`rss.xml`) | "RSS" in the footer. |
+| Other versions | "Other versions" in the footer. |
+
+## Change log
+
+`/changes/` shows what changed on the site, day by day. Only the footer links to it.
+The lines are in `src/data/changes.json`, newest day first. Each pull request that changes
+the site adds its own line, written for a reader. Small fixes go in `small`, under the change
+they belong to. `part` picks the dot: working, tinkering, travel, reading, stats, blog or site.
+
+- `npm test` fails if a branch changes the site and adds no line. It compares the branch with
+  `origin/main`, so fetch first. Numbers refreshed by a script don't need a line.
+- If a change should not be mentioned, put `[no-log]` in a commit message.
+- GitHub doesn't run the tests on pull requests, so run them before opening one.
+- Leave out anything the site keeps private, and never hint that something was taken out.
+- Before and after pictures are in `public/site/changes/`, 1200 by 600.

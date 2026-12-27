@@ -12,13 +12,16 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "test": "node --test",
+    "draw": "node scripts/draw.mjs",
     "sync-books": "node scripts/sync-books.mjs",
+    "stats-update": "node scripts/stats-update.mjs",
     "astro": "astro"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
-    "astro": "^5.18.2"
+    "astro": "^5.18.2",
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",

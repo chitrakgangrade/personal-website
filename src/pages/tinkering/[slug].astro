@@ -1,0 +1,38 @@
+---
+// One page for each thing I have made. The words live in THINGS in public/site/me.js; what you see or press is in public/site/things.js.
+// Every page has the same parts, in the same order: what it is, the thing itself, why, what is wrong with it, and the next one.
+import { withBase } from "../../utils/url";
+import ThingPage from "../../hours/ThingPage.astro";
+import { things } from "../../hours/sides";
+
+export const getStaticPaths = () => { const all = things(); return all.map((thing, i) => ({ params: { slug: thing.slug }, props: { thing, next: all[(i + 1) % all.length] } })); };
+
+const { thing: t, next } = Astro.props;
+const picture = t.card ? `/play/${t.card[0].split("/")[1]}/og.png` : "/og-image.png";
+---
+
+<ThingPage side="tinkering" face="make" colours={{ bg: "#3fcf8a", ink: "#04291a", soft: "#0a4a30", on: "#f4fff9" }} picture={picture} all="Everything I’ve made" t={t} next={next}>
+      <div class="grid">
+        <div class="about">
+          <p>{t.where[2]}</p>
+          <p class="soft" style="margin-top: 0">Since {t.since}</p>
+          <p><a class="back" href={withBase("/tinkering/")}>Everything I’ve made</a></p>
+        </div>
+        <div>
+          <p class="lead">{t.what}</p>
+          {t.show === "picture" && t.card && t.go
+            ? <div id="show"><a class="pic" href={withBase("/" + t.go[1])}><img src={withBase("/" + t.card[0])} width="960" height="504" alt={t.card[1]} /></a><p class="go"><a class="pill full" href={withBase("/" + t.go[1])}>{t.go[0]}</a></p></div>
+            : <div id="show" data-show={t.show}></div>}
+          <div class="words">
+            <div><h2>Why</h2><p>{t.why}</p></div>
+            <div><h2>What’s wrong with it</h2><p>{t.wrong}</p></div>
+          </div>
+          {t.show !== "picture" && t.go && <p class="more"><a href={withBase("/" + t.go[1])}>{t.go[0]}</a></p>}
+          {t.post && <p class="more">I wrote about it: <a href={withBase(`/blog/${t.post[0]}/`)}>{t.post[1]}</a></p>}
+        </div>
+      </div>
+  <Fragment slot="scripts">
+    <script is:inline src={withBase("/site/me.js")}></script>
+    <script is:inline src={withBase("/site/things.js")}></script>
+  </Fragment>
+</ThingPage>

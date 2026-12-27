@@ -2,20 +2,19 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 
-// Deployed via GitHub Pages as a project site (github.com/chitrakgangrade/personal-website
-// -> chitrakgangrade.github.io/personal-website). If you later move to a custom
-// domain or a root-level host (Vercel/Netlify/a "username.github.io" repo),
-// update SITE_URL and set BASE_PATH to "/" -- every internal link in this
-// project goes through src/utils/url.ts's withBase() so that's the only place
-// that needs to change.
-const SITE_URL = "https://chitrakgangrade.github.io";
-const BASE_PATH = "/personal-website";
+// Deployed by GitHub Pages at its own domain, https://chitrakgangrade.com. The domain
+// itself is set in the repository's Pages settings, not in a file here. Pull request
+// previews build with BASE_PATH + /preview/<number> (see .github/workflows/deploy.yml),
+// so internal links still go through src/utils/url.ts's withBase().
+const SITE_URL = "https://chitrakgangrade.com";
+const BASE_PATH = "/";
 
 export default defineConfig({
   site: SITE_URL,
   base: BASE_PATH,
   // Draws the pictures for shared links at build time. It has a compiled part, which can't be bundled.
   vite: { ssr: { external: ["@resvg/resvg-js"] }, optimizeDeps: { exclude: ["@resvg/resvg-js"] } },
-  // /blog/ and /projects/ only point at the front page now, so search engines can skip them.
-  integrations: [sitemap({ filter: (page) => !/\/(blog|projects)\/$/.test(page) })],
+  // /projects/ only points at the front page now, so search engines can skip it. /blog/ is a real page.
+  // /changes/ is the change log, only linked from the footer.
+  integrations: [sitemap({ filter: (page) => !/\/(projects|icon-preview|changes)\/$/.test(page) })],
 });

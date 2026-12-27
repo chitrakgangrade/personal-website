@@ -1,0 +1,91 @@
+# Move this file to .github/workflows/stats-update.yml (this sandbox can't write there).
+# Every night, rebuilds the numbers on the stats page (src/data/life.json and src/data/shipped.json) from their sources.
+# If anything changed and the site still builds, it opens a pull request. Once the repo variable STATS_AUTO_PUBLISH is "true",
+# it publishes those two files straight to main instead. It never changes any other file.
+# A source that fails keeps its old numbers. If one is stuck for two days, or a total goes down, the run ends red.
+# The log names sources and pass or fail only, never numbers, because this repository's run logs are public.
+name: Update the stats page
+
+on:
+  schedule:
+    - cron: "30 6 * * *"
+  workflow_dispatch:
+    inputs:
+      accept_lower:
+        description: "Let a total go down for these sources (garmin, workouts, notion-days, books, github), or all. Only after correcting something."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: stats-update
+
+# Scheduled and manual runs only: no pull request or fork can reach the tokens.
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the sources
+        id: rebuild
+        # Exit 1 means the files were written but a source is stuck or a total went down: still publish the rest, then end red.
+        continue-on-error: true
+        env:
+          GARMIN_TOKEN: ${{ secrets.GARMIN_TOKEN }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          STATS_GITHUB_TOKEN: ${{ secrets.STATS_GITHUB_TOKEN }}
+          GARMIN_DATA_REPO: ${{ vars.GARMIN_DATA_REPO }}
+          WORKOUT_SHEET_ID: ${{ vars.WORKOUT_SHEET_ID }}
+          NOTION_FOOD_DATABASE_ID: ${{ vars.NOTION_FOOD_DATABASE_ID }}
+          NOTION_WEIGHIN_DATABASE_ID: ${{ vars.NOTION_WEIGHIN_DATABASE_ID }}
+          NOTION_TRAVEL_DATABASE_ID: ${{ vars.NOTION_TRAVEL_DATABASE_ID }}
+          BOOKS_DATABASE_ID: ${{ vars.BOOKS_DATABASE_ID }}
+          ACCEPT_LOWER: ${{ inputs.accept_lower }}
+        run: node scripts/stats-update.mjs --accept-lower "$ACCEPT_LOWER"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Check that only the two data files changed
+        run: node scripts/stats-update.mjs --check-files
+      - name: Publish if the numbers changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTO_PUBLISH: ${{ vars.STATS_AUTO_PUBLISH }}
+        run: |
+          if git diff --quiet -- src/data/life.json src/data/shipped.json; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$AUTO_PUBLISH" = "true" ]; then
+            git add src/data/life.json src/data/shipped.json
+            git commit -m "Stats: update the numbers"
+            git push origin HEAD:main
+            # A push made with the built-in token doesn't start the deploy, so start it here.
+            gh workflow run deploy.yml --ref main
+          else
+            branch="stats-update/$(date +%Y-%m-%d)"
+            git checkout -b "$branch"
+            git add src/data/life.json src/data/shipped.json
+            git commit -m "Stats: update the numbers"
+            git push --force origin "$branch"
+            gh pr create --base main --head "$branch" \
+              --title "Stats: update the numbers" \
+              --body "Rebuilds the numbers on the stats page from their sources. Only the two data files change. Merge to publish." \
+              || echo "A pull request for this branch may already be open."
+          fi
+      - name: End red if a source is stuck or a total went down
+        if: steps.rebuild.outcome == 'failure'
+        run: |
+          echo "A source has been stuck for two days, a total went down, or a check failed. See the log above."
+          exit 1
