@@ -1,5 +1,5 @@
 {
-  "counted": "2026-12-26",
+  "counted": "2026-12-27",
   "since": "2026-12-07",
   "days": {
     "2026-12-07": {
@@ -234,10 +234,10 @@
         "cacheRead": 14027945
       },
       "team": {
-        "input": 166,
-        "output": 2203,
-        "cacheWrite": 315741,
-        "cacheRead": 1316501
+        "input": 2094,
+        "output": 25376,
+        "cacheWrite": 4375393,
+        "cacheRead": 23060828
       }
     }
   }
