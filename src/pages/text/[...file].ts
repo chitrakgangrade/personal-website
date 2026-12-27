@@ -16,7 +16,7 @@ async function texts(site: URL) {
 }
 
 export const getStaticPaths = (async () => {
-  const files = await texts(new URL("https://chitrakgangrade.github.io"));
+  const files = await texts(new URL("https://chitrakgangrade.com"));
   return Object.keys(files).map((file) => ({ params: { file } }));
 }) satisfies GetStaticPaths;
 

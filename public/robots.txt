@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://chitrakgangrade.github.io/personal-website/sitemap-index.xml
+Sitemap: https://chitrakgangrade.com/sitemap-index.xml

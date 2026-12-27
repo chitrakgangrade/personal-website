@@ -78,7 +78,7 @@ jobs:
         run: |
           cat > preview.config.mjs <<'EOF'
           import config from "./astro.config.mjs";
-          export default { ...config, base: `${config.base}/preview/${process.env.NUMBER}` };
+          export default { ...config, base: `${config.base.replace(/\/$/, "")}/preview/${process.env.NUMBER}` };
           EOF
           npx astro build --config preview.config.mjs
           find dist -name '*.html' -exec sed -i '0,/<head[^>]*>/s//&<meta name="robots" content="noindex">/' {} +
@@ -127,7 +127,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PRS: ${{ needs.list.outputs.prs }}
-          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          SITE: https://chitrakgangrade.com
         run: |
           for n in $(jq -r '.[].number' <<< "$PRS"); do
             url="$SITE/preview/$n/"

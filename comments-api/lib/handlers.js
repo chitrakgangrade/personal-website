@@ -3,8 +3,8 @@
 import { createHmac, createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { checkComment, LIMITS } from "./rules.js";
 
-export const SITE_ORIGIN = "https://chitrakgangrade.github.io";
-const SITE_POSTS = `${SITE_ORIGIN}/personal-website/blog/`;
+export const SITE_ORIGIN = "https://chitrakgangrade.com";
+const SITE_POSTS = `${SITE_ORIGIN}/blog/`;
 
 const json = (status, body, extra = {}) => ({ status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extra }, body: JSON.stringify(body) });
 const page = (status, inner) => ({
