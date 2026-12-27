@@ -1,7 +1,7 @@
 # personal-website
 
 Chitrak Gangrade's site, built with Astro and deployed to GitHub Pages at
-<https://chitrakgangrade.github.io/personal-website/>.
+<https://chitrakgangrade.com/>.
 
 ## The idea
 
@@ -37,7 +37,7 @@ Three rules:
 
 ```bash
 npm install
-npm run dev       # http://localhost:4321/personal-website
+npm run dev       # http://localhost:4321
 npm run build     # type check, then build to dist/
 npm run preview   # serve dist/ locally
 ```

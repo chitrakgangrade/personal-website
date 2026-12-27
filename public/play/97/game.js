@@ -7,7 +7,7 @@
   const KEY = "karma-97b", ROOM = "karma-97-room"; let past = { lives: 0, as: "person", best: 0, owed: null, level: 1, seen: [], ends: [], ...store(KEY) };
   // Dilemmas that have since been taken out are forgotten here too.
   const exists = (id) => STORY.some((s) => s.id === id); past.ends = past.ends.filter((x) => exists(x.split(".")[0])); past.seen = past.seen.filter(exists); if (past.owed && !exists(past.owed.id)) past.owed = null;
-  const remember = () => store(KEY, past), TOTAL = STORY.length * 2, SHARE = "https://chitrakgangrade.github.io/personal-website/play/97/";
+  const remember = () => store(KEY, past), TOTAL = STORY.length * 2, SHARE = "https://chitrakgangrade.com/play/97/";
 
   // ---------- who presses what ----------
   // Everything anybody presses goes in one list. Two phones share the seed and the list, so they show the same game.

@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { createService, deleteToken, visitorKey } from "../comments-api/lib/handlers.js";
 import { checkComment, hasLink } from "../comments-api/lib/rules.js";
 
-const ORIGIN = "https://chitrakgangrade.github.io";
+const ORIGIN = "https://chitrakgangrade.com";
 const posts = JSON.parse(readFileSync("comments-api/posts.json", "utf8"));
 const words = JSON.parse(readFileSync("comments-api/blocked-words.json", "utf8"));
 const SLUG = Object.keys(posts)[0];
@@ -43,7 +43,7 @@ test("a comment appears in the list straight away, and the email has name, text,
   assert.equal("id" in list[0], false, "ids stay private");
   assert.equal(t.mails.length, 1);
   assert.equal(t.mails[0].subject, `New comment on ${posts[SLUG]}`);
-  assert.match(t.mails[0].text, /Asha wrote:[\s\S]*Loved this one\.[\s\S]*Post: https:\/\/chitrakgangrade\.github\.io\/personal-website\/blog\/.+\/[\s\S]*Delete it: https:\/\/api\.test\/api\/delete\?post=/);
+  assert.match(t.mails[0].text, /Asha wrote:[\s\S]*Loved this one\.[\s\S]*Post: https:\/\/chitrakgangrade\.com\/blog\/.+\/[\s\S]*Delete it: https:\/\/api\.test\/api\/delete\?post=/);
 });
 
 test("the delete link only shows a button until the button is pressed", async () => {

@@ -29,7 +29,7 @@ import { iconLinks } from "../utils/icon-links";
       <p><a href={withBase("/")}>Back to the front page</a></p>
     </main>
     <script is:inline>
-      try { document.getElementById("path").textContent = decodeURI(location.pathname).replace(/^\/personal-website/, ""); } catch {}
+      try { document.getElementById("path").textContent = decodeURI(location.pathname); } catch {}
     </script>
     <script is:inline src={withBase("/site/quiet.js")}></script>
   </body>

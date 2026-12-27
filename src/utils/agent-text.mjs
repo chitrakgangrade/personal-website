@@ -40,13 +40,13 @@ function working(d) {
     trip: () => [...d.TRIP.map(([a, b]) => `- ${a}: ${b}`), "", `${d.PRICES[0]}, ${d.PRICES[2]}`, ...d.PRICES[1].map(([city, price]) => `- ${city}: €${price}`)],
     slow: () => d.LITE.tricks.map(([a, b]) => `- ${a}: ${b}`),
   };
-  const groups = Object.entries(d.PHASES).flatMap(([state, [head, note]]) => ["", `## ${head}`, "", note, ...d.WORKS.filter((w) => w.state === state).flatMap((w) => w.to ? ["", `### ${w.name} (${w.since})`, "", w.line] : ["", `### ${w.name} (${w.place}, ${w.since})`, "", w.line, ...w.what.flatMap((p) => ["", p]), ...(shown[w.show] ? ["", ...shown[w.show]()] : []), ...(w.after ? ["", w.after] : []), "", `My part: ${w.mine}`, ...(w.hard ? ["", `The hard part: ${w.hard}`] : []), ...(w.stake ? ["", `What’s at stake: ${w.stake}`] : []), "", `https://chitrakgangrade.github.io/personal-website/working/${w.slug}/`, ...(w.go ? [`${w.go[0]}: ${w.go[1]}`] : [])])]);
+  const groups = Object.entries(d.PHASES).flatMap(([state, [head, note]]) => ["", `## ${head}`, "", note, ...d.WORKS.filter((w) => w.state === state).flatMap((w) => w.to ? ["", `### ${w.name} (${w.since})`, "", w.line] : ["", `### ${w.name} (${w.place}, ${w.since})`, "", w.line, ...w.what.flatMap((p) => ["", p]), ...(shown[w.show] ? ["", ...shown[w.show]()] : []), ...(w.after ? ["", w.after] : []), "", `My part: ${w.mine}`, ...(w.hard ? ["", `The hard part: ${w.hard}`] : []), ...(w.stake ? ["", `What’s at stake: ${w.stake}`] : []), "", `https://chitrakgangrade.com/working/${w.slug}/`, ...(w.go ? [`${w.go[0]}: ${w.go[1]}`] : [])])]);
   const cases = d.CASES.map(([q, choices, right, where, why]) => `- **${q}** (${where}) Answer: ${choices[right]}. ${why}`);
   return [header(d.ME.work), ...groups, "", `## ${d.TRY[0]}`, "", d.TRY[1], "", ...cases, "", d.TRY[2], ""].join("\n");
 }
 
 function tinkering(d) {
-  const groups = Object.entries(d.STATES).flatMap(([state, [head, note]]) => ["", `## ${head}`, "", note, ...d.THINGS.filter((t) => t.state === state).flatMap((t) => ["", `### ${t.name} (${t.since})`, "", `${t.line} ${t.what}`, "", `Why: ${t.why}`, "", `What is wrong with it: ${t.wrong}`, "", `https://chitrakgangrade.github.io/personal-website/tinkering/${t.slug}/`])]);
+  const groups = Object.entries(d.STATES).flatMap(([state, [head, note]]) => ["", `## ${head}`, "", note, ...d.THINGS.filter((t) => t.state === state).flatMap((t) => ["", `### ${t.name} (${t.since})`, "", `${t.line} ${t.what}`, "", `Why: ${t.why}`, "", `What is wrong with it: ${t.wrong}`, "", `https://chitrakgangrade.com/tinkering/${t.slug}/`])]);
   return [header(d.ME.make), ...groups, ""].join("\n");
 }
 

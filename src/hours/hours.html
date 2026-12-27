@@ -964,7 +964,7 @@ footer .forai p { flex-basis: 100%; }
 
   // ---------- music ----------
   // Nothing is fetched from Spotify until somebody asks for it. Where Spotify is not allowed in, the button is an ordinary link.
-  const PLAYS = /^(localhost|127\.0\.0\.1|chitrakgangrade\.github\.io)$/.test(location.hostname);
+  const PLAYS = /^(localhost|127\.0\.0\.1|chitrakgangrade\.com)$/.test(location.hostname);
   const LISTS = { work: 0, make: 0, walk: 0, read: 0 };
   let remote = null, on = null, paused = true, asked = null, change = 0, far = 0;
   const uriOf = (f) => { const l = SONGS[f].playlist.match(/playlist[/:](\w+)/); return l ? "spotify:playlist:" + l[1] : "spotify:track:" + SONGS[f].songs[LISTS[f]]; };

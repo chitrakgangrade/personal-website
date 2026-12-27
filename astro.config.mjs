@@ -2,14 +2,12 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 
-// Deployed via GitHub Pages as a project site (github.com/chitrakgangrade/personal-website
-// -> chitrakgangrade.github.io/personal-website). If you later move to a custom
-// domain or a root-level host (Vercel/Netlify/a "username.github.io" repo),
-// update SITE_URL and set BASE_PATH to "/" -- every internal link in this
-// project goes through src/utils/url.ts's withBase() so that's the only place
-// that needs to change.
-const SITE_URL = "https://chitrakgangrade.github.io";
-const BASE_PATH = "/personal-website";
+// Deployed by GitHub Pages at its own domain, https://chitrakgangrade.com. The domain
+// itself is set in the repository's Pages settings, not in a file here. Pull request
+// previews build with BASE_PATH + /preview/<number> (see .github/workflows/deploy.yml),
+// so internal links still go through src/utils/url.ts's withBase().
+const SITE_URL = "https://chitrakgangrade.com";
+const BASE_PATH = "/";
 
 export default defineConfig({
   site: SITE_URL,
