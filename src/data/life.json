@@ -29,10 +29,13 @@
    "lifts": [
     ["Deadlift", 85, 100, "kg", "February to April"],
     ["Dumbbell bench press", 22, 30, "kg a hand", "January to December"],
+    ["Incline dumbbell press", 21, 24, "kg a hand", "July to November"],
     ["Split squat", 12, 24, "kg", "Doubled since January"],
     ["Single-leg deadlift", 20, 30, "kg a hand", "A new lift, in one week of November"],
     ["Leg press", 178, 198, "kg", "August to October"],
-    ["Leg curl", 50, 55, "kg", "January to December"]
+    ["Leg curl", 50, 55, "kg", "January to December"],
+    ["Leg extension", 42, 45, "kg", "October to December"],
+    ["Preacher curl", 20, 25, "kg", "October to November, bar included"]
    ],
    "sleep": {
     "avg": [7.4, 7.29, 6.87, 7.2, 6.8, 7.06, 6.97, 7.05, 7.41, 7.54, 7.47, 7.25],
