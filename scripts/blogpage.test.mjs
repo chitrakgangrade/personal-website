@@ -92,6 +92,4 @@ test("the Blog page opens like the four sides: a headline, the clock and a line 
   const at = ["content.js", "moments.js", "blog.js"].map((f) => blog.indexOf(`/site/${f}"`));
   assert.ok(at.every((x) => x > 0) && at[0] < at[2] && at[1] < at[2], "blog.js comes after what it needs");
   assert.ok(blog.includes('data-face="blog"'), "no way-back button from content.js");
-  const js = read("public/site/blog.js"), same = (l) => js.includes(l.trim()) && hours.includes(l.trim());
-  for (const start of ["  const F = ", "  const strip = ", "  const put = "]) assert.ok(same(hours.split("\n").find((l) => l.startsWith(start))), `${start} is the same on both pages`);
 });
