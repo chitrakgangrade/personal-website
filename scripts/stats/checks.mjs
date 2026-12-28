@@ -46,7 +46,7 @@ function year(w, y, b) {
     for (const k of ["strength", "squash", "other"]) is(`${w}.workouts.${k}`, months12(b.workouts[k], (n) => int(n, 62)), "not twelve counts");
   }
   if ("sleep" in b) {
-    // Kept as saved by hand: no source writes it yet. Hours a night, nights recorded and nights of 7 hours or more, per month.
+    // Written by the garmin source. Hours a night, nights recorded and nights of 7 hours or more, per month.
     only(`${w}.sleep`, b.sleep, ["avg", "nights", "sevenPlus"]);
     is(`${w}.sleep.avg`, months12(b.sleep.avg, (n) => num(n) && n <= 24), "not twelve averages");
     for (const k of ["nights", "sevenPlus"]) is(`${w}.sleep.${k}`, months12(b.sleep[k], (n) => int(n, 31)), "not twelve counts");
