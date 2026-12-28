@@ -14,8 +14,9 @@ export const FIRST_DAY = "2026-12-28";
 export const MAX_AGE_DAYS = 3;
 export const DELAY_MINUTES = 60;
 const API = "https://api.kit.com/v4";
-// Everyone on the list. Kit's own way of writing "all subscribers".
-export const EVERYONE = [{ all: [{ type: "all_subscribers" }], any: null, none: null }];
+// Everyone on the list: Kit sends to all subscribers when no filter is given (it refuses an "all_subscribers" filter).
+// The --test run checks that Kit reads it back as all subscribers.
+export const EVERYONE = undefined;
 
 const decode = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&").trim();
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -53,7 +54,6 @@ export function emailFor(post, now = new Date()) {
     public: false,
     published_at: now.toISOString(),
     send_at: new Date(now.getTime() + DELAY_MINUTES * 60000).toISOString(),
-    subscriber_filter: EVERYONE,
   };
 }
 
@@ -97,8 +97,11 @@ async function main() {
     const probe = { ...emailFor({ title: "[Test] Please ignore", link: "https://chitrakgangrade.com/blog/test/", description: "A test draft. It is deleted straight away." }, now), send_at: null, description: "Test draft from email-new-posts.mjs" };
     const made = (await kit("/broadcasts", { method: "POST", body: probe })).broadcast;
     log(`Test draft made: id ${made.id}, status ${made.status}, template "${made.email_template?.name}", sends to ${JSON.stringify(made.subscriber_filter)}`);
+    const everyone = JSON.stringify(made.subscriber_filter ?? []).includes("all_subscribers");
+    log(everyone ? "It goes to all subscribers." : "WARNING: Kit did not read this as all subscribers.");
     await kit(`/broadcasts/${made.id}`, { method: "DELETE" });
-    log(`Test draft ${made.id} deleted. The key and settings work.`);
+    log(`Test draft ${made.id} deleted.${everyone ? " The key and settings work." : ""}`);
+    if (!everyone) process.exit(1);
     return;
   }
 
@@ -115,6 +118,7 @@ async function main() {
   const email = emailFor(post);
   if (dry) { log(`Would schedule "${email.subject}" for ${email.send_at}:\n${email.content}`); return; }
   const made = (await kit("/broadcasts", { method: "POST", body: email })).broadcast;
+  if (!JSON.stringify(made.subscriber_filter ?? []).includes("all_subscribers")) log(`WARNING: Kit did not read broadcast ${made.id} as all subscribers. Check it in Kit > Broadcasts.`);
   log(`Scheduled "${made.subject}" (Kit broadcast ${made.id}, ${made.status}) for ${made.send_at}. To stop it, open Kit > Broadcasts before then.`);
   if (due.length > 1) log(`${due.length - 1} more new post(s) wait for the next deploy.`);
 }
