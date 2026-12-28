@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-28",
+    "changes": [
+      {
+        "part": "tinkering",
+        "line": "The WhatsApp news bot on Tinkering is named: Warren. It has some made-up example messages and a link to its page."
+      }
+    ]
+  },
+  {
     "date": "2026-12-27",
     "changes": [
       {
