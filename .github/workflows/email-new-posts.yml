@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "run, dry or test"
+        description: "run, dry, test or preview"
         default: "dry"
 
 permissions:
@@ -35,6 +35,6 @@ jobs:
       # Give GitHub Pages a minute to serve the new feed.
       - run: sleep 60
         if: ${{ github.event_name != 'workflow_dispatch' }}
-      - run: node scripts/email-new-posts.mjs ${{ (github.event.inputs.mode == 'dry' && '--dry') || (github.event.inputs.mode == 'test' && '--test') || '' }}
+      - run: node scripts/email-new-posts.mjs ${{ (github.event.inputs.mode == 'dry' && '--dry') || (github.event.inputs.mode == 'test' && '--test') || (github.event.inputs.mode == 'preview' && '--preview') || '' }}
         env:
           KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
