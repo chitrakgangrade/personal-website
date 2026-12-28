@@ -5,7 +5,7 @@ import { withBase } from "../utils/url";
 import { signupHtml, subscribeLink } from "../utils/signup.mjs";
 import { iconLinks } from "../utils/icon-links";
 import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
-import { KINDS, PLACES, AREAS, SEASONS, BIKE, PLANS, STAY, OUT, SKIP } from "../data/amsterdam.mjs";
+import { KINDS, PLACES, AREAS, SEASONS, BIKE, PLANS, STAY, OUT, SKIP, ALSO_MINE, NEXT } from "../data/amsterdam.mjs";
 
 const SIDES = [["working", "Working"], ["tinkering", "Tinkering"], ["travel", "Travel"], ["reading", "Reading"]];
 const DOT: Record<string, string> = { working: "--pink", tinkering: "--green", travel: "--yellow", reading: "--blue" };
@@ -207,6 +207,11 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       @media (hover: hover) { .pick:hover canvas { transform: scale(1.025); } } .pick:active canvas { transform: scale(.97); }
       .pick b { display: block; margin-top: 10px; font-weight: 640; font-size: 19px; line-height: 1.2; letter-spacing: -.02em; }
       .pick span { display: block; margin-top: 2px; font-size: 15px; line-height: 1.35; color: var(--soft); }
+      .pick .mine { display: block; margin-top: 4px; font-style: normal; font-size: 14px; font-weight: 600; color: var(--ink, inherit); }
+      .notyet { margin-top: 40px; max-width: 640px; }
+      .notyet h3 { margin-top: 28px; }
+      .notyet ul { padding-left: 1.1em; line-height: 1.6; }
+      .notyet .next { columns: 2 240px; column-gap: 32px; }
 
       .sheet { position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); color: var(--ink); }
       .s-pic { position: relative; } .s-pic canvas { width: 100%; height: min(58vw, 52vh); min-height: 230px; }
@@ -340,10 +345,18 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
         {rows.map((a) => (
           <div class="area" id={`area-${a.id}`} data-area={a.id}>
             <h3>{a.name} <small>{a.places.length}</small></h3>
-            <div class="cards">{a.places.map((p) => <a class="pick" href={`#${p.id}`} data-place={p.id} data-of={p.kind}><canvas data-scene={p.scene} aria-hidden="true"></canvas><b>{p.name}</b><span>{kindName[p.kind]} · {p.where}</span></a>)}</div>
+            <div class="cards">{a.places.map((p) => <a class="pick" href={`#${p.id}`} data-place={p.id} data-of={p.kind}><canvas data-scene={p.scene} aria-hidden="true"></canvas><b>{p.name}</b><span>{kindName[p.kind]} · {p.where}</span>{p.mine && <i class="mine">{p.mine}</i>}</a>)}</div>
           </div>
         ))}
         <noscript><ul>{PLACES.map((p) => <li><a href={gmaps(p.name)}>{p.name}</a>, {p.where}. {p.line}</li>)}</ul></noscript>
+        <div class="notyet">
+          <h3>Not on the map yet</h3>
+          <p class="soft">Mine as well. They don’t have a picture or a road yet.</p>
+          <ul>{ALSO_MINE.map(([n, l]) => <li><a href={gmaps(n)} target="_blank" rel="noopener">{n}</a> {l}</li>)}</ul>
+          <h3>Next on my list</h3>
+          <p class="soft">Saved, and I haven’t been. If you go first, tell me.</p>
+          <ul class="next">{NEXT.map(([n, l]) => <li><a href={gmaps(n)} target="_blank" rel="noopener">{n}</a> <span class="soft">{l}</span></li>)}</ul>
+        </div>
       </section>
 
       <section id="ai" class="ai">

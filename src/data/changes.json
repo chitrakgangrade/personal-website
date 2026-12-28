@@ -3,6 +3,10 @@
     "date": "2026-12-28",
     "changes": [
       {
+        "part": "travel",
+        "line": "The Amsterdam guide now marks the places I love, and lists more that aren't on the map yet."
+      },
+      {
         "part": "site",
         "line": "You can sign up for new posts from any page now: there is a link at the top and a form at the bottom."
       },
