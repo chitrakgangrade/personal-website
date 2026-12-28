@@ -18,4 +18,12 @@ test("every thing has all its words, kept short", () => {
   }
 });
 test("every group has something in it", () => { for (const s of Object.keys(STATES)) assert.ok(THINGS.some((t) => t.state === s), s); });
-test("private projects stay unnamed", () => { assert.doesNotMatch(JSON.stringify([THINGS, CHORES]) + shows, /warren|autopilot|travelshoppr|garmin|€/i); });
+test("private projects stay unnamed", () => { assert.doesNotMatch(JSON.stringify([THINGS, CHORES]) + shows, /autopilot|travelshoppr|garmin|€/i); });
+test("Warren keeps its old address, is named, links out, and shows only made-up Spotify messages", () => {
+  const w = THINGS.find((t) => t.slug === "news-bot");
+  assert.equal(w.name, "Warren"); assert.match(w.go[1], /^https:\/\//); assert.equal(w.go[0], "See Warren");
+  assert.match(w.what, /not financial advice/);
+  const news = shows.match(/news\(\) \{.*\},\n/)[0];
+  assert.match(news, /Spotify/); assert.match(news, /Example/); assert.match(news, /not financial advice/);
+  assert.doesNotMatch(news, /\+\d|shares|trading window|employer/i);
+});

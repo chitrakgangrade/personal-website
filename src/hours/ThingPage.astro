@@ -3,6 +3,7 @@
 // What goes in the middle comes from src/pages/tinkering/[slug].astro and src/pages/working/[slug].astro.
 import { visitAmsterdam } from "../utils/visit-amsterdam.mjs";
 import { withBase } from "../utils/url";
+import { signupHtml, subscribeLink } from "../utils/signup.mjs";
 import { iconLinks } from "../utils/icon-links";
 import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
 
@@ -34,6 +35,7 @@ const words = t.name.split(" "), last = words.pop();
     <meta name="twitter:card" content="summary_large_image" />
     <Fragment set:html={iconLinks()} />
     <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
+    <link rel="stylesheet" href={withBase("/site/signup.css")} />
     <style is:inline set:html={`:root { --bg: ${colours.bg}; --ink: ${colours.ink}; --soft: ${colours.soft}; --on: ${colours.on}; }`}></style>
     <style is:inline>
       :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --sky: #8fd0f5; color-scheme: light; }
@@ -146,7 +148,7 @@ const words = t.name.split(" "), last = words.pop();
         {SIDES.map(([slug, name]) => <a href={withBase(`/${slug}/`)} aria-current={slug === side ? "true" : undefined}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
       </nav>
       <a href={withBase("/stats/")} id="statslink"><i class="of" style="--c: var(--sky)"></i>Stats</a>
-      <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a>
+      <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a><Fragment set:html={subscribeLink()} />
       <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
         <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>
         <div class="aipop" id="aimenu-list" role="group" aria-label="Use this site with an AI" hidden>
@@ -163,10 +165,13 @@ const words = t.name.split(" "), last = words.pop();
       <h1>{words.join(" ")} <span class="keep">{last}<a class="stop" href={withBase(`/${side}/${next.slug}/`)} aria-label={`Full stop. Next: ${next.name}.`}></a></span></h1>
       <slot />
       <p class="aside">Next: <a href={withBase(`/${side}/${next.slug}/`)}>{next.name}</a></p>
+      <Fragment set:html={signupHtml("footer", { id: "subscribe", foot: true })} />
+
       <footer><span>Amsterdam</span><nav><a href={withBase(`/${side}/`)}>{all}</a><a href={withBase("/blog/")}>Blog</a></nav></footer>
     </main>
 
     <script is:inline src={withBase("/site/aimenu.js")}></script>
     <slot name="scripts" />
+    <script is:inline src={withBase("/site/signup.js")}></script>
   </body>
 </html>

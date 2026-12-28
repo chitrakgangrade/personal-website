@@ -3,6 +3,7 @@
 // The Blog page: every published post, newest first. Same header as the stats page, with Blog as the current page.
 import { visitAmsterdam } from "../../utils/visit-amsterdam.mjs";
 import { withBase } from "../../utils/url";
+import { signupHtml, subscribeLink } from "../../utils/signup.mjs";
 import { iconLinks } from "../../utils/icon-links";
 import { getPosts, monthYear } from "../../utils/posts";
 import { pageMark, claudeMark, openaiMark } from "../../utils/ai-marks.mjs";
@@ -38,6 +39,7 @@ const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "p
     <Fragment set:html={iconLinks()} />
     <link rel="alternate" type="application/rss+xml" title="Chitrak Gangrade" href={withBase("/rss.xml")} />
     <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
+    <link rel="stylesheet" href={withBase("/site/signup.css")} />
     <style is:inline>
       :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --sky: #8fd0f5; --bg: #b9a2ff; --ink: #1c0a42; --soft: #40296f; color-scheme: light; }
       * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
@@ -119,7 +121,7 @@ const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "p
         {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
       </nav>
       <a href={withBase("/stats/")} id="statslink"><i class="of" style="--c: var(--sky)"></i>Stats</a>
-      <a href={withBase("/blog/")} id="bloglink" aria-current="page"><i class="of" style="--c: var(--violet)"></i>Blog</a>
+      <a href={withBase("/blog/")} id="bloglink" aria-current="page"><i class="of" style="--c: var(--violet)"></i>Blog</a><Fragment set:html={subscribeLink()} />
       <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
         <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>
         <div class="aipop" id="aimenu-list" role="group" aria-label="Use this site with an AI" hidden>
@@ -134,6 +136,7 @@ const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "p
 
     <main class="wrap">
       <h1>{many} so far, and nobody has asked for the next <span class="keep">one<a class="stop" href={withBase("/working/")} aria-label="Full stop. Next: working."></a></span></h1>
+      <Fragment set:html={signupHtml("blog", { big: true })} />
       <div class="grid">
         <div class="about">
           <button type="button" class="led" id="led" aria-label="The time in Amsterdam"><canvas id="dots"></canvas></button>
@@ -160,6 +163,8 @@ const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "p
       </ul>
       <p class="aside">A blog is a diary that hopes somebody is reading.</p>
       <p class="aside">If you read one to the end, <a href="https://linkedin.com/in/chitrak-gangrade" target="_blank" rel="noopener">please tell me</a>.</p>
+      <Fragment set:html={signupHtml("footer", { id: "subscribe", foot: true })} />
+
       <footer><span>{posts.length} posts</span><nav><a href={withBase("/rss.xml")}>RSS</a><a href={withBase("/")}>Back to the front page</a></nav></footer>
     </main>
 
@@ -168,5 +173,6 @@ const many = `${NUMBERS[posts.length] ?? posts.length} ${posts.length === 1 ? "p
     <script is:inline src={withBase("/site/moments.js")}></script>
     <script is:inline src={withBase("/site/board.js")}></script>
     <script is:inline src={withBase("/site/blog.js")}></script>
+    <script is:inline src={withBase("/site/signup.js")}></script>
   </body>
 </html>

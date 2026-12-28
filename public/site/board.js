@@ -59,7 +59,7 @@ const BOARD = (() => {
       late ? [tow("snail", `THE NEXT POST IS ${late} ${late === 1 ? "DAY" : "DAYS"} LATE.`), flip("ANY DAY"), flip("NOW", 1.5)] : [tow("dog", "THE NEXT POST IS ON TIME. NOBODY IS MORE SURPRISED."), flip("WOOF", 1.5)],
       [type(["DEAR ALL", "<3", "MUM"]), flip("HELLO", 1.4)],
       [flip("DRAFT 1", 0.9), flip("DRAFT 2", 0.8), flip("DRAFT 9", 0.8), flip("DRAFT 1", 1.8)],
-      [tow("duck", "NO NEWSLETTER. NO POP-UP. NO COOKIES."), flip("JUST DUCK", 1.7)],
+      [tow("duck", "NO POP-UP. NO COOKIES."), flip("JUST DUCK", 1.7)],
     ],
   };
   // These can turn up on any page. The last ones depend on what time it is in Amsterdam.

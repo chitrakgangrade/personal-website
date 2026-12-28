@@ -2,6 +2,7 @@
 // The Amsterdam guide: what I send people who are coming. The words are in src/data/amsterdam.mjs, the drawings in
 // public/site/amsterdam.js (the canal scene) and ams-scenes.js (one per place), and the behaviour in ams-guide.js.
 import { withBase } from "../utils/url";
+import { signupHtml, subscribeLink } from "../utils/signup.mjs";
 import { iconLinks } from "../utils/icon-links";
 import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
 import { KINDS, PLACES, AREAS, SEASONS, BIKE, PLANS, STAY, OUT, SKIP } from "../data/amsterdam.mjs";
@@ -35,6 +36,7 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
     <meta name="twitter:card" content="summary_large_image" />
     <Fragment set:html={iconLinks()} />
     <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
+    <link rel="stylesheet" href={withBase("/site/signup.css")} />
     <script is:inline>
       // The season in Amsterdam, before anything is drawn. "?clock=2027-07-01T15:00" shows another day.
       { const c = new URLSearchParams(location.search).get("clock"), m = c ? +c.slice(5, 7) : +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", month: "numeric" }).format(new Date());
@@ -257,7 +259,7 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
         {SIDES.map(([slug, name]) => <a href={withBase(`/${slug}/`)} aria-current={slug === "travel" ? "true" : undefined}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
       </nav>
       <a href={withBase("/stats/")} id="statslink"><i class="of" style="--c: var(--sky)"></i>Stats</a>
-      <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a>
+      <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a><Fragment set:html={subscribeLink()} />
       <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
         <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>
         <div class="aipop" id="aimenu-list" role="group" aria-label="Use this site with an AI" hidden>
@@ -389,6 +391,8 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
         <h2>If somebody else is coming, send them this.</h2>
         <div class="row"><button type="button" class="btn" id="copy">Copy the link</button><a class="btn" href="https://linkedin.com/in/chitrak-gangrade" target="_blank" rel="noopener">Tell me what I missed</a></div>
       </section>
+      <Fragment set:html={signupHtml("footer", { id: "subscribe", foot: true })} />
+
       <footer>Places and stars are from my own Google Maps. Check the opening hours before you cycle across town. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors. Buildings: <a href="https://3dbag.nl" target="_blank" rel="noopener">3DBAG</a> by tudelft3d and 3DGI (CC BY 4.0), simplified. Trees: City of Amsterdam. Checked in December 2026.</footer>
     </main>
 
@@ -416,5 +420,6 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
     <script is:inline src={withBase("/site/ams-street.js")}></script>
     <script is:inline src={withBase("/site/ams-game.js")}></script>
     <script is:inline src={withBase("/site/ams-guide.js")}></script>
+    <script is:inline src={withBase("/site/signup.js")}></script>
   </body>
 </html>
