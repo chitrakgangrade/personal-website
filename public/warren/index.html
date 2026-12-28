@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://warren-hazel.vercel.app; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warren: updates on your company’s stock</title>
+<meta name="description" content="Warren messages you when something changes at the company whose stock you hold: price moves, earnings calls, your CEO and competitors.">
+<meta property="og:title" content="Warren: know when your reason for holding changes">
+<meta property="og:description" content="Messages about the company you work for and hold stock in, explained and checked against your reasons.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="preload" href="./fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="wrap nav">
+  <a class="brand" href="#top">Warren</a>
+  <a class="btn quiet" href="#join">Join the waitlist</a>
+</header>
+<main id="top">
+<section class="wrap hero">
+  <h1>You joined your company for a reason. We’ll message you when that changes.</h1>
+  <div>
+    <p class="lead">Warren watches the stock, the earnings calls, your CEO and your rivals. When something affects your reasons, you get a message explaining it, and you can ask it anything.</p>
+    <a class="btn" href="#join">Join the waitlist</a>
+    <p class="note">Warren isn’t open yet. Joining the waitlist doesn’t give you access. Warren gives information, not investment advice.</p>
+  </div>
+</section>
+
+<section class="wrap" aria-label="A year of messages about Spotify">
+  <div class="stage">
+    <div class="chart-side">
+      <div class="stage-top"><h2>One year of Spotify stock, and when you’d have heard from us</h2></div>
+      <div class="chart" id="chart"></div>
+      <div class="controls">
+        <button type="button" id="prev" aria-label="Previous message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button type="button" id="next" aria-label="Next message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+        <p id="where"></p>
+      </div>
+    </div>
+    <div class="phone"><div class="phone-top"><span class="avatar" aria-hidden="true">W</span><b>Warren</b></div><div class="thread" id="thread" tabindex="0" aria-label="Messages"></div></div>
+  </div>
+  <p class="note under">Example. Prices, figures and quotes are real. The trading window dates are made up. Warren isn’t connected to Spotify.</p>
+</section>
+
+<section class="wrap block" id="follows">
+  <h2>What we’ll message you about</h2>
+  <div class="tiles">
+    <article><div class="art" id="art-move"></div><h3>Big price moves</h3><p>How far the stock moved today, and what likely caused it.</p></article>
+    <article><div class="art" id="art-high"></div><h3>New highs and lows</h3><p>When it sets a one-year or all-time record, and how far it still is from the other.</p></article>
+    <article><div class="art" id="art-results"></div><h3>Earnings calls</h3><p>The date in advance, then what changed and what they expect next.</p></article>
+    <article><div class="art" id="art-ceo"></div><h3>Your CEO</h3><p>What they said on podcasts and at conferences, in their own words.</p></article>
+    <article><div class="art" id="art-rival"></div><h3>Competitors</h3><p>What rivals told their own investors about your market.</p></article>
+    <article><div class="art" id="art-window"></div><h3>Your trading window</h3><p>A reminder before it closes, using the dates you give us.</p></article>
+  </div>
+  <p class="note under">An early version is being tested now, and not all of these work yet: <a href="#built">see what’s built so far</a>. Next up: executives buying or selling shares, changes in analysts’ forecasts, and the main arguments on X.</p>
+</section>
+
+<section class="wrap block">
+  <div class="weekly">
+    <div><h2>Every Monday, your week in one message</h2><p>You get the price, the evidence for your reasons and what’s coming up. Between Mondays, we message you the same day something relevant happens.</p></div>
+    <div class="bubble big"><time>Monday 7 December</time><h3>Spotify rose 1.6% last week</h3><div id="week"></div><ul id="weekly"></ul></div>
+  </div>
+</section>
+
+<section class="wrap block" id="talk">
+  <div class="intro"><h2>Reply to any update. Warren learns what matters to you.</h2><p>Ask a question or say what you think. Warren keeps notes on why you hold the stock and what worries you, so you hear about the things you care about when they happen.</p></div>
+  <div class="talk">
+    <div class="chat">
+      <div class="lines" id="lines" tabindex="0" role="log" aria-label="Example chat"></div>
+      <div class="asks" id="asks" role="group" aria-label="Try a reply"></div>
+    </div>
+    <div class="notes"><h3>What Warren knows about you</h3><ul id="notes"></ul></div>
+  </div>
+  <p class="note under">Example. The replies are written by us, and the company figures are real. You’ll be able to see every note and delete it.</p>
+</section>
+
+<section class="wrap block intro"><h2>Each update is checked against your reasons</h2><p>Tell us why you hold the stock. We sort the evidence for and against, with a link to every source.</p></section>
+
+<section class="wrap" aria-label="Example briefing">
+  <div class="app">
+    <div class="app-top">
+      <div><h2>Spotify</h2><p>Third quarter 2026</p></div>
+      <dl>
+        <div><dt>Next results</dt><dd>Early February, not confirmed</dd></div>
+        <div><dt>Your trading window</dt><dd>Closes 18 December</dd></div>
+      </dl>
+    </div>
+    <div class="app-body">
+      <div class="beliefs">
+        <h3>Why I hold the stock</h3>
+        <div id="beliefs"></div>
+      </div>
+      <div class="evidence" id="evidence" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="note">The reasons and the window date are made up. The figures and quotes are real.</p>
+</section>
+
+<section class="wrap split" id="brief">
+  <div>
+    <h2>One page before your window closes</h2>
+    <p class="after">Everything from the quarter, set against the reasons you wrote down. You decide whether to hold, sell some or sell it all. Warren won’t tell you which.</p>
+  </div>
+  <article class="paper">
+    <h3>Spotify, before 18 December</h3>
+    <p id="tally"></p>
+    <h4>Biggest support</h4>
+    <p>Premium subscribers pay 9.3% more on average than a year ago, and more of them joined than Spotify forecast.</p>
+    <h4>Biggest challenge</h4>
+    <p>YouTube says it has passed 150 million Music and Premium subscribers, including trials.</p>
+    <h4>Ask yourself</h4>
+    <ul>
+      <li>Would you join today for the same reasons?</li>
+      <li>If this were cash, would you buy the stock?</li>
+      <li>What would change your mind by February?</li>
+    </ul>
+  </article>
+</section>
+
+<section class="wrap split" id="public">
+  <h2>Your edge is understanding the business</h2>
+  <div class="prose">
+    <p>You know the market, the product and the jargon. That helps you read public news better than most investors can.</p>
+    <p>Warren only uses public information. If you know something your company hasn’t announced, keep it out of Warren and don’t trade on it. Your employer’s trading rules always come first.</p>
+  </div>
+</section>
+
+<section class="wrap split" id="built">
+  <div>
+    <h2>Built so far</h2>
+    <p class="after">Warren is in a private test with a few people. This is what it can do today, newest first.</p>
+  </div>
+  <!-- changelog:start -->
+  <ol class="log">
+    <li><time datetime="2026-12-25">25 December 2026</time>
+      <ul>
+        <li><b>A note on Saturday, and a word when US markets are closed.</b> On Saturday morning Warren sends how your share's week ended next to the S&amp;P 500 and up to three rivals, with the one item that touched your reasons, or a plain line saying nothing did. On a day US markets are closed or close early, you get one short line. Reply *less* to stop both, *more* to bring them back.</li>
+      </ul>
+    </li>
+    <li><time datetime="2026-12-24">24 December 2026</time>
+      <ul>
+        <li><b>Send feedback in the chat.</b> Start a message with &quot;feedback:&quot; or &quot;idea:&quot; and Warren replies &quot;Thanks, logged 👍&quot; and keeps it for the builder. It is never treated as a question, and &quot;delete everything&quot; doesn't remove it.</li>
+        <li><b>Monday shows all the bad news, and when results are due.</b> If more than one thing went against your reasons that week, the Monday summary says how many more there are, and replying *against* lists every one with its source. It also says when the company reports, and whether that date is announced or only an estimate.</li>
+        <li><b>A brief before your trading window closes.</b> Type your window date and Warren repeats it back. Ten days before it closes you get one page: each of your reasons, the strongest evidence for and against since the last brief with its source, and the biggest change. Public information only, no advice. You can see or delete the date any time. Just say &quot;my window closes 15 Jan&quot;; Warren also asks once, in the Monday summary or after new results, if you haven't saved a date.</li>
+      </ul>
+    </li>
+    <li><time datetime="2026-12-22">22 December 2026</time>
+      <ul>
+        <li><b>Catches up after a break.</b> If Warren was offline for a few days, it goes back to its last good check, up to two weeks, so news from those days still reaches you. The Monday summary says when checks were missed.</li>
+        <li><b>Big moves show how rivals did.</b> When a share moves 5% or more in a day, the message can add how its main rivals moved that day, so you can tell whether it was the company or the whole industry.</li>
+        <li><b>A calm check on Mondays.</b> The Monday summary ends with one question: did any message this week make you want to trade that same day? A yes or no is enough, and nothing about trades is saved.</li>
+      </ul>
+    </li>
+    <li><time datetime="2026-12-20">20 December 2026</time>
+      <ul>
+        <li><b>Ratings count for the right message.</b> Type 👍 or 👎 and it rates the last message Warren sent you, whether that was an update or an answer.</li>
+      </ul>
+    </li>
+    <li><time datetime="2026-12-11">11 December 2026</time>
+      <ul>
+        <li><b>Big moves explained.</b> When a share moves 5% or more in a day, the message adds how the whole market moved, any results or official notices from that day, and headlines that say why. If nothing explains the move, it says so.</li>
+        <li><b>Results-day mode.</b> A day or two before a company reports, you hear what to watch. Once the results are out, you get a verdict on each of your reasons.</li>
+        <li><b>Choose your company in the chat.</b> Send a name or ticker and confirm it. Changing company later deletes your old notes, but only after you type yes.</li>
+        <li><b>Results from official filings.</b> When a company's own investor site can't be read, Warren finds its latest results in its SEC filings.</li>
+        <li><b>Any company listed in the US.</b> A company sets itself up from its ticker: its listing, its investor site and up to three rivals.</li>
+      </ul>
+    </li>
+    <li><time datetime="2026-12-10">10 December 2026</time>
+      <ul>
+        <li><b>Company reports, not just headlines.</b> Warren reads each quarter's results and management's prepared remarks, and official revenue and margins. Every point quotes the document it came from.</li>
+        <li><b>Messages you can read in seconds.</b> A headline, up to two short points, one line on what it means for your reasons, and one link.</li>
+      </ul>
+    </li>
+    <li><time datetime="2026-12-09">9 December 2026</time>
+      <ul>
+        <li><b>Voice notes.</b> Send a voice note of up to two minutes instead of typing. The audio is never saved.</li>
+        <li><b>Failed checks are reported.</b> If a news check fails, Warren says so instead of staying quiet.</li>
+        <li><b>Warren in WhatsApp.</b> Updates arrive in WhatsApp. Reply with a question, rate an update with 👍 or 👎, or see and delete your notes.</li>
+        <li><b>News checked against your reasons.</b> Tell Warren why you hold the stock and what worries you. It checks the news against that, messages you the same day something relevant happens, and sums up the week on Mondays.</li>
+      </ul>
+    </li>
+  </ol>
+  <!-- changelog:end -->
+</section>
+
+<section class="wrap split" id="join">
+  <div>
+    <h2>Join the waitlist</h2>
+    <p class="after">Warren isn’t open yet, and joining the waitlist doesn’t give you access. We’ll email you if a place opens up, and ask for your number only if you want WhatsApp. The companies people name most will be covered first.</p>
+  </div>
+  <form id="waitlist">
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+    <div class="field"><label for="company">Whose stock do you hold? <span>Optional</span></label><input id="company" name="company" type="text" maxlength="80" autocomplete="off"></div>
+    <div class="field"><label for="lastVest">What did you do when shares last vested?</label>
+      <select id="lastVest" name="lastVest" required><option value="">Choose one</option><option value="not-decided">Nothing, I haven’t decided</option><option value="kept-on-purpose">Kept them all on purpose</option><option value="sold-some">Sold some</option><option value="sold-all">Sold them all</option><option value="none-yet">None have vested yet</option></select></div>
+    <fieldset><legend>Where should we message you?</legend><div class="choices"><label><input type="radio" name="channel" value="whatsapp" checked><span>WhatsApp</span></label><label><input type="radio" name="channel" value="email"><span>Email</span></label></div></fieldset>
+    <label class="check"><input type="checkbox" name="interview"><span>You can ask me for a 15-minute call</span></label>
+    <div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button class="btn" type="submit">Join the waitlist</button>
+    <p id="status" role="status"></p>
+    <p class="note">We use these answers to run the waitlist and decide what to build first. <a href="./privacy.html">Privacy</a></p>
+  </form>
+</section>
+</main>
+<footer class="wrap"><span class="brand">Warren</span><p>General information, not investment advice. <a href="./privacy.html">Privacy</a></p></footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
