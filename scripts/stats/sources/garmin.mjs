@@ -22,12 +22,16 @@ export default {
   },
 };
 
+// Under this many hours is a watch that was off, not a night: left out, as I left one out of January by hand.
+const MIN_NIGHT = 2;
+
 // nights: { "2026-12-22": 7.4, ... }. Hours a night, nights recorded and nights of 7 hours or more, per month.
 export function sleepOf(nights, year) {
   const total = zeros(), count = zeros(), sevenPlus = zeros();
   for (const [d, h] of Object.entries(nights)) {
     if (!isDay(d) || !d.startsWith(`${year}-`)) continue;
     if (!(h > 0 && h <= 24)) throw new SourceError("A night's sleep in the Garmin Log is not a number of hours.");
+    if (h < MIN_NIGHT) continue; // the watch was off or barely on: not a night recorded
     const m = +d.slice(5, 7) - 1;
     total[m] += h; count[m]++; if (h >= 7) sevenPlus[m]++;
   }
