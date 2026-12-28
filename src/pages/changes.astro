@@ -3,6 +3,7 @@
 // Only the front page's footer links here. scripts/changes.test.mjs fails when a branch changes the site and adds no line.
 import { visitAmsterdam } from "../utils/visit-amsterdam.mjs";
 import { withBase } from "../utils/url";
+import { signupHtml, subscribeLink } from "../utils/signup.mjs";
 import { iconLinks } from "../utils/icon-links";
 import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
 import days from "../data/changes.json";
@@ -36,6 +37,7 @@ const picture = (name: string, when: string) => withBase(`/site/changes/${name}-
     <meta property="og:site_name" content="Chitrak Gangrade" />
     <Fragment set:html={iconLinks()} />
     <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
+    <link rel="stylesheet" href={withBase("/site/signup.css")} />
     <style is:inline>
       :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --sky: #8fd0f5; --paper: #f4efe4; --bg: #f4efe4; --ink: #211a12; --soft: #5d5243; color-scheme: light; }
       * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
@@ -112,7 +114,7 @@ const picture = (name: string, when: string) => withBase(`/site/changes/${name}-
         {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
       </nav>
       <a href={withBase("/stats/")} id="statslink"><i class="of" style="--c: var(--sky)"></i>Stats</a>
-      <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a>
+      <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a><Fragment set:html={subscribeLink()} />
       <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
         <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>
         <div class="aipop" id="aimenu-list" role="group" aria-label="Use this site with an AI" hidden>
@@ -155,9 +157,12 @@ const picture = (name: string, when: string) => withBase(`/site/changes/${name}-
           </ul>
         </section>
       ))}
+      <Fragment set:html={signupHtml("footer", { id: "subscribe", foot: true })} />
+
       <footer><span>The first day is at the bottom.</span><a href={withBase("/")}>Back to the front page</a></footer>
     </main>
 
     <script is:inline src={withBase("/site/aimenu.js")}></script>
+    <script is:inline src={withBase("/site/signup.js")}></script>
   </body>
 </html>

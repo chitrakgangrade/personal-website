@@ -3,6 +3,10 @@
     "date": "2026-12-28",
     "changes": [
       {
+        "part": "site",
+        "line": "You can sign up for new posts from any page now: there is a link at the top and a form at the bottom."
+      },
+      {
         "part": "blog",
         "line": "The duck on the blog page no longer says there is no newsletter."
       },
