@@ -76,38 +76,7 @@
     return [el("p", { textContent: "Get the next post by email." }), f, status];
   }
 
-  // The real Kit sign-up: sent in the background, so the reader stays on the post. Kit then emails them a link to confirm.
-  // If the script or the network fails, the form is sent the plain way and Kit shows its own page instead.
-  function kit() {
-    const f = document.querySelector('#engage form[action^="https://app.kit.com/forms/"]');
-    if (!f || f.dataset.ready) return;
-    f.dataset.ready = "1";
-    const status = el("p", { className: "soft", role: "status" });
-    f.after(status);
-    f.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const send = f.querySelector("button");
-      send.disabled = true; status.textContent = "Sending…";
-      try {
-        const res = await fetch(f.action, { method: "POST", body: new FormData(f), headers: { Accept: "application/json" }, signal: AbortSignal.timeout(WAIT) });
-        const out = await res.json();
-        if (out.status === "success") {
-          f.hidden = true;
-          status.textContent = "Nearly done: check your inbox and tap the link to confirm.";
-          return;
-        }
-        status.textContent = out.errors?.messages?.[0] ?? "That didn't work. Check the address and try again.";
-      } catch {
-        f.submit(); // Kit's own page takes over
-        return;
-      }
-      send.disabled = false;
-    });
-  }
-  kit();
-
   async function show(slug) {
-    kit();
     const mine = ++run;
     let eng = document.getElementById("engage");
     if (!eng && demo) {

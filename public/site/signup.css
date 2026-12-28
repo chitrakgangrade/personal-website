@@ -1,0 +1,38 @@
+/* The email sign-up, the same on every page (built by src/utils/signup.mjs, sent by site/signup.js).
+   Plain and in the page's own colours: a sentence, a round field and a round button, like the rest of the site. */
+.signup { max-width: 37em; font-size: 17px; }
+.signup p { margin: 0 0 10px; }
+.signup .lead { font-weight: 640; font-size: 19px; letter-spacing: -.01em; }
+.signup.big .lead { font-size: clamp(24px, 3vw, 32px); line-height: 1.15; letter-spacing: -.022em; text-wrap: balance; margin-bottom: 14px; }
+.signup .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.signup form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.signup input[type="email"] { flex: 1 1 14em; min-width: 0; min-height: 44px; font: inherit; color: var(--ink); background: transparent; border: 1.5px solid var(--ink); border-radius: 99px; padding: 6px 18px; }
+.signup input::placeholder { color: var(--soft); opacity: 1; }
+.signup button { min-height: 44px; font: inherit; font-weight: 640; color: var(--bg); background: var(--ink); border: 1.5px solid var(--ink); border-radius: 99px; padding: 6px 22px; cursor: pointer; }
+.signup button:hover { opacity: .88; }
+.signup button:disabled { opacity: .5; cursor: default; }
+.signup input:focus-visible, .signup button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.signup .note { font-size: 15px; color: var(--soft); }
+.signup [role="status"]:empty { display: none; }
+.signup .done { font-weight: 640; }
+/* The footer one sits above the footer line on every page. */
+.signup.foot { margin-top: clamp(64px, 8vw, 112px); padding-top: 22px; border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
+.signup.foot + footer, .signup.foot + * > footer { margin-top: 28px; }
+/* The header link: quiet, like Stats and Blog. */
+.sublink { margin-left: clamp(14px, 2.2vw, 30px); display: inline-flex; align-items: center; min-height: 44px; gap: 7px; color: var(--soft); font-weight: 450; }
+.sublink:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+.sublink[hidden] { display: none; }
+/* Halfway through a long post, one line that points at the form at the end. */
+.nudge { font-size: 16px; color: var(--soft); border-left: 2px solid currentColor; padding-left: 1em; }
+.nudge a { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+/* Under the list of posts on the front page. */
+.posts + .signup { margin-top: 30px; }
+/* A post already ends with a sign-up, so the footer one stays out of the way there. */
+#post:not([hidden]) ~ .signup.foot { display: none; }
+/* With the sign-up just above it, the footer line doesn't need its own big gap. */
+body:not(:has(#post:not([hidden]))) main:has(> .signup.foot) + footer { margin-top: 32px; }
+/* On a phone the header is full already (name, Stats, Blog, AI), so the link sits after Blog and gives way on the narrowest screens. */
+@media (max-width: 700px) { .sublink { order: 1; } }
+@media (max-width: 560px) { .sublink { display: none; } }
+/* Right under a page's headline (the blog list), with room before the page carries on. */
+h1 + .signup { margin: 10px 0 clamp(48px, 6vw, 80px); }
