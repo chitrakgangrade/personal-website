@@ -1,11 +1,12 @@
 // Emails subscribers about a new blog post, through Kit. Runs after every deploy (.github/workflows/email-new-posts.yml).
-// It reads the live RSS feed, picks a post dated FIRST_DAY or later and at most MAX_AGE_DAYS old that Kit has no email
+// The email carries the whole post, so nobody has to click through. It reads the live RSS feed, picks a post dated FIRST_DAY or later and at most MAX_AGE_DAYS old that Kit has no email
 // for yet, and schedules one email to everyone, an hour from now. In that hour Chitrak can cancel it in Kit > Broadcasts.
 // Posts from before FIRST_DAY are never emailed, so switching this on didn't send the old posts to everybody.
 //
 //   node scripts/email-new-posts.mjs            the real thing (needs KIT_API_KEY)
 //   node scripts/email-new-posts.mjs --dry      shows what it would do, without calling Kit
 //   node scripts/email-new-posts.mjs --test     makes a draft in Kit, reads it back and deletes it (checks the key and settings)
+//   node scripts/email-new-posts.mjs --preview  makes a draft of the newest post in Kit and leaves it there, unsent
 import { pathToFileURL } from "node:url";
 import { appendFileSync } from "node:fs";
 
@@ -38,13 +39,32 @@ export function postsToSend(posts, broadcasts, now = new Date()) {
   return posts.filter((p) => p.day >= FIRST_DAY && p.day >= oldest && p.day <= today && !sent(p.link)).sort((a, b) => b.day.localeCompare(a.day));
 }
 
-// The email itself: the post's own title and line, and the link. Kit adds the unsubscribe link and address.
+// The whole post, taken from its live page (the text inside #prose), made safe for email:
+// nothing that runs or moves, every address in full, and pictures as wide as the email.
+export const SITE = "https://chitrakgangrade.com";
+export function postBody(pageHtml) {
+  const open = pageHtml.indexOf('id="prose">');
+  if (open < 0) return null;
+  const from = open + 'id="prose">'.length;
+  const ends = ['<section class="engage"', '<p class="soft" id="postcount"'].map((m) => pageHtml.indexOf(m, from)).filter((i) => i > 0);
+  if (!ends.length) return null;
+  let b = pageHtml.slice(from, Math.min(...ends)).replace(/<\/div>\s*$/, "");
+  b = b.replace(/<(script|style|iframe|svg|canvas|button|form|video|audio|object|noscript)\b[\s\S]*?<\/\1>/gi, "");
+  b = b.replace(/<(input|embed|link|meta)\b[^>]*>/gi, "");
+  b = b.replace(/\son\w+="[^"]*"/gi, "");
+  b = b.replace(/\b(src|href)="\/(?!\/)/g, `$1="${SITE}/`);
+  b = b.replace(/<img\b([^>]*?)\/?>/g, (m, attrs) => `<img${attrs.replace(/\s(width|height|loading|decoding|style|srcset|sizes)="[^"]*"/g, "")} style="display:block;width:100%;max-width:600px;height:auto;border-radius:12px">`);
+  b = b.replace(/\sid="[^"]*"/g, "");
+  b = b.trim();
+  return b.replace(/<[^>]+>/g, "").trim().length >= 200 ? b : null; // too little text means the page changed: send nothing
+}
+
+// The email itself: the whole post, then one quiet line with its address. Kit adds the unsubscribe link and address.
 export function emailFor(post, now = new Date()) {
   const content = [
-    `<p>A new post is up.</p>`,
-    `<h2><a href="${esc(post.link)}">${esc(post.title)}</a></h2>`,
-    post.description ? `<p>${esc(post.description)}</p>` : "",
-    `<p><a href="${esc(post.link)}">Read it on my site</a></p>`,
+    `<h1>${esc(post.title)}</h1>`,
+    post.body,
+    `<p><small>This post is also on my site: <a href="${esc(post.link)}">${esc(post.link.replace("https://", ""))}</a></small></p>`,
   ].filter(Boolean).join("\n");
   return {
     subject: post.title,
@@ -89,7 +109,7 @@ const log = (line) => {
 };
 
 async function main() {
-  const dry = process.argv.includes("--dry"), test = process.argv.includes("--test");
+  const dry = process.argv.includes("--dry"), test = process.argv.includes("--test"), preview = process.argv.includes("--preview");
   if (!dry && !process.env.KIT_API_KEY) throw new Error("KIT_API_KEY is not set");
 
   if (test) {
@@ -107,13 +127,25 @@ async function main() {
 
   const xml = await (await fetch(`${FEED}?v=${Date.now()}`, { signal: AbortSignal.timeout(20000) })).text();
   const posts = readFeed(xml);
+
+  if (preview) {
+    // A draft of the newest post, never scheduled, for Chitrak to look at in Kit and send himself a test.
+    const post = posts[0];
+    post.body = postBody(await (await fetch(post.link, { signal: AbortSignal.timeout(20000) })).text());
+    if (!post.body) throw new Error(`Couldn't find the text of ${post.link}`);
+    const made = (await kit("/broadcasts", { method: "POST", body: { ...emailFor(post), send_at: null, subject: `[Preview] ${post.title}`, description: "Preview draft from email-new-posts.mjs. Delete when done." } })).broadcast;
+    log(`Preview draft made in Kit > Broadcasts: "${made.subject}" (id ${made.id}, ${made.status}). It is never sent by itself.`);
+    return;
+  }
   const broadcasts = dry ? [] : await allBroadcasts();
   const due = postsToSend(posts, broadcasts);
   if (!due.length) { log(`No new post to email. ${posts.length} posts in the feed, newest dated ${posts[0]?.day ?? "never"}.`); return; }
 
   const post = due[0]; // one email per run; any other new post goes out on the next deploy
-  const page = await fetch(post.link, { method: "HEAD", signal: AbortSignal.timeout(20000) });
+  const page = await fetch(`${post.link}?v=${Date.now()}`, { signal: AbortSignal.timeout(20000) });
   if (!page.ok) { log(`Not yet: ${post.link} answers ${page.status}, so it isn't live. The next deploy tries again.`); return; }
+  post.body = postBody(await page.text());
+  if (!post.body) throw new Error(`Couldn't find the text of ${post.link} on its page, so nothing was scheduled`);
 
   const email = emailFor(post);
   if (dry) { log(`Would schedule "${email.subject}" for ${email.send_at}:\n${email.content}`); return; }
