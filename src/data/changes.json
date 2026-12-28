@@ -4,6 +4,10 @@
     "changes": [
       {
         "part": "blog",
+        "line": "The duck on the blog page no longer says there is no newsletter."
+      },
+      {
+        "part": "blog",
         "line": "The note under the email sign-up is shorter."
       },
       {
