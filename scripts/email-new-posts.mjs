@@ -59,13 +59,32 @@ export function postBody(pageHtml) {
   return b.replace(/<[^>]+>/g, "").trim().length >= 200 ? b : null; // too little text means the page changed: send nothing
 }
 
-// The email itself: the whole post, then one quiet line with its address. Kit adds the unsubscribe link and address.
+// The email itself, laid out the way the newsletters Chitrak reads do it: who it's from at the top (logo, name, date,
+// read time, a link to the page), the whole post, then a footer that says why you got it and, if someone forwarded it,
+// where to sign up. Kit adds the unsubscribe link and postal address under that.
+// Colours are the blog's (violet face); the logo is a PNG because Gmail doesn't show SVG.
+export const LOGO = `${SITE}/apple-touch-icon-v2.png`;
+export const SIGNUP_URL = `${SITE}/blog/`;
+const INK = "#1c0a42", SOFT = "#6b5a92", LINE = "#e4dcf7";
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const niceDay = (day) => { const [y, m, d] = (day ?? "").split("-").map(Number); return y ? `${d} ${MONTHS[m - 1]} ${y}` : ""; };
+export const readMinutes = (html) => Math.max(1, Math.round((html ?? "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 230));
+
 export function emailFor(post, now = new Date()) {
-  const content = [
-    `<h1>${esc(post.title)}</h1>`,
-    post.body,
-    `<p><small>This post is also on my site: <a href="${esc(post.link)}">${esc(post.link.replace("https://", ""))}</a></small></p>`,
-  ].filter(Boolean).join("\n");
+  const link = esc(post.link);
+  const meta = [niceDay(post.day), post.body && `${readMinutes(post.body)} min read`].filter(Boolean).join(" · ");
+  const header = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px;border-bottom:1px solid ${LINE}"><tr>`
+    + `<td width="52" style="vertical-align:middle;padding:0 0 16px"><a href="${SITE}/"><img src="${LOGO}" width="40" height="40" alt="CG" style="display:block;width:40px;height:40px;border-radius:10px;border:0"></a></td>`
+    + `<td style="vertical-align:middle;padding:0 0 16px;font-size:15px;line-height:1.35"><a href="${SITE}/" style="color:${INK};font-weight:700;text-decoration:none">Chitrak Gangrade</a>`
+    + (meta ? `<br><span style="color:${SOFT};font-size:13px">${esc(meta)}</span>` : "") + `</td>`
+    + `<td align="right" style="vertical-align:middle;padding:0 0 16px;font-size:13px;white-space:nowrap"><a href="${link}" style="color:${SOFT}">Read on the site</a></td>`
+    + `</tr></table>`;
+  const footer = `<div style="margin:40px 0 0;padding:20px 0 0;border-top:1px solid ${LINE};font-size:14px;line-height:1.55;color:${SOFT}">`
+    + `<p style="margin:0 0 10px">Thanks for reading. Reply to this email and it comes straight to me.</p>`
+    + `<p style="margin:0 0 10px"><strong style="color:${INK}">Did someone forward this to you?</strong> <a href="${SIGNUP_URL}" style="color:${INK}">Get the next post by email</a>.</p>`
+    + `<p style="margin:0">You're getting this because you signed up at <a href="${SITE}/" style="color:${SOFT}">chitrakgangrade.com</a>.</p>`
+    + `</div>`;
+  const content = [header, `<h1>${esc(post.title)}</h1>`, post.body, footer].filter(Boolean).join("\n");
   return {
     subject: post.title,
     preview_text: post.description,
