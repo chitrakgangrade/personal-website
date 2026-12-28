@@ -3,6 +3,10 @@
     "date": "2026-12-28",
     "changes": [
       {
+        "part": "blog",
+        "line": "You can get new posts by email now: there is a sign-up under every post."
+      },
+      {
         "part": "tinkering",
         "line": "Warren, my bot for people with company stock, has its own page and a waitlist."
       }
