@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-28",
+    "changes": [
+      {
+        "part": "travel",
+        "line": "Travel stamps corrected: Kerry, Bruges and Innsbruck are in, and a trip I never took is out."
+      }
+    ]
+  },
+  {
     "date": "2026-12-27",
     "changes": [
       {

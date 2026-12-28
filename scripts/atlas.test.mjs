@@ -7,9 +7,9 @@ import vm from "node:vm";
 const src = readFileSync(new URL("../public/site/me.js", import.meta.url), "utf8");
 const { ATLAS, ATLAS_YEARS } = vm.runInNewContext(src + "\n;({ ATLAS, ATLAS_YEARS })", {});
 
-test("the atlas has 35 countries, the same number as the stats page", () => {
-  assert.equal(ATLAS.length, 35);
-  assert.equal(new Set(ATLAS.map((a) => a[0])).size, 35);
+test("the atlas has 34 countries, the same number as the stats page", () => {
+  assert.equal(ATLAS.length, 34);
+  assert.equal(new Set(ATLAS.map((a) => a[0])).size, 34);
 });
 
 test("India and the Netherlands are home, with no trip count", () => {
@@ -97,21 +97,21 @@ test("the page script parses, and the stamp helpers draw every country", () => {
   assert.ok(out.svgs.every((s) => s.includes("<circle") && !s.includes("undefined") && !s.includes("NaN")));
 });
 
-test("stamps carry a trip count, except home, Switzerland and the Maldives", () => {
+test("stamps carry a trip count, except home and Ireland", () => {
   const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
   const start = page.indexOf("const counted = "), end = page.indexOf("const EXHIBIT = {");
   const out = vm.runInNewContext(src + "\n" + page.slice(start, end).replace(/const stampStyle[\s\S]*$/, "") + "\n;({ marks: ATLAS.map((a) => [a[0], postmark(a)]), italy: tripsLine(ATLAS[0]), once: tripsLine(ATLAS.find((a) => a[0] === 'Slovenia')), SORTED, BY_YEAR })", {});
   const mark = Object.fromEntries(out.marks);
   assert.ok(mark.Italy.includes("9×"));
   assert.ok(mark.Slovenia.includes("1×"));
-  for (const n of ["India", "Netherlands", "Maldives"]) assert.equal(mark[n], "", n);
-  assert.equal(out.marks.filter((m) => m[1]).length, 32);
+  for (const n of ["India", "Netherlands", "Ireland"]) assert.equal(mark[n], "", n);
+  assert.equal(out.marks.filter((m) => m[1]).length, 31);
   assert.equal(out.italy, "Nine trips, 2021 to 2026");
   assert.equal(out.once, "One trip, 2025");
   assert.equal(ATLAS[out.SORTED[0]][0], "Italy");
-  assert.equal(out.SORTED.length, 35);
+  assert.equal(out.SORTED.length, 34);
   assert.equal(out.BY_YEAR.map((i) => ATLAS[i][0]).slice(0, 4).join(), "United States,Taiwan,Sri Lanka,Russia");
-  assert.equal(ATLAS[out.BY_YEAR[34]][1], "Home");
+  assert.equal(ATLAS[out.BY_YEAR[33]][1], "Home");
 });
 
 test("the tab's colour line is not about hiking, and the last peak is Everest", () => {

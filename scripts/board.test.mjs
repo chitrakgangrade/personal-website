@@ -24,7 +24,7 @@ test("you see all of them before one comes back, and each page has its own", () 
 });
 
 test("the numbers are true", () => {
-  const me = read("public/site/me.js"); assert.match(me, /35 countries so far, and Italy nine times/); assert.ok(B.SHOWS.walk(facts).some((s) => B.words(s).includes("ITALY 9"))); assert.ok(B.SHOWS.read(facts).some((s) => B.words(s).includes("107 BOOKS"))); assert.ok(B.SHOWS.blog({ late: 1 })[0][0].text.includes("1 DAY LATE"));
+  const me = read("public/site/me.js"); assert.match(me, /34 countries so far, and Italy nine times/); assert.ok(B.SHOWS.walk(facts).some((s) => B.words(s).includes("ITALY 9"))); assert.ok(B.SHOWS.read(facts).some((s) => B.words(s).includes("107 BOOKS"))); assert.ok(B.SHOWS.blog({ late: 1 })[0][0].text.includes("1 DAY LATE"));
 });
 
 test("both pages use the same board, and it comes before what needs it", () => {
