@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { readFeed, postsToSend, emailFor, postBody, FIRST_DAY } from "./email-new-posts.mjs";
+import { readFeed, postsToSend, emailFor, postBody, FIRST_DAY, LOGO, SIGNUP_URL, niceDay, readMinutes } from "./email-new-posts.mjs";
 
 const item = (slug, day, title = "A post", description = "One line.") =>
   `<item><title>${title}</title><link>https://chitrakgangrade.com/blog/${slug}/</link><description>${description}</description><pubDate>${new Date(`${day}T00:00:00Z`).toUTCString()}</pubDate></item>`;
@@ -34,6 +34,19 @@ test("the email uses the post's own words, goes to everyone, an hour later, and 
   assert.equal(e.send_at, "2026-12-30T16:00:00.000Z");
   assert.equal("subscriber_filter" in e, false); // no filter means everyone, in Kit
   assert.ok(e.description.includes(e.content.match(/href="([^"]+)"/)[1]));
+});
+
+test("the email says who it's from at the top and, at the bottom, where a forwarded reader can sign up", () => {
+  const e = emailFor({ title: "T", link: "https://chitrakgangrade.com/blog/t/", description: "d", day: "2026-12-29", body: `<p>${"word ".repeat(460)}</p>` }, now);
+  assert.ok(LOGO.endsWith(".png")); // Gmail won't show an SVG logo
+  assert.ok(e.content.indexOf(`src="${LOGO}"`) < e.content.indexOf("<h1>"));
+  assert.match(e.content, /Chitrak Gangrade/);
+  assert.match(e.content, /29 Dec 2026 · 2 min read/);
+  assert.match(e.content, /Read on the site/);
+  assert.match(e.content, /Did someone forward this to you\?/);
+  assert.ok(e.content.lastIndexOf(`href="${SIGNUP_URL}"`) > e.content.indexOf("word"));
+  assert.equal(niceDay("2027-01-05"), "5 Jan 2027");
+  assert.equal(readMinutes("<p>short</p>"), 1);
 });
 
 test("the workflow runs only after a deploy of main succeeds, keeps the key in a secret, and can do a test run", () => {
