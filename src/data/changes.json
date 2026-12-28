@@ -3,6 +3,10 @@
     "date": "2026-12-28",
     "changes": [
       {
+        "part": "tinkering",
+        "line": "The news bot on Tinkering is now named: Warren. It has made-up example messages and a link."
+      },
+      {
         "part": "blog",
         "line": "The duck on the blog page no longer says there is no newsletter."
       },
