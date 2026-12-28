@@ -246,7 +246,7 @@
   const B = rider($("s-map"), { tall: (w) => (w < 700 ? 230 : 320), zoom: 1.9, low: 0.56 }); let lastPlace = null, opener = null; const order = D.areas.flatMap((a) => a.ids);
   const paintPlace = (id) => {
     const p = PLACE[id], cv = $("s-scene"); forget(cv); const m = picture(cv, p.scene); m.t = 0.4; m.seen = true; $("sheet").scrollTop = 0; still(m);
-    $("s-tag").textContent = `${D.kinds[p.kind]} · ${p.where}${p.stars ? ` · ${"★".repeat(p.stars)}${"☆".repeat(5 - p.stars)} from me` : ""}`; $("s-name").textContent = p.name; $("s-line").textContent = p.line; $("s-maps").href = link(p); document.title = `${p.name} | Coming to Amsterdam?`;
+    $("s-tag").textContent = `${D.kinds[p.kind]} · ${p.where}${p.stars ? ` · ${"★".repeat(p.stars)}${"☆".repeat(5 - p.stars)} from me` : p.loved ? " · one of my favourites" : ""}`; $("s-name").textContent = p.name; $("s-line").textContent = p.line; $("s-maps").href = link(p); document.title = `${p.name} | Coming to Amsterdam?`;
     heart(id); B.pins = [[id, ""]]; B.at = 0; const leg = M ? (B.here === id ? null : B.go(id)) : null; $("s-trip").textContent = leg ? `${mins(leg.way)} by bike from ${PLACE[leg.from]?.name ?? "Centraal"}, ${leg.way.km.toFixed(1)} km.` : "";
     if (M) fill($("s-near"), D.places.filter((q) => q.id !== id && q.id !== lastPlace).map((q) => [wayTo(id, q.id), q]).filter(([w]) => w).sort((a, b) => a[0].km - b[0].km).slice(0, 6).map(([w, q]) => tile(q, `${D.kinds[q.kind]} · ${mins(w)} by bike`)).join(""));
     lastPlace = id;

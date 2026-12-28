@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
-import { BEEN, SAVED, SIGHTS, AREAS, PLACES, SEASONS, PLANS, STAY, OUT, BIKE, KINDS } from "../src/data/amsterdam.mjs";
+import { BEEN, LOVED, SAVED, SIGHTS, AREAS, PLACES, SEASONS, PLANS, STAY, OUT, BIKE, KINDS } from "../src/data/amsterdam.mjs";
 
 const read = (f) => readFileSync(f, "utf8"), map = JSON.parse(read("public/site/ams-map.json")), page = read("src/pages/amsterdam.astro"), guide = read("public/site/ams-guide.js");
 const { SCENES } = vm.runInNewContext(`${read("public/site/amsterdam.js")}\n${read("public/site/ams-scenes.js")}\n;({ SCENES: AMS_SCENES })`, { console });
@@ -13,6 +13,7 @@ test("every place is on the map, has a kind and a line, and only places I have b
   assert.equal(known.size, PLACES.length);
   for (const p of PLACES) { const [x, y] = map.at[p.id]; assert.ok(x > 0 && x < map.w && y > 0 && y < map.h, p.id); assert.ok(KINDS[p.kind] && p.line.length > 20, p.id); }
   for (const p of SAVED) { assert.equal(p.stars, 0, p.id); assert.doesNotMatch(p.line, /\bI\b|\bmy\b/, `${p.id} must not sound as if I have been`); }
+  assert.equal(LOVED.length, 6); for (const p of LOVED) assert.ok(p.loved && !p.saved && p.stars === 0, p.id);
   assert.deepEqual(AREAS.flatMap((a) => a.ids).sort(), [...known].sort(), "every place is in exactly one part of town");
   for (const p of SIGHTS) assert.ok(p.sight && p.stars === 0, `${p.id} is a landmark, not a review`);
   for (const p of BEEN) assert.ok([0, 4, 5].includes(p.stars), p.id);
@@ -61,3 +62,9 @@ test("the Travel page leads here", () => {
 });
 
 test("every place has its own picture", () => { const l = PLACES.map((p) => p.scene); assert.equal(new Set(l).size, l.length); });
+
+test("the header keeps a gap between every dot and its word, on every page that has one", () => {
+  for (const f of ["src/pages/amsterdam.astro", "src/pages/stats.astro", "src/pages/changes.astro", "src/pages/blog/index.astro", "src/hours/ThingPage.astro", "src/hours/hours.html"]) {
+    const css = read(f); for (const id of ["statslink", "bloglink"]) { const rule = css.match(new RegExp(`#${id} \\{[^}]*inline-flex[^}]*\\}`)); assert.ok(rule && /gap: \d+px/.test(rule[0]), `${f} #${id}`); }
+  }
+});

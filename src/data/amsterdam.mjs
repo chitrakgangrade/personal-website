@@ -42,14 +42,15 @@ export const SIGHTS = [
 
 // Saved on my map, and rated 4.5 or more by other people on Google Maps (checked on 26 December 2026). Anything lower came off.
 // These lines describe the place. They must not claim that I have been.  [.., picture]
-export const SAVED = [
+// LIKED: Chitrak has been and loves it (told on 28 December 2026).
+const LIKED = "ceuvel fockink santini pastai soju bonboon".split(" ");
+const LIST = [
   ["ceuvel", "Café de Ceuvel", "drink", "Noord", "Old houseboats, pulled up onto dry land and given a café. The boats seem fine with it.", "ceuvel"],
   ["sluisje", "Café ’t Sluisje", "drink", "Nieuwendammerdijk, Noord", "On an old dike in what used to be a village. The ride there is half the reason.", "sluisje"],
   ["koffie", "De Koffieschenkerij", "coffee", "In the Oude Kerk", "Coffee and cake inside the oldest church in the city.", "church"],
   ["fockink", "Wynand Fockink", "drink", "Behind Dam square", "A tasting room for jenever. You bow to the glass for the first sip, so stretch first.", "jenever"],
   ["wildeman", "In de Wildeman", "drink", "Near Centraal", "A beer tasting room. Take notes while you can.", "beer"],
   ["nnea", "nNea", "eat", "Bilderdijkstraat", "Pizza that people get serious about. Book, or stand outside and smell it.", "pizza"],
-  ["zoccola", "La Zoccola del Pacioccone", "eat", "Near Dam square", "Pizza in the middle of town that locals also eat, which is rarer than it sounds.", "slice"],
   ["santini", "Santi & Santini", "eat", "Jordaan", "Food from Puglia, on a street you would walk down anyway.", "pasta"],
   ["pastai", "Pastai", "eat", "Jan Pieter Heijestraat", "Fresh pasta near the Vondelpark. Useful after lying down all afternoon.", "ravioli"],
   ["azuma", "Azuma", "eat", "Oud-Zuid", "Japanese, and close to the museums.", "sushi"],
@@ -68,19 +69,21 @@ export const SAVED = [
   ["kriterion", "Kriterion", "see", "Weesperbuurt", "A cinema run by students, which explains a lot and excuses the rest.", "popcorn"],
   ["anita", "De Nieuwe Anita", "see", "West", "Looks like somebody’s living room, with a band in it.", "gig"],
   ["ot301", "OT301", "see", "Overtoom", "An old film academy that was squatted and never quite calmed down.", "dance"],
-].map(([id, name, kind, where, line, scene]) => ({ id, name, kind, where, line, stars: 0, saved: true, scene }));
+].map(([id, name, kind, where, line, scene]) => ({ id, name, kind, where, line, stars: 0, scene }));
+export const LOVED = LIST.filter((p) => LIKED.includes(p.id)).map((p) => ({ ...p, loved: true }));
+export const SAVED = LIST.filter((p) => !LIKED.includes(p.id)).map((p) => ({ ...p, saved: true }));
 
 // The parts of town, for browsing. Every place is in exactly one.
 export const AREAS = [
   ["jordaan", "Jordaan and the canals", "smalle sense anne heren noordermarkt laurier koeke kafenion company santini bonboon moods"],
-  ["centre", "The centre", "tusch madras magere paradiso begijnhof fockink koffie wildeman zoccola sherpa"],
+  ["centre", "The centre", "tusch madras magere paradiso begijnhof fockink koffie wildeman sherpa"],
   ["south", "Museums and De Pijp", "loman vondel gogh rijks cuyp dilet black esh soju azuma omelegg lakhay rasoi"],
   ["east", "East and the water", "gooyer nemo sham tigris five kriterion"],
   ["west", "West", "otemba westerpark nnea anita fuku ot301 pastai robin cavia morgan"],
   ["noord", "Noord, across the water", "ceuvel sluisje"],
 ].map(([id, name, ids]) => ({ id, name, ids: ids.split(" ") }));
 
-export const PLACES = [...BEEN, ...SIGHTS, ...SAVED].map((p) => ({ ...p, area: AREAS.find((a) => a.ids.includes(p.id))?.id }));
+export const PLACES = [...BEEN, ...LOVED, ...SIGHTS, ...SAVED].map((p) => ({ ...p, area: AREAS.find((a) => a.ids.includes(p.id))?.id }));
 
 export const SEASONS = {
   spring: { name: "Spring", bg: "#ff9f86", ink: "#33100a", soft: "#6e2f22", day: "#ffb9a3",

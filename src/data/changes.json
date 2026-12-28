@@ -3,6 +3,10 @@
     "date": "2026-12-28",
     "changes": [
       {
+        "part": "travel",
+        "line": "Six more favourites in the Amsterdam guide, and one pizza place is gone."
+      },
+      {
         "part": "tinkering",
         "line": "The news bot on Tinkering is now named: Warren. It has made-up example messages and a link."
       },
