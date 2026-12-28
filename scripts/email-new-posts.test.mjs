@@ -32,7 +32,7 @@ test("the email uses the post's own words, goes to everyone, an hour later, and 
   assert.match(e.content, /href="https:\/\/chitrakgangrade\.com\/blog\/tea\/"/);
   assert.equal(e.public, false);
   assert.equal(e.send_at, "2026-12-30T16:00:00.000Z");
-  assert.deepEqual(e.subscriber_filter, EVERYONE);
+  assert.equal("subscriber_filter" in e, false); // no filter means everyone, in Kit
   assert.ok(e.description.includes(e.content.match(/href="([^"]+)"/)[1]));
 });
 
