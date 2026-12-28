@@ -5,7 +5,7 @@ import { SOURCE_NAMES, checkTrips, totalsOf, lower, validateLife, validateShippe
 
 // The fields each source may write, and nothing else. Squash ranking, "when" text on lifts, projects and 2027 goals are never in this list.
 export const OWNED = {
-  garmin: ["steps", "stepDays", "tenKDays", "biggestDay"],
+  garmin: ["steps", "stepDays", "tenKDays", "biggestDay", "sleep"],
   workouts: ["workouts", "lifts"],
   "notion-days": ["foodDays", "protein", "weighIns"],
   books: ["books"],

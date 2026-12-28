@@ -1,15 +1,15 @@
 {
-  "garmin": { "path": "daily-steps.json" },
+  "garmin": { "dateColumn": "Date", "stepsColumn": "Steps", "sleepColumn": "Sleep Hours" },
   "workouts": {
-    "tab": "Workouts",
+    "tab": "Chitrak",
     "dateColumn": "Date",
-    "typeColumn": "Type",
-    "strength": ["Strength", "Gym", "Weights"],
+    "typeColumn": "Workout type",
+    "match": "start",
+    "strength": ["Gym", "PT", "Home workout"],
     "squash": ["Squash", "Padel"]
   },
-  "lifts": { "tab": "Lifts", "dateColumn": "Date", "liftColumn": "Lift", "weightColumn": "Weight" },
   "food": { "dateColumn": "Date", "proteinColumn": "Total Protein (g)" },
-  "weighIns": { "dateColumn": "Date" },
+  "weighIns": { "dateColumn": "Date", "dateInTitle": true },
   "books": {},
   "trips": { "countryColumn": "Country", "startColumn": "Start date", "endColumn": "End date", "whereColumn": "Places" },
   "github": {

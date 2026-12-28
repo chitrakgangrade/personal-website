@@ -2,11 +2,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { format, lastUpdated, parseCsv, CheckError, SourceError } from "./stats/util.mjs";
+import { format, lastUpdated, parseCsv, sheetDay, titleDay, CheckError, SourceError } from "./stats/util.mjs";
 import { validateLife, validateShipped, checkChangedFiles, checkTrips } from "./stats/checks.mjs";
 import { runStats } from "./stats/run.mjs";
-import { fromDays } from "./stats/sources/garmin.mjs";
-import { fromRows as workoutRows } from "./stats/sources/workouts.mjs";
+import garmin, { fromDays, sleepOf } from "./stats/sources/garmin.mjs";
+import workouts, { fromRows as workoutRows, sheetFor } from "./stats/sources/workouts.mjs";
 import notionDays from "./stats/sources/notion-days.mjs";
 import { fromPages as bookPages } from "./stats/sources/books.mjs";
 import { fromPages as tripPages } from "./stats/sources/trips.mjs";
@@ -65,7 +65,7 @@ test("garmin: monthly steps, days, 10,000-step days, biggest day, and the latest
 });
 
 test("workouts: counts per kind and month, and only the two weights on a lift change", () => {
-  const done = [["2026-01-02", "Strength"], ["2026-01-09", "gym"], ["2026-02-03", "Squash"], ["2026-02-04", "Rowing"], ["2025-12-30", "Squash"]];
+  const done = [["2026-01-02", "Gym - club"], ["2026-01-09", "PT-session"], ["2026-02-03", "Squash"], ["2026-02-04", "Mobility - club "], ["2025-12-30", "Squash"]];
   const lifts = [["2026-01-02", "Deadlift", 90], ["2026-01-02", "deadlift", 95], ["2026-03-01", "Deadlift", 120], ["2026-03-01", "Unknown lift", 5]];
   const { values } = workoutRows(done, lifts, { year: "2026", config, yearBlock: fixture().life.years[2026] });
   assert.deepEqual([values.workouts.strength[0], values.workouts.squash[1], values.workouts.other[1]], [2, 1, 1]);
@@ -245,4 +245,59 @@ test("the 2027 protein goal is 130 g on logged days, beside 200 logged days", ()
 
 test("the CSV reader handles quotes, commas and blank lines", () => {
   assert.deepEqual(parseCsv('a,b\n"x, y","say ""hi"""\n\n'), [["a", "b"], ["x, y", 'say "hi"']]);
+});
+
+test("dates: a year sheet's 2-Jan, and Notion's December 28, 2026, read exactly or not at all", () => {
+  assert.equal(sheetDay("2-Jan", "2026"), "2026-01-02");
+  assert.equal(sheetDay("31-Dec", "2027"), "2027-12-31");
+  assert.throws(() => sheetDay("2-Jan"), SourceError); // no year, no guess
+  assert.throws(() => sheetDay("31-Feb", "2026"), SourceError);
+  assert.equal(titleDay("December 28, 2026"), "2026-12-28");
+  assert.equal(titleDay("Dec 28, 2026"), "");
+  assert.equal(titleDay("February 30, 2026"), "");
+});
+
+test("workouts: reads the year's own sheet, skips blank and future rows, and never counts last year's sheet as this year", async () => {
+  const csv = '"Date","Day","Workout type","Intensity"\n"2-Jan","Fri","Gym - club","Low"\n"12-Jan","Mon","Padel","High"\n"","","",""\n"31-Dec","Thu","PT-session","High"\n';
+  const asked = [];
+  const fetchFn = async (url) => { asked.push(url); return { ok: true, text: async () => csv }; };
+  const out = await workouts.read({ year: "2026", today: "2026-12-28", env: { WORKOUT_SHEET_ID_2026: "s26" }, fetchFn, config, yearBlock: fixture().life.years[2026] });
+  assert.deepEqual([out.values.workouts.strength[0], out.values.workouts.squash[0], out.values.workouts.strength[11]], [1, 1, 0]);
+  assert.equal(out.values.lifts, undefined); // no lifts tab: the weights on the page stay
+  assert.equal(asked.length, 1); assert.ok(asked[0].includes("/s26/") && asked[0].includes("sheet=Chitrak"));
+  assert.throws(() => sheetFor({ WORKOUT_SHEET_ID_2026: "s26" }, "2027"), /WORKOUT_SHEET_ID_2027/);
+  assert.deepEqual(sheetFor({ WORKOUT_SHEET_ID: "one" }, "2027"), { id: "one", year: undefined });
+});
+
+test("garmin: steps and sleep from the Garmin Log, asking only for the date, steps and sleep", async () => {
+  const calls = [];
+  const page = (date, steps, sleep) => ({ properties: { Date: { date: { start: date } }, Steps: { number: steps }, "Sleep Hours": { number: sleep }, "Resting HR": { number: 51 } } });
+  const fetchFn = async (url, init) => {
+    calls.push(url);
+    if (!init?.method) return { ok: true, json: async () => ({ properties: { Date: { id: "dd" }, Steps: { id: "st" }, "Sleep Hours": { id: "sl" }, "Resting HR": { id: "hr" } } }) };
+    return { ok: true, json: async () => ({ results: [page("2026-01-05", 12000, 7.5), page("2026-01-05", 11000, null), page("2026-01-06", 3000, 6.5), page("2026-02-01", 0, 8), page("2026-02-02", 4000, null)], has_more: false }) };
+  };
+  const out = await garmin.read({ year: "2026", env: { NOTION_TOKEN: "t", NOTION_GARMIN_DATABASE_ID: "g" }, fetchFn, config });
+  assert.deepEqual(out.values.steps.slice(0, 2), [15000, 4000]);
+  assert.equal(out.values.stepDays, 3); assert.equal(out.values.tenKDays, 1);
+  assert.deepEqual([out.values.sleep.avg[0], out.values.sleep.nights[0], out.values.sleep.sevenPlus[0], out.values.sleep.nights[1]], [7, 2, 1, 1]);
+  assert.equal(out.asOf, "2026-02-02");
+  const q = calls.filter((u) => u.includes("/query"));
+  assert.ok(q.length && q.every((u) => u.includes("filter_properties=dd") && u.includes("st") && u.includes("sl") && !u.includes("hr")));
+  assert.throws(() => sleepOf({ "2026-01-01": 30 }, "2026"), SourceError);
+});
+
+test("notion days: weigh-ins counted from the page title, without asking for the weight", async () => {
+  const calls = [];
+  const fetchFn = async (url, init) => {
+    calls.push([url, init?.body]);
+    if (!init?.method) return { ok: true, json: async () => ({ properties: { Date: { id: "dd" }, "Weight (kg)": { id: "ww" }, "Total Protein (g)": { id: "pp" } } }) };
+    if (url.includes("/w/")) return { ok: true, json: async () => ({ results: ["December 28, 2026", "December 28, 2026", "December 25, 2026", "July 1, 2026", "rubbish"].map((t) => ({ properties: { Date: { title: [{ plain_text: t }] }, "Weight (kg)": { number: 101.7 } } })), has_more: false }) };
+    return { ok: true, json: async () => ({ results: [], has_more: false }) };
+  };
+  const out = await notionDays.read({ year: "2026", env: { NOTION_TOKEN: "t", NOTION_FOOD_DATABASE_ID: "f", NOTION_WEIGHIN_DATABASE_ID: "w" }, fetchFn, config });
+  assert.equal(out.values.weighIns[11], 2); assert.equal(out.values.weighIns[6], 1);
+  const weigh = calls.find(([u]) => u.includes("/w/query"));
+  assert.ok(weigh[0].includes("filter_properties=dd") && !weigh[0].includes("ww") && weigh[1].includes(", 2026"));
+  assert.ok(!JSON.stringify(out).includes("101.7"));
 });
