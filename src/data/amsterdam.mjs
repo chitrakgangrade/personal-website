@@ -80,7 +80,20 @@ export const AREAS = [
   ["noord", "Noord, across the water", "ceuvel sluisje"],
 ].map(([id, name, ids]) => ({ id, name, ids: ids.split(" ") }));
 
-export const PLACES = [...BEEN, ...SIGHTS, ...SAVED].map((p) => ({ ...p, area: AREAS.find((a) => a.ids.includes(p.id))?.id }));
+// Extra detail for a place, shown when it is opened. Every field is optional, and a place with no entry looks as it always did.
+// Only write what I said myself, or a public fact. "checked" is the date it was last checked, as YYYY-MM-DD, and is required.
+// Example: tusch: { order: "…", when: "…", sit: "…", skip: "…", near: "…", checked: "2027-01-05" }
+export const TIP_LABELS = { order: "What to order", when: "When to go", sit: "Where to sit", skip: "What to skip", near: "Close by" };
+export const TIPS = {};
+
+export const PLACES = [...BEEN, ...SIGHTS, ...SAVED].map((p) => ({ ...p, area: AREAS.find((a) => a.ids.includes(p.id))?.id, tips: tipsFor(p.id) }));
+
+// The tips for one place as a list of [label, text] pairs, in a fixed order. Empty when there are none.
+function tipsFor(id) {
+  const t = TIPS[id];
+  if (!t) return [];
+  return Object.keys(TIP_LABELS).filter((k) => t[k]).map((k) => [TIP_LABELS[k], t[k]]).concat(t.checked ? [["Checked", t.checked]] : []);
+}
 
 export const SEASONS = {
   spring: { name: "Spring", bg: "#ff9f86", ink: "#33100a", soft: "#6e2f22", day: "#ffb9a3",
