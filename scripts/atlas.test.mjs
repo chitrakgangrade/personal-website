@@ -97,15 +97,15 @@ test("the page script parses, and the stamp helpers draw every country", () => {
   assert.ok(out.svgs.every((s) => s.includes("<circle") && !s.includes("undefined") && !s.includes("NaN")));
 });
 
-test("stamps carry a trip count, except home and Ireland", () => {
+test("stamps carry a trip count, except home", () => {
   const page = readFileSync(new URL("../src/hours/hours.html", import.meta.url), "utf8");
   const start = page.indexOf("const counted = "), end = page.indexOf("const EXHIBIT = {");
   const out = vm.runInNewContext(src + "\n" + page.slice(start, end).replace(/const stampStyle[\s\S]*$/, "") + "\n;({ marks: ATLAS.map((a) => [a[0], postmark(a)]), italy: tripsLine(ATLAS[0]), once: tripsLine(ATLAS.find((a) => a[0] === 'Slovenia')), SORTED, BY_YEAR })", {});
   const mark = Object.fromEntries(out.marks);
   assert.ok(mark.Italy.includes("9×"));
   assert.ok(mark.Slovenia.includes("1×"));
-  for (const n of ["India", "Netherlands", "Ireland"]) assert.equal(mark[n], "", n);
-  assert.equal(out.marks.filter((m) => m[1]).length, 31);
+  for (const n of ["India", "Netherlands"]) assert.equal(mark[n], "", n);
+  assert.equal(out.marks.filter((m) => m[1]).length, 32);
   assert.equal(out.italy, "Nine trips, 2021 to 2026");
   assert.equal(out.once, "One trip, 2025");
   assert.equal(ATLAS[out.SORTED[0]][0], "Italy");

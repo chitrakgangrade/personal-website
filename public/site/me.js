@@ -234,8 +234,8 @@ const THINGS = [
     what: "I type what we did, and it works out which chores I mean and when they’re next due. Try it below. The chores are real and the dates are made up.",
     why: "Nobody at home could say when we last cleaned the extractor fan. The first version was a checklist. I read it, felt mildly guilty and did nothing.",
     wrong: "It keeps score of who does more, my wife or me. That was my idea." },
-  { slug: "news-bot", name: "News about companies I follow", state: "home", since: "December 2026", line: "A WhatsApp message when something happens, and how much it matters.", show: "news",
-    what: "It reads the news about the companies I follow. When something has happened, I get a short message with what it was and whether it changes anything.",
+  { slug: "news-bot", name: "Warren", state: "home", since: "December 2026", line: "A WhatsApp message when a company I follow has news, and how much it matters.", show: "news", go: ["See Warren", "https://chitrakgangrade.com/warren/"],
+    what: "Warren reads the news about the companies I follow. When something has happened, I get a short WhatsApp message with what it was and whether it changes anything. It’s an early version, and not financial advice.",
     why: "I was checking the news several times a day, mostly to confirm that there was none.",
     wrong: "In a quiet week it says nothing, and then I check whether it’s broken." },
   { slug: "daily-report", name: "A morning health report", state: "home", since: "July 2026", line: "Sleep and training from my watch, in one WhatsApp message a day.", show: "morning",
@@ -320,7 +320,7 @@ const ATLAS = [
   ["Germany", "Europe", 3, 2022, 2023, ["Munich", "Cologne", "Berlin"]],
   ["Finland", "Europe", 1, 2021, 2021, ["Lapland"]],
   ["Portugal", "Europe", 2, 2022, 2025, ["Lisbon", "Faro", "Albufeira"]],
-  ["Ireland", "Europe", 2, 2023, 2025, ["Dublin", "Cork", "Kerry"]],
+  ["Ireland", "Europe", 4, 2023, 2025, ["Dublin", "Cork", "Kerry"]],
   ["Czech Republic", "Europe", 2, 2018, 2020, ["Prague", "Brno"]],
   ["Austria", "Europe", 2, 2026, 2026, ["Salzburg", "Mühlbach", "Innsbruck"], "one of them in 2026"],
   ["Slovenia", "Europe", 1, 2025, 2025, ["Bovec"]],
@@ -349,8 +349,8 @@ const ATLAS = [
   ["Netherlands", "Home", 0, 2017, 2026, ["Amsterdam"], "since about 2017"],
 ];
 // One small drawing per country, 9 dots across. "#" is a dot. One thing each, no flags.
-// This country has no trip count I trust, so its stamp shows years and no number.
-const UNCOUNTED = ["Ireland"];
+// Countries without a trip count I trust go here: their stamp shows years and no number. None at the moment.
+const UNCOUNTED = [];
 const MOTIF = {
   "Italy": [".....##..", "....###..", "....##...", "...###...", "...##....", "..###....", "..##.....", ".#####..."],
   "United Kingdom": ["....#....", "..#####..", ".#######.", "#########", "....#....", "....#....", "....#....", "..#.#....", "...##...."],
