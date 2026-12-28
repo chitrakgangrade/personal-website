@@ -21,7 +21,7 @@
   "food": { "dateColumn": "Date", "proteinColumn": "Total Protein (g)" },
   "weighIns": { "dateColumn": "Date", "dateInTitle": true },
   "books": {},
-  "trips": { "countryColumn": "Country", "startColumn": "Start date", "endColumn": "End date", "whereColumn": "Places" },
+  "trips": { "countryColumn": "Name", "lastColumn": "Last Visit", "typeColumn": "Type", "skipTypes": ["Transit", "Domestic (India)"] },
   "github": {
     "repos": {
       "chitrakgangrade/personal-website": "site",
