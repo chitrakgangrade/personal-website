@@ -21,7 +21,7 @@
         if (kind === "ask") draw(which); $(".reply").textContent = text;
       }; }); draw();
     },
-    news() { box.innerHTML = `<div class="chat"><p>Company X reported last night. Sales are a little up and the plan hasn’t changed.</p><p>There is nothing for you to do.</p><p class="tag">Made up, but this is the tone.</p></div>`; },
+    news() { box.innerHTML = `<div class="chat" aria-label="Example messages from Warren"><p>Spotify reported this morning. Subscribers are up and the outlook is unchanged.</p><p>Does it matter? Not much. The plan you follow hasn’t changed.</p><p>Nothing for you to do. I’ll write again when something does.</p><p class="tag">Example, made up. An early version, and not financial advice.</p></div>`; },
     morning() { box.innerHTML = `<div class="chat"><p>Good morning. Here is how you slept, how you trained and what I think about both.</p><p class="tag">Made up. The real ones have numbers in them, and those stay between us.</p></div>`; },
     team() { box.innerHTML = `<ol class="steps">${[["Me", "I write the idea on a board. A sentence is enough."], ["Product manager", "Decides whether it’s worth doing, and writes down what “done” means. It can say no."], ["Designer", "Draws it, if there is something to look at."], ["Engineer", "Builds it."], ["Tester", "Tries to break it, and lists everything it couldn’t check."], ["Reviewer", "Compares the result with what I asked for."], ["Me again", "I try it, and say yes or no."]].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ol>`; },
     // The outline of each bit, its colour, and where its number goes. It is meant to be hard to guess at first.
