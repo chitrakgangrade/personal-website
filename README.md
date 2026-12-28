@@ -149,7 +149,7 @@ every morning at 07:00 on my Mac (`scripts/stats-nightly.sh`), and the footer sa
 | `lifts` | the top weight on each lift already on the page, only upward | the Notes of each session in the Workout Log: lines like `Leg Extension: 45kg x12` or `3x8 @ 100kg`, warm-ups left out. A jump of more than half in one go is treated as a misread |
 | `notion-days` | days of food logged, average protein on those days, mornings on the scale | two Notion logs: the food log's date and daily protein total, and the weight log's page title (its date) |
 | `books` | books finished and rated this year | the Books list, same columns as the reading lists |
-| `trips` | countries visited this year | Travel History, only trips that have ended |
+| `trips` | countries visited this year, added only | Travel History: a country whose last visit is this year, once that month is over. Trips already on the page, and their places, stay as written |
 | `github` | merged changes | pull requests merged this year in the repos in `scripts/stats-config.json` |
 
 What it never touches: the squash ranking, which lifts are shown, their starting weight and "when" text, `projects`, the 2027 goals, and `countriesEver`

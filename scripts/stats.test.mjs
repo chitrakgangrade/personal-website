@@ -10,7 +10,7 @@ import workouts, { fromRows as workoutRows, sheetFor } from "./stats/sources/wor
 import lifts, { fromNotes as liftNotes, topSet } from "./stats/sources/lifts.mjs";
 import notionDays from "./stats/sources/notion-days.mjs";
 import { fromPages as bookPages } from "./stats/sources/books.mjs";
-import { fromPages as tripPages } from "./stats/sources/trips.mjs";
+import { fromHistory as tripPages, monthOf } from "./stats/sources/trips.mjs";
 import { row, fromRows as prRows } from "./stats/sources/github.mjs";
 
 const real = (f) => readFileSync(new URL(`../src/data/${f}`, import.meta.url), "utf8");
@@ -134,12 +134,16 @@ test("books: finished and rated this year only, in order, with the month", () =>
   assert.deepEqual(values.books, [["Earlier", "A", 5, "May"], ["Later", "A", 4, "September"]]);
 });
 
-test("trips: only trips that have ended, countries once, and no exact dates in the output", () => {
-  const t = (country, start, end, where) => ({ properties: { Country: { type: "select", select: { name: country } }, "Start date": { type: "date", date: { start } }, "End date": { type: "date", date: end ? { start: end } : null }, Places: { type: "rich_text", rich_text: [{ plain_text: where }] } } });
-  const out = tripPages([t("Spain", "2026-08-01", "2026-08-09", "Altea"), t("Spain", "2026-10-01", "2026-10-03", "Madrid"), t("Japan", "2026-12-20", "2026-12-28", "Tokyo"), t("Peru", "2026-12-23", null, "Lima"), t("Chile", "2027-02-01", "2027-02-09", "x")], { year: "2026", today: "2026-12-24", config });
-  assert.deepEqual(out.values.trips, [["Spain", "August", "Altea, Madrid"]]);
-  assert.ok(!/\d/.test(JSON.stringify(out.values)));
+test("trips: adds a country once its last visit's month is over, keeps what I wrote, and never shows where I am now", () => {
+  const t = (country, last, type = "Visited") => ({ properties: { Name: { type: "title", title: [{ plain_text: country }] }, "Last Visit": { type: "rich_text", rich_text: [{ plain_text: last }] }, Type: { type: "select", select: { name: type } } } });
+  const block = { trips: [["Italy", "April", "Bari, then Verona"], ["India", "June", ""]] };
+  const pages = [t("Italy", "Apr 2026"), t("Spain", "Aug 2026"), t("Japan", "Dec 2026"), t("Qatar", "Mar 2026", "Transit"), t("Peru", "Jan 2025"), t("Chile", "nonsense"), t("Austria", "Jun 2026")];
+  const out = tripPages(pages, { year: "2026", today: "2026-12-24", config, yearBlock: block });
+  assert.deepEqual(out.values.trips, [["Italy", "April", "Bari, then Verona"], ["India", "June", ""], ["Austria", "June", ""], ["Spain", "August", ""]]);
+  assert.deepEqual(out.evidence.tripEnds, ["2026-08-31", "2026-06-30"]);
   assert.doesNotThrow(() => checkTrips(out.evidence, "2026-12-24"));
+  assert.ok(!/\d/.test(JSON.stringify(out.values)));
+  assert.deepEqual([monthOf("Aug 2026"), monthOf("September 2026"), monthOf("2026-02"), monthOf("Smarch 2026")], [["2026", 7], ["2026", 8], ["2026", 1], null]);
 });
 
 test("github: a change is code unless it only touches docs/ or Markdown, and the order is stable", () => {
