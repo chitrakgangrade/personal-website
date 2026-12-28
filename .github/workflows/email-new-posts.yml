@@ -1,0 +1,40 @@
+# After the live site deploys, emails subscribers about a new blog post (scripts/email-new-posts.mjs).
+# The email is scheduled an hour ahead, so it can still be stopped in Kit > Broadcasts.
+# Run it by hand with "test" to check the Kit key: it makes a draft, reads it back and deletes it.
+name: Email new posts
+
+on:
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "run, dry or test"
+        default: "dry"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: email-new-posts
+  cancel-in-progress: false
+
+jobs:
+  email:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Give GitHub Pages a minute to serve the new feed.
+      - run: sleep 60
+        if: ${{ github.event_name != 'workflow_dispatch' }}
+      - run: node scripts/email-new-posts.mjs ${{ (github.event.inputs.mode == 'dry' && '--dry') || (github.event.inputs.mode == 'test' && '--test') || '' }}
+        env:
+          KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
