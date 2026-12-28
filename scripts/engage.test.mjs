@@ -75,11 +75,11 @@ test("form controls are at least 44 px tall, and the hidden trap is off screen",
   assert.match(template, /\.engage \.trap \{ position: absolute; left: -9999px/);
 });
 
-test("the live sign-up uses the real Kit form and says who sends the emails", () => {
+test("the live sign-up uses the real Kit form and says the emails come through Kit", () => {
   const h = engageHtml(KIT_FORM_ID, "");
   assert.match(KIT_FORM_ID, /^\d+$/);
   assert.match(h, new RegExp(`app\\.kit\\.com/forms/${KIT_FORM_ID}/subscriptions`));
-  assert.match(h, /Kit sends the emails/);
+  assert.match(h, /Emails come through Kit\./);
 });
 
 test("the Kit form is sent in the background, falls back to a plain post, and shows Kit's answer only as text", () => {

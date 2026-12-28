@@ -4,6 +4,10 @@
     "changes": [
       {
         "part": "blog",
+        "line": "The note under the email sign-up is shorter."
+      },
+      {
+        "part": "blog",
         "line": "You can get new posts by email now: there is a sign-up under every post."
       },
       {
