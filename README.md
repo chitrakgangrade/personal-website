@@ -146,12 +146,13 @@ every morning at 07:00 on my Mac (`scripts/stats-nightly.sh`), and the footer sa
 | --- | --- | --- |
 | `garmin` | steps, step days, 10,000-step days, biggest day, sleep | the Garmin Log in Notion: the date, steps and sleep hours only |
 | `workouts` | workouts by month and kind | the shared workout sheet for the year, read as CSV. A type counts by how it starts: Gym, PT and Home workout are strength, Squash and Padel are squash |
+| `lifts` | the top weight on each lift already on the page, only upward | the Notes of each session in the Workout Log: lines like `Leg Extension: 45kg x12` or `3x8 @ 100kg`, warm-ups left out. A jump of more than half in one go is treated as a misread |
 | `notion-days` | days of food logged, average protein on those days, mornings on the scale | two Notion logs: the food log's date and daily protein total, and the weight log's page title (its date) |
 | `books` | books finished and rated this year | the Books list, same columns as the reading lists |
 | `trips` | countries visited this year | Travel History, only trips that have ended |
 | `github` | merged changes | pull requests merged this year in the repos in `scripts/stats-config.json` |
 
-What it never touches: the squash ranking, the lifts (the sheet has no lifts tab, so they stay as I saved them), `projects`, the 2027 goals, and `countriesEver`
+What it never touches: the squash ranking, which lifts are shown, their starting weight and "when" text, `projects`, the 2027 goals, and `countriesEver`
 (that comes from the atlas). Each source writes only its own fields.
 
 - **A source fails:** it keeps its old numbers and its old date. If a source's date is two days old, the run ends red.
@@ -170,8 +171,8 @@ Setup on the Mac, once:
 1. **Settings:** `~/.config/website-stats/env`, `chmod 600`, never in this repo. It holds the Notion list ids, one workout
    sheet id a year (`WORKOUT_SHEET_ID_2026`, then `WORKOUT_SHEET_ID_2027`) and `NOTION_TOKEN`. A sheet must allow
    "anyone with the link can view". Dates without a year, like `2-Jan`, are only read from a sheet named for its year.
-2. **Notion:** an internal integration with only "Read content", shared with the Garmin Log, Daily Meal Log, Daily Weight Log,
-   Travel History and Books. Its token goes after `NOTION_TOKEN=` in the settings file.
+2. **Notion:** an internal integration with only "Read content", shared with the Garmin Log, Workout Log, Daily Meal Log,
+   Daily Weight Log, Travel History and Books. Its token goes after `NOTION_TOKEN=` in the settings file.
 3. **GitHub** is read with the Mac's `gh` login. The token is held in memory for the run and never written down.
 4. **A clone used only for this job:** `git clone https://github.com/chitrakgangrade/personal-website ~/Claude/automation/website-stats`.
    The job resets it to `origin/main` every run.

@@ -8,6 +8,16 @@
     "strength": ["Gym", "PT", "Home workout"],
     "squash": ["Squash", "Padel"]
   },
+  "lifts": {
+    "dateColumn": "Date",
+    "notesColumn": "Notes",
+    "aliases": {
+      "Dumbbell bench press": ["Bench press", "DB bench press", "Dumbbell bench"],
+      "Incline dumbbell press": ["Incline chest press", "Incline DB press", "Incline press"],
+      "Single-leg deadlift": ["Single leg deadlift", "SL deadlift", "Single-leg RDL", "Single leg RDL"],
+      "Split squat": ["Bulgarian split squat"]
+    }
+  },
   "food": { "dateColumn": "Date", "proteinColumn": "Total Protein (g)" },
   "weighIns": { "dateColumn": "Date", "dateInTitle": true },
   "books": {},

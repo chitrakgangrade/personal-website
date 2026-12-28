@@ -3,7 +3,7 @@
 import { privateFindings } from "../books-lists.mjs";
 import { CheckError, MONTHS, isDay, sum } from "./util.mjs";
 
-export const SOURCE_NAMES = ["garmin", "workouts", "notion-days", "books", "trips", "github"];
+export const SOURCE_NAMES = ["garmin", "workouts", "lifts", "notion-days", "books", "trips", "github"];
 export const ALLOWED_FILES = ["src/data/life.json", "src/data/shipped.json"];
 
 const fail = (where, what) => { throw new CheckError(`${where}: ${what}`); };
