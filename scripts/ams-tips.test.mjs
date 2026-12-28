@@ -37,5 +37,10 @@ test("the page shows the tips folded, and hides the block when there are none", 
 
 test("the tick list names every place once", () => {
   const out = tickList();
-  for (const p of PLACES) assert.equal(out.split(`- [ ] ${p.name} (`).length - 1, 1, p.name);
+  for (const p of PLACES) assert.equal(out.split(`\n- ${p.name} (`).length - 1, 1, p.name);
+});
+
+test("the tick list gives each place three tappable boxes", () => {
+  const out = tickList();
+  assert.equal(out.split("\n    - [ ] ").length - 1, PLACES.length * 3);
 });
