@@ -27,7 +27,9 @@ const picture = t.card ? `/play/${t.card[0].split("/")[1]}/og.png` : "/og-image.
             <div><h2>Why</h2><p>{t.why}</p></div>
             <div><h2>What’s wrong with it</h2><p>{t.wrong}</p></div>
           </div>
-          {t.show !== "picture" && t.go && <p class="more"><a href={withBase("/" + t.go[1])}>{t.go[0]}</a></p>}
+          {t.show !== "picture" && t.go && (/^https:\/\//.test(t.go[1])
+            ? <p class="go"><a class="pill full" href={t.go[1]} rel="noopener">{t.go[0]}</a></p>
+            : <p class="more"><a href={withBase("/" + t.go[1])}>{t.go[0]}</a></p>)}
           {t.post && <p class="more">I wrote about it: <a href={withBase(`/blog/${t.post[0]}/`)}>{t.post[1]}</a></p>}
         </div>
       </div>

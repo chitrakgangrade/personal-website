@@ -7,6 +7,10 @@
         "line": "You can sign up for new posts from any page now: there is a link at the top and a form at the bottom."
       },
       {
+        "part": "tinkering",
+        "line": "The news bot on Tinkering is now named: Warren. It has made-up example messages and a link."
+      },
+      {
         "part": "blog",
         "line": "The duck on the blog page no longer says there is no newsletter."
       },
