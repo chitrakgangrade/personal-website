@@ -132,6 +132,8 @@ test("books: finished and rated this year only, in order, with the month", () =>
   const p = (title, status, rating, date) => ({ properties: { Title: { type: "title", title: [{ plain_text: title }] }, Author: { type: "rich_text", rich_text: [{ plain_text: "A" }] }, Rating: { type: "number", number: rating }, Status: { type: "select", select: { name: status } }, "Date Read": { type: "date", date: date ? { start: date } : null } } });
   const { values } = bookPages([p("Later", "Read", 4, "2026-09-02"), p("Earlier", "Read", 5, "2026-05-10"), p("Unrated", "Read", null, "2026-06-01"), p("Reading", "Currently Reading", null, null), p("Last year", "Read", 3, "2025-12-30")], "2026");
   assert.deepEqual(values.books, [["Earlier", "A", 5, "May"], ["Later", "A", 4, "September"]]);
+  const tagged = bookPages([p("Lonesome Dove (Lonesome Dove, #1)", "Read", 5, "2026-05-10"), p("New One (Some Series, #2)", "Read", 4, "2026-06-01")], "2026", { books: [["Lonesome Dove", "Larry M. as I wrote it", 5, "May"]] });
+  assert.deepEqual(tagged.values.books, [["Lonesome Dove", "Larry M. as I wrote it", 5, "May"], ["New One", "A", 4, "June"]]);
 });
 
 test("trips: adds a country once its last visit's month is over, keeps what I wrote, and never shows where I am now", () => {
@@ -323,6 +325,7 @@ test("garmin: steps and sleep from the Garmin Log, asking only for the date, ste
   const q = calls.filter((u) => u.includes("/query"));
   assert.ok(q.length && q.every((u) => u.includes("filter_properties=dd") && u.includes("st") && u.includes("sl") && !u.includes("hr")));
   assert.throws(() => sleepOf({ "2026-01-01": 30 }, "2026"), SourceError);
+  assert.deepEqual(sleepOf({ "2026-01-01": 0.2, "2026-01-02": 7.5 }, "2026").nights[0], 1); // a watch that was off is not a night
 });
 
 test("notion days: weigh-ins counted from the page title, without asking for the weight", async () => {
