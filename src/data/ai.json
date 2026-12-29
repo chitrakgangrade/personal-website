@@ -1,5 +1,5 @@
 {
-  "counted": "2026-12-28",
+  "counted": "2026-12-29",
   "since": "2026-12-07",
   "days": {
     "2026-12-07": {
@@ -256,16 +256,16 @@
     },
     "2026-12-28": {
       "me": {
-        "input": 0,
-        "output": 0,
-        "cacheWrite": 0,
-        "cacheRead": 0
+        "input": 1120,
+        "output": 361100,
+        "cacheWrite": 1535200,
+        "cacheRead": 100045372
       },
       "team": {
-        "input": 1212,
-        "output": 13294,
-        "cacheWrite": 3090862,
-        "cacheRead": 10870004
+        "input": 4984,
+        "output": 54430,
+        "cacheWrite": 12413240,
+        "cacheRead": 40778042
       }
     }
   }
