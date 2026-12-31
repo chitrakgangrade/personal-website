@@ -12,7 +12,8 @@ export const todayIn = (now = new Date()) => new Intl.DateTimeFormat("en-CA", { 
 export const dayOf = (iso) => todayIn(new Date(iso));
 
 export const addDays = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
-export const isDay = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T12:00:00Z`));
+// A real calendar day: 2026-02-31 is not one, though Date.parse would roll it over.
+export const isDay = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T12:00:00Z`)) && new Date(`${s}T12:00:00Z`).toISOString().slice(0, 10) === s;
 export const monthName = (iso) => MONTHS[+iso.slice(5, 7) - 1];
 export const longDate = (iso) => `${+iso.slice(8, 10)} ${monthName(iso)} ${iso.slice(0, 4)}`;
 
@@ -65,13 +66,22 @@ export function table(rows, headings) {
   return rows.slice(1).map((r) => Object.fromEntries(headings.map((h, i) => [h, (r[at[i]] ?? "").trim()])));
 }
 
-// A date from a sheet: 2026-12-23, 23/12/2026 or 23-12-2026. Anything else is an error, never a guess.
-export function sheetDay(s) {
+// A date from a sheet: 2026-12-23, 23/12/2026 or 23-12-2026, or 23-Dec when the sheet is for one year and `year` is given.
+// Anything else is an error, never a guess.
+export function sheetDay(s, year) {
   const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s), eu = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s);
-  const [y, m, d] = iso ? [iso[1], iso[2], iso[3]] : eu ? [eu[3], eu[2], eu[1]] : [];
+  const short = year && /^(\d{1,2})[ -]([A-Za-z]{3})$/.exec(s), mon = short ? MONTHS.findIndex((m) => m.slice(0, 3).toLowerCase() === short[2].toLowerCase()) + 1 : 0;
+  const [y, m, d] = iso ? [iso[1], iso[2], iso[3]] : eu ? [eu[3], eu[2], eu[1]] : mon ? [String(year), String(mon), short[1]] : [];
   const out = y && `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
   if (!out || !isDay(out)) throw new SourceError("A date in the sheet could not be read.");
   return out;
+}
+
+// A date written out in a page title, as Notion shows it: "December 28, 2026". Anything else is "".
+export function titleDay(s) {
+  const t = /^([A-Z][a-z]+) (\d{1,2}), (\d{4})$/.exec(String(s).trim()), m = t ? MONTHS.indexOf(t[1]) + 1 : 0;
+  const out = m ? `${t[3]}-${String(m).padStart(2, "0")}-${t[2].padStart(2, "0")}` : "";
+  return isDay(out) ? out : "";
 }
 
 export const sum = (a) => a.reduce((s, x) => s + x, 0);

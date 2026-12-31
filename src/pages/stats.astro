@@ -5,6 +5,7 @@
 import { visitAmsterdam } from "../utils/visit-amsterdam.mjs";
 import { getCollection } from "astro:content";
 import { withBase } from "../utils/url";
+import { signupHtml, subscribeLink } from "../utils/signup.mjs";
 import { iconLinks } from "../utils/icon-links";
 import life from "../data/life.json";
 import { MONTHS, fmt, board, all } from "../data/stats";
@@ -74,6 +75,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
     <Fragment set:html={iconLinks()} />
     <link rel="alternate" type="application/rss+xml" title="Chitrak Gangrade" href={withBase("/rss.xml")} />
     <link rel="stylesheet" href={withBase("/site/fonts/fonts.css")} />
+    <link rel="stylesheet" href={withBase("/site/signup.css")} />
     <style is:inline>
       :root { --pink: #ffa9c2; --green: #3fcf8a; --yellow: #ffcd1f; --blue: #1b3c9c; --violet: #b9a2ff; --sky: #8fd0f5; --bg: #8fd0f5; --ink: #06263a; --soft: #1d4a66; --pop: #ffcd1f; --paper: #f5f3ff; --faint: color-mix(in srgb, var(--ink) 13%, transparent); --mid: color-mix(in srgb, var(--ink) 34%, var(--bg)); color-scheme: light; }
       * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
@@ -281,7 +283,7 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
         {SIDES.map(([slug, name]) => <a href={withBase("/") + "#" + slug}><i class="of" style={`--c: var(${DOT[slug]})`}></i>{name}</a>)}
       </nav>
       <a href={withBase("/stats/")} id="statslink" aria-current="page"><i class="of" style="--c: var(--sky)"></i>Stats</a>
-      <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a>
+      <a href={withBase("/blog/")} id="bloglink"><i class="of" style="--c: var(--violet)"></i>Blog</a><Fragment set:html={subscribeLink()} />
       <div class="aimenu" id="aimenu" data-text={withBase("/text/")}>
         <button type="button" class="aibtn" aria-haspopup="true" aria-expanded="false" aria-controls="aimenu-list" aria-label="Use this site with an AI"><Fragment set:html={pageMark} /><span class="aibtn-t" aria-hidden="true">AI</span></button>
         <div class="aipop" id="aimenu-list" role="group" aria-label="Use this site with an AI" hidden>
@@ -481,6 +483,8 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
         <p class="note">Steps come from my Garmin watch. Workouts come from the sheet I keep with friends. Sleep hours come from the same watch, as a monthly average over the nights it recorded; one night in January looked like a recording error, so I left it out. Food and weigh-ins come from logs I keep in Notion, counted as days or sessions. Protein is the plain average of the daily totals in the food log, over the days that have one. A merged change is a pull request on GitHub, and it changed how something works if it touched any file that isn't a note.</p>
       </details>
 
+      <Fragment set:html={signupHtml("footer", { id: "subscribe", foot: true })} />
+
       <footer><span>Last updated {updated}</span><nav><a href={withBase("/")}>Back to the front page</a></nav></footer>
     </main>
 
@@ -519,6 +523,8 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
         <div class="num" set:html={board(next?.n ?? 0)} />
         <ol class="dots" aria-hidden="true">{Array.from({ length: 100 }, (_, i) => <li class={next?.dots[i] ?? ""} />)}</ol>
       </section>
+
+      <Fragment set:html={signupHtml("footer", { id: "subscribe-2", foot: true })} />
 
       <footer><span>Last updated {updated}</span><nav><a href={withBase("/")}>Back to the front page</a></nav></footer>
     </main>
@@ -604,5 +610,6 @@ const sleepBest = S.avg.indexOf(Math.max(...S.avg));
       document.addEventListener("pointerdown", (e) => { if (current && !current.contains(e.target)) current.hide(); });
     </script>
     <script is:inline src={withBase("/site/quiet.js")}></script>
+    <script is:inline src={withBase("/site/signup.js")}></script>
   </body>
 </html>

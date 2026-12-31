@@ -25,6 +25,14 @@
       {
         "part": "tinkering",
         "line": "Warren, my bot for people with company stock, has its own page and a waitlist."
+      },
+      {
+        "part": "travel",
+        "line": "On the Amsterdam page, the dot next to Stats no longer touches the word."
+      },
+      {
+        "part": "site",
+        "line": "You can sign up for new posts from any page now: there is a link at the top and a form at the bottom."
       }
     ]
   },
