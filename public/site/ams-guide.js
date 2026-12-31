@@ -74,18 +74,12 @@
   for (const k of ["pointerup", "pointercancel"]) town.addEventListener(k, () => { held = null; });
 
   // ---------- the bell ----------
-  let ding = -9, laneT = 0, rode = 0, audio = null, crowd = [30, 58, 92].map((x, i) => ({ x, i, gone: 0 }));
+  let ding = -9, laneT = 0, rode = 0, crowd = [30, 58, 92].map((x, i) => ({ x, i, gone: 0 }));
   const COATS = ["#ffcd1f", "#3fcf8a", "#ffa9c2", "#8fd8f2"];
-  // The bell is made here and played as an ordinary sound file. A phone on silent mutes sound made with Web Audio, but plays this.
-  const bellSound = () => {
-    const rate = 22050, n = Math.round(rate * 1.25), b = new DataView(new ArrayBuffer(44 + n * 2)), str = (o, x) => [...x].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
-    str(0, "RIFF"); b.setUint32(4, 36 + n * 2, true); str(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, rate, true); b.setUint32(28, rate * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); str(36, "data"); b.setUint32(40, n * 2, true);
-    const tone = (t) => (t < 0 ? 0 : [[1, 0.5, 5], [2.01, 0.28, 7], [2.98, 0.2, 9], [4.17, 0.12, 13]].reduce((v, [m, a, d]) => v + a * Math.exp(-t * d) * sin(TAU * 1480 * m * t), 0) * Math.min(1, t * 900));
-    for (let i = 0; i < n; i++) { const t = i / rate, v = tone(t) + tone(t - 0.17) * 1.05; b.setInt16(44 + i * 2, clamp(v * 0.62, -1, 1) * 32767, true); }
-    return new Audio(URL.createObjectURL(new Blob([b.buffer], { type: "audio/wav" })));
-  };
+  // The sound itself lives in ams-bell.js, shared with the ride.
   const sound = () => {
-    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; audio ??= bellSound(); audio.currentTime = 0; audio.play()?.catch(() => {}); navigator.vibrate?.([30, 90, 30]); } catch { /* a silent bell still works */ }
+    AMS_BELL.ring();
+    try { navigator.vibrate?.([30, 90, 30]); } catch { /* fine */ }
   };
   // What somebody saves stays on their own phone.
   const saved = (() => { let l = []; try { l = JSON.parse(localStorage.getItem("ams-saved")) || []; } catch { /* then it lasts as long as the page */ } l = l.filter((id) => PLACE[id]); return { all: () => l, has: (id) => l.includes(id), toggle: (id) => { l = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; try { localStorage.setItem("ams-saved", JSON.stringify(l)); } catch { /* fine */ } kept(); return l.includes(id); } }; })();

@@ -4,6 +4,10 @@
     "changes": [
       {
         "part": "travel",
+        "line": "The Amsterdam bell now sounds like a real bike bell, in the lane, the game and the ride."
+      },
+      {
+        "part": "travel",
         "line": "The Amsterdam page has a Festivals section: King's Day, Pride, ADE, SAIL and more, with dates."
       }
     ]
@@ -13,7 +17,7 @@
     "changes": [
       {
         "part": "travel",
-        "line": "The Amsterdam guide now marks the places I love, and lists more that aren't on the map yet."
+        "line": "On the Amsterdam page, the dot next to Stats no longer touches the word."
       },
       {
         "part": "site",
@@ -41,11 +45,11 @@
       },
       {
         "part": "travel",
-        "line": "Travel stamps corrected: Kerry, Bruges and Innsbruck are in, and a trip I never took is out."
+        "line": "The Amsterdam guide now marks the places I love, and lists more that aren't on the map yet."
       },
       {
         "part": "travel",
-        "line": "On the Amsterdam page, the dot next to Stats no longer touches the word."
+        "line": "Travel stamps corrected: Kerry, Bruges and Innsbruck are in, and a trip I never took is out."
       }
     ]
   },
