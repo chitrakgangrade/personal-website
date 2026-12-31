@@ -53,7 +53,9 @@ export async function runStats({ life, shipped, config, sources, env, fetchFn, t
         allOk = false; say(e instanceof SourceError ? `failed, old numbers kept (${e.message})` : "failed, old numbers kept"); continue;
       }
       const asOf = r.asOf ?? today;
-      if (src.daily && asOf < addDays(today, -1)) { allOk = false; say("stale, old numbers kept"); continue; }
+      // A closed year's last day is 31 December, so that is as fresh as its data can be.
+      const fresh = final ? [addDays(today, -1), `${year}-12-31`].sort()[0] : addDays(today, -1);
+      if (src.daily && asOf < fresh) { allOk = false; say("stale, old numbers kept"); continue; }
       checkTrips(r.evidence, today);
 
       const trial = { life: structuredClone(life), shipped: structuredClone(shipped) };

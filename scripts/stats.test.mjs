@@ -347,3 +347,10 @@ test("notion days: weigh-ins counted from the page title, without asking for the
   assert.ok(weigh[0].includes("filter_properties=dd") && !weigh[0].includes("ww") && weigh[1].includes(", 2026"));
   assert.ok(!JSON.stringify(out).includes("101.7"));
 });
+
+test("year switch: last year's watch data up to 31 December is fresh enough to close the year, even days later", async () => {
+  const f = fixture();
+  const sources = good(); sources[0] = { name: "garmin", daily: true, async read({ year }) { return { asOf: year === "2026" ? "2026-12-31" : "2027-01-04", values: { steps: [150, 250, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], stepDays: 3, tenKDays: 1, biggestDay: { steps: 250, month: "February" } } }; } };
+  const out = await runStats({ ...f, config, sources, env: {}, fetchFn: null, today: "2027-01-05" });
+  assert.equal(out.life.years[2026].frozen, true);
+});
