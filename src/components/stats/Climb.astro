@@ -1,13 +1,12 @@
 ---
-// The running total of merged changes, plus one strip per project on the same time line.
+// The running total of merged changes.
 // Dark is a change to how something works, the lighter band is a change to the notes only.
 // The page's script gives every .chart its hover label.
 import { MONTHS, fmt } from "../../data/stats";
 
 interface Step { from: string; label: string; added: number; code: number; total: number; future: boolean }
-interface Lane { name: string; count: number; before: number; spans: { code: number; notes: number }[] }
-interface Props { steps: Step[]; lanes: Lane[]; daily: boolean; before: number; beforeMonths: string[] }
-const { steps, lanes, daily, before, beforeMonths } = Astro.props;
+interface Props { steps: Step[]; daily: boolean; before: number; beforeMonths: string[] }
+const { steps, daily, before, beforeMonths } = Astro.props;
 
 const N = steps.length;
 const done = steps.filter((s) => !s.future);
@@ -29,7 +28,6 @@ const when = (s: Step) => {
 const tip = (s: Step) => (s.future ? `${when(s)}: still to come` : `${when(s)}: ${s.added ? `${fmt(s.added)} merged` : "none"}, ${fmt(s.total)} so far`);
 const showLabel = (i: number) => (daily ? i % 7 === 0 : steps[i].label !== "");
 const endAt = `${(done.length / N) * 100}%`;
-const laneTop = Math.max(1, ...lanes.flatMap((l) => l.spans.map((s) => s.code + s.notes)));
 ---
 
 <div class="climb chart">
@@ -52,27 +50,6 @@ const laneTop = Math.max(1, ...lanes.flatMap((l) => l.spans.map((s) => s.code + 
 <ul class="key">
   <li><i></i>Changed how something works</li>
   <li><i class="mid"></i>Only changed the notes</li>
-</ul>
-
-<h3 class="lanes-title">Project by project</h3>
-<p class="soft">One bar a {daily ? "day" : "week"}, on the same dates as above.</p>
-<ul class="lanes">
-  {lanes.map((l) => (
-    <li>
-      <p><b>{l.name}</b><span>{fmt(l.count)}{l.before > 0 && <span class="soft"> · {l.before} earlier</span>}</span></p>
-      <div class="chart lane">
-        <div class="cols" style={`--n:${N}`} aria-hidden="true">
-          {l.spans.map((s, i) => (
-            <div class="col" data-tip={steps[i].future ? `${when(steps[i])}: still to come` : `${l.name}, ${when(steps[i])}: ${s.code + s.notes || "none"}`}>
-              {s.code > 0 && <i style={`height:${(s.code / laneTop) * 100}%`} />}
-              {s.notes > 0 && <i class="mid" style={`height:${(s.notes / laneTop) * 100}%`} />}
-            </div>
-          ))}
-        </div>
-        <div class="tip" role="status"></div>
-      </div>
-    </li>
-  ))}
 </ul>
 
 <div class="sr"><table>
