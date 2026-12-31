@@ -140,18 +140,19 @@ keep-awake job does that while Chitrak is logged in).
 ## The stats page updates itself
 
 `/stats` reads two files, `src/data/life.json` and `src/data/shipped.json`. `scripts/stats-update.mjs` rebuilds them
-every night (06:30 UTC) and the footer says when. Each source is one small file in `scripts/stats/sources/`:
+every morning at 07:00 on my Mac (`scripts/stats-nightly.sh`), and the footer says when. Each source is one small file in `scripts/stats/sources/`:
 
 | Source | Fills in | Comes from |
 | --- | --- | --- |
-| `garmin` | steps, step days, 10,000-step days, biggest day | `daily-steps.json` (date and steps only), pushed by the Garmin sync to a private repo |
-| `workouts` | workouts by month and kind, the two weights on each lift | the shared workout sheet, read as CSV |
-| `notion-days` | days of food logged, average protein on those days, mornings on the scale | two Notion logs: the date column, and the food log's daily protein total |
+| `garmin` | steps, step days, 10,000-step days, biggest day, sleep | the Garmin Log in Notion: the date, steps and sleep hours only |
+| `workouts` | workouts by month and kind | the shared workout sheet for the year, read as CSV. A type counts by how it starts: Gym, PT and Home workout are strength, Squash and Padel are squash |
+| `lifts` | the top weight on each lift already on the page, only upward | the Notes of each session in the Workout Log: lines like `Leg Extension: 45kg x12` or `3x8 @ 100kg`, warm-ups left out. A jump of more than half in one go is treated as a misread |
+| `notion-days` | days of food logged, average protein on those days, mornings on the scale | two Notion logs: the food log's date and daily protein total, and the weight log's page title (its date) |
 | `books` | books finished and rated this year | the Books list, same columns as the reading lists |
-| `trips` | countries visited this year | Travel History, only trips that have ended |
+| `trips` | countries visited this year, added only | Travel History: a country whose last visit is this year, once that month is over. Trips already on the page, and their places, stay as written |
 | `github` | merged changes | pull requests merged this year in the repos in `scripts/stats-config.json` |
 
-What it never touches: the squash ranking, the "when" text on lifts, `projects`, the 2027 goals, and `countriesEver`
+What it never touches: the squash ranking, which lifts are shown, their starting weight and "when" text, `projects`, the 2027 goals, and `countriesEver`
 (that comes from the atlas). Each source writes only its own fields.
 
 - **A source fails:** it keeps its old numbers and its old date. If a source's date is two days old, the run ends red.
@@ -165,21 +166,23 @@ What it never touches: the squash ranking, the "when" text on lifts, `projects`,
 - **Try it:** `node scripts/stats-update.mjs --dry-run` says which files would change, without writing. `--today 2027-01-01` pretends it's that day.
   Without the keys below, every source says "Not set up yet" and keeps its numbers.
 
-One-time setup (the first version is a pull request, so nothing publishes without a merge):
+Setup on the Mac, once:
 
-1. Move `scripts/stats-update.workflow.yml` to `.github/workflows/stats-update.yml`.
-2. **Garmin:** have the Garmin sync push `daily-steps.json` to a private repo, as `{"2026-12-22": 8123, ...}`.
-   Create a read-only fine-grained token for that repo. Secret `GARMIN_TOKEN`, variable `GARMIN_DATA_REPO` (`owner/name`).
-3. **Workout sheet:** variable `WORKOUT_SHEET_ID`. Set the tab and column names in `scripts/stats-config.json`.
-   The sheet must allow "anyone with the link can view".
-4. **Notion:** share the Food log, Weigh-in log, Travel History and Books with the integration used for the reading lists
-   (`NOTION_TOKEN`). Variables `NOTION_FOOD_DATABASE_ID`, `NOTION_WEIGHIN_DATABASE_ID`, `NOTION_TRAVEL_DATABASE_ID`, `BOOKS_DATABASE_ID`.
-   Check the column names under `food`, `weighIns` and `trips` in `scripts/stats-config.json`.
-5. **GitHub:** a read-only token for the private repos, secret `STATS_GITHUB_TOKEN`. Check the repo to project map in `scripts/stats-config.json`.
-6. Run the workflow once from the Actions tab and read the pull request it opens. The first run will probably differ from the
-   hand-saved numbers. Because that can lower a total, run it with `accept_lower: all` this once.
-7. After merging, set the repository variable `STATS_AUTO_PUBLISH` to `true`. From then on it publishes only those two files, only when the checks pass.
-   It needs to be allowed to push to `main`. If `main` is protected, leave the variable unset and it stays in pull-request mode.
+1. **Settings:** `~/.config/website-stats/env`, `chmod 600`, never in this repo. It holds the Notion list ids, one workout
+   sheet id a year (`WORKOUT_SHEET_ID_2026`, then `WORKOUT_SHEET_ID_2027`) and `NOTION_TOKEN`. A sheet must allow
+   "anyone with the link can view". Dates without a year, like `2-Jan`, are only read from a sheet named for its year.
+2. **Notion:** an internal integration with only "Read content", shared with the Garmin Log, Workout Log, Daily Meal Log,
+   Daily Weight Log, Travel History and Books. Its token goes after `NOTION_TOKEN=` in the settings file.
+3. **GitHub** is read with the Mac's `gh` login. The token is held in memory for the run and never written down.
+4. **A clone used only for this job:** `git clone https://github.com/chitrakgangrade/personal-website ~/Claude/automation/website-stats`.
+   The job resets it to `origin/main` every run.
+5. **Schedule:** copy `scripts/stats-nightly.plist` to `~/Library/LaunchAgents/com.chitrak.website-stats.plist`, then
+   `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.chitrak.website-stats.plist`. Run it now with
+   `launchctl kickstart gui/$(id -u)/com.chitrak.website-stats`. The log is `~/Library/Logs/website-stats.log`.
+6. After a correction that lowers a total, run it once by hand with `ACCEPT_LOWER=all sh scripts/stats-nightly.sh` in the clone.
+
+Each run publishes only the two data files, only when the tests pass and the site builds. It runs only while I'm logged in on the Mac.
+`scripts/stats-update.workflow.yml` is the GitHub Actions version of the same job. It is not in use.
 
 ## Email sign-up and comments under posts
 

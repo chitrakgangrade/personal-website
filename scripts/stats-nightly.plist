@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Runs scripts/stats-nightly.sh every morning at 07:00, after the Garmin sync has written yesterday. Replace
+     /Users/chitrakgangrade/Claude/automation/website-stats with the full path to a clone used only for this job.
+     Install steps are in the README, under "The stats page updates itself". -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.chitrak.website-stats</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>/Users/chitrakgangrade/Claude/automation/website-stats/scripts/stats-nightly.sh</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/chitrakgangrade/Claude/automation/website-stats</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key><integer>7</integer>
+    <key>Minute</key><integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key><string>/Users/chitrakgangrade/Library/Logs/website-stats.log</string>
+  <key>StandardErrorPath</key><string>/Users/chitrakgangrade/Library/Logs/website-stats.log</string>
+</dict>
+</plist>

@@ -2,14 +2,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { format, lastUpdated, parseCsv, CheckError, SourceError } from "./stats/util.mjs";
+import { format, lastUpdated, parseCsv, sheetDay, titleDay, CheckError, SourceError } from "./stats/util.mjs";
 import { validateLife, validateShipped, checkChangedFiles, checkTrips } from "./stats/checks.mjs";
 import { runStats } from "./stats/run.mjs";
-import { fromDays } from "./stats/sources/garmin.mjs";
-import { fromRows as workoutRows } from "./stats/sources/workouts.mjs";
+import garmin, { fromDays, sleepOf } from "./stats/sources/garmin.mjs";
+import workouts, { fromRows as workoutRows, sheetFor } from "./stats/sources/workouts.mjs";
+import lifts, { fromNotes as liftNotes, topSet } from "./stats/sources/lifts.mjs";
 import notionDays from "./stats/sources/notion-days.mjs";
 import { fromPages as bookPages } from "./stats/sources/books.mjs";
-import { fromPages as tripPages } from "./stats/sources/trips.mjs";
+import { fromHistory as tripPages, monthOf } from "./stats/sources/trips.mjs";
 import { row, fromRows as prRows } from "./stats/sources/github.mjs";
 
 const real = (f) => readFileSync(new URL(`../src/data/${f}`, import.meta.url), "utf8");
@@ -21,7 +22,7 @@ const SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "O
 function fixture() {
   const life = {
     counted: "23 December 2026",
-    sources: { garmin: "2026-12-23", workouts: "2026-12-23", "notion-days": "2026-12-23", books: "2026-12-23", trips: "2026-12-23", github: "2026-12-23" },
+    sources: { garmin: "2026-12-23", workouts: "2026-12-23", lifts: "2026-12-23", "notion-days": "2026-12-23", books: "2026-12-23", trips: "2026-12-23", github: "2026-12-23" },
     years: {
       2026: {
         months: SHORT, steps: [100, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], stepDays: 2, tenKDays: 0, biggestDay: { steps: 200, month: "February" },
@@ -45,7 +46,7 @@ const good = () => [
   src("books", { books: [["Old Book", "An Author", 4, "May"], ["New Book", "Someone", 5, "June"]] }),
   src("trips", { trips: [["Italy", "April", "Bari"]] }, { evidence: { tripEnds: ["2026-04-20"] } }),
   // Like the real source, only rows dated in the year asked for.
-  { name: "github", async read({ year }) { return { asOf: null, values: { prs: [["2026-12-09", "site", 1, 20], ["2026-12-10", "site", 0, 0]].filter((r) => r[0].startsWith(year)) } }; } },
+  { name: "github", async read({ year }) { return { asOf: null, values: { prs: [["2026-12-09", "site", 1, 20], ["2026-12-10", "site", 0, 0]].filter((r) => r[0].startsWith(year)) } }; } },  src("lifts", {}), // last, so the positions above stay as the tests use them
 ];
 const run = (o = {}) => { const f = fixture(); return runStats({ ...f, config, sources: good(), env: {}, fetchFn: null, today: "2026-12-24", ...o }); };
 
@@ -64,12 +65,45 @@ test("garmin: monthly steps, days, 10,000-step days, biggest day, and the latest
   assert.throws(() => fromDays({}, "2026"), SourceError);
 });
 
-test("workouts: counts per kind and month, and only the two weights on a lift change", () => {
-  const done = [["2026-01-02", "Strength"], ["2026-01-09", "gym"], ["2026-02-03", "Squash"], ["2026-02-04", "Rowing"], ["2025-12-30", "Squash"]];
-  const lifts = [["2026-01-02", "Deadlift", 90], ["2026-01-02", "deadlift", 95], ["2026-03-01", "Deadlift", 120], ["2026-03-01", "Unknown lift", 5]];
-  const { values } = workoutRows(done, lifts, { year: "2026", config, yearBlock: fixture().life.years[2026] });
-  assert.deepEqual([values.workouts.strength[0], values.workouts.squash[1], values.workouts.other[1]], [2, 1, 1]);
-  assert.deepEqual(values.lifts, [["Deadlift", 95, 120, "kg", "February to April"]]);
+test("workouts: counts per kind and month, by how the type starts", () => {
+  const done = [["2026-01-02", "Gym - club"], ["2026-01-09", "PT-session"], ["2026-01-10", "Home workout "], ["2026-02-03", "Squash"], ["2026-02-04", "Mobility - club "], ["2025-12-30", "Squash"]];
+  const { values } = workoutRows(done, { year: "2026", config });
+  assert.deepEqual([values.workouts.strength[0], values.workouts.squash[1], values.workouts.other[1], values.workouts.squash[11]], [3, 1, 1, 0]);
+});
+
+test("lifts: the heaviest working set from session notes raises only the top weight of lifts already on the page", () => {
+  const notes = [
+    "Made-up session (~16:47-18:10)",
+    "Leg Extension: warm-up 30kg x12; 45kg x12, x12 - new best, up from 42.5kg x12 (Dec 20)",
+    "Bench press: 14kg warm-up, then 31kg x10, 8, 8 - up from 27kg x8",
+    "Preacher Curl (EZ bar 10kg): 28kg x12 (warm-up), 26kg x12, x7",
+    "Leg Curl: 52.5kg x12, 54kg x10 (below 60kg x15 best, Nov 14)",
+    "Calf Raise (leg press, straight legs): 300kg x12",
+    "Split squat (DB in one hand): bodyweight warm-up, 18kg x8 each leg, then 99kg x12",
+    "Deadlift: 120",
+  ].join("\n");
+  const block = { lifts: [["Leg extension", 42, 44, "kg", "a"], ["Dumbbell bench press", 22, 30, "kg a hand", "b"], ["Preacher curl", 20, 25, "kg", "c"], ["Leg curl", 50, 55, "kg", "d"], ["Leg press", 178, 198, "kg", "e"], ["Split squat", 12, 24, "kg", "f"], ["Deadlift", 80, 100, "kg", "g"]] };
+  const { values } = liftNotes([["2026-12-27", notes], ["2025-12-30", "Deadlift: 140kg x5"]], { year: "2026", config, yearBlock: block });
+  assert.deepEqual(values.lifts.map((r) => r[2]), [45, 31, 26, 55, 198, 24, 100]);
+  assert.deepEqual(values.lifts[0], ["Leg extension", 42, 45, "kg", "a"]); // name, start, unit and "when" untouched
+  assert.equal(topSet(" 20kg x12 (warm-up), 25kg x12"), 25);
+  assert.equal(topSet(" warm-up 2x12 @ 40kg, 1x12 @ 80kg, working 3x8 @ 100kg"), 100);
+  assert.equal(topSet(" warm-up 80kg plates (118kg total) x12; 160kg plates (198kg total) x10"), 198);
+  assert.equal(topSet(" 30kg each hand, 3 sets of ~10 reps"), 0); // no reps written against the weight: not read
+  assert.equal(topSet(" W 60x12; 100x12"), 0); // no unit: not read
+  assert.deepEqual(liftNotes([], { year: "2027", config, yearBlock: {} }).values, {});
+});
+
+test("lifts: asks Notion only for the date and the notes", async () => {
+  const calls = [];
+  const fetchFn = async (url, init) => {
+    calls.push(url);
+    if (!init?.method) return { ok: true, json: async () => ({ properties: { Date: { id: "dd" }, Notes: { id: "nn" }, "Avg HR": { id: "hr" } } }) };
+    return { ok: true, json: async () => ({ results: [{ properties: { Date: { date: { start: "2026-12-22" } }, Notes: { rich_text: [{ plain_text: "Leg Extension: 46kg x10" }] } } }], has_more: false }) };
+  };
+  const out = await lifts.read({ year: "2026", env: { NOTION_TOKEN: "t", NOTION_WORKOUT_DATABASE_ID: "w" }, fetchFn, config, yearBlock: { lifts: [["Leg extension", 42, 45, "kg", "a"]] } });
+  assert.equal(out.values.lifts[0][2], 46);
+  assert.ok(calls.filter((u) => u.includes("/query")).every((u) => u.includes("filter_properties=dd") && u.includes("nn") && !u.includes("hr")));
 });
 
 test("notion days: asks only for the date and the protein total, counts distinct days, and never carries weights, calories or food text out", async () => {
@@ -98,14 +132,20 @@ test("books: finished and rated this year only, in order, with the month", () =>
   const p = (title, status, rating, date) => ({ properties: { Title: { type: "title", title: [{ plain_text: title }] }, Author: { type: "rich_text", rich_text: [{ plain_text: "A" }] }, Rating: { type: "number", number: rating }, Status: { type: "select", select: { name: status } }, "Date Read": { type: "date", date: date ? { start: date } : null } } });
   const { values } = bookPages([p("Later", "Read", 4, "2026-09-02"), p("Earlier", "Read", 5, "2026-05-10"), p("Unrated", "Read", null, "2026-06-01"), p("Reading", "Currently Reading", null, null), p("Last year", "Read", 3, "2025-12-30")], "2026");
   assert.deepEqual(values.books, [["Earlier", "A", 5, "May"], ["Later", "A", 4, "September"]]);
+  const tagged = bookPages([p("Lonesome Dove (Lonesome Dove, #1)", "Read", 5, "2026-05-10"), p("New One (Some Series, #2)", "Read", 4, "2026-06-01")], "2026", { books: [["Lonesome Dove", "Larry M. as I wrote it", 5, "May"]] });
+  assert.deepEqual(tagged.values.books, [["Lonesome Dove", "Larry M. as I wrote it", 5, "May"], ["New One", "A", 4, "June"]]);
 });
 
-test("trips: only trips that have ended, countries once, and no exact dates in the output", () => {
-  const t = (country, start, end, where) => ({ properties: { Country: { type: "select", select: { name: country } }, "Start date": { type: "date", date: { start } }, "End date": { type: "date", date: end ? { start: end } : null }, Places: { type: "rich_text", rich_text: [{ plain_text: where }] } } });
-  const out = tripPages([t("Spain", "2026-08-01", "2026-08-09", "Altea"), t("Spain", "2026-10-01", "2026-10-03", "Madrid"), t("Japan", "2026-12-20", "2026-12-28", "Tokyo"), t("Peru", "2026-12-23", null, "Lima"), t("Chile", "2027-02-01", "2027-02-09", "x")], { year: "2026", today: "2026-12-24", config });
-  assert.deepEqual(out.values.trips, [["Spain", "August", "Altea, Madrid"]]);
-  assert.ok(!/\d/.test(JSON.stringify(out.values)));
+test("trips: adds a country once its last visit's month is over, keeps what I wrote, and never shows where I am now", () => {
+  const t = (country, last, type = "Visited") => ({ properties: { Name: { type: "title", title: [{ plain_text: country }] }, "Last Visit": { type: "rich_text", rich_text: [{ plain_text: last }] }, Type: { type: "select", select: { name: type } } } });
+  const block = { trips: [["Italy", "April", "Bari, then Verona"], ["India", "June", ""]] };
+  const pages = [t("Italy", "Apr 2026"), t("Spain", "Aug 2026"), t("Japan", "Dec 2026"), t("Qatar", "Mar 2026", "Transit"), t("Peru", "Jan 2025"), t("Chile", "nonsense"), t("Austria", "Jun 2026")];
+  const out = tripPages(pages, { year: "2026", today: "2026-12-24", config, yearBlock: block });
+  assert.deepEqual(out.values.trips, [["Italy", "April", "Bari, then Verona"], ["India", "June", ""], ["Austria", "June", ""], ["Spain", "August", ""]]);
+  assert.deepEqual(out.evidence.tripEnds, ["2026-08-31", "2026-06-30"]);
   assert.doesNotThrow(() => checkTrips(out.evidence, "2026-12-24"));
+  assert.ok(!/\d/.test(JSON.stringify(out.values)));
+  assert.deepEqual([monthOf("Aug 2026"), monthOf("September 2026"), monthOf("2026-02"), monthOf("Smarch 2026")], [["2026", 7], ["2026", 8], ["2026", 1], null]);
 });
 
 test("github: a change is code unless it only touches docs/ or Markdown, and the order is stable", () => {
@@ -245,4 +285,60 @@ test("the 2027 protein goal is 130 g on logged days, beside 200 logged days", ()
 
 test("the CSV reader handles quotes, commas and blank lines", () => {
   assert.deepEqual(parseCsv('a,b\n"x, y","say ""hi"""\n\n'), [["a", "b"], ["x, y", 'say "hi"']]);
+});
+
+test("dates: a year sheet's 2-Jan, and Notion's December 28, 2026, read exactly or not at all", () => {
+  assert.equal(sheetDay("2-Jan", "2026"), "2026-01-02");
+  assert.equal(sheetDay("31-Dec", "2027"), "2027-12-31");
+  assert.throws(() => sheetDay("2-Jan"), SourceError); // no year, no guess
+  assert.throws(() => sheetDay("31-Feb", "2026"), SourceError);
+  assert.equal(titleDay("December 28, 2026"), "2026-12-28");
+  assert.equal(titleDay("Dec 28, 2026"), "");
+  assert.equal(titleDay("February 30, 2026"), "");
+});
+
+test("workouts: reads the year's own sheet, skips blank and future rows, and never counts last year's sheet as this year", async () => {
+  const csv = '"Date","Day","Workout type","Intensity"\n"2-Jan","Fri","Gym - club","Low"\n"12-Jan","Mon","Padel","High"\n"","","",""\n"31-Dec","Thu","PT-session","High"\n';
+  const asked = [];
+  const fetchFn = async (url) => { asked.push(url); return { ok: true, text: async () => csv }; };
+  const out = await workouts.read({ year: "2026", today: "2026-12-28", env: { WORKOUT_SHEET_ID_2026: "s26" }, fetchFn, config });
+  assert.deepEqual([out.values.workouts.strength[0], out.values.workouts.squash[0], out.values.workouts.strength[11]], [1, 1, 0]);
+  assert.equal(out.values.lifts, undefined); // weights come from the Workout Log, never the sheet
+  assert.equal(asked.length, 1); assert.ok(asked[0].includes("/s26/") && asked[0].includes("sheet=Chitrak"));
+  assert.throws(() => sheetFor({ WORKOUT_SHEET_ID_2026: "s26" }, "2027"), /WORKOUT_SHEET_ID_2027/);
+  assert.deepEqual(sheetFor({ WORKOUT_SHEET_ID: "one" }, "2027"), { id: "one", year: undefined });
+});
+
+test("garmin: steps and sleep from the Garmin Log, asking only for the date, steps and sleep", async () => {
+  const calls = [];
+  const page = (date, steps, sleep) => ({ properties: { Date: { date: { start: date } }, Steps: { number: steps }, "Sleep Hours": { number: sleep }, "Resting HR": { number: 51 } } });
+  const fetchFn = async (url, init) => {
+    calls.push(url);
+    if (!init?.method) return { ok: true, json: async () => ({ properties: { Date: { id: "dd" }, Steps: { id: "st" }, "Sleep Hours": { id: "sl" }, "Resting HR": { id: "hr" } } }) };
+    return { ok: true, json: async () => ({ results: [page("2026-01-05", 12000, 7.5), page("2026-01-05", 11000, null), page("2026-01-06", 3000, 6.5), page("2026-02-01", 0, 8), page("2026-02-02", 4000, null)], has_more: false }) };
+  };
+  const out = await garmin.read({ year: "2026", env: { NOTION_TOKEN: "t", NOTION_GARMIN_DATABASE_ID: "g" }, fetchFn, config });
+  assert.deepEqual(out.values.steps.slice(0, 2), [15000, 4000]);
+  assert.equal(out.values.stepDays, 3); assert.equal(out.values.tenKDays, 1);
+  assert.deepEqual([out.values.sleep.avg[0], out.values.sleep.nights[0], out.values.sleep.sevenPlus[0], out.values.sleep.nights[1]], [7, 2, 1, 1]);
+  assert.equal(out.asOf, "2026-02-02");
+  const q = calls.filter((u) => u.includes("/query"));
+  assert.ok(q.length && q.every((u) => u.includes("filter_properties=dd") && u.includes("st") && u.includes("sl") && !u.includes("hr")));
+  assert.throws(() => sleepOf({ "2026-01-01": 30 }, "2026"), SourceError);
+  assert.deepEqual(sleepOf({ "2026-01-01": 0.2, "2026-01-02": 7.5 }, "2026").nights[0], 1); // a watch that was off is not a night
+});
+
+test("notion days: weigh-ins counted from the page title, without asking for the weight", async () => {
+  const calls = [];
+  const fetchFn = async (url, init) => {
+    calls.push([url, init?.body]);
+    if (!init?.method) return { ok: true, json: async () => ({ properties: { Date: { id: "dd" }, "Weight (kg)": { id: "ww" }, "Total Protein (g)": { id: "pp" } } }) };
+    if (url.includes("/w/")) return { ok: true, json: async () => ({ results: ["December 28, 2026", "December 28, 2026", "December 25, 2026", "July 1, 2026", "rubbish"].map((t) => ({ properties: { Date: { title: [{ plain_text: t }] }, "Weight (kg)": { number: 101.7 } } })), has_more: false }) };
+    return { ok: true, json: async () => ({ results: [], has_more: false }) };
+  };
+  const out = await notionDays.read({ year: "2026", env: { NOTION_TOKEN: "t", NOTION_FOOD_DATABASE_ID: "f", NOTION_WEIGHIN_DATABASE_ID: "w" }, fetchFn, config });
+  assert.equal(out.values.weighIns[11], 2); assert.equal(out.values.weighIns[6], 1);
+  const weigh = calls.find(([u]) => u.includes("/w/query"));
+  assert.ok(weigh[0].includes("filter_properties=dd") && !weigh[0].includes("ww") && weigh[1].includes(", 2026"));
+  assert.ok(!JSON.stringify(out).includes("101.7"));
 });
