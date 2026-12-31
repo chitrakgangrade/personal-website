@@ -37,9 +37,14 @@
     for (const w of all(".when")) w.hidden = w.dataset.when !== s;
     // What suits the season comes first.
     const list = $("outlist"); for (const li of [...list.children].sort((a, b) => (b.dataset.when === s) - (a.dataset.when === s))) list.append(li);
+    // Festivals too: the ones in this season go first, and none are hidden.
+    for (const id of ["festlist", "festmini"]) { const fl = $(id); if (fl) for (const li of [...fl.children].sort((a, b) => (b.dataset.when === s) - (a.dataset.when === s))) fl.append(li); }
     if (M) showPlan(day2.plan, day2.i);
     redraw();
   };
+  // A festival date that has passed turns into "every ..." (checked here too, since the page is only as fresh as its last build).
+  { const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
+    for (const li of all("[data-was]")) { const d = li.querySelector(".fdate"); if (d) { const past = li.dataset.end && li.dataset.end < today; d.textContent = (past ? li.dataset.every || "Has been; no new date yet" : li.dataset.was) + (li.closest("#festmini") ? "." : ""); } } }
   $("seasons").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.id === "wet") { wet = !wet; b.setAttribute("aria-pressed", wet); if (M) showPlan(day2.plan, day2.i); redraw(); return; }
@@ -69,18 +74,12 @@
   for (const k of ["pointerup", "pointercancel"]) town.addEventListener(k, () => { held = null; });
 
   // ---------- the bell ----------
-  let ding = -9, laneT = 0, rode = 0, audio = null, crowd = [30, 58, 92].map((x, i) => ({ x, i, gone: 0 }));
+  let ding = -9, laneT = 0, rode = 0, crowd = [30, 58, 92].map((x, i) => ({ x, i, gone: 0 }));
   const COATS = ["#ffcd1f", "#3fcf8a", "#ffa9c2", "#8fd8f2"];
-  // The bell is made here and played as an ordinary sound file. A phone on silent mutes sound made with Web Audio, but plays this.
-  const bellSound = () => {
-    const rate = 22050, n = Math.round(rate * 1.25), b = new DataView(new ArrayBuffer(44 + n * 2)), str = (o, x) => [...x].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
-    str(0, "RIFF"); b.setUint32(4, 36 + n * 2, true); str(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, rate, true); b.setUint32(28, rate * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); str(36, "data"); b.setUint32(40, n * 2, true);
-    const tone = (t) => (t < 0 ? 0 : [[1, 0.5, 5], [2.01, 0.28, 7], [2.98, 0.2, 9], [4.17, 0.12, 13]].reduce((v, [m, a, d]) => v + a * Math.exp(-t * d) * sin(TAU * 1480 * m * t), 0) * Math.min(1, t * 900));
-    for (let i = 0; i < n; i++) { const t = i / rate, v = tone(t) + tone(t - 0.17) * 1.05; b.setInt16(44 + i * 2, clamp(v * 0.62, -1, 1) * 32767, true); }
-    return new Audio(URL.createObjectURL(new Blob([b.buffer], { type: "audio/wav" })));
-  };
+  // The sound itself lives in ams-bell.js, shared with the ride.
   const sound = () => {
-    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; audio ??= bellSound(); audio.currentTime = 0; audio.play()?.catch(() => {}); navigator.vibrate?.([30, 90, 30]); } catch { /* a silent bell still works */ }
+    AMS_BELL.ring();
+    try { navigator.vibrate?.([30, 90, 30]); } catch { /* fine */ }
   };
   // What somebody saves stays on their own phone.
   const saved = (() => { let l = []; try { l = JSON.parse(localStorage.getItem("ams-saved")) || []; } catch { /* then it lasts as long as the page */ } l = l.filter((id) => PLACE[id]); return { all: () => l, has: (id) => l.includes(id), toggle: (id) => { l = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; try { localStorage.setItem("ams-saved", JSON.stringify(l)); } catch { /* fine */ } kept(); return l.includes(id); } }; })();
@@ -244,9 +243,14 @@
   // ---------- one place ----------
   // Its own page inside the page, with its own address, so it can be sent and the back button works.
   const B = rider($("s-map"), { tall: (w) => (w < 700 ? 230 : 320), zoom: 1.9, low: 0.56 }); let lastPlace = null, opener = null; const order = D.areas.flatMap((a) => a.ids);
+  // The extra details stay folded until asked for, and the whole block is hidden for a place that has none.
+  const tips = (p) => {
+    const box = $("s-tips"), list = $("s-tiplist"); list.textContent = ""; box.open = false; box.hidden = !(p.tips && p.tips.length);
+    for (const [k, v] of p.tips || []) { const row = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; row.append(dt, dd); list.append(row); }
+  };
   const paintPlace = (id) => {
     const p = PLACE[id], cv = $("s-scene"); forget(cv); const m = picture(cv, p.scene); m.t = 0.4; m.seen = true; $("sheet").scrollTop = 0; still(m);
-    $("s-tag").textContent = `${D.kinds[p.kind]} · ${p.where}${p.stars ? ` · ${"★".repeat(p.stars)}${"☆".repeat(5 - p.stars)} from me` : ""}`; $("s-name").textContent = p.name; $("s-line").textContent = p.line; $("s-maps").href = link(p); document.title = `${p.name} | Coming to Amsterdam?`;
+    $("s-tag").textContent = `${D.kinds[p.kind]} · ${p.where}${p.stars ? ` · ${"★".repeat(p.stars)}${"☆".repeat(5 - p.stars)} from me` : ""}${p.mine ? ` · ${p.mine}` : ""}`; $("s-name").textContent = p.name; $("s-line").textContent = p.line; tips(p); $("s-maps").href = link(p); document.title = `${p.name} | Coming to Amsterdam?`;
     heart(id); B.pins = [[id, ""]]; B.at = 0; const leg = M ? (B.here === id ? null : B.go(id)) : null; $("s-trip").textContent = leg ? `${mins(leg.way)} by bike from ${PLACE[leg.from]?.name ?? "Centraal"}, ${leg.way.km.toFixed(1)} km.` : "";
     if (M) fill($("s-near"), D.places.filter((q) => q.id !== id && q.id !== lastPlace).map((q) => [wayTo(id, q.id), q]).filter(([w]) => w).sort((a, b) => a[0].km - b[0].km).slice(0, 6).map(([w, q]) => tile(q, `${D.kinds[q.kind]} · ${mins(w)} by bike`)).join(""));
     lastPlace = id;

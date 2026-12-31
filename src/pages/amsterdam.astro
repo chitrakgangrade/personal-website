@@ -5,7 +5,13 @@ import { withBase } from "../utils/url";
 import { signupHtml, subscribeLink } from "../utils/signup.mjs";
 import { iconLinks } from "../utils/icon-links";
 import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
-import { KINDS, PLACES, AREAS, SEASONS, BIKE, READY, READY_CHECKED, PLANS, STAY, OUT, SKIP } from "../data/amsterdam.mjs";
+import { KINDS, PLACES, AREAS, SEASONS, BIKE, PLANS, STAY, OUT, SKIP, ALSO_MINE, NEXT, FESTIVALS, festivalWhen } from "../data/amsterdam.mjs";
+import { festArt } from "../utils/fest-art.mjs";
+
+// Today in Amsterdam, for the festival dates. The page script checks again in the browser, since this is only as fresh as the last build.
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
+const bigFests = FESTIVALS.filter((f) => f.tier === "big");
+const smallFests = FESTIVALS.filter((f) => f.tier === "small");
 
 const SIDES = [["working", "Working"], ["tinkering", "Tinkering"], ["travel", "Travel"], ["reading", "Reading"]];
 const DOT: Record<string, string> = { working: "--pink", tinkering: "--green", travel: "--yellow", reading: "--blue" };
@@ -165,26 +171,6 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       .lessons p { margin-top: 3px; font-size: 16px; line-height: 1.4; }
       @media (min-width: 1000px) { .lessons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 26px; } }
 
-      /* Getting ready: two folded tiles. Closed, both fit in well under one phone screen. */
-      .tiles { display: grid; gap: 10px; margin-top: 22px; }
-      @media (min-width: 760px) { .tiles { grid-template-columns: 1fr 1fr; align-items: start; } }
-      .tile { border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 20px; }
-      .tile[open] { border-color: var(--ink); }
-      .tile summary { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 16px; cursor: pointer; list-style: none; }
-      .tile summary::-webkit-details-marker { display: none; }
-      .tile-pic { flex: none; width: 40px; height: 40px; }
-      .tile-t { flex: 1; display: grid; line-height: 1.3; }
-      .tile-t b { font-size: 21px; font-weight: 640; letter-spacing: -.02em; }
-      .tile-t .soft { font-size: 15px; }
-      .tile-plus { flex: none; width: 14px; height: 14px; background: linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat, linear-gradient(var(--ink), var(--ink)) center / 2px 100% no-repeat; transition: transform 260ms; }
-      .tile[open] .tile-plus { transform: rotate(45deg); }
-      .tile-body { padding: 4px 16px 18px; display: grid; gap: 14px; font-size: 16px; line-height: 1.45; }
-      .tile-body ul { list-style: none; display: grid; gap: 10px; }
-      .tile-body h3 { font-size: 18px; margin-bottom: 6px; }
-      .basket { display: grid; gap: 16px; }
-      .tile-date { margin-top: 12px; font-size: 14px; }
-      @media (prefers-reduced-motion: reduce) { .tile-plus { transition: none; } }
-
       .mapbox { margin-top: 24px; display: grid; gap: 12px; scroll-margin-top: 8px; }
       .mapbox .stage { background: #fff3dc; }
       #map { touch-action: pan-y; cursor: grab; width: 100%; }
@@ -227,6 +213,11 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       @media (hover: hover) { .pick:hover canvas { transform: scale(1.025); } } .pick:active canvas { transform: scale(.97); }
       .pick b { display: block; margin-top: 10px; font-weight: 640; font-size: 19px; line-height: 1.2; letter-spacing: -.02em; }
       .pick span { display: block; margin-top: 2px; font-size: 15px; line-height: 1.35; color: var(--soft); }
+      .pick .mine { display: block; margin-top: 4px; font-style: normal; font-size: 14px; font-weight: 600; color: var(--ink, inherit); }
+      .notyet { margin-top: 40px; max-width: 640px; }
+      .notyet h3 { margin-top: 28px; }
+      .notyet ul { padding-left: 1.1em; line-height: 1.6; }
+      .notyet .next { columns: 2 240px; column-gap: 32px; }
 
       .sheet { position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); color: var(--ink); }
       .s-pic { position: relative; } .s-pic canvas { width: 100%; height: min(58vw, 52vh); min-height: 230px; }
@@ -234,6 +225,11 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       .s-body { max-width: 1240px; margin: 0 auto; padding: 22px clamp(20px, 4.4vw, 64px) max(48px, env(safe-area-inset-bottom)); display: grid; gap: 30px clamp(32px, 6vw, 96px); }
       .s-body h2 { margin: 4px 0 12px; } .s-body h2:focus { outline: none; } .s-body .row { margin-top: 20px; } .s-body .trip { margin-top: 11px; }
       @media (min-width: 860px) { .s-body { grid-template-columns: 1fr 1fr; padding-top: 40px; } .s-near { grid-column: 1 / -1; } }
+      .tips { margin-top: 18px; max-width: 34em; border-top: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent); }
+      .tips summary { display: flex; align-items: center; min-height: 48px; font-weight: 640; cursor: pointer; }
+      .tips dl div { padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
+      .tips dt { font-size: 15px; font-weight: 640; color: var(--soft); }
+      .tips dd { margin: 0; }
 
       .ai { display: grid; gap: 22px clamp(28px, 5vw, 72px); align-items: center; }
       .ai canvas { width: 100%; aspect-ratio: 12 / 7; }
@@ -256,6 +252,18 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       .out p { margin-top: 5px; max-width: 32em; }
       .out .best { font-weight: 640; font-size: 15px; }
       @media (min-width: 760px) { .out { grid-template-columns: 1fr 1fr; } }
+      .fests { list-style: none; display: grid; gap: 14px; margin-top: 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+      .fest { display: grid; gap: 6px; align-content: start; padding: 16px 18px 18px; border: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent); border-radius: 18px; transition: border-color 900ms; }
+      .fest .fart { display: block; width: 64px; height: 48px; color: var(--ink); }
+      .fest .fart svg { display: block; }
+      .fest h3 { font-size: 22px; }
+      .fest .fdate { margin-top: 0; font-size: 15px; }
+      .fest details { margin-top: 4px; }
+      .fest summary { cursor: pointer; font-weight: 600; font-size: 16px; min-height: 44px; display: flex; align-items: center; }
+      .fest details ul { list-style: none; display: grid; gap: 6px; padding-bottom: 4px; }
+      .flink { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 560; }
+      .fsmall { margin-top: 26px; font-size: 15px; }
+      .fmini { list-style: none; display: grid; gap: 8px; margin-top: 10px; font-size: 16px; line-height: 1.4; max-width: 44em; }
       .skip { margin-top: 24px; list-style: none; display: grid; gap: 18px; }
       .skip li { padding-left: 30px; position: relative; max-width: 34em; }
       .skip li::before { content: ""; position: absolute; left: 0; top: .52em; width: 14px; height: 3px; background: var(--ink); border-radius: 2px; }
@@ -291,7 +299,7 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       <section class="hero">
         <h1>So you’re coming to <span class="keep">Amsterdam<i class="stop"></i></span></h1>
         <p class="lead" style="margin-bottom: 10px">I live here, and people ask. This is everywhere I send them, on one page, so that I can stop typing it.</p>
-        <nav class="jump" aria-label="On this page">{[["bike", "Get a bike"], ["ready", "Before you land"], ["ride", "Ride a day"], ["places", "Places"], ["ai", "Ask your AI"], ["stay", "Sleep"], ["boat", "Boats"], ["out", "Out of town"], ["skip", "Skip"]].map(([id, n]) => <a href={`#${id}`}>{n}</a>)}</nav>
+        <nav class="jump" aria-label="On this page">{[["bike", "Get a bike"], ["ride", "Ride a day"], ["places", "Places"], ["ai", "Ask your AI"], ["stay", "Sleep"], ["boat", "Boats"], ["out", "Out of town"], ["festivals", "Festivals"], ["skip", "Skip"]].map(([id, n]) => <a href={`#${id}`}>{n}</a>)}</nav>
         <div class="stage"><canvas id="town" role="img" aria-label="A row of canal houses. Somebody cycles past, and a boat goes by on the canal."></canvas></div>
         <p class="soft" style="margin-top: 20px; font-weight: 560">When are you coming?</p>
         <div class="row" style="margin-top: 10px" id="seasons" role="group" aria-label="When are you coming?">
@@ -313,35 +321,6 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
           <div class="stage"><canvas id="lane" role="img" aria-label="Somebody cycles along a bike lane with visitors standing in it"></canvas><button type="button" class="btn" id="ring">Ring the bell</button><button type="button" class="btn" id="toplay">Ride through town</button></div>
           <ul class="lessons">{BIKE.map(([a, b, pic]) => <li><canvas data-scene={pic} aria-hidden="true"></canvas><h3>{a}</h3><p>{b}</p></li>)}</ul>
         </div>
-      </section>
-
-      <section id="ready">
-        <h2>Before you land</h2>
-        <p class="lead">A few things worth sorting out first. Tap one to open it.</p>
-        <div class="tiles">
-          {READY.map((t) => (
-            <details class="tile" name="ready">
-              <summary>
-                <svg viewBox="0 0 48 48" aria-hidden="true" class="tile-pic">{t.id === "apps"
-                  ? <Fragment><rect x="14" y="5" width="20" height="38" rx="5" fill="none" stroke="currentColor" stroke-width="2.5" /><circle cx="24" cy="37" r="2" fill="currentColor" /><path d="M19 18a5 5 0 0 1 9-3 4 4 0 0 1 2 8h-11a3 3 0 0 1 0-5z" fill="var(--sky)" stroke="currentColor" stroke-width="2" /></Fragment>
-                  : <Fragment><path d="M7 20h34l-4 21H11z" fill="var(--yellow)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" /><path d="M15 20c0-9 18-9 18 0" fill="none" stroke="currentColor" stroke-width="2.5" /></Fragment>}</svg>
-                <span class="tile-t"><b>{t.name}</b><span class="soft">{t.line}</span></span>
-                <i class="tile-plus" aria-hidden="true"></i>
-              </summary>
-              <div class="tile-body">
-                {t.tips.length > 0 && <ul>{t.tips.map(([n, l, href]) => <li><a href={href} target="_blank" rel="noopener">{n}</a>. {l}</li>)}</ul>}
-                {t.basket && (
-                  <div class="basket">
-                    <div><h3>Three safe</h3><ul>{t.basket.safe.map(([n, l]) => <li><b>{n}</b>, {l}.</li>)}</ul></div>
-                    <div><h3>Three strange</h3><ul>{t.basket.strange.map(([n, l]) => <li><b>{n}</b>, {l}.</li>)}</ul></div>
-                  </div>
-                )}
-                {t.extra && <ul class="extra">{t.extra.map((l) => <li>{l}</li>)}</ul>}
-              </div>
-            </details>
-          ))}
-        </div>
-        <p class="soft tile-date">Checked {READY_CHECKED}.</p>
       </section>
 
       <section id="ride">
@@ -384,10 +363,18 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
         {rows.map((a) => (
           <div class="area" id={`area-${a.id}`} data-area={a.id}>
             <h3>{a.name} <small>{a.places.length}</small></h3>
-            <div class="cards">{a.places.map((p) => <a class="pick" href={`#${p.id}`} data-place={p.id} data-of={p.kind}><canvas data-scene={p.scene} aria-hidden="true"></canvas><b>{p.name}</b><span>{kindName[p.kind]} · {p.where}</span></a>)}</div>
+            <div class="cards">{a.places.map((p) => <a class="pick" href={`#${p.id}`} data-place={p.id} data-of={p.kind}><canvas data-scene={p.scene} aria-hidden="true"></canvas><b>{p.name}</b><span>{kindName[p.kind]} · {p.where}</span>{p.mine && <i class="mine">{p.mine}</i>}</a>)}</div>
           </div>
         ))}
         <noscript><ul>{PLACES.map((p) => <li><a href={gmaps(p.name)}>{p.name}</a>, {p.where}. {p.line}</li>)}</ul></noscript>
+        <div class="notyet">
+          <h3>Not on the map yet</h3>
+          <p class="soft">Mine as well. They don’t have a picture or a road yet.</p>
+          <ul>{ALSO_MINE.map(([n, l]) => <li><a href={gmaps(n)} target="_blank" rel="noopener">{n}</a> {l}</li>)}</ul>
+          <h3>Next on my list</h3>
+          <p class="soft">Saved, and I haven’t been. If you go first, tell me.</p>
+          <ul class="next">{NEXT.map(([n, l]) => <li><a href={gmaps(n)} target="_blank" rel="noopener">{n}</a> <span class="soft">{l}</span></li>)}</ul>
+        </div>
       </section>
 
       <section id="ai" class="ai">
@@ -426,6 +413,28 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
         <ul class="out" id="outlist">{OUT.map((o) => <li data-when={o.when}><canvas data-scene={o.scene} aria-hidden="true"></canvas><p class="best soft">Best in {o.when}</p><h3>{o.name}</h3><p>{o.line}</p></li>)}</ul>
       </section>
 
+      <section id="festivals">
+        <h2>Festivals, if you can plan around one</h2>
+        <p class="lead">Some dates decide when people come, and what the hotel costs.</p>
+        <ul class="fests" id="festlist">{bigFests.map((f) => (
+          <li class="fest" data-when={f.season} data-end={f.end ?? undefined} data-every={f.every ?? undefined} data-was={f.when}>
+            <span class="fart" set:html={festArt(f.id)}></span>
+            <h3>{f.name}</h3>
+            <p class="best soft fdate">{festivalWhen(f, today)}</p>
+            <p>{f.why}</p>
+            {f.tips.length > 0 && <details><summary>A few lines from me</summary><ul>{f.tips.map((t) => <li>{t}</li>)}</ul></details>}
+            {f.url && <a class="flink" href={f.url} target="_blank" rel="noopener">Official site</a>}
+          </li>
+        ))}</ul>
+        <p class="soft fsmall">Smaller ones</p>
+        <ul class="fmini" id="festmini">{smallFests.map((f) => (
+          <li data-when={f.season} data-end={f.end ?? undefined} data-every={f.every ?? undefined} data-was={f.when}>
+            <b>{f.url ? <a href={f.url} target="_blank" rel="noopener">{f.name}</a> : f.name}</b> <span class="soft fdate">{festivalWhen(f, today)}.</span> {f.why}
+          </li>
+        ))}</ul>
+        <p class="soft fsmall">Dates checked on 31 December 2026. Check the festival’s own site before you book.</p>
+      </section>
+
       <section id="skip">
         <h2>What I would skip</h2>
         <ul class="skip">{SKIP.map((s) => <li>{s}</li>)}</ul>
@@ -443,7 +452,7 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
     <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-name" hidden>
       <div class="s-pic"><canvas id="s-scene" aria-hidden="true"></canvas><button type="button" class="s-shut" id="s-shut" aria-label="Close">×</button></div>
       <div class="s-body">
-        <div><p class="soft" id="s-tag"></p><h2 id="s-name" tabindex="-1"></h2><p class="lead" id="s-line"></p><div class="row"><a class="btn" id="s-maps" target="_blank" rel="noopener">Open in Google Maps</a><button type="button" class="btn" id="s-save" aria-pressed="false">Save</button><button type="button" class="btn" id="s-next">Next place</button></div></div>
+        <div><p class="soft" id="s-tag"></p><h2 id="s-name" tabindex="-1"></h2><p class="lead" id="s-line"></p><details class="tips" id="s-tips" hidden><summary>The local details</summary><dl id="s-tiplist"></dl></details><div class="row"><a class="btn" id="s-maps" target="_blank" rel="noopener">Open in Google Maps</a><button type="button" class="btn" id="s-save" aria-pressed="false">Save</button><button type="button" class="btn" id="s-next">Next place</button></div></div>
         <div><div class="stage"><canvas id="s-map" aria-hidden="true"></canvas></div><p class="trip" id="s-trip"></p></div>
         <div class="s-near"><h3>A short ride from here</h3><div class="cards" id="s-near"></div></div>
       </div>
@@ -462,6 +471,7 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
     <script is:inline src={withBase("/site/amsterdam.js")}></script>
     <script is:inline src={withBase("/site/ams-scenes.js")}></script>
     <script is:inline src={withBase("/site/ams-street.js")}></script>
+    <script is:inline src={withBase("/site/ams-bell.js")}></script>
     <script is:inline src={withBase("/site/ams-game.js")}></script>
     <script is:inline src={withBase("/site/ams-guide.js")}></script>
     <script is:inline src={withBase("/site/signup.js")}></script>
