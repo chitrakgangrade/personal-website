@@ -3,6 +3,7 @@
   "workouts": {
     "tab": "Chitrak",
     "dateColumn": "Date",
+    "dayColumn": "Day",
     "typeColumn": "Workout type",
     "match": "start",
     "strength": ["Gym", "PT", "Home workout"],
