@@ -31,7 +31,7 @@
     ["Deadlift", 80, 100, "kg", "February to April"],
     ["Dumbbell bench press", 22, 30, "kg a hand", "January to December"],
     ["Incline dumbbell press", 22, 24, "kg a hand", "July to November"],
-    ["Split squat", 12, 24, "kg", "Doubled since January"],
+    ["Split squat", 12, 25, "kg", "Doubled since January"],
     ["Single-leg deadlift", 20, 30, "kg a hand", "A new lift, in one week of November"],
     ["Leg press", 178, 198, "kg", "August to October"],
     ["Leg curl", 50, 55, "kg", "January to December"],
@@ -48,7 +48,7 @@
     "avg": [0, 0, 0, 0, 109.2, 103.8, 125.9, 129.5, 124.6, 117.6, 117.4, 119.6],
     "days": [0, 0, 0, 0, 13, 17, 21, 31, 8, 15, 13, 3]
    },
-   "weighIns": [0, 0, 0, 0, 0, 0, 17, 29, 14, 24, 26, 22],
+   "weighIns": [0, 0, 0, 0, 0, 0, 17, 29, 14, 24, 26, 23],
    "books": [
     ["Lonesome Dove", "Larry McMurtry", 5, "May"],
     ["A Wild Sheep Chase", "Haruki Murakami", 5, "July"],
