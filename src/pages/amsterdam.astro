@@ -5,7 +5,13 @@ import { withBase } from "../utils/url";
 import { signupHtml, subscribeLink } from "../utils/signup.mjs";
 import { iconLinks } from "../utils/icon-links";
 import { pageMark, claudeMark, openaiMark } from "../utils/ai-marks.mjs";
-import { KINDS, PLACES, AREAS, SEASONS, BIKE, PLANS, STAY, OUT, SKIP } from "../data/amsterdam.mjs";
+import { KINDS, PLACES, AREAS, SEASONS, BIKE, PLANS, STAY, OUT, SKIP, FESTIVALS, festivalWhen } from "../data/amsterdam.mjs";
+import { festArt } from "../utils/fest-art.mjs";
+
+// Today in Amsterdam, for the festival dates. The page script checks again in the browser, since this is only as fresh as the last build.
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
+const bigFests = FESTIVALS.filter((f) => f.tier === "big");
+const smallFests = FESTIVALS.filter((f) => f.tier === "small");
 
 const SIDES = [["working", "Working"], ["tinkering", "Tinkering"], ["travel", "Travel"], ["reading", "Reading"]];
 const DOT: Record<string, string> = { working: "--pink", tinkering: "--green", travel: "--yellow", reading: "--blue" };
@@ -236,6 +242,18 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       .out p { margin-top: 5px; max-width: 32em; }
       .out .best { font-weight: 640; font-size: 15px; }
       @media (min-width: 760px) { .out { grid-template-columns: 1fr 1fr; } }
+      .fests { list-style: none; display: grid; gap: 14px; margin-top: 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+      .fest { display: grid; gap: 6px; align-content: start; padding: 16px 18px 18px; border: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent); border-radius: 18px; transition: border-color 900ms; }
+      .fest .fart { display: block; width: 64px; height: 48px; color: var(--ink); }
+      .fest .fart svg { display: block; }
+      .fest h3 { font-size: 22px; }
+      .fest .fdate { margin-top: 0; font-size: 15px; }
+      .fest details { margin-top: 4px; }
+      .fest summary { cursor: pointer; font-weight: 600; font-size: 16px; min-height: 44px; display: flex; align-items: center; }
+      .fest details ul { list-style: none; display: grid; gap: 6px; padding-bottom: 4px; }
+      .flink { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 560; }
+      .fsmall { margin-top: 26px; font-size: 15px; }
+      .fmini { list-style: none; display: grid; gap: 8px; margin-top: 10px; font-size: 16px; line-height: 1.4; max-width: 44em; }
       .skip { margin-top: 24px; list-style: none; display: grid; gap: 18px; }
       .skip li { padding-left: 30px; position: relative; max-width: 34em; }
       .skip li::before { content: ""; position: absolute; left: 0; top: .52em; width: 14px; height: 3px; background: var(--ink); border-radius: 2px; }
@@ -271,7 +289,7 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       <section class="hero">
         <h1>So you’re coming to <span class="keep">Amsterdam<i class="stop"></i></span></h1>
         <p class="lead" style="margin-bottom: 10px">I live here, and people ask. This is everywhere I send them, on one page, so that I can stop typing it.</p>
-        <nav class="jump" aria-label="On this page">{[["bike", "Get a bike"], ["ride", "Ride a day"], ["places", "Places"], ["ai", "Ask your AI"], ["stay", "Sleep"], ["boat", "Boats"], ["out", "Out of town"], ["skip", "Skip"]].map(([id, n]) => <a href={`#${id}`}>{n}</a>)}</nav>
+        <nav class="jump" aria-label="On this page">{[["bike", "Get a bike"], ["ride", "Ride a day"], ["places", "Places"], ["ai", "Ask your AI"], ["stay", "Sleep"], ["boat", "Boats"], ["out", "Out of town"], ["festivals", "Festivals"], ["skip", "Skip"]].map(([id, n]) => <a href={`#${id}`}>{n}</a>)}</nav>
         <div class="stage"><canvas id="town" role="img" aria-label="A row of canal houses. Somebody cycles past, and a boat goes by on the canal."></canvas></div>
         <p class="soft" style="margin-top: 20px; font-weight: 560">When are you coming?</p>
         <div class="row" style="margin-top: 10px" id="seasons" role="group" aria-label="When are you coming?">
@@ -375,6 +393,28 @@ const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query="
       <section id="out">
         <h2>Out of town, and other ideas</h2>
         <ul class="out" id="outlist">{OUT.map((o) => <li data-when={o.when}><canvas data-scene={o.scene} aria-hidden="true"></canvas><p class="best soft">Best in {o.when}</p><h3>{o.name}</h3><p>{o.line}</p></li>)}</ul>
+      </section>
+
+      <section id="festivals">
+        <h2>Festivals, if you can plan around one</h2>
+        <p class="lead">Some dates decide when people come, and what the hotel costs.</p>
+        <ul class="fests" id="festlist">{bigFests.map((f) => (
+          <li class="fest" data-when={f.season} data-end={f.end ?? undefined} data-every={f.every ?? undefined} data-was={f.when}>
+            <span class="fart" set:html={festArt(f.id)}></span>
+            <h3>{f.name}</h3>
+            <p class="best soft fdate">{festivalWhen(f, today)}</p>
+            <p>{f.why}</p>
+            {f.tips.length > 0 && <details><summary>A few lines from me</summary><ul>{f.tips.map((t) => <li>{t}</li>)}</ul></details>}
+            {f.url && <a class="flink" href={f.url} target="_blank" rel="noopener">Official site</a>}
+          </li>
+        ))}</ul>
+        <p class="soft fsmall">Smaller ones</p>
+        <ul class="fmini" id="festmini">{smallFests.map((f) => (
+          <li data-when={f.season} data-end={f.end ?? undefined} data-every={f.every ?? undefined} data-was={f.when}>
+            <b>{f.url ? <a href={f.url} target="_blank" rel="noopener">{f.name}</a> : f.name}</b> <span class="soft fdate">{festivalWhen(f, today)}.</span> {f.why}
+          </li>
+        ))}</ul>
+        <p class="soft fsmall">Dates checked on 31 December 2026. Check the festival’s own site before you book.</p>
       </section>
 
       <section id="skip">
