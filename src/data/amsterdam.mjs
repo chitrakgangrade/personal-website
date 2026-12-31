@@ -12,12 +12,9 @@ export const BEEN = [
   ["five", "Five Ways", "coffee", "East", "They roast it themselves. I have not asked what the five ways are.", 0],
   ["madras", "The Madras Diaries", "eat", "Leidseplein", "South Indian food. I am strict about South Indian food.", 5],
   ["otemba", "Otemba Ramen", "eat", "Kinkerstraat", "Ramen, and five stars. Do not wear white.", 5],
-  ["sherpa", "Sherpa", "eat", "Leidseplein", "Nepali food, four stars. The fifth one is at Everest Base Camp.", 4],
   ["sham", "Sham", "eat", "East, by the water", "Syrian. A favourite, and a good reason to cycle all the way east.", 0],
-  ["tigris", "Tigris & Eufraat", "eat", "Javastraat, East", "Middle Eastern, on a street where every second door smells of lunch.", 0],
   ["smalle", "Café ’t Smalle", "drink", "Jordaan", "An old café with a terrace on the canal. Get there before everybody else has the same idea, which is about now.", 0],
   ["laurier", "De Laurierboom", "drink", "Jordaan", "A pub where people play chess. You can lose without leaving your chair.", 0],
-  ["dilet", "La Dilettante", "drink", "De Pijp", "Natural wine. Some of it is cloudy, and this is explained to you.", 0],
   ["heren", "Herengracht", "out", "The canals", "Walk along it. It is completely flat, which I have forgiven.", 5],
   ["loman", "Lomanstraat", "out", "Oud-Zuid", "My note on the map says “street with amazing trees”. They lean over until they meet. I have nothing to add.", 0],
   ["tusch", "Tuschinski", "see", "Near Rembrandtplein", "A cinema that is often better looking than the film.", 5],
@@ -49,7 +46,9 @@ export const SAVED = [
   ["fockink", "Wynand Fockink", "drink", "Behind Dam square", "A tasting room for jenever. You bow to the glass for the first sip, so stretch first.", "jenever"],
   ["wildeman", "In de Wildeman", "drink", "Near Centraal", "A beer tasting room. Take notes while you can.", "beer"],
   ["nnea", "nNea", "eat", "Bilderdijkstraat", "Pizza that people get serious about. Book, or stand outside and smell it.", "pizza"],
-  ["zoccola", "La Zoccola del Pacioccone", "eat", "Near Dam square", "Pizza in the middle of town that locals also eat, which is rarer than it sounds.", "slice"],
+  ["sherpa", "Sherpa", "eat", "Leidseplein", "Nepali food, a few doors from the busiest square in town.", "sherpa"],
+  ["tigris", "Tigris & Eufraat", "eat", "Javastraat, East", "Middle Eastern, on a street where every second door smells of lunch.", "tigris"],
+  ["dilet", "La Dilettante", "drink", "De Pijp", "Natural wine. Some of it is cloudy, and this is explained to you.", "dilet"],
   ["santini", "Santi & Santini", "eat", "Jordaan", "Food from Puglia, on a street you would walk down anyway.", "pasta"],
   ["pastai", "Pastai", "eat", "Jan Pieter Heijestraat", "Fresh pasta near the Vondelpark. Useful after lying down all afternoon.", "ravioli"],
   ["azuma", "Azuma", "eat", "Oud-Zuid", "Japanese, and close to the museums.", "sushi"],
@@ -73,14 +72,57 @@ export const SAVED = [
 // The parts of town, for browsing. Every place is in exactly one.
 export const AREAS = [
   ["jordaan", "Jordaan and the canals", "smalle sense anne heren noordermarkt laurier koeke kafenion company santini bonboon moods"],
-  ["centre", "The centre", "tusch madras magere paradiso begijnhof fockink koffie wildeman zoccola sherpa"],
+  ["centre", "The centre", "tusch madras magere paradiso begijnhof fockink koffie wildeman sherpa"],
   ["south", "Museums and De Pijp", "loman vondel gogh rijks cuyp dilet black esh soju azuma omelegg lakhay rasoi"],
   ["east", "East and the water", "gooyer nemo sham tigris five kriterion"],
   ["west", "West", "otemba westerpark nnea anita fuku ot301 pastai robin cavia morgan"],
   ["noord", "Noord, across the water", "ceuvel sluisje"],
 ].map(([id, name, ids]) => ({ id, name, ids: ids.split(" ") }));
 
-export const PLACES = [...BEEN, ...SIGHTS, ...SAVED].map((p) => ({ ...p, area: AREAS.find((a) => a.ids.includes(p.id))?.id }));
+// Extra detail for a place, shown when it is opened. Every field is optional, and a place with no entry looks as it always did.
+// Only write what I said myself, or a public fact. "checked" is the date it was last checked, as YYYY-MM-DD, and is required.
+// Example: tusch: { order: "…", when: "…", sit: "…", skip: "…", near: "…", checked: "2027-01-05" }
+export const TIP_LABELS = { order: "What to order", when: "When to go", sit: "Where to sit", skip: "What to skip", near: "Close by" };
+export const TIPS = {};
+
+// What I told you about each place: my own ticks, 28 December 2026. A place with no entry says nothing about me.
+// love: been, and love it. been: been. send: never been, but I'd send you.
+export const MINE = Object.fromEntries([
+  ["love", "sense smalle laurier heren noordermarkt madras tusch paradiso fockink wildeman black loman vondel rijks gogh cuyp five sham gooyer nemo kriterion otemba morgan westerpark fuku anita ot301 ceuvel sluisje"],
+  ["been", "bonboon kafenion moods koffie"],
+  ["send", "rasoi"],
+].flatMap(([k, ids]) => ids.split(" ").map((id) => [id, k])));
+export const MINE_LABEL = { love: "♥ I love this", been: "I’ve been", send: "Not been yet, but I’d send you" };
+
+export const PLACES = [...BEEN, ...SIGHTS, ...SAVED].map((p) => ({ ...p, area: AREAS.find((a) => a.ids.includes(p.id))?.id, tips: tipsFor(p.id), mine: MINE_LABEL[MINE[p.id]] ?? "" }));
+
+// Not on the map yet: from my Google Maps lists. A place only goes on the map once it has a road to it in ams-map.json.
+// ALSO_MINE: places I go to. NEXT: saved, and I haven't been, so these lines never say I have.
+export const ALSO_MINE = [
+  ["Panificio Palesano", "An Italian bakery, and one of my favourites on the map."],
+  ["Sloterparkbad", "A swimming pool in the west, with a lake next to it for the summer."],
+];
+export const NEXT = [
+  ["Toscanini", "Italian, in the Jordaan"],
+  ["Pazzi", "Pizza, in the Jordaan"],
+  ["Madam Chutney", "Indian street food"],
+  ["Noor Alsham", "Syrian"],
+  ["Tarbush", "Middle Eastern"],
+  ["Utage", "A sake bar"],
+  ["Screaming Beans", "Coffee"],
+  ["The Miners", "Coffee"],
+  ["Restaurant Elkaar", "A restaurant"],
+  ["Restaurant Bougainville", "Dinner with a view over Dam square"],
+  ["The School of Life", "Talks and classes"],
+  ["Nieuwe Meer and Ouderkerkerplas", "Lakes to swim in, just outside the city"],
+];
+
+// The tips for one place as a list of [label, text] pairs, in a fixed order. Empty when there are none.
+function tipsFor(id) {
+  const t = TIPS[id];
+  if (!t) return [];
+  return Object.keys(TIP_LABELS).filter((k) => t[k]).map((k) => [TIP_LABELS[k], t[k]]).concat(t.checked ? [["Checked", t.checked]] : []);
+}
 
 export const SEASONS = {
   spring: { name: "Spring", bg: "#ff9f86", ink: "#33100a", soft: "#6e2f22", day: "#ffb9a3",
@@ -141,7 +183,7 @@ export const FESTIVALS = [
   { id: "sail", tier: "big", season: "summer", name: "SAIL", when: "21 to 25 August 2030", end: "2030-08-25", every: null, why: "Tall ships on the IJ, once every five years. Plan ahead, a lot.", tips: [], url: "https://www.nhnieuws.nl/nieuws/355561/datum-komende-editie-sail-bekend-marine-doet-weer-mee", checked: "2026-12-31" },
   { id: "museum", tier: "big", season: "autumn", name: "Museum Night", when: "Likely 6 November 2027, not confirmed", end: "2027-11-06", every: "Every November", why: "One ticket, and the museums stay open late.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/annual-event-calendar", checked: "2026-12-31" },
   { id: "light", tier: "big", season: "winter", name: "Amsterdam Light Festival", when: "On now, until 17 January 2027. Next winter’s dates are not out yet", end: "2027-01-17", every: "Every winter", why: "Light works hang over the canals and you can walk past all of them for nothing.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/annual-event-calendar", checked: "2026-12-31" },
-  { id: "rollende", tier: "small", season: "spring", name: "Rollende Keukens", when: "From 12 May 2027, may still change", end: "2027-05-12", every: "Every May", why: "Food trucks and live music in Westerpark. Free to walk in.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/calendar/festivals/events/rollende-keukens", checked: "2026-12-31" },
+  { id: "rollende", tier: "small", season: "spring", name: "Rollende Keukens", when: "12 to 16 May 2027, may still change", end: "2027-05-16", every: "Every May", why: "Food trucks and live music in Westerpark. Free to walk in.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/calendar/festivals/events/rollende-keukens", checked: "2026-12-31" },
   { id: "gardens", tier: "small", season: "summer", name: "Open Garden Days", when: "18 to 20 June 2027, may still change", end: "2027-06-20", every: "Every June", why: "The private gardens behind the canal houses open for one weekend.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/calendar/festivals/events/open-garden-days", checked: "2026-12-31" },
   { id: "grachten", tier: "small", season: "summer", name: "Grachtenfestival", when: "August 2027, dates to be confirmed", end: "2027-08-22", every: "Every August", why: "Classical music and jazz along the canals.", tips: [], url: "https://www.iamsterdam.com/uit/evenementen-in-amsterdam-in-2027", checked: "2026-12-31" },
   { id: "idfa", tier: "small", season: "autumn", name: "IDFA", when: "November 2027, dates not announced", end: null, every: "Every November", why: "A big documentary film festival.", tips: [], url: "https://www.inyourpocket.com/Amsterdam/idfa-international-documentary-film-festival_31848e", checked: "2026-12-31" },

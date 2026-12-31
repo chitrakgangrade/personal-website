@@ -105,7 +105,7 @@ function postText(p, url) {
 
 // The Amsterdam guide as plain text, for people who hand it to an AI.
 function amsterdam(siteUrl) {
-  const row = (p) => `- ${p.name} (${AMS.KINDS[p.kind].toLowerCase()}, ${p.where})${p.stars ? `, ${p.stars} out of 5` : ""}: ${p.line}`, name = Object.fromEntries(AMS.PLACES.map((p) => [p.id, p.name]));
+  const row = (p) => `- ${p.name} (${AMS.KINDS[p.kind].toLowerCase()}, ${p.where})${p.stars ? `, ${p.stars} out of 5` : ""}: ${p.line}${p.tips?.length ? " " + p.tips.map(([k, v]) => `${k}: ${v}${/[.!?]$/.test(v) ? "" : "."}`).join(" ") : ""}`, name = Object.fromEntries(AMS.PLACES.map((p) => [p.id, p.name]));
   return [
     "# Coming to Amsterdam", "", `Chitrak lives in Amsterdam. This is the text of ${siteUrl}amsterdam/, checked in December 2026. Check opening hours before you go.`, "",
     "## When to come", "", ...Object.values(AMS.SEASONS).flatMap((s) => [`### ${s.name}`, "", s.say, "", ...s.facts.map(([a, b]) => `- ${a}: ${b}.`), ""]),

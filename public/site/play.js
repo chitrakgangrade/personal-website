@@ -9,7 +9,7 @@ const SCENES = [
   [2013, "world", "home", "The first one", "New York, for a student conference. So technically I was studying.", [["United States", "New York", -74, 40.7]]],
   [2014, "world", "home", "Then the other direction", "Taipei, for another conference. Then New York again, for the same one.", [["Taiwan", "Taipei", 121.5, 25], ["United States", "New York", -74, 40.7]]],
   [2016, "asia", "home", "The first big hike", "Har Ki Dun, at about 3,566 metres. Then Sri Lanka, from the hills down to the coast.", [["India", "Har Ki Dun", 78.4, 31.1], ["Sri Lanka", "Sri Lanka", 80.6, 7.1]]],
-  [2017, "asia", "line", "The first sabbatical", "I learned to dive, walked to Everest Base Camp, took a very long train and met some sharks.", [["India", "Neil Island", 93.05, 11.83], ["Nepal", "Everest Base Camp", 86.85, 28], ["Russia", "Lake Baikal", 104.9, 51.8], ["Thailand", "Koh Tao", 99.84, 10.1], ["Thailand", "Koh Lipe", 99.3, 6.49], ["Indonesia", "Nusa Penida", 115.55, -8.73], ["Indonesia", "Komodo", 119.5, -8.55]]],
+  [2017, "asia", "line", "The first sabbatical", "I learned to dive, walked to Everest Base Camp, took a very long train and met some sharks.", [["India", "Neil Island", 93.05, 11.83], ["Nepal", "Everest Base Camp", 86.85, 28], ["Russia", "Lake Baikal", 104.9, 51.8], ["Thailand", "Koh Tao", 99.84, 10.1], ["Thailand", "Koh Lipe", 99.3, 6.49], ["Singapore", "Singapore", 103.8, 1.35], ["Indonesia", "Nusa Penida", 115.55, -8.73], ["Indonesia", "Komodo", 119.5, -8.55]]],
   [2018, "world", "home", "Amsterdam is home now", "It has a very good airport.", [["India", "The Andamans", 92.75, 11.65], ["Japan", "Okinawa", 127.7, 26.3], ["United States", "New York", -74, 40.7]]],
   [2018, "europe", "home", "And Europe is next door", "Four more countries, none of them far.", [["Czech Republic", "Prague", 14.4, 50.1], ["Belgium", "Brussels", 4.35, 50.85], ["Denmark", "Copenhagen", 12.57, 55.7], ["Faroe Islands", "Faroes", -6.8, 62]]],
   [2019, "europe", "home", "Four more", "Fjords, ruins, baths and Manchester.", [["Norway", "Bergen", 5.3, 60.4], ["Greece", "Athens", 23.7, 38], ["United Kingdom", "Manchester", -2.24, 53.5], ["Hungary", "Budapest", 19, 47.5]]],
@@ -24,14 +24,14 @@ const SCENES = [
   [2024, "asia", "home", "And back to India", "Guwahati and Mangaluru, which are not near each other.", [["India", "Guwahati", 91.7, 26.15], ["India", "Mangaluru", 74.85, 12.9]]],
   [2025, "asia", "line", "The second sabbatical", "Diving in Thailand, shrine stamps in Japan, a lake at 4,660 metres, and a Korean monastery in Lumbini.", [["Sri Lanka", "Sri Lanka", 80.6, 7.1], ["Thailand", "Chiang Mai", 98.98, 18.8], ["Thailand", "Bangkok", 100.5, 13.75], ["Thailand", "Similan Islands", 97.65, 8.65], ["Singapore", "Singapore", 103.8, 1.35], ["Japan", "Kyoto", 135.77, 35], ["Japan", "Tokyo", 139.7, 35.7], ["Nepal", "Khopra Ridge", 83.7, 28.5], ["Nepal", "Lumbini", 83.28, 27.48]]],
   [2025, "europe", "line", "Still off, closer to home", "In Bovec the bike shop chose my route. In England the cricket took five days.", [["Switzerland", "Geneva", 6.15, 46.2], ["Slovenia", "Bovec", 13.55, 46.34], ["Croatia", "Zadar", 15.23, 44.12], ["Italy", "Naples", 14.25, 40.85], ["United Kingdom", "England", -0.17, 51.53], ["Ireland", "Cork", -8.47, 51.9], ["Portugal", "The Algarve", -8.25, 37.09]]],
-  [2025, "world", "line", "Then the edges of the map", "Iceland, the United States and Malaysia.", [["Iceland", "Iceland", -21.9, 64.15], ["United States", "United States", -87.6, 41.9], ["Malaysia", "Malaysia", 101.7, 3.14]]],
+  [2025, "world", "line", "Then the edges of the map", "Iceland, and the United States.", [["Iceland", "Iceland", -21.9, 64.15], ["United States", "United States", -87.6, 41.9]]],
   [2026, "europe", "home", "An ordinary year", "Italy for the ninth time, the mountains above Mühlbach, and Spain for the eighth.", [["Italy", "Italy", 12.5, 41.9], ["Austria", "Mühlbach", 13.13, 47.38], ["Spain", "Altea", -0.05, 38.6]]],
 ];
 const YEARS_OFF = [2017, 2025];
 // Where "home" is: India until I moved, Amsterdam since.
 const HOMES = [["India", 78.5, 22], ["Netherlands", 4.9, 52.37]];
 const homeIn = (year) => HOMES[year < 2017 ? 0 : 1];
-const FINALE = ["That is all of it, so far", "35 countries. Two of them are home."];
+const FINALE = ["That is all of it, so far", "34 countries. Two of them are home."];
 // The railway, up to the lake.
 const RAILWAY = [[73.4, 55], [82.9, 55], [92.9, 56], [98, 55.9], [101.6, 56.1], [104.3, 52.3], [104.9, 51.8]];
 

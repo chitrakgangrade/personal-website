@@ -13,7 +13,7 @@
     "changes": [
       {
         "part": "travel",
-        "line": "On the Amsterdam page, the dot next to Stats no longer touches the word."
+        "line": "The Amsterdam guide now marks the places I love, and lists more that aren't on the map yet."
       },
       {
         "part": "site",
@@ -38,6 +38,14 @@
       {
         "part": "tinkering",
         "line": "Warren, my bot for people with company stock, has its own page and a waitlist."
+      },
+      {
+        "part": "travel",
+        "line": "Travel stamps corrected: Kerry, Bruges and Innsbruck are in, and a trip I never took is out."
+      },
+      {
+        "part": "travel",
+        "line": "On the Amsterdam page, the dot next to Stats no longer touches the word."
       }
     ]
   },
