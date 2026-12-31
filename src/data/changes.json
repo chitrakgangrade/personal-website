@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "part": "travel",
+        "line": "The Amsterdam page has two folded tiles to open before you land: Apps and Groceries."
+      }
+    ]
+  },
+  {
     "date": "2026-12-28",
     "changes": [
       {

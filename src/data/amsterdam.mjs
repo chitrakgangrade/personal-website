@@ -1,6 +1,6 @@
 // Everything the Amsterdam guide says. Change words here, not in the page.
 // Places come from my own Google Maps. BEEN: I reviewed it or starred it. SIGHTS: the famous ones. SAVED: on my list, and rated 4.5 or more by others.
-// Only add a place I have really been to or saved. The dates in SEASONS were checked on 26 December 2026.
+// Only add a place I have really been to or saved. The same goes for tips: no basic advice a regular travel blog would give, only real, specific ones. The dates in SEASONS were checked on 26 December 2026.
 
 export const KINDS = { coffee: "Coffee", eat: "Eat", drink: "Drink", see: "See", out: "Outside", sleep: "Sleep" };
 
@@ -105,6 +105,24 @@ export const BIKE = [
   ["Cross rails at an angle", "Your wheel fits the groove exactly. Somebody must have measured.", "tram"],
   ["Arm out to turn", "Keep right. Your phone stays in your pocket, or there’s a fine.", "hands"],
   ["Lights on at night", "Also a fine. The Dutch are relaxed about most other things.", "lamps"],
+];
+
+// "Getting ready": two folded tiles before you arrive. Checked 31 December 2026. Each line must be something a regular travel blog would not say.
+// Each tip is [name, line, link or ""]. Links go to the official page only: no logos, badges or affiliate links.
+export const READY_CHECKED = "31 December 2026";
+export const READY = [
+  { id: "apps", name: "Apps", line: "Three to install before you land.", tips: [
+    ["ClassPass", "Train free for a month while you are here: a new member gets the first month free, then you cancel. It covers selected gyms only, and it renews by itself, so cancel before the month ends.", "https://classpass.com/try/netherlands"],
+    ["Buienradar", "Ignore the day’s forecast and look at the rain graph for the next two hours. Most showers last about a coffee, so wait it out.", "https://www.buienradar.nl/"],
+    ["TicketSwap", "Sold out rarely means sold out. Set an alert, then look again on the day itself, when plans change.", "https://www.ticketswap.com/"],
+  ] },
+  { id: "food", name: "Groceries", line: "Three safe things to try, and three strange ones.", tips: [], basket: {
+    safe: [["Roze koek", "a cake with bright pink icing"], ["Vla", "pouring custard in a carton, eaten from a bowl"], ["Brokkelkaas", "old crumbly cheese, with mustard"]],
+    strange: [["Double-salt liquorice", "salty, and meant to be"], ["Karnemelk", "buttermilk that looks exactly like milk until you drink it"], ["Ontbijtkoek", "spiced cake that people here butter and call breakfast"]],
+  }, extra: [
+    "Carton colours: yellow is vla, red is karnemelk, blue is milk.",
+    "Keep your receipt at self-checkout. The gate may not let you out without it.",
+  ] },
 ];
 
 // Each stop: [when, place, "rain" or "dry" if it only belongs to that weather].
