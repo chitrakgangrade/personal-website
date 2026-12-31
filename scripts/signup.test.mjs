@@ -41,7 +41,7 @@ test("the form goes in the background, falls back to a plain post, and shows Kit
   assert.match(script, /Accept: "application\/json"/);
   assert.match(script, /AbortSignal\.timeout\(WAIT\)/);
   assert.match(script, /f\.submit\(\)/);
-  assert.match(script, /check your inbox/);
+  assert.match(script, /open the email from me and tap the link/);
   assert.match(script, /status\.textContent = out\.errors/);
   assert.doesNotMatch(script, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/);
 });
