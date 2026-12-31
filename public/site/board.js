@@ -43,7 +43,7 @@ const BOARD = (() => {
     ],
     walk: () => [
       [count(1, 9, (n) => `ITALY ${n}`, 2), flip("10?", 1.2), flip("SI!", 1.4)],
-      [tow("plane", "35 COUNTRIES. I STILL CHECK MY PASSPORT 4 TIMES."), flip("5 TIMES", 1.6)],
+      [tow("plane", "34 COUNTRIES. I STILL CHECK MY PASSPORT 4 TIMES."), flip("5 TIMES", 1.6)],
       [flip("ALTITUDE"), flip("-2 M", 1.5), flip("NICE VIEW", 1.6)],
       [flip("ROME", 0.9), flip("ON TIME", 1), flip("BARI", 0.9), flip("ON TIME", 1), flip("WORK", 0.9), flip("DELAYED", 1.8)],
       [tow("fish", "ALL THE WAY DOWN HERE, TO BE IGNORED BY A FISH."), flip("BLUB", 1.5)],

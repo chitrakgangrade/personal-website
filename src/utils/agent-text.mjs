@@ -105,7 +105,7 @@ function postText(p, url) {
 
 // The Amsterdam guide as plain text, for people who hand it to an AI.
 function amsterdam(siteUrl) {
-  const row = (p) => `- ${p.name} (${AMS.KINDS[p.kind].toLowerCase()}, ${p.where})${p.stars ? `, ${p.stars} out of 5` : ""}: ${p.line}`, name = Object.fromEntries(AMS.PLACES.map((p) => [p.id, p.name]));
+  const row = (p) => `- ${p.name} (${AMS.KINDS[p.kind].toLowerCase()}, ${p.where})${p.stars ? `, ${p.stars} out of 5` : ""}: ${p.line}${p.tips?.length ? " " + p.tips.map(([k, v]) => `${k}: ${v}${/[.!?]$/.test(v) ? "" : "."}`).join(" ") : ""}`, name = Object.fromEntries(AMS.PLACES.map((p) => [p.id, p.name]));
   return [
     "# Coming to Amsterdam", "", `Chitrak lives in Amsterdam. This is the text of ${siteUrl}amsterdam/, checked in December 2026. Check opening hours before you go.`, "",
     "## When to come", "", ...Object.values(AMS.SEASONS).flatMap((s) => [`### ${s.name}`, "", s.say, "", ...s.facts.map(([a, b]) => `- ${a}: ${b}.`), ""]),
@@ -117,6 +117,7 @@ function amsterdam(siteUrl) {
     "## Where to sleep", "", ...AMS.STAY.map(([n, , l]) => `- ${n}: ${l}`), "",
     "## On the water", "", "- You can hire a small electric boat and steer it yourself, without a licence. Keep right and go slowly.", "- The ferries behind Centraal are free, take bikes, and cross to Noord in a few minutes.", "",
     "## Out of town, and by season", "", ...AMS.OUT.map((o) => `- ${o.name} (best in ${o.when}): ${o.line}`), "",
+    "## Festivals (dates checked on 31 December 2026)", "", ...AMS.FESTIVALS.flatMap((f) => [`- ${f.name}: ${f.when}. ${f.why}${f.tips.length ? ` ${f.tips.join(" ")}` : ""}${f.url ? ` ${f.url}` : ""}`]), "",
     "## What I would skip", "", ...AMS.SKIP.map((l) => `- ${l}`), "",
   ].join("\n");
 }
