@@ -305,6 +305,11 @@ test("workouts: reads the year's own sheet, skips blank and future rows, and nev
   assert.deepEqual([out.values.workouts.strength[0], out.values.workouts.squash[0], out.values.workouts.strength[11]], [1, 1, 0]);
   assert.equal(out.values.lifts, undefined); // weights come from the Workout Log, never the sheet
   assert.equal(asked.length, 1); assert.ok(asked[0].includes("/s26/") && asked[0].includes("sheet=Chitrak"));
+  // Last year's first row copied into this year's sheet: 2 Jan was a Friday in 2026, a Saturday in 2027.
+  const copied = '"Date","Day","Workout type"\n"2-Jan","Fri","Gym - club"\n';
+  await assert.rejects(workouts.read({ year: "2027", today: "2027-01-05", env: { WORKOUT_SHEET_ID_2027: "s27" }, fetchFn: async () => ({ ok: true, text: async () => copied }), config }), /left over from last year/);
+  const future = '"Date","Day","Workout type"\n"2-Jan","Fri","Gym - club"\n';
+  assert.equal((await workouts.read({ year: "2027", today: "2027-01-01", env: { WORKOUT_SHEET_ID_2027: "s27" }, fetchFn: async () => ({ ok: true, text: async () => future }), config })).values.workouts.strength[0], 0); // not yet happened, not checked
   assert.throws(() => sheetFor({ WORKOUT_SHEET_ID_2026: "s26" }, "2027"), /WORKOUT_SHEET_ID_2027/);
   assert.deepEqual(sheetFor({ WORKOUT_SHEET_ID: "one" }, "2027"), { id: "one", year: undefined });
 });

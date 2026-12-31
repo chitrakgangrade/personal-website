@@ -9,6 +9,8 @@ async function tab(id, name, fetchFn) {
   return parseCsv(await res.text());
 }
 
+const weekday = (d) => ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][new Date(`${d}T12:00:00Z`).getUTCDay()];
+
 // The sheet for a year: WORKOUT_SHEET_ID_2027 when there is one sheet a year, else WORKOUT_SHEET_ID.
 // Dates without a year ("2-Jan") are read only from a sheet named for its year, so last year's sheet is never counted as this year.
 export function sheetFor(env, year) {
@@ -24,9 +26,11 @@ export default {
     const { id, year: short } = sheetFor(env, year);
     const w = config.workouts;
     // Rows without a date are notes or totals. A row dated after today hasn't happened yet.
-    const done = table(await tab(id, w.tab, fetchFn), [w.dateColumn, w.typeColumn])
-      .filter((r) => r[w.dateColumn]).map((r) => [sheetDay(r[w.dateColumn], short), r[w.typeColumn]])
+    const done = table(await tab(id, w.tab, fetchFn), [w.dateColumn, w.typeColumn, ...(w.dayColumn ? [w.dayColumn] : [])])
+      .filter((r) => r[w.dateColumn]).map((r) => [sheetDay(r[w.dateColumn], short), r[w.typeColumn], w.dayColumn ? r[w.dayColumn] : ""])
       .filter(([d]) => !today || d <= today);
+    // A weekday that doesn't fit its date is a row copied from last year's sheet, or a typo: stop rather than miscount.
+    for (const [d, , day] of done) if (day && day.slice(0, 3).toLowerCase() !== weekday(d)) throw new SourceError("A row's weekday doesn't match its date. Is it left over from last year's sheet?");
     return fromRows(done, { year, config });
   },
 };
