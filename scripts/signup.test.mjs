@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { signupHtml, subscribeLink, PLACES, KIT_FORM_ID, NOTE } from "../src/utils/signup.mjs";
 
 const script = readFileSync("public/site/signup.js", "utf8");
-const LAYOUTS = ["src/hours/hours.html", "src/pages/blog/index.astro", "src/pages/stats.astro", "src/hours/ThingPage.astro", "src/pages/changes.astro", "src/pages/amsterdam.astro"];
+const LAYOUTS = ["src/hours/hours.html", "src/pages/blog/index.astro", "src/pages/stats.astro", "src/hours/ThingPage.astro", "src/pages/changes.astro", "src/amsterdam/Shell.astro"];
 
 test("every place posts to the one Kit form, with an email field, the note and a unique id", () => {
   for (const place of Object.keys(PLACES)) {

@@ -1,0 +1,36 @@
+---
+// Before you land: everything worth knowing while you can still do something about it. The cards are in BEFORE.
+import { withBase } from "../../utils/url";
+import Shell from "../../amsterdam/Shell.astro";
+import { SEASONS, BEFORE, BEFORE_CHECKED, STAY, SKIP } from "../../data/amsterdam.mjs";
+---
+
+<Shell part="before" title="Before you land in Amsterdam | Chitrak Gangrade" desc="The train from Schiphol, paying, tourist tax, what to book before you fly, useful apps, the supermarket and where to sleep." h1="Before you land" lead="Ten minutes now, and you’ll look as if you have done this before.">
+      {BEFORE.map((g, i) => <section class="group" id={g.id} style={i === 0 ? "margin-top: 34px" : undefined}>
+        <h2>{g.name}</h2>
+        <ul class:list={["lessons", { n4: g.cards.length === 4 }]}>{g.cards.map(([a, b, pic, url]) => <li><canvas data-scene={pic} aria-hidden="true"></canvas><h3>{a}</h3><p>{b}</p>{url && <a class="more" href={url} target="_blank" rel="noopener">Have a look</a>}</li>)}</ul>
+      </section>)}
+
+      <section id="when">
+        <h2>What it’s like when you come</h2>
+        <div class="row" style="margin-top: 18px" id="seasons" role="group" aria-label="When are you coming?">{Object.entries(SEASONS).map(([k, s]) => <button type="button" class="btn" data-season={k} aria-pressed="false">{s.name}</button>)}</div>
+        {Object.entries(SEASONS).map(([k, s]) => (
+          <div class="when" data-when={k} hidden={k !== "winter"}>
+            <p class="lead">{s.say}</p>
+            <dl>{s.facts.map(([a, b]) => <div><dt>{a}</dt><dd>{b}.</dd></div>)}</dl>
+          </div>
+        ))}
+      </section>
+
+      <section id="stay">
+        <h2>Where to sleep</h2>
+        <p class="lead">Near the pins. That is the whole method.</p>
+        <ul class="stay">{STAY.map(([n, id, line]) => <li><h3>{n}</h3><p>{line}</p><a class="btn" href={withBase(`/amsterdam/places/#area-${id}`)}>See what’s there</a></li>)}</ul>
+      </section>
+
+      <section id="skip">
+        <h2>What I would skip</h2>
+        <ul class="skip">{SKIP.map((s) => <li>{s}</li>)}</ul>
+      </section>
+      <p class="soft checked">Prices and rules checked on {BEFORE_CHECKED}. They change, usually upwards.</p>
+</Shell>

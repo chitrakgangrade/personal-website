@@ -1,0 +1,37 @@
+---
+// The festivals, in the order they come next. Dates are in FESTIVALS; ams-guide.js checks them again in the browser.
+import { withBase } from "../../utils/url";
+import Shell from "../../amsterdam/Shell.astro";
+import { FESTIVALS, festivalWhen } from "../../data/amsterdam.mjs";
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
+const order = (l: any[]) => [...l].sort((a, b) => ((a.end && a.end >= today ? a.end : "9") < (b.end && b.end >= today ? b.end : "9") ? -1 : 1));
+const big = order(FESTIVALS.filter((f) => f.tier === "big")), small = order(FESTIVALS.filter((f) => f.tier === "small"));
+---
+
+<Shell part="festivals" title="Festivals in Amsterdam | Chitrak Gangrade" desc="King’s Day, Pride, ADE, SAIL, Museum Night and the Light Festival in Amsterdam: when they are and why you would come." h1="Festivals" lead="Some dates decide when people come, and what the hotel costs. The next one is on top.">
+      <section id="festivals" style="margin-top: 34px">
+        <ul class="fests" id="festlist">{big.map((f, i) => (
+          <li class:list={["fest", { wide: i === 0 || (i === big.length - 1 && big.length % 2 === 0) }]} data-end={f.end ?? undefined} data-every={f.every ?? undefined} data-was={f.when}>
+            <canvas data-scene={f.scene} aria-hidden="true"></canvas>
+            <p class="fdate">{festivalWhen(f, today)}</p>
+            <h2>{f.name}</h2>
+            <p>{f.why}</p>
+            {f.tips.map((t: string) => <p class="mytip">{t}</p>)}
+            {f.url && <a class="btn" href={f.url} target="_blank" rel="noopener">Dates and details</a>}
+          </li>
+        ))}</ul>
+      </section>
+      <section>
+        <h2>Smaller, and easier to get into</h2>
+        <ul class="fests small" id="festmini">{small.map((f) => (
+          <li class="fest small" data-end={f.end ?? undefined} data-every={f.every ?? undefined} data-was={f.when}>
+            <canvas data-scene={f.scene} aria-hidden="true"></canvas>
+            <p class="fdate">{festivalWhen(f, today)}</p>
+            <h3>{f.name}</h3>
+            <p>{f.why}</p>
+            {f.url && <a class="btn" href={f.url} target="_blank" rel="noopener">More about it</a>}
+          </li>
+        ))}</ul>
+        <p class="soft checked">Dates checked on 31 December 2026. Check the festival’s own site before you book a flight around it.</p>
+      </section>
+</Shell>

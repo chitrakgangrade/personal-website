@@ -3,10 +3,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
-import { BEEN, SAVED, SIGHTS, AREAS, PLACES, SEASONS, PLANS, STAY, OUT, BIKE, KINDS } from "../src/data/amsterdam.mjs";
+import { BEEN, SAVED, SIGHTS, AREAS, PLACES, ALL, MINE, SEASONS, PLANS, STAY, OUT, BIKE, KINDS, PARTS, BEFORE, FESTIVALS } from "../src/data/amsterdam.mjs";
 
-const read = (f) => readFileSync(f, "utf8"), map = JSON.parse(read("public/site/ams-map.json")), page = read("src/pages/amsterdam.astro"), guide = read("public/site/ams-guide.js");
-const { SCENES } = vm.runInNewContext(`${read("public/site/amsterdam.js")}\n${read("public/site/ams-scenes.js")}\n;({ SCENES: AMS_SCENES })`, { console });
+const read = (f) => readFileSync(f, "utf8"), map = JSON.parse(read("public/site/ams-map.json")), page = read("src/amsterdam/Shell.astro"), guide = read("public/site/ams-guide.js");
+const { SCENES } = vm.runInNewContext(`${read("public/site/amsterdam.js")}\n${read("public/site/ams-scenes.js")}\n${read("public/site/ams-more.js")}\n;({ SCENES: AMS_SCENES })`, { console });
 const way = (a, b) => map.way[`${a}-${b}`] ?? map.way[`${b}-${a}`], known = new Set(PLACES.map((p) => p.id));
 
 test("every place is on the map, has a kind and a line, and only places I have been to have stars", () => {
@@ -37,7 +37,7 @@ test("a day is not only food: every plan has things to look at and somewhere to 
 });
 
 test("every picture exists and draws dots at any moment", () => {
-  for (const id of [...PLACES.map((p) => p.scene), ...OUT.map((o) => o.scene), ...BIKE.map((b) => b[2]), "robot", "tulips", "lakes", "ferry", "lights"]) {
+  for (const id of [...PLACES.map((p) => p.scene), ...ALL.map((p) => p.scene), ...OUT.map((o) => o.scene), ...BIKE.map((b) => b[2]), ...PARTS.map((p) => p.scene), ...FESTIVALS.map((f) => f.scene), ...BEFORE.flatMap((g) => g.cards.map((c) => c[2])), "robot", "tulips", "lakes", "ferry", "lights"]) {
     assert.ok(SCENES.ids.includes(id), id);
     for (const t of [0, 1.7, 40.3]) { let n = 0; SCENES.paint({ fillRect() {}, beginPath() {}, fill() { n++; }, arc(x, y, r) { assert.ok([x, y, r].every(Number.isFinite) && r >= 0, `${id} at ${t}`); } }, id, 480, 280, t); assert.ok(n > 80, `${id} at ${t}: ${n}`); }
   }
@@ -61,3 +61,21 @@ test("the Travel page leads here", () => {
 });
 
 test("every place has its own picture", () => { const l = PLACES.map((p) => p.scene); assert.equal(new Set(l).size, l.length); });
+
+test("the guide only recommends places I have been to and love", () => {
+  for (const p of PLACES) assert.equal(MINE[p.id], "love", p.id);
+  for (const d of PLANS.flatMap((p) => p.days)) for (const [, id] of d.stops ?? []) assert.ok(known.has(id), `${id} is in a plan`);
+  assert.ok(PLACES.every((p) => !p.saved)); assert.ok(PLACES.length < ALL.length);
+  const text = read("src/utils/agent-text.mjs"); assert.doesNotMatch(text, /AMS\.(SAVED|SIGHTS|BEEN)/, "the version for an AI says the same");
+});
+
+test("the first page stays short: every part has its own page and its own door", () => {
+  const first = read("src/pages/amsterdam/index.astro"); assert.ok(first.split("\n").length < 90); assert.match(first, /PARTS\.map/); assert.match(first, /data-season=\{k\}/); assert.doesNotMatch(first, /FESTIVALS|BEFORE|AREAS|STAY/);
+  for (const p of PARTS) assert.match(read(`src/pages/amsterdam/${p.id}.astro`), new RegExp(`part="${p.id}"`));
+  for (const old of ["bike", "ride", "play", "places", "stay", "skip", "boat", "out", "festivals"]) assert.match(first, new RegExp(`${old}: "`), `#${old} still leads somewhere`);
+});
+
+test("before you land: every card has words, its own picture and a safe link", () => {
+  const pics = BEFORE.flatMap((g) => g.cards.map((c) => c[2])); assert.equal(new Set(pics).size, pics.length); assert.ok(pics.length >= 18);
+  for (const [name, line, , url] of BEFORE.flatMap((g) => g.cards)) { assert.ok(line.length > 20 && line.length < 190, `${name}: ${line.length}`); if (url) assert.match(url, /^https:\/\//); }
+});

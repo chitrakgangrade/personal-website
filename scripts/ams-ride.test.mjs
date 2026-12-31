@@ -2,11 +2,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { PLANS, PLACES } from "../src/data/amsterdam.mjs";
+import { RIDES, ALL as PLACES, PLACES as LOVED } from "../src/data/amsterdam.mjs";
 import { roadOf, room } from "../src/ride/life.js";
 import { NAMED, wordOf } from "../src/ride/look.js";
 
-const DIR = "public/site/city/", json = (f) => JSON.parse(readFileSync(DIR + f, "utf8")), city = json("city.json"), page = readFileSync("src/pages/amsterdam/ride.astro", "utf8"), known = new Set(PLACES.map((p) => p.id)), days = PLANS.at(-1).days.filter((d) => d.ride);
+const DIR = "public/site/city/", json = (f) => JSON.parse(readFileSync(DIR + f, "utf8")), city = json("city.json"), page = readFileSync("src/pages/amsterdam/ride.astro", "utf8"), known = new Set(PLACES.map((p) => p.id)), days = RIDES;
 const cells = {}; for (const f of city.files) Object.assign(cells, json(`${f}.json`));
 const each = (key, fn) => { for (const [k, c] of Object.entries(cells)) { const [i, j] = k.split("_").map(Number); for (const q of c[key] ?? []) fn(q, (v) => i * city.cell + v / 10, (v) => j * city.cell + v / 10); } };
 const rides = days.flatMap((d) => [false, true].map((wet) => { const t = json(`${d.ride}${wet ? "-rain" : ""}.json`); return { d, wet, t, road: roadOf(t), name: `${d.ride}${wet ? " in the rain" : ""}` }; }));
@@ -35,3 +35,8 @@ test("the camera stops in front of walls, cars and trees", () => {
 });
 
 test("places have their own name above the door, and the sources are named", () => { for (const id in NAMED) { assert.ok(known.has(id), id); assert.ok(wordOf(id) > 0); } assert.equal(wordOf("rijks"), -1); for (const x of ["City of Amsterdam", "creativecommons.org/licenses/by/4.0", "3dbag.nl", "openstreetmap.org/copyright"]) assert.ok(page.includes(x), x); });
+
+test("the ride only stops at places I love, and every ride keeps enough of them", () => {
+  const loved = new Set(LOVED.map((p) => p.id)); for (const { t, name } of rides) assert.ok(t.ids.filter((id) => loved.has(id)).length >= 4, name);
+  assert.match(readFileSync("src/ride/ride.js", "utf8"), /!!PLACE\[id\]/);
+});

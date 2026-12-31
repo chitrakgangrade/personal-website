@@ -10,7 +10,7 @@ const load = (extra = {}) => vm.runInNewContext(`${read("public/site/ams-bell.js
 test("the sound is made once, in one file, and nothing else draws a bell", () => {
   assert.doesNotMatch(read("public/site/ams-guide.js"), /1480|new Audio|bellSound/);
   assert.doesNotMatch(read("src/ride/ride.js"), /1480|new Audio|const bell =/);
-  assert.match(read("src/pages/amsterdam.astro"), /ams-bell\.js[\s\S]*ams-game\.js/);
+  assert.match(read("src/amsterdam/Shell.astro"), /ams-bell\.js[\s\S]*ams-game\.js/);
   assert.match(read("src/pages/amsterdam/ride.astro"), /ams-bell\.js/);
 });
 
