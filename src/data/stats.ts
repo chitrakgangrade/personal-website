@@ -68,14 +68,7 @@ export const sum = (y: string) => {
     c += mine.filter((p) => p[2]).length; t += mine.length;
     return { ...s, added: mine.length, code: c, total: t, future: s.from > counted };
   });
-  const lanes = Object.entries(projects).map(([k, v]) => {
-    const mine = prs.filter((p) => p[1] === k);
-    return {
-      name: v.name, count: mine.length, before: mine.filter((p) => p[0] < spans[0].from).length,
-      spans: spans.map((s) => { const m = mine.filter((p) => p[0] >= s.from && p[0] <= s.to); return { code: m.filter((p) => p[2]).length, notes: m.filter((p) => !p[2]).length }; }),
-    };
-  }).filter((l) => l.count).sort((a, b) => b.count - a.count);
-  const climb = { zoom: zoom?.name ?? null, before: before.length, beforeMonths: [...new Set(before.map((p) => MONTHS[+p[0].slice(5, 7) - 1]))], steps, lanes };
+  const climb = { zoom: zoom?.name ?? null, before: before.length, beforeMonths: [...new Set(before.map((p) => MONTHS[+p[0].slice(5, 7) - 1]))], steps };
 
   return { n, code, notes: n - code, lines, projectCount, best, month, weeks, peak, zoom, rows, most, goal, climb, dots: prs.map((p) => (p[2] ? "c" : "n")) };
 };

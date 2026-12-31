@@ -21,6 +21,10 @@
       {
         "part": "travel",
         "line": "The Amsterdam page has a Festivals section: King's Day, Pride, ADE, SAIL and more, with dates."
+      },
+      {
+        "part": "stats",
+        "line": "Stats no longer lists my changes project by project."
       }
     ]
   },
