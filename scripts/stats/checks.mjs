@@ -5,6 +5,8 @@ import { CheckError, MONTHS, isDay, sum } from "./util.mjs";
 
 export const SOURCE_NAMES = ["garmin", "workouts", "lifts", "notion-days", "books", "trips", "github"];
 export const ALLOWED_FILES = ["src/data/life.json", "src/data/shipped.json"];
+// The nightly job on the Mac also refreshes the reading lists. Nothing else may ever change.
+export const PUBLISHED_FILES = [...ALLOWED_FILES, "public/site/reading.js"];
 
 const fail = (where, what) => { throw new CheckError(`${where}: ${what}`); };
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
@@ -99,8 +101,8 @@ export function totalsOf(name, life, shipped, year) {
 }
 export const lower = (before, after) => after.some((n, i) => n < before[i]);
 
-// `git status --porcelain` lines. Anything but the two data files stops the run.
+// `git status --porcelain` lines. Anything but the two data files and the reading lists stops the run.
 export function checkChangedFiles(lines) {
-  const extra = lines.map((l) => l.slice(3).trim()).filter((f) => f && !ALLOWED_FILES.includes(f));
+  const extra = lines.map((l) => l.slice(3).trim()).filter((f) => f && !PUBLISHED_FILES.includes(f));
   if (extra.length) fail("files", `${extra.length} file(s) changed besides the two data files`);
 }
