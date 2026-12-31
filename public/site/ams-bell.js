@@ -42,3 +42,5 @@ const AMS_BELL = (() => {
   };
   return { samples, wav, ring, RATE, LENGTH, STRIKES, PARTS, BASE };
 })();
+// A top-level const is not a property of globalThis, so the bundled 3D ride could not see it. Publish it there.
+globalThis.AMS_BELL = AMS_BELL;

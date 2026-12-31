@@ -55,6 +55,13 @@ test("ringing plays an Audio element from the start, on a silent phone too, and 
   assert.deepEqual(log.slice(0, 4), ["new", "pause", "t0", "pause"]);
 });
 
+test("the 3D ride can find the bell: it is published on globalThis, as a plain script's const is not", () => {
+  const ctx = vm.createContext({ Blob: class {}, URL: { createObjectURL: () => "blob:x" } });
+  vm.runInContext(read("public/site/ams-bell.js"), ctx);
+  assert.equal(typeof vm.runInContext("globalThis.AMS_BELL.ring", ctx), "function");
+  assert.match(read("src/ride/ride.js"), /globalThis\.AMS_BELL\?\.ring\(\)/);
+});
+
 test("a phone that cannot play sound is not an error", () => {
   const B = load({ Audio: class { constructor() { throw new Error("no audio"); } }, navigator: {} });
   assert.doesNotThrow(() => B.ring());
