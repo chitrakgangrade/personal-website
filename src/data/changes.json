@@ -4,7 +4,11 @@
     "changes": [
       {
         "part": "travel",
-        "line": "Travel stamps corrected: Kerry, Bruges and Innsbruck are in, and a trip I never took is out."
+        "line": "The Amsterdam guide now marks the places I love, and lists more that aren't on the map yet."
+      },
+      {
+        "part": "site",
+        "line": "You can sign up for new posts from any page now: there is a link at the top and a form at the bottom."
       },
       {
         "part": "tinkering",
@@ -28,11 +32,11 @@
       },
       {
         "part": "travel",
-        "line": "On the Amsterdam page, the dot next to Stats no longer touches the word."
+        "line": "Travel stamps corrected: Kerry, Bruges and Innsbruck are in, and a trip I never took is out."
       },
       {
-        "part": "site",
-        "line": "You can sign up for new posts from any page now: there is a link at the top and a form at the bottom."
+        "part": "travel",
+        "line": "On the Amsterdam page, the dot next to Stats no longer touches the word."
       }
     ]
   },
