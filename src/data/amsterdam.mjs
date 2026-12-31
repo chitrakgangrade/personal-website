@@ -73,7 +73,7 @@ export const SAVED = [
 export const NAMED = [
   ["winkel", "Winkel 43", "eat", "Noordermarkt, Jordaan", "Where I take visitors on their first evening. The apple pie does most of the talking.", "pie"],
   ["p96", "Café P96", "drink", "Prinsengracht", "One last drink, except that everybody else in Amsterdam had the same plan. The most lively bar I know that is still open late.", "late"],
-  ["elands", "Elandsgracht", "out", "Jordaan", "My favourite canal. They filled it in in 1891, so it is a street. I am not changing my answer.", "street"],
+  ["egel", "Egelantiersgracht", "out", "Jordaan", "My favourite canal: small, quiet, and lined with trees. Café ’t Smalle is on it, which I am sure is a coincidence.", "canal"],
   ["pazzi", "Pazzi", "eat", "Jordaan", "Pizza, in a small place with few tables. I love it anyway, or possibly because of that.", "pizza"],
   ["beans", "Screaming Beans", "coffee", "Runstraat, The Nine Streets", "Coffee. In my experience nobody screams, and it is good enough that somebody should.", "beans"],
   ["stapele", "Van Stapele", "eat", "Rokin", "They make one cookie. Dark chocolate outside, white chocolate inside, and until they run out.", "cookies"],
@@ -84,7 +84,7 @@ export const NAMED = [
 
 // The parts of town, for browsing. Every place is in exactly one.
 const TOWN = [
-  ["jordaan", "Jordaan and the canals", "smalle sense anne heren noordermarkt laurier koeke kafenion company santini bonboon moods winkel p96 elands pazzi beans selma"],
+  ["jordaan", "Jordaan and the canals", "smalle sense anne heren noordermarkt laurier koeke kafenion company santini bonboon moods winkel p96 egel pazzi beans selma"],
   ["centre", "The centre", "tusch madras magere paradiso begijnhof fockink koffie wildeman sherpa stapele"],
   ["south", "Museums and De Pijp", "loman vondel gogh rijks cuyp dilet black esh soju azuma omelegg lakhay rasoi louf kailash"],
   ["east", "East and the water", "gooyer nemo sham tigris five kriterion"],
@@ -103,7 +103,7 @@ export const TIPS = {
 // What I told you about each place: my own ticks, 28 and 31 December 2026. A place with no entry says nothing about me.
 // love: been, and love it. been: been. send: never been, but I'd send you.
 export const MINE = Object.fromEntries([
-  ["love", "sense smalle laurier heren noordermarkt madras tusch paradiso fockink wildeman black loman vondel rijks gogh cuyp five sham gooyer nemo kriterion otemba morgan westerpark fuku anita ot301 ceuvel sluisje bonboon magere winkel p96 elands pazzi beans stapele selma louf kailash"],
+  ["love", "sense smalle laurier heren noordermarkt madras tusch paradiso fockink wildeman black loman vondel rijks gogh cuyp five sham gooyer nemo kriterion otemba morgan westerpark fuku anita ot301 ceuvel sluisje bonboon magere winkel p96 egel pazzi beans stapele selma louf kailash"],
   ["been", "kafenion moods koffie"],
   ["send", "rasoi"],
 ].flatMap(([k, ids]) => ids.split(" ").map((id) => [id, k])));
