@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "part": "site",
+        "line": "The sign-up lines are plainer now, and after you sign up it tells you exactly what to do next."
+      }
+    ]
+  },
+  {
     "date": "2026-12-28",
     "changes": [
       {
