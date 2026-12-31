@@ -3,6 +3,10 @@
     "date": "2026-12-31",
     "changes": [
       {
+        "part": "travel",
+        "line": "Eleven more places I love in the Amsterdam guide, and one bakery fewer. It was in Italy."
+      },
+      {
         "part": "site",
         "line": "The sign-up lines are plainer now, and after you sign up it tells you exactly what to do next."
       },
