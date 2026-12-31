@@ -9,12 +9,12 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 // The words for each place. "lead" is the sentence above the form.
 export const PLACES = {
-  post: { lead: "Get the next post by email." },
-  footer: { lead: "New posts, by email." },
+  post: { lead: "Next post, in your inbox. No schedule, because I don't have one." },
+  footer: { lead: "New posts, by email. Nothing else." },
   blog: { lead: "Ask for it by email." },
   home: { lead: "Get new posts by email." },
 };
-export const NOTE = "Unsubscribe any time. Emails come through Kit.";
+export const NOTE = "Unsubscribe any time.";
 
 // place: one of PLACES. id: the element id, unique on the page. The footer one is #subscribe, which the header link opens.
 export function signupHtml(place, { id = `signup-${place}`, kit = KIT_FORM_ID, big = false, foot = false } = {}) {

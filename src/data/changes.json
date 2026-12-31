@@ -3,6 +3,10 @@
     "date": "2026-12-31",
     "changes": [
       {
+        "part": "site",
+        "line": "The sign-up lines are plainer now, and after you sign up it tells you exactly what to do next."
+      },
+      {
         "part": "travel",
         "line": "The Amsterdam guide has a short first page now, and five pages behind it."
       },

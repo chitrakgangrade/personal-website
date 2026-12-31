@@ -34,7 +34,7 @@
         const out = await res.json();
         if (out.status === "success") {
           remember();
-          thank(box, "Nearly done: check your inbox and tap the link to confirm.");
+          thank(box, "One more step: open the email from me and tap the link. Check spam if it hides.");
           for (const other of document.querySelectorAll(".signup")) if (other !== box) thank(other, "You’re on the list. Thank you.");
           for (const a of document.querySelectorAll("[data-sub-link]")) a.hidden = true;
           return;
