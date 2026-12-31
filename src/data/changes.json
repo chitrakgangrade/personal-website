@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "part": "travel",
+        "line": "The Amsterdam page has a Festivals section: King's Day, Pride, ADE, SAIL and more, with dates."
+      }
+    ]
+  },
+  {
     "date": "2026-12-28",
     "changes": [
       {

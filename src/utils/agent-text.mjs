@@ -117,6 +117,7 @@ function amsterdam(siteUrl) {
     "## Where to sleep", "", ...AMS.STAY.map(([n, , l]) => `- ${n}: ${l}`), "",
     "## On the water", "", "- You can hire a small electric boat and steer it yourself, without a licence. Keep right and go slowly.", "- The ferries behind Centraal are free, take bikes, and cross to Noord in a few minutes.", "",
     "## Out of town, and by season", "", ...AMS.OUT.map((o) => `- ${o.name} (best in ${o.when}): ${o.line}`), "",
+    "## Festivals (dates checked on 31 December 2026)", "", ...AMS.FESTIVALS.flatMap((f) => [`- ${f.name}: ${f.when}. ${f.why}${f.tips.length ? ` ${f.tips.join(" ")}` : ""}${f.url ? ` ${f.url}` : ""}`]), "",
     "## What I would skip", "", ...AMS.SKIP.map((l) => `- ${l}`), "",
   ].join("\n");
 }

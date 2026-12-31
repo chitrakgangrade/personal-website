@@ -174,6 +174,29 @@ export const OUT = [
   { scene: "lights", name: "Lights on the canals", when: "winter", line: "No train needed. The Light Festival hangs works over the water in the centre, and you can walk past all of it for nothing. By boat it costs money, and somebody else is steering." },
 ];
 
+// Festivals. Dates were checked on 31 December 2026 (see `checked`). `end` is the last day of the next one (null if unknown or unannounced);
+// once it has passed, the card shows `every` instead of an old date. A card with no `tips` has nothing to open.
+export const FESTIVALS = [
+  { id: "kings", tier: "big", season: "spring", name: "King’s Day", when: "27 April 2027, with King’s Night the evening before", end: "2027-04-27", every: "Every year on 27 April", why: "The whole city wears orange, sells its old things on the street and gets on a boat.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/annual-event-calendar", checked: "2026-12-31" },
+  { id: "pride", tier: "big", season: "summer", name: "Pride", when: "Canal Parade on Saturday 7 August 2027, 12:00 to 18:00", end: "2027-08-07", every: "Every August", why: "The parade is on the water, and watching from the quay is free.", tips: [], url: "https://pride.amsterdam/en/event/canal-parade/", checked: "2026-12-31" },
+  { id: "ade", tier: "big", season: "autumn", name: "ADE (Amsterdam Dance Event)", when: "20 to 24 October 2027", end: "2027-10-24", every: "Every October", why: "You don’t go to it so much as live in it: for five days it is what the whole city is doing. Tickets are sold per event.", tips: ["It depends on the artist. Gashouder and the A’DAM Tower are worth going to."], url: "https://www.amsterdam-dance-event.nl/en/ade-festival", checked: "2026-12-31" },
+  { id: "sail", tier: "big", season: "summer", name: "SAIL", when: "21 to 25 August 2030", end: "2030-08-25", every: null, why: "Tall ships on the IJ, once every five years. Plan ahead, a lot.", tips: [], url: "https://www.nhnieuws.nl/nieuws/355561/datum-komende-editie-sail-bekend-marine-doet-weer-mee", checked: "2026-12-31" },
+  { id: "museum", tier: "big", season: "autumn", name: "Museum Night", when: "Likely 6 November 2027, not confirmed", end: "2027-11-06", every: "Every November", why: "One ticket, and the museums stay open late.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/annual-event-calendar", checked: "2026-12-31" },
+  { id: "light", tier: "big", season: "winter", name: "Amsterdam Light Festival", when: "On now, until 17 January 2027. Next winter’s dates are not out yet", end: "2027-01-17", every: "Every winter", why: "Light works hang over the canals and you can walk past all of them for nothing.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/annual-event-calendar", checked: "2026-12-31" },
+  { id: "rollende", tier: "small", season: "spring", name: "Rollende Keukens", when: "12 to 16 May 2027, may still change", end: "2027-05-16", every: "Every May", why: "Food trucks and live music in Westerpark. Free to walk in.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/calendar/festivals/events/rollende-keukens", checked: "2026-12-31" },
+  { id: "gardens", tier: "small", season: "summer", name: "Open Garden Days", when: "18 to 20 June 2027, may still change", end: "2027-06-20", every: "Every June", why: "The private gardens behind the canal houses open for one weekend.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/calendar/festivals/events/open-garden-days", checked: "2026-12-31" },
+  { id: "grachten", tier: "small", season: "summer", name: "Grachtenfestival", when: "August 2027, dates to be confirmed", end: "2027-08-22", every: "Every August", why: "Classical music and jazz along the canals.", tips: [], url: "https://www.iamsterdam.com/uit/evenementen-in-amsterdam-in-2027", checked: "2026-12-31" },
+  { id: "idfa", tier: "small", season: "autumn", name: "IDFA", when: "November 2027, dates not announced", end: null, every: "Every November", why: "A big documentary film festival.", tips: [], url: "https://www.inyourpocket.com/Amsterdam/idfa-international-documentary-film-festival_31848e", checked: "2026-12-31" },
+  { id: "ice", tier: "small", season: "winter", name: "The canals freezing over", when: "Nobody knows when", end: null, every: null, why: "It’s rare. If it happens, the city drops everything and skates. Go on the ice only when the locals and the city say it is safe.", tips: [], url: null, checked: "2026-12-31" },
+];
+
+// What a festival card says about when. A date that has passed never shows as upcoming: it turns into `every`
+// (or nothing, for a one-off). `today` is an ISO date, YYYY-MM-DD, in Amsterdam.
+export function festivalWhen(f, today) {
+  if (f.end && f.end < today) return f.every || "Has been; no new date yet";
+  return f.when;
+}
+
 export const SKIP = [
   "The first restaurant next to the thing you came to see. I have written a lot of one-star reviews around the world, and they are mostly this.",
   "Any menu with photographs and a man outside who is pleased to see you.",

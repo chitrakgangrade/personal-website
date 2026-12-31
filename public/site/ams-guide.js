@@ -37,9 +37,14 @@
     for (const w of all(".when")) w.hidden = w.dataset.when !== s;
     // What suits the season comes first.
     const list = $("outlist"); for (const li of [...list.children].sort((a, b) => (b.dataset.when === s) - (a.dataset.when === s))) list.append(li);
+    // Festivals too: the ones in this season go first, and none are hidden.
+    for (const id of ["festlist", "festmini"]) { const fl = $(id); if (fl) for (const li of [...fl.children].sort((a, b) => (b.dataset.when === s) - (a.dataset.when === s))) fl.append(li); }
     if (M) showPlan(day2.plan, day2.i);
     redraw();
   };
+  // A festival date that has passed turns into "every ..." (checked here too, since the page is only as fresh as its last build).
+  { const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
+    for (const li of all("[data-was]")) { const d = li.querySelector(".fdate"); if (d) { const past = li.dataset.end && li.dataset.end < today; d.textContent = (past ? li.dataset.every || "Has been; no new date yet" : li.dataset.was) + (li.closest("#festmini") ? "." : ""); } } }
   $("seasons").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.id === "wet") { wet = !wet; b.setAttribute("aria-pressed", wet); if (M) showPlan(day2.plan, day2.i); redraw(); return; }
