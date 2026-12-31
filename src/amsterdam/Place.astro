@@ -1,0 +1,13 @@
+---
+// One place, opened: a page inside the page, with its own address (#id). ams-guide.js fills it.
+---
+
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-name" hidden>
+      <div class="s-pic"><canvas id="s-scene" aria-hidden="true"></canvas><button type="button" class="s-shut" id="s-shut" aria-label="Close">×</button></div>
+      <div class="s-body">
+        <div><p class="soft" id="s-tag"></p><h2 id="s-name" tabindex="-1"></h2><p class="lead" id="s-line"></p><details class="tips" id="s-tips" hidden><summary>The local details</summary><dl id="s-tiplist"></dl></details><div class="row"><a class="btn" id="s-maps" target="_blank" rel="noopener">Open in Google Maps</a><button type="button" class="btn" id="s-save" aria-pressed="false">Save</button><button type="button" class="btn" id="s-next">Next place</button></div></div>
+        <div><div class="stage"><canvas id="s-map" aria-hidden="true"></canvas></div><p class="trip" id="s-trip"></p></div>
+        <div class="s-near"><h3>A short ride from here</h3><div class="cards" id="s-near"></div></div>
+      </div>
+    </div>
+

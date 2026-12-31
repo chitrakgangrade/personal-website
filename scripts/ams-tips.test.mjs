@@ -1,7 +1,7 @@
 // Checks the optional place details: the shape, the rules for what may be said, and the text version.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PLACES, TIPS, TIP_LABELS, SAVED } from "../src/data/amsterdam.mjs";
+import { ALL as PLACES, TIPS, TIP_LABELS, SAVED } from "../src/data/amsterdam.mjs";
 import { tickList } from "./ams-ticklist.mjs";
 import { readFileSync } from "node:fs";
 
@@ -32,7 +32,7 @@ test("the page shows the tips folded, and hides the block when there are none", 
   const js = readFileSync(new URL("../public/site/ams-guide.js", import.meta.url), "utf8");
   assert.match(js, /box\.open = false/);
   assert.match(js, /box\.hidden = !\(p\.tips && p\.tips\.length\)/);
-  assert.match(readFileSync(new URL("../src/pages/amsterdam.astro", import.meta.url), "utf8"), /<details class="tips" id="s-tips" hidden>/);
+  assert.match(readFileSync(new URL("../src/amsterdam/Place.astro", import.meta.url), "utf8"), /<details class="tips" id="s-tips" hidden>/);
 });
 
 test("the tick list names every place once", () => {

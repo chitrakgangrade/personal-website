@@ -3,7 +3,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { FESTIVALS, festivalWhen } from "../src/data/amsterdam.mjs";
-import { festArt } from "../src/utils/fest-art.mjs";
 
 const by = (id) => FESTIVALS.find((f) => f.id === id);
 
@@ -48,10 +47,8 @@ test("every date was checked and every link is https", () => {
   }
 });
 
-test("each big card has a drawing in one colour, and the page shows all of them in every season", () => {
-  for (const f of FESTIVALS.filter((x) => x.tier === "big")) assert.match(festArt(f.id), /<svg/, f.id);
-  assert.doesNotMatch(Object.keys(FESTIVALS).length ? festArt("kings") : "", /#[0-9a-f]{3,6}/i);
-  const guide = readFileSync(new URL("../public/site/ams-guide.js", import.meta.url), "utf8");
-  assert.match(guide, /festlist/);
-  assert.doesNotMatch(guide, /festlist[^;]*hidden/);
+test("every festival has its own moving picture, and the page puts the next one first and hides none", () => {
+  assert.equal(new Set(FESTIVALS.map((f) => f.scene)).size, FESTIVALS.length);
+  const page = readFileSync(new URL("../src/pages/amsterdam/festivals.astro", import.meta.url), "utf8");
+  assert.match(page, /data-scene=\{f\.scene\}/); assert.match(page, /const order = /); assert.doesNotMatch(page, /[^-]hidden/);
 });

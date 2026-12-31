@@ -1,0 +1,41 @@
+---
+// On a bike: the bell, the six rules, and a day on the map.
+import { withBase } from "../../utils/url";
+import Shell from "../../amsterdam/Shell.astro";
+import { BIKE, PLANS } from "../../data/amsterdam.mjs";
+---
+
+<Shell part="bike" sheet bike title="Amsterdam on a bike | Chitrak Gangrade" desc="How to cycle in Amsterdam without being shouted at, and days to ride past the places I love." h1="First, get a bike" lead="Everything here is closer than you think. You will need the bell.">
+      <section id="bike" style="margin-top: 6px">
+        <div class="bell">
+          <div class="stage"><canvas id="lane" role="img" aria-label="Somebody cycles along a bike lane with visitors standing in it"></canvas><button type="button" class="btn" id="ring">Ring the bell</button><button type="button" class="btn" id="toplay">Ride through town</button></div>
+          <ul class="lessons">{BIKE.map(([a, b, pic]) => <li><canvas data-scene={pic} aria-hidden="true"></canvas><h3>{a}</h3><p>{b}</p></li>)}</ul>
+        </div>
+      </section>
+
+      <section id="ride">
+        <h2>Let the bike show you a day</h2>
+        <p class="lead">Pick how long you have, press ride, and watch. The roads and the minutes are real.</p>
+        <div class="mapbox">
+          <div class="slide" id="modes" role="tablist" aria-label="How long have you got?">
+            {PLANS.map((p, i) => <button type="button" class="btn" role="tab" data-plan={p.id} aria-selected={i === 0 ? "true" : "false"}>{p.name}</button>)}
+          </div>
+          <div id="plan" class="plan"></div>
+          <div class="deck" id="deck">
+            <div class="where">
+              <div class="stage"><canvas id="map" aria-hidden="true"></canvas></div>
+              <div class="bar" id="bar2">
+                <button type="button" id="play" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg><span>Ride it</span></button>
+                <div class="segs" id="segs" role="group" aria-label="Stops"></div>
+                <button type="button" id="prev" aria-label="Previous stop"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11 .8 1 7l10 6.2z"/></svg></button>
+                <button type="button" id="next" aria-label="Next stop"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 .8 13 7 3 13.2z"/></svg></button>
+              </div>
+            </div>
+            <div class="card">
+              <button type="button" class="stage" id="more" aria-label="More about this place"><canvas id="scene" aria-hidden="true"></canvas></button>
+              <div id="told" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+</Shell>

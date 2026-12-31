@@ -148,5 +148,7 @@ const AMS_SCENES = (() => {
     f((x, y, col, a = 1, k = 0.42) => { if (a <= 0.02) return; ctx.globalAlpha = Math.min(1, a); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ox + (x + 0.5) * c, oy + (y + 0.5) * c, k * c, 0, TAU); ctx.fill(); }, t);
     ctx.globalAlpha = 1;
   };
-  return { paint, ids: Object.keys(S), W, H };
+  // More scenes can be added from another file (ams-more.js), with the same drawing tools.
+  const add = (make) => Object.assign(S, make({ rect, disc, ring, line, steam, person, water, cup, bike, boat, mix, clamp, lerp, W, H, TAU, sin, cos, paper, ink, red, gold, green, blue, pink, sky, brown, violet, night }));
+  return { paint, add, get ids() { return Object.keys(S); }, W, H };
 })();

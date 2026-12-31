@@ -1,4 +1,5 @@
 // The Amsterdam guide: the seasons, the bell, the map with the bike on it, the days, and the low bridge.
+// The guide is several pages (src/amsterdam/Shell.astro). Every part below only starts when its own elements are on the page.
 // Needs amsterdam.js (the canal scene, the bike and the boat) and ams-scenes.js (one picture per place). No libraries, nothing is sent anywhere.
 {
   const $ = (id) => document.getElementById(id), all = (s, el = document) => [...el.querySelectorAll(s)];
@@ -32,22 +33,20 @@
   // ---------- the season ----------
   let season = root.dataset.season, wet = false;
   const dress = (s) => {
-    season = s; root.dataset.season = s; $("bar").content = D.seasons[s].bg;
+    season = s; root.dataset.season = s; try { sessionStorage.setItem("ams-season", s); } catch { /* then only this page knows */ } $("bar").content = D.seasons[s].bg;
     for (const b of all("#seasons [data-season]")) b.setAttribute("aria-pressed", b.dataset.season === s);
-    for (const w of all(".when")) w.hidden = w.dataset.when !== s;
+    for (const w of all("[data-when]:not(li)")) w.hidden = w.dataset.when !== s;
     // What suits the season comes first.
-    const list = $("outlist"); for (const li of [...list.children].sort((a, b) => (b.dataset.when === s) - (a.dataset.when === s))) list.append(li);
-    // Festivals too: the ones in this season go first, and none are hidden.
-    for (const id of ["festlist", "festmini"]) { const fl = $(id); if (fl) for (const li of [...fl.children].sort((a, b) => (b.dataset.when === s) - (a.dataset.when === s))) fl.append(li); }
-    if (M) showPlan(day2.plan, day2.i);
+    const list = $("outlist"); if (list) for (const li of [...list.children].sort((a, b) => (b.dataset.when === s) - (a.dataset.when === s))) list.append(li);
+    if (M && A) showPlan(day2.plan, day2.i);
     redraw();
   };
   // A festival date that has passed turns into "every ..." (checked here too, since the page is only as fresh as its last build).
   { const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
-    for (const li of all("[data-was]")) { const d = li.querySelector(".fdate"); if (d) { const past = li.dataset.end && li.dataset.end < today; d.textContent = (past ? li.dataset.every || "Has been; no new date yet" : li.dataset.was) + (li.closest("#festmini") ? "." : ""); } } }
-  $("seasons").addEventListener("click", (e) => {
+    for (const li of all("[data-was]")) { const d = li.querySelector(".fdate"); if (d) { const past = li.dataset.end && li.dataset.end < today; d.textContent = (past ? li.dataset.every || "Has been; no new date yet" : li.dataset.was); } } }
+  $("seasons")?.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
-    if (b.id === "wet") { wet = !wet; b.setAttribute("aria-pressed", wet); if (M) showPlan(day2.plan, day2.i); redraw(); return; }
+    if (b.id === "wet") { wet = !wet; b.setAttribute("aria-pressed", wet); if (M && A) showPlan(day2.plan, day2.i); redraw(); return; }
     dress(b.dataset.season);
   });
 
@@ -55,7 +54,8 @@
   // The day goes round slowly. Drag sideways to move it yourself.
   const clock = (() => { const q = new URLSearchParams(location.search).get("clock"); if (q) return AMS.dayAt(+q.slice(11, 13), +q.slice(14, 16)); const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()).split(":").map(Number); return AMS.dayAt(h, m); })();
   let day = clamp(clock, 0.05, 0.96), rain = 0, face = 1, geo = null, held = null, rideAt = null;
-  move($("town"), (w) => { const cols = Math.max(56, Math.min(170, Math.round(w / (w < 640 ? 6 : 8.5)))); return AMS.ROWS * w / cols; }, (c, w, h, t, dt) => {
+  const town = $("town"); if (town) {
+  move(town, (w) => { const cols = Math.max(56, Math.min(170, Math.round(w / (w < 640 ? 6 : 8.5)))); return AMS.ROWS * w / cols; }, (c, w, h, t, dt) => {
     const cols = Math.max(56, Math.min(170, Math.round(w / (w < 640 ? 6 : 8.5))));
     if (geo?.cols !== cols) geo = AMS.geometry(cols);
     rain = clamp(rain + (wet ? 1 : -1) * dt * 1.2); if (calm.matches) rain = +wet;
@@ -64,7 +64,6 @@
     rideAt = held ? null : (rideAt ?? cols * 0.24) + dt * 4.2; if (rideAt > cols + 9) rideAt = -9;
     AMS.paint(c, geo, w / cols, { season, day: D.seasons[season].day, d: day, rk: rain, t, face, idx: 0, arrive: 0, act: [0, 1, 2, 4], ride: rideAt });
   });
-  const town = $("town");
   town.addEventListener("pointerdown", (e) => { held = { x: e.clientX, y: e.clientY, on: false, id: e.pointerId, day }; });
   town.addEventListener("pointermove", (e) => {
     if (!held || held.id !== e.pointerId) return; const dx = e.clientX - held.x;
@@ -72,6 +71,7 @@
     const n = clamp(held.day + dx / town.clientWidth); face = n >= day ? 1 : -1; day = n; redraw();
   });
   for (const k of ["pointerup", "pointercancel"]) town.addEventListener(k, () => { held = null; });
+  }
 
   // ---------- the bell ----------
   let ding = -9, laneT = 0, rode = 0, crowd = [30, 58, 92].map((x, i) => ({ x, i, gone: 0 }));
@@ -86,7 +86,8 @@
   const routes = () => D.plans[D.plans.length - 1].days.filter((d) => d.ride).map((d) => { const stops = d.stops.filter(([, , only]) => !only || (only === "rain") === wet).map(([when, id]) => ({ ...PLACE[id], when })); return { day: d.ride, title: d.title, stops, min: M ? stops.slice(1).reduce((n, p, i) => n + (wayTo(stops[i].id, p.id)?.min ?? 0), 0) : 40 }; });
   const look = () => ({ season, wet });
   const ride = (day) => { location.href = `${D.ride}?day=${day}&sky=${wet ? "rain" : { spring: "spring", summer: "sun", autumn: "evening", winter: "snow" }[season]}`; };
-  const game = AMS_GAME.mount({ bell: sound, routes, ride, look, covered: () => !$("sheet").hidden }); let rung = -9999;
+  const game = !$("lane") ? null : AMS_GAME.mount({ bell: sound, routes, ride, look, covered: () => !$("sheet").hidden }); let rung = -9999;
+  if (game) {
   $("toplay").addEventListener("click", () => game.open());
   const ring = () => {
     ding = laneT; sound();
@@ -114,6 +115,7 @@
     for (const p of people.filter((p) => p.y < 25)) p.draw(); drawBike(); for (const p of people.filter((p) => p.y >= 25)) p.draw();
     $("ring").toggleAttribute("data-now", v < 1);
   });
+  }
 
   // ---------- the map ----------
   let M = null, land = {};
@@ -187,7 +189,7 @@
   // ---------- a day ----------
   // Its stops on the map, and a bar to play them. The picture changes at once; the bike catches up.
   const day2 = { plan: "one", i: 0, stops: [], playing: false, wait: 0 }, REST = 4.2; // seconds at each stop
-  const A = rider($("map"), { tall: (w) => (w < 700 ? 278 : Math.min(620, w * 0.78)), zoom: 1.7 });
+  const A = !$("map") ? null : rider($("map"), { tall: (w) => (w < 700 ? 278 : Math.min(620, w * 0.78)), zoom: 1.7 });
   const show = (id, leg) => {
     const p = PLACE[id], cv = $("scene"); forget(cv); const m = picture(cv, p.scene); m.t = 0.4; m.seen = true; still(m); $("more").dataset.place = id;
     $("told").innerHTML = `<p class="soft">${day2.stops[A.at][0]} · ${A.at + 1} of ${day2.stops.length}</p><h3>${p.name}</h3><p>${p.line}</p>${leg ? `<p class="trip">${mins(leg.way)} by bike from ${PLACE[leg.from]?.name ?? "Centraal"}, ${leg.way.km.toFixed(1)} km.</p>` : ""}<div class="row"><a class="btn" href="#${id}" data-place="${id}">More about it</a></div>`;
@@ -195,31 +197,33 @@
   const segments = () => { const list = $("segs").children; for (let i = 0; i < list.length; i++) { const v = i < A.at ? 1 : i > A.at ? 0 : day2.playing ? (A.trip ? 0.35 * A.trip.u : 0.35 + 0.65 * clamp(day2.wait / REST)) : 0.35; list[i].firstChild.style.setProperty("--p", v.toFixed(3)); } };
   const setPlaying = (on) => { day2.playing = on && !calm.matches; day2.wait = 0; const b = $("play"); b.setAttribute("aria-pressed", day2.playing); b.querySelector("path").setAttribute("d", day2.playing ? "M2.5 1h3.4v12H2.5zM8.1 1h3.4v12H8.1z" : "M3 .8 13 7 3 13.2z"); b.querySelector("span").textContent = day2.playing ? "Pause" : A.at ? "Go on" : "Ride it"; wake(); };
   const goStop = (i, quick = false) => { A.at = clamp(i, 0, day2.stops.length - 1); day2.wait = 0; const id = day2.stops[A.at][1]; show(id, A.go(id, quick)); segments(); };
-  A.tapped = (i) => goStop(i);
-  A.tick = (dt) => { if (!A.trip && day2.playing) { day2.wait += dt; if (day2.wait >= REST) { if (A.at < day2.stops.length - 1) goStop(A.at + 1); else setPlaying(false); } } segments(); };
+  if (A) A.tapped = (i) => goStop(i);
+  if (A) A.tick = (dt) => { if (!A.trip && day2.playing) { day2.wait += dt; if (day2.wait >= REST) { if (A.at < day2.stops.length - 1) goStop(A.at + 1); else setPlaying(false); } } segments(); };
   function showPlan(id, i = 0) {
     const plan = D.plans.find((p) => p.id === id), d = plan.days[i]; day2.plan = id; day2.i = i; A.at = 0;
     for (const b of all("#modes [data-plan]")) b.setAttribute("aria-selected", b.dataset.plan === id);
     const tabs = plan.days.length > 1 ? `<div class="row" role="group" aria-label="Which day">${plan.days.map((x, n) => `<button type="button" class="btn" data-day="${n}" aria-pressed="${n === i}">Day ${n + 1}</button>`).join("")}</div>` : `<p>${plan.line}</p>`;
     $("deck").hidden = !!d.out;
-    if (d.out) { setPlaying(false); const o = { spring: "The tulip fields", summer: "Lakes, by bike", autumn: "Waterland", winter: "Lights on the canals" }[season]; $("plan").innerHTML = `${tabs}<p><b>${d.title}.</b> In ${season} I would pick this: ${o.toLowerCase()}.</p><div class="row"><a class="btn" href="#out">Show me</a></div>`; return; }
+    if (d.out) { setPlaying(false); const o = { spring: "The tulip fields", summer: "Lakes, by bike", autumn: "Waterland", winter: "Lights on the canals" }[season]; $("plan").innerHTML = `${tabs}<p><b>${d.title}.</b> In ${season} I would pick this: ${o.toLowerCase()}.</p><div class="row"><a class="btn" href="${D.out}#out">Show me</a></div>`; return; }
     day2.stops = d.stops.filter(([, , only]) => !only || (only === "rain") === wet); A.pins = day2.stops.map(([, p], n) => [p, n + 1]);
     let km = 0, min = 0; day2.stops.slice(1).forEach(([, b], n) => { const w = wayTo(day2.stops[n][1], b); if (w) { km += w.km; min += w.min; } });
     $("plan").innerHTML = `${tabs}<p><b>${d.title}.</b> ${day2.stops.length} stops, ${min} minutes on the bike, ${km.toFixed(1)} km.${wet ? " This is the version for rain." : ""}</p><div class="row"><button type="button" class="btn go" id="real">Ride the real streets</button></div>`;
     $("segs").innerHTML = day2.stops.map(([, p], n) => `<button type="button" data-stop="${n}" aria-label="${n + 1}. ${PLACE[p].name}"><i></i></button>`).join("");
     goStop(0, true); setPlaying(false);
   }
+  if (A) {
   $("modes").addEventListener("click", (e) => { const b = e.target.closest("[data-plan]"); if (b && M) showPlan(b.dataset.plan); });
   $("plan").addEventListener("click", (e) => { if (e.target.closest("#real")) { ride(D.plans[D.plans.length - 1].days[day2.i].ride); return; } const b = e.target.closest("[data-day]"); if (b) showPlan(day2.plan, +b.dataset.day); });
   $("segs").addEventListener("click", (e) => { const b = e.target.closest("[data-stop]"); if (b) goStop(+b.dataset.stop); });
   $("play").addEventListener("click", () => { if (day2.playing) { setPlaying(false); return; } const end = A.at >= day2.stops.length - 1, to = end ? 0 : A.at + 1; if (!calm.matches) setPlaying(true); goStop(to); });
   $("next").addEventListener("click", () => goStop((A.at + 1) % day2.stops.length)); $("prev").addEventListener("click", () => goStop(A.at - 1));
   $("more").addEventListener("click", () => openPlace($("more").dataset.place));
+  }
 
   // ---------- the gallery ----------
   const tile = (p, note) => `<a class="pick" href="#${p.id}" data-place="${p.id}"><canvas data-scene="${p.scene}" aria-hidden="true"></canvas><b>${p.name}</b><span>${note ?? `${D.kinds[p.kind]} · ${p.where}`}</span></a>`;
   const fill = (box, html) => { for (const cv of all("canvas", box)) forget(cv); box.innerHTML = html; for (const cv of all("canvas", box)) picture(cv, cv.dataset.scene); box.scrollLeft = 0; };
-  function kept() { const l = saved.all(); $("kept").hidden = !l.length; fill($("kept").querySelector(".cards"), l.map((id) => tile(PLACE[id])).join("")); }
+  function kept() { if (!$("kept")) return; const l = saved.all(); $("kept").hidden = !l.length; fill($("kept").querySelector(".cards"), l.map((id) => tile(PLACE[id])).join("")); }
   let kind = "all", spotMe = null;
   const crow = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) * 17; // metres, near enough
   const sift = () => {
@@ -229,6 +233,7 @@
     if (spotMe) { const l = D.places.filter((p) => kind === "all" || p.kind === kind).map((p) => [crow(M.at[p.id], spotMe), p]).sort((a, b) => a[0] - b[0]).slice(0, 8); fill($("nearest").querySelector(".cards"), l.map(([m, p]) => tile(p, `${D.kinds[p.kind]} · about ${Math.max(1, Math.round(m * 1.35 / 250))} min by bike`)).join("")); }
     redraw();
   };
+  if ($("kinds")) {
   $("kinds").addEventListener("click", (e) => { const b = e.target.closest("[data-kind]"); if (b) { kind = b.dataset.kind; sift(); } });
   $("near").addEventListener("click", () => {
     const say = (x) => { $("nearsay").textContent = x; }; if (spotMe) { spotMe = null; say(""); sift(); return; } if (!navigator.geolocation || !M) { say("Your browser won’t say where you are."); return; }
@@ -238,11 +243,11 @@
       const [x0, x1, y0, y1] = M.box; spotMe = [(q.longitude - x0) / (x1 - x0) * M.w, (y1 - q.latitude) / (y1 - y0) * M.h]; say(""); sift();
     }, () => say("No problem. Pick a part of town instead."), { timeout: 9000, maximumAge: 120000 });
   });
-  document.addEventListener("click", (e) => { const go = e.target.closest("[data-go]"); if (!go) return; kind = "all"; sift(); $(`area-${go.dataset.go}`).scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" }); });
+  }
 
   // ---------- one place ----------
   // Its own page inside the page, with its own address, so it can be sent and the back button works.
-  const B = rider($("s-map"), { tall: (w) => (w < 700 ? 230 : 320), zoom: 1.9, low: 0.56 }); let lastPlace = null, opener = null; const order = D.areas.flatMap((a) => a.ids);
+  const B = !$("s-map") ? null : rider($("s-map"), { tall: (w) => (w < 700 ? 230 : 320), zoom: 1.9, low: 0.56 }); let lastPlace = null, opener = null; const order = D.areas.flatMap((a) => a.ids);
   // The extra details stay folded until asked for, and the whole block is hidden for a place that has none.
   const tips = (p) => {
     const box = $("s-tips"), list = $("s-tiplist"); list.textContent = ""; box.open = false; box.hidden = !(p.tips && p.tips.length);
@@ -250,15 +255,15 @@
   };
   const paintPlace = (id) => {
     const p = PLACE[id], cv = $("s-scene"); forget(cv); const m = picture(cv, p.scene); m.t = 0.4; m.seen = true; $("sheet").scrollTop = 0; still(m);
-    $("s-tag").textContent = `${D.kinds[p.kind]} · ${p.where}${p.stars ? ` · ${"★".repeat(p.stars)}${"☆".repeat(5 - p.stars)} from me` : ""}${p.mine ? ` · ${p.mine}` : ""}`; $("s-name").textContent = p.name; $("s-line").textContent = p.line; tips(p); $("s-maps").href = link(p); document.title = `${p.name} | Coming to Amsterdam?`;
+    $("s-tag").textContent = `${D.kinds[p.kind]} · ${p.where}${p.stars ? ` · ${"★".repeat(p.stars)}${"☆".repeat(5 - p.stars)} from me` : ""}`; $("s-name").textContent = p.name; $("s-line").textContent = p.line; tips(p); $("s-maps").href = link(p); document.title = `${p.name} | Coming to Amsterdam?`;
     heart(id); B.pins = [[id, ""]]; B.at = 0; const leg = M ? (B.here === id ? null : B.go(id)) : null; $("s-trip").textContent = leg ? `${mins(leg.way)} by bike from ${PLACE[leg.from]?.name ?? "Centraal"}, ${leg.way.km.toFixed(1)} km.` : "";
     if (M) fill($("s-near"), D.places.filter((q) => q.id !== id && q.id !== lastPlace).map((q) => [wayTo(id, q.id), q]).filter(([w]) => w).sort((a, b) => a[0].km - b[0].km).slice(0, 6).map(([w, q]) => tile(q, `${D.kinds[q.kind]} · ${mins(w)} by bike`)).join(""));
     lastPlace = id;
   };
   const sync = () => {
-    const id = location.hash.slice(1), box = $("sheet"), on = !!PLACE[id];
-    if (on) { const first = box.hidden; if (first) { opener = document.activeElement; box.hidden = false; root.style.overflow = "hidden"; setPlaying(false); } paintPlace(id); $("s-name").focus({ preventScroll: true }); }
-    else if (!box.hidden) { box.hidden = true; root.style.overflow = game.isOpen() ? "hidden" : ""; for (const x of [$("s-scene"), ...all("#s-near canvas")]) forget(x); lastPlace = null; document.title = title0; opener?.focus?.({ preventScroll: true }); }
+    const id = location.hash.slice(1), box = $("sheet"), on = !!PLACE[id]; if (!box) return;
+    if (on) { const first = box.hidden; if (first) { opener = document.activeElement; box.hidden = false; root.style.overflow = "hidden"; if (A) setPlaying(false); } paintPlace(id); $("s-name").focus({ preventScroll: true }); }
+    else if (!box.hidden) { box.hidden = true; root.style.overflow = game?.isOpen() ? "hidden" : ""; for (const x of [$("s-scene"), ...all("#s-near canvas")]) forget(x); lastPlace = null; document.title = title0; opener?.focus?.({ preventScroll: true }); }
     wake();
   };
   const title0 = document.title; let depth = 0;
@@ -267,15 +272,18 @@
   document.addEventListener("click", (e) => { const a = e.target.closest("a[data-place]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openPlace(a.dataset.place); });
   addEventListener("popstate", () => { depth = history.state?.ams ?? 0; sync(); }); addEventListener("hashchange", sync);
   const heart = (id) => { $("s-save").setAttribute("aria-pressed", saved.has(id)); $("s-save").textContent = saved.has(id) ? "Saved" : "Save"; };
+  if (B) {
   $("s-save").addEventListener("click", () => { const id = location.hash.slice(1); saved.toggle(id); heart(id); });
   $("s-shut").addEventListener("click", closePlace); $("s-next").addEventListener("click", () => openPlace(order[(order.indexOf(location.hash.slice(1)) + 1) % order.length]));
   addEventListener("keydown", (e) => { if ($("sheet").hidden) return; if (e.key === "Escape") closePlace(); if (e.key === "Tab") { const f = all("a[href], button", $("sheet")), i = f.indexOf(document.activeElement), last = e.shiftKey ? i <= 0 : i === f.length - 1; if (last) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } } });
+  }
 
-  fetch(D.map).then((x) => { if (!x.ok) throw new Error(x.status); return x.json(); }).then((m) => { M = m; A.here = "sense"; A.start(); B.start(); showPlan("one"); if (PLACE[location.hash.slice(1)]) sync(); })
-    .catch((e) => { console.error(e); $("ride").hidden = true; if (PLACE[location.hash.slice(1)]) sync(); }); // the gallery still works
+  if (B) fetch(D.map).then((x) => { if (!x.ok) throw new Error(x.status); return x.json(); }).then((m) => { M = m; B.start(); if (A) { A.here = "sense"; A.start(); showPlan("one"); } if (PLACE[location.hash.slice(1)]) sync(); })
+    .catch((e) => { console.error(e); if ($("ride")) $("ride").hidden = true; if (PLACE[location.hash.slice(1)]) sync(); }); // the gallery still works
 
   // ---------- the low bridge ----------
   let sail = 0, low = 0, lowTo = 0, hats = 0, off = [], passed = -1;
+  if ($("canal")) {
   const GAP = 74, duck = () => { lowTo = 1; clearTimeout(duck.t); duck.t = setTimeout(() => { lowTo = 0; }, 1500); wake(); };
   $("duck").addEventListener("click", duck);
   move($("canal"), (w) => clamp(w * 0.6, 230, 400), (c, w, h, t, dt) => {
@@ -293,15 +301,16 @@
     const next = Math.min(...bridges.map((b) => b.x - bx).filter((d) => d > 4)); $("duck").toggleAttribute("data-now", next < 26);
   });
   addEventListener("keydown", (e) => { if (e.key.toLowerCase() === "d" && !e.metaKey && !e.ctrlKey && !e.target.closest?.("input, textarea")) duck(); });
+  }
 
   // ---------- the rest ----------
-  for (const cv of all("#outlist canvas, .lessons canvas, #ai canvas, .area[data-area] canvas")) picture(cv, cv.dataset.scene);
-  $("aicopy").addEventListener("click", async (e) => {
+  for (const cv of all("canvas[data-scene]")) picture(cv, cv.dataset.scene);
+  $("aicopy")?.addEventListener("click", async (e) => {
     const b = e.currentTarget, was = b.textContent, get = () => fetch(b.dataset.text).then((x) => { if (!x.ok) throw new Error(x.status); return x.text(); }).then((x) => `This is Chitrak’s guide to Amsterdam. Ask me when I am coming, for how long and what I like, then plan my days with it.\n\n${x}`);
     // Safari only allows a copy that starts inside the tap, so it gets a promise.
     try { if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ "text/plain": get().then((x) => new Blob([x], { type: "text/plain" })) })]); else await navigator.clipboard.writeText(await get()); b.textContent = "Copied. Now paste it"; } catch { b.textContent = "That didn’t copy"; }
     setTimeout(() => { b.textContent = was; }, 3000);
   });
-  $("copy").addEventListener("click", async (e) => { const b = e.currentTarget, url = location.origin + location.pathname; try { await navigator.clipboard.writeText(url); b.textContent = "Copied"; } catch { b.textContent = url; } setTimeout(() => { b.textContent = "Copy the link"; }, 2600); });
-  dress(season); kept(); if (location.hash === "#play") game.open();
+  $("copy")?.addEventListener("click", async (e) => { const b = e.currentTarget, url = location.origin + location.pathname; try { await navigator.clipboard.writeText(url); b.textContent = "Copied"; } catch { b.textContent = url; } setTimeout(() => { b.textContent = "Copy the link"; }, 2600); });
+  dress(season); kept(); if (location.hash === "#play") game?.open();
 }

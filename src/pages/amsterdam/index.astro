@@ -1,0 +1,53 @@
+---
+// The first page of the Amsterdam guide: when you are coming, and the doors to everything else. Keep it short. Details belong behind a door.
+import { withBase } from "../../utils/url";
+import Shell from "../../amsterdam/Shell.astro";
+import { claudeMark, openaiMark } from "../../utils/ai-marks.mjs";
+import { SEASONS, PARTS } from "../../data/amsterdam.mjs";
+const tripText = `Read ${new URL(withBase("/text/amsterdam.md"), Astro.site).href}. It is Chitrak’s own guide to Amsterdam. Ask me when I am coming, for how long and what I like. Then plan my days with his places and keep the cycling between them short.`;
+const desc = "What I tell people who are coming to Amsterdam: the places I love, how to get around by bike, what to sort out before you land, and the festivals.";
+---
+
+<Shell title="Coming to Amsterdam? | Chitrak Gangrade" desc={desc}>
+      <script is:inline>
+        // Old links pointed at parts of one long page. Those parts are pages now.
+        { const h = location.hash.slice(1), to = { bike: "bike/", ride: "bike/#ride", play: "bike/#play", places: "places/", stay: "before/#stay", skip: "before/#skip", ready: "before/", boat: "out/", out: "out/#out", festivals: "festivals/" }; if (h && h !== "ai" && h !== "subscribe") location.replace(location.pathname + (to[h] ?? `places/#${h}`)); }
+      </script>
+      <section class="hero">
+        <h1>So you’re coming to <span class="keep">Amsterdam<i class="stop"></i></span></h1>
+        <p class="lead" style="margin-bottom: 22px">I live here, and people ask. This is what I tell them.</p>
+        <div class="stage"><canvas id="town" role="img" aria-label="A row of canal houses. Somebody cycles past, and a boat goes by on the canal."></canvas></div>
+        <p class="soft" style="margin-top: 20px; font-weight: 560">When are you coming?</p>
+        <div class="row" style="margin-top: 10px" id="seasons" role="group" aria-label="When are you coming?">
+          {Object.entries(SEASONS).map(([k, s]) => <button type="button" class="btn" data-season={k} aria-pressed="false">{s.name}</button>)}
+          <button type="button" class="btn" id="wet" aria-pressed="false">And rain</button>
+        </div>
+        {Object.entries(SEASONS).map(([k, s]) => <p class="lead" data-when={k} hidden={k !== "winter"} style="margin-top: 18px">{s.say}</p>)}
+      </section>
+
+      <section style="margin-top: clamp(54px, 7vw, 96px)">
+        <h2>Where do you want to start?</h2>
+        <ul class="doors main">
+          {PARTS.map((p, i) => <li class={i === 0 ? "wide" : undefined}><a class="door" href={withBase(`/amsterdam/${p.id}/`)}><canvas data-scene={p.scene} aria-hidden="true"></canvas><b>{p.name}</b><span>{p.line}</span></a></li>)}
+          <li class="wide"><a class="door" href={withBase("/amsterdam/ride/")}><canvas data-scene="rijks" aria-hidden="true"></canvas><b>Or just ride through it</b><span>The real streets, drawn. Sit back and let the bike do it.</span></a></li>
+        </ul>
+      </section>
+
+      <section id="ai" class="ai">
+        <div class="stage"><canvas data-scene="robot" aria-hidden="true"></canvas></div>
+        <div>
+          <h2>Or let somebody else read it</h2>
+          <p class="lead" style="margin-top: 14px">Give all of it to your AI, tell it when you’re coming, and let it talk as if it lives here.</p>
+          <div class="row">
+            <button type="button" class="btn" id="aicopy" data-text={withBase("/text/amsterdam.md")}>Copy all of it</button>
+            <a class="btn" href={`https://claude.ai/new?q=${encodeURIComponent(tripText)}`} target="_blank" rel="noopener"><Fragment set:html={claudeMark} />Ask Claude</a>
+            <a class="btn" href={`https://chatgpt.com/?q=${encodeURIComponent(tripText)}`} target="_blank" rel="noopener"><Fragment set:html={openaiMark} />Ask ChatGPT</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="bye">
+        <h2>If somebody else is coming, send them this.</h2>
+        <div class="row"><button type="button" class="btn" id="copy">Copy the link</button><a class="btn" href="https://linkedin.com/in/chitrak-gangrade" target="_blank" rel="noopener">Tell me what I missed</a></div>
+      </section>
+</Shell>

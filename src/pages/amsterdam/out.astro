@@ -1,0 +1,24 @@
+---
+// Boats and day trips: the low bridge, renting a boat, and where to go when you have seen enough houses.
+import { withBase } from "../../utils/url";
+import Shell from "../../amsterdam/Shell.astro";
+import { OUT } from "../../data/amsterdam.mjs";
+---
+
+<Shell part="out" title="Boats and day trips from Amsterdam | Chitrak Gangrade" desc="Renting a boat on the canals of Amsterdam, the free ferry, tulips, lakes and villages." h1="Get on the water" lead="Or leave town altogether. Both are easy, and one of them has a bridge in it.">
+      <section id="boat" style="margin-top: 0">
+        <p style="max-width: 36em; margin-top: 14px">You can hire a small electric boat and steer it yourself, without a licence. Keep right, go slowly, and lower your head when somebody says so.</p>
+        <div class="water">
+          <div class="stage"><canvas id="canal" role="img" aria-label="A boat with four people comes to a low bridge"></canvas><p class="hats" id="hats" role="status"></p><button type="button" class="btn" id="duck">Duck</button></div>
+          <ul class="rules">
+            <li><h3>Renting one</h3><p>Book ahead when the sun is out, because the whole city has the same plan. Bring food. The big boats always win, so let them.</p></li>
+            <li><h3>The free boat</h3><p>The ferries behind Centraal cost nothing, take bikes, and cross to Noord in a few minutes. It is the cheapest cruise in town, and nobody tells you about the Golden Age.</p></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="out">
+        <h2>And out of town</h2>
+        <ul class="out" id="outlist">{OUT.map((o) => <li data-when={o.when}><canvas data-scene={o.scene} aria-hidden="true"></canvas><p class="best soft">Best in {o.when}</p><h3>{o.name}</h3><p>{o.line}</p></li>)}</ul>
+      </section>
+</Shell>
