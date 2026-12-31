@@ -1,0 +1,30 @@
+---
+// The places I have been to and love, by part of town. Nothing else belongs here: no wish list, and nothing I only heard about.
+import { withBase } from "../../utils/url";
+import Shell from "../../amsterdam/Shell.astro";
+import { KINDS, PLACES, AREAS, ALSO_MINE } from "../../data/amsterdam.mjs";
+const kindName: Record<string, string> = KINDS, place = Object.fromEntries(PLACES.map((p) => [p.id, p]));
+const rows = AREAS.map((a) => ({ ...a, places: a.ids.map((id: string) => place[id]) }));
+const gmaps = (n: unknown) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(n + " Amsterdam");
+---
+
+<Shell part="places" sheet title="Places I love in Amsterdam | Chitrak Gangrade" desc="Coffee, food, bars, cinemas and parks in Amsterdam that I have been to and love, by part of town." h1="Places I love" lead={`${PLACES.length} places, by part of town. I have been to all of them, and I’d go again tonight. Tap one to go in.`}>
+      <section id="places" style="margin-top: 30px">
+        <div class="slide" id="kinds" role="group" aria-label="Show">
+          <button type="button" class="btn" id="near" aria-pressed="false">Near me</button>
+          <button type="button" class="btn" data-kind="all" aria-pressed="true">Everything</button>
+          {["coffee", "eat", "drink", "see", "out"].map((k) => <button type="button" class="btn" data-kind={k} aria-pressed="false">{kindName[k]}</button>)}
+        </div>
+        <p id="nearsay" class="soft" role="status"></p>
+        <div class="area" id="nearest" hidden><h3>Closest to you</h3><div class="cards"></div></div>
+        <div class="area" id="kept" hidden><h3>Your list</h3><div class="cards"></div></div>
+        {rows.map((a) => (
+          <div class="area" id={`area-${a.id}`} data-area={a.id}>
+            <h3>{a.name} <small>{a.places.length}</small></h3>
+            <div class="cards">{a.places.map((p) => <a class="pick" href={`#${p.id}`} data-place={p.id} data-of={p.kind}><canvas data-scene={p.scene} aria-hidden="true"></canvas><b>{p.name}</b><span>{kindName[p.kind]} · {p.where}</span></a>)}</div>
+          </div>
+        ))}
+        <noscript><ul>{PLACES.map((p) => <li><a href={gmaps(p.name)}>{p.name}</a>, {p.where}. {p.line}</li>)}</ul></noscript>
+        {ALSO_MINE.map(([n, l]) => <p style="margin-top: 34px; max-width: 34em"><a href={gmaps(n)} target="_blank" rel="noopener"><b>{n}</b></a>. {l} It isn’t on my map here yet.</p>)}
+      </section>
+</Shell>

@@ -2,8 +2,8 @@
 // The ride from the Amsterdam guide: its three days, through the real streets, drawn. The city is in public/site/city, the rest in src/ride.
 import { withBase } from "../../utils/url";
 import { iconLinks } from "../../utils/icon-links";
-import { KINDS, PLACES, PLANS } from "../../data/amsterdam.mjs";
-const days: any[] = PLANS.at(-1)!.days.filter((d: any) => d.ride), place: any = Object.fromEntries(PLACES.map((p) => [p.id, p])), name = (id: string) => place[id].name.replace(/, .*/, "");
+import { KINDS, PLACES, ALL, RIDES } from "../../data/amsterdam.mjs";
+const mine = new Set(PLACES.map((p) => p.id)), days: any[] = RIDES, place: any = Object.fromEntries(ALL.map((p) => [p.id, p])), name = (id: string) => place[id].name.replace(/, .*/, "");
 const data = JSON.stringify({ kinds: KINDS, days, places: PLACES.map(({ id, name, kind, line, stars, saved }: any) => ({ id, name, kind, line, stars, saved })) }).replace(/</g, "\\u003c"), desc = "Get on a bike and ride a day through the real Amsterdam: the real streets, houses and canals, drawn, with the places I would send you to.";
 const S = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const skies = [["sun", "Sunny", '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/>'], ["spring", "Spring", '<path d="M12 21v-9M12 12c-4 0-5.500-2.500-5.500-6.500 2 0 3.200.7 3.800 1.700C10.600 5.500 11.200 4.300 12 3.500c.8.8 1.400 2 1.700 3.700.6-1 1.800-1.700 3.800-1.700 0 4-1.500 6.500-5.500 6.500zM12 19c-1.500-2.500-3.500-3.500-6-3.500M12 19c1.500-2.500 3.500-3.500 6-3.500"/>'], ["evening", "Evening", '<path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 4.5v3M4.6 9.6l1.8 1.5M19.4 9.6l-1.8 1.5"/>'], ["rain", "Rain", '<path d="M7 14.5a4 4 0 0 1 .3-8 5.2 5.2 0 0 1 10 1.2 3.5 3.5 0 0 1-.3 6.8zM8.5 17.5l-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/>'], ["fog", "Fog", '<path d="M4 8h12M8 12h12M4 16h11M18 16h2M18.5 8H20"/>'], ["snow", "Snow", '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 6.5 9.8 4.6M12 6.5l2.2-1.9M12 17.5l-2.2 1.9M12 17.5l2.2 1.9"/>'], ["night", "Night", '<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>']];
@@ -91,10 +91,11 @@ const skies = [["sun", "Sunny", '<circle cx="12" cy="12" r="4.2"/><path d="M12 2
       </div>
       <p id="wait" class="soft" role="status" hidden>Building Amsterdam, house by house</p>
       <p class="credit">Trees and house colours: City of Amsterdam (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Houses: <a href="https://3dbag.nl" target="_blank" rel="noopener">3DBAG</a> (CC BY 4.0), simplified. Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
-      <div class="sheet" id="menu"><div class="card"><a class="shut" href={withBase("/amsterdam/")} aria-label="Back to the guide" set:html={S('<path d="M6 6l12 12M18 6 6 18"/>')} /><h1>Where to?</h1><p>Real streets, real houses. The people are made up.</p><div class="list">{days.map((d) => <button type="button" class="day" data-day={d.ride}><b>{d.title}</b><span>{name(d.stops[0][1])} to {name(d.stops.at(-1)[1])}, {d.stops.filter((q: any) => q[2] !== "rain").length} stops</span></button>)}</div></div></div>
+      <div class="sheet" id="menu"><div class="card"><a class="shut" href={withBase("/amsterdam/")} aria-label="Back to the guide" set:html={S('<path d="M6 6l12 12M18 6 6 18"/>')} /><h1>Where to?</h1><p>Real streets, real houses. The people are made up.</p><div class="list">{days.map((d) => <button type="button" class="day" data-day={d.ride}><b>{d.title}</b><span>{name(d.stops[0][1])} to {name(d.stops.filter((q: any) => mine.has(q[1])).at(-1)[1])}, {d.stops.filter((q: any) => q[2] !== "rain" && mine.has(q[1])).length} stops</span></button>)}</div></div></div>
       <div class="sheet" id="end" hidden><div class="card"><h2>And that was the day</h2><p id="endtext"></p><div class="list"><a class="btn go" id="endmap" target="_blank" rel="noopener" href="https://www.google.com/maps">Open this route in Google Maps</a><button type="button" class="btn" id="endnext" data-day="south">Next</button><button type="button" class="btn" id="endagain">Ride it again</button><button type="button" class="btn" id="days">All three days</button></div></div></div>
     </main>
     <script type="application/json" id="data" is:inline set:html={data}></script>
+    <script is:inline src={withBase("/site/ams-bell.js")}></script>
     <script>
       import "../../ride/ride.js";
     </script>

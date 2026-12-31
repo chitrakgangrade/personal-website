@@ -305,6 +305,11 @@ test("workouts: reads the year's own sheet, skips blank and future rows, and nev
   assert.deepEqual([out.values.workouts.strength[0], out.values.workouts.squash[0], out.values.workouts.strength[11]], [1, 1, 0]);
   assert.equal(out.values.lifts, undefined); // weights come from the Workout Log, never the sheet
   assert.equal(asked.length, 1); assert.ok(asked[0].includes("/s26/") && asked[0].includes("sheet=Chitrak"));
+  // Last year's first row copied into this year's sheet: 2 Jan was a Friday in 2026, a Saturday in 2027.
+  const copied = '"Date","Day","Workout type"\n"2-Jan","Fri","Gym - club"\n';
+  await assert.rejects(workouts.read({ year: "2027", today: "2027-01-05", env: { WORKOUT_SHEET_ID_2027: "s27" }, fetchFn: async () => ({ ok: true, text: async () => copied }), config }), /left over from last year/);
+  const future = '"Date","Day","Workout type"\n"2-Jan","Fri","Gym - club"\n';
+  assert.equal((await workouts.read({ year: "2027", today: "2027-01-01", env: { WORKOUT_SHEET_ID_2027: "s27" }, fetchFn: async () => ({ ok: true, text: async () => future }), config })).values.workouts.strength[0], 0); // not yet happened, not checked
   assert.throws(() => sheetFor({ WORKOUT_SHEET_ID_2026: "s26" }, "2027"), /WORKOUT_SHEET_ID_2027/);
   assert.deepEqual(sheetFor({ WORKOUT_SHEET_ID: "one" }, "2027"), { id: "one", year: undefined });
 });
@@ -341,4 +346,11 @@ test("notion days: weigh-ins counted from the page title, without asking for the
   const weigh = calls.find(([u]) => u.includes("/w/query"));
   assert.ok(weigh[0].includes("filter_properties=dd") && !weigh[0].includes("ww") && weigh[1].includes(", 2026"));
   assert.ok(!JSON.stringify(out).includes("101.7"));
+});
+
+test("year switch: last year's watch data up to 31 December is fresh enough to close the year, even days later", async () => {
+  const f = fixture();
+  const sources = good(); sources[0] = { name: "garmin", daily: true, async read({ year }) { return { asOf: year === "2026" ? "2026-12-31" : "2027-01-04", values: { steps: [150, 250, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], stepDays: 3, tenKDays: 1, biggestDay: { steps: 250, month: "February" } } }; } };
+  const out = await runStats({ ...f, config, sources, env: {}, fetchFn: null, today: "2027-01-05" });
+  assert.equal(out.life.years[2026].frozen, true);
 });

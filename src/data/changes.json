@@ -5,6 +5,22 @@
       {
         "part": "site",
         "line": "The sign-up lines are plainer now, and after you sign up it tells you exactly what to do next."
+      },
+      {
+        "part": "travel",
+        "line": "The Amsterdam guide has a short first page now, and five pages behind it."
+      },
+      {
+        "part": "travel",
+        "line": "The Amsterdam guide only has places I have been to and love."
+      },
+      {
+        "part": "travel",
+        "line": "The Amsterdam bell now sounds like a real bike bell, in the lane, the game and the ride."
+      },
+      {
+        "part": "travel",
+        "line": "The Amsterdam page has a Festivals section: King's Day, Pride, ADE, SAIL and more, with dates."
       }
     ]
   },
@@ -38,6 +54,14 @@
       {
         "part": "tinkering",
         "line": "Warren, my bot for people with company stock, has its own page and a waitlist."
+      },
+      {
+        "part": "travel",
+        "line": "The Amsterdam guide now marks the places I love, and lists more that aren't on the map yet."
+      },
+      {
+        "part": "travel",
+        "line": "Travel stamps corrected: Kerry, Bruges and Innsbruck are in, and a trip I never took is out."
       }
     ]
   },

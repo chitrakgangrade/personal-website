@@ -12,12 +12,9 @@ export const BEEN = [
   ["five", "Five Ways", "coffee", "East", "They roast it themselves. I have not asked what the five ways are.", 0],
   ["madras", "The Madras Diaries", "eat", "Leidseplein", "South Indian food. I am strict about South Indian food.", 5],
   ["otemba", "Otemba Ramen", "eat", "Kinkerstraat", "Ramen, and five stars. Do not wear white.", 5],
-  ["sherpa", "Sherpa", "eat", "Leidseplein", "Nepali food, four stars. The fifth one is at Everest Base Camp.", 4],
   ["sham", "Sham", "eat", "East, by the water", "Syrian. A favourite, and a good reason to cycle all the way east.", 0],
-  ["tigris", "Tigris & Eufraat", "eat", "Javastraat, East", "Middle Eastern, on a street where every second door smells of lunch.", 0],
   ["smalle", "Café ’t Smalle", "drink", "Jordaan", "An old café with a terrace on the canal. Get there before everybody else has the same idea, which is about now.", 0],
   ["laurier", "De Laurierboom", "drink", "Jordaan", "A pub where people play chess. You can lose without leaving your chair.", 0],
-  ["dilet", "La Dilettante", "drink", "De Pijp", "Natural wine. Some of it is cloudy, and this is explained to you.", 0],
   ["heren", "Herengracht", "out", "The canals", "Walk along it. It is completely flat, which I have forgiven.", 5],
   ["loman", "Lomanstraat", "out", "Oud-Zuid", "My note on the map says “street with amazing trees”. They lean over until they meet. I have nothing to add.", 0],
   ["tusch", "Tuschinski", "see", "Near Rembrandtplein", "A cinema that is often better looking than the film.", 5],
@@ -49,7 +46,9 @@ export const SAVED = [
   ["fockink", "Wynand Fockink", "drink", "Behind Dam square", "A tasting room for jenever. You bow to the glass for the first sip, so stretch first.", "jenever"],
   ["wildeman", "In de Wildeman", "drink", "Near Centraal", "A beer tasting room. Take notes while you can.", "beer"],
   ["nnea", "nNea", "eat", "Bilderdijkstraat", "Pizza that people get serious about. Book, or stand outside and smell it.", "pizza"],
-  ["zoccola", "La Zoccola del Pacioccone", "eat", "Near Dam square", "Pizza in the middle of town that locals also eat, which is rarer than it sounds.", "slice"],
+  ["sherpa", "Sherpa", "eat", "Leidseplein", "Nepali food, a few doors from the busiest square in town.", "sherpa"],
+  ["tigris", "Tigris & Eufraat", "eat", "Javastraat, East", "Middle Eastern, on a street where every second door smells of lunch.", "tigris"],
+  ["dilet", "La Dilettante", "drink", "De Pijp", "Natural wine. Some of it is cloudy, and this is explained to you.", "dilet"],
   ["santini", "Santi & Santini", "eat", "Jordaan", "Food from Puglia, on a street you would walk down anyway.", "pasta"],
   ["pastai", "Pastai", "eat", "Jan Pieter Heijestraat", "Fresh pasta near the Vondelpark. Useful after lying down all afternoon.", "ravioli"],
   ["azuma", "Azuma", "eat", "Oud-Zuid", "Japanese, and close to the museums.", "sushi"],
@@ -71,16 +70,45 @@ export const SAVED = [
 ].map(([id, name, kind, where, line, scene]) => ({ id, name, kind, where, line, stars: 0, saved: true, scene }));
 
 // The parts of town, for browsing. Every place is in exactly one.
-export const AREAS = [
+const TOWN = [
   ["jordaan", "Jordaan and the canals", "smalle sense anne heren noordermarkt laurier koeke kafenion company santini bonboon moods"],
-  ["centre", "The centre", "tusch madras magere paradiso begijnhof fockink koffie wildeman zoccola sherpa"],
+  ["centre", "The centre", "tusch madras magere paradiso begijnhof fockink koffie wildeman sherpa"],
   ["south", "Museums and De Pijp", "loman vondel gogh rijks cuyp dilet black esh soju azuma omelegg lakhay rasoi"],
   ["east", "East and the water", "gooyer nemo sham tigris five kriterion"],
   ["west", "West", "otemba westerpark nnea anita fuku ot301 pastai robin cavia morgan"],
   ["noord", "Noord, across the water", "ceuvel sluisje"],
 ].map(([id, name, ids]) => ({ id, name, ids: ids.split(" ") }));
 
-export const PLACES = [...BEEN, ...SIGHTS, ...SAVED].map((p) => ({ ...p, area: AREAS.find((a) => a.ids.includes(p.id))?.id }));
+// Extra detail for a place, shown when it is opened. Every field is optional, and a place with no entry looks as it always did.
+// Only write what I said myself, or a public fact. "checked" is the date it was last checked, as YYYY-MM-DD, and is required.
+// Example: tusch: { order: "…", when: "…", sit: "…", skip: "…", near: "…", checked: "2027-01-05" }
+export const TIP_LABELS = { order: "What to order", when: "When to go", sit: "Where to sit", skip: "What to skip", near: "Close by" };
+export const TIPS = {};
+
+// What I told you about each place: my own ticks, 28 December 2026. A place with no entry says nothing about me.
+// love: been, and love it. been: been. send: never been, but I'd send you.
+export const MINE = Object.fromEntries([
+  ["love", "sense smalle laurier heren noordermarkt madras tusch paradiso fockink wildeman black loman vondel rijks gogh cuyp five sham gooyer nemo kriterion otemba morgan westerpark fuku anita ot301 ceuvel sluisje"],
+  ["been", "bonboon kafenion moods koffie"],
+  ["send", "rasoi"],
+].flatMap(([k, ids]) => ids.split(" ").map((id) => [id, k])));
+
+// Every place in this file, for the tick list and the drawn city. The guide itself only shows PLACES: the ones I have been to and love.
+export const ALL = [...BEEN, ...SIGHTS, ...SAVED].map((p) => ({ ...p, area: TOWN.find((a) => a.ids.includes(p.id))?.id, tips: tipsFor(p.id) }));
+export const PLACES = ALL.filter((p) => MINE[p.id] === "love").map(({ saved, ...p }) => p);
+export const AREAS = TOWN.map((a) => ({ ...a, ids: a.ids.filter((id) => MINE[id] === "love") }));
+
+// Mine as well, but without a road to it in ams-map.json yet, so it has no spot on the map.
+export const ALSO_MINE = [
+  ["Panificio Palesano", "An Italian bakery, and one of my favourites on the map."],
+];
+
+// The tips for one place as a list of [label, text] pairs, in a fixed order. Empty when there are none.
+function tipsFor(id) {
+  const t = TIPS[id];
+  if (!t) return [];
+  return Object.keys(TIP_LABELS).filter((k) => t[k]).map((k) => [TIP_LABELS[k], t[k]]).concat(t.checked ? [["Checked", t.checked]] : []);
+}
 
 export const SEASONS = {
   spring: { name: "Spring", bg: "#ff9f86", ink: "#33100a", soft: "#6e2f22", day: "#ffb9a3",
@@ -107,10 +135,18 @@ export const BIKE = [
   ["Lights on at night", "Also a fine. The Dutch are relaxed about most other things.", "lamps"],
 ];
 
-// Each stop: [when, place, "rain" or "dry" if it only belongs to that weather].
-const canals = { ride: "canals", title: "The canals", stops: [["Morning", "sense"], ["Then", "noordermarkt"], ["Before lunch", "heren"], ["Lunch", "madras"], ["Afternoon", "begijnhof", "dry"], ["Afternoon", "tusch", "rain"], ["Early evening", "smalle"], ["Night", "paradiso"]] };
-const south = { ride: "south", title: "A museum, then a blanket", stops: [["Morning", "black"], ["Before lunch", "rijks"], ["Lunch on the grass", "vondel", "dry"], ["Lunch", "otemba", "rain"], ["Afternoon", "loman"], ["Still hungry", "cuyp"], ["Evening", "dilet"]] };
-const east = { ride: "east", title: "East, past a windmill", stops: [["Morning", "five"], ["Lunch", "tigris"], ["Afternoon", "gooyer"], ["Sit on a roof", "nemo", "dry"], ["Hide in a cinema", "kriterion", "rain"], ["Dinner", "sham"], ["After dark", "magere"]] };
+// The days in the drawn city (/amsterdam/ride/). Their stops are built into public/site/city/, so a place that is not one I love
+// is still on the road there, but the bike rides past it and says nothing.
+export const RIDES = [
+  { ride: "canals", title: "The canals", stops: [["Morning", "sense"], ["Then", "noordermarkt"], ["Before lunch", "heren"], ["Lunch", "madras"], ["Afternoon", "begijnhof", "dry"], ["Afternoon", "tusch", "rain"], ["Early evening", "smalle"], ["Night", "paradiso"]] },
+  { ride: "south", title: "A museum, then a blanket", stops: [["Morning", "black"], ["Before lunch", "rijks"], ["Lunch on the grass", "vondel", "dry"], ["Lunch", "otemba", "rain"], ["Afternoon", "loman"], ["Still hungry", "cuyp"], ["Evening", "dilet"]] },
+  { ride: "east", title: "East, past a windmill", stops: [["Morning", "five"], ["Lunch", "tigris"], ["Afternoon", "gooyer"], ["Sit on a roof", "nemo", "dry"], ["Hide in a cinema", "kriterion", "rain"], ["Dinner", "sham"], ["After dark", "magere"]] },
+];
+
+// Each stop: [when, place, "rain" or "dry" if it only belongs to that weather]. Only places I love.
+const canals = { ride: "canals", title: "The canals", stops: [["Morning", "sense"], ["Then", "noordermarkt"], ["Before lunch", "heren"], ["Lunch", "madras"], ["Afternoon", "laurier", "dry"], ["Afternoon", "tusch", "rain"], ["Early evening", "smalle"], ["Night", "paradiso"]] };
+const south = { ride: "south", title: "A museum, then a blanket", stops: [["Morning", "black"], ["Before lunch", "rijks"], ["Lunch on the grass", "vondel", "dry"], ["Lunch", "otemba", "rain"], ["Afternoon", "gogh"], ["Then", "loman"], ["Still hungry", "cuyp"]] };
+const east = { ride: "east", title: "East, past a windmill", stops: [["Morning", "five"], ["Lunch", "sham"], ["Afternoon", "gooyer"], ["Sit on a roof", "nemo", "dry"], ["Hide in a cinema", "kriterion", "rain"], ["A film", "kriterion", "dry"], ["On the way home", "wildeman"]] };
 export const PLANS = [
   { id: "one", name: "One day", line: "You have a flight. Stay near the water and don’t try to see everything.", days: [canals] },
   { id: "weekend", name: "A weekend", line: "Enough time to get lost once and enjoy it.", days: [canals, south] },
@@ -132,8 +168,78 @@ export const OUT = [
   { scene: "lights", name: "Lights on the canals", when: "winter", line: "No train needed. The Light Festival hangs works over the water in the centre, and you can walk past all of it for nothing. By boat it costs money, and somebody else is steering." },
 ];
 
+// Festivals. Dates were checked on 31 December 2026 (see `checked`). `end` is the last day of the next one (null if unknown or unannounced);
+// once it has passed, the card shows `every` instead of an old date. A card with no `tips` has nothing to open.
+export const FESTIVALS = [
+  { id: "kings", scene: "kings", tier: "big", season: "spring", name: "King’s Day", when: "27 April 2027, with King’s Night the evening before", end: "2027-04-27", every: "Every year on 27 April", why: "The whole city wears orange, sells its old things on the street and gets on a boat.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/annual-event-calendar", checked: "2026-12-31" },
+  { id: "pride", scene: "pride", tier: "big", season: "summer", name: "Pride", when: "Canal Parade on Saturday 7 August 2027, 12:00 to 18:00", end: "2027-08-07", every: "Every August", why: "The parade is on the water, and watching from the quay is free.", tips: [], url: "https://pride.amsterdam/en/event/canal-parade/", checked: "2026-12-31" },
+  { id: "ade", scene: "ade", tier: "big", season: "autumn", name: "ADE (Amsterdam Dance Event)", when: "20 to 24 October 2027", end: "2027-10-24", every: "Every October", why: "You don’t go to it so much as live in it: for five days it is what the whole city is doing. Tickets are sold per event.", tips: ["It depends on the artist. Gashouder and the A’DAM Tower are worth going to."], url: "https://www.amsterdam-dance-event.nl/en/ade-festival", checked: "2026-12-31" },
+  { id: "sail", scene: "sail", tier: "big", season: "summer", name: "SAIL", when: "21 to 25 August 2030", end: "2030-08-25", every: null, why: "Tall ships on the IJ, once every five years. Plan ahead, a lot.", tips: [], url: "https://www.nhnieuws.nl/nieuws/355561/datum-komende-editie-sail-bekend-marine-doet-weer-mee", checked: "2026-12-31" },
+  { id: "museum", scene: "museum", tier: "big", season: "autumn", name: "Museum Night", when: "Likely 6 November 2027, not confirmed", end: "2027-11-06", every: "Every November", why: "One ticket, and the museums stay open late.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/annual-event-calendar", checked: "2026-12-31" },
+  { id: "light", scene: "lights", tier: "big", season: "winter", name: "Amsterdam Light Festival", when: "On now, until 17 January 2027. Next winter’s dates are not out yet", end: "2027-01-17", every: "Every winter", why: "Light works hang over the canals and you can walk past all of them for nothing.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/annual-event-calendar", checked: "2026-12-31" },
+  { id: "rollende", scene: "rollende", tier: "small", season: "spring", name: "Rollende Keukens", when: "12 to 16 May 2027, may still change", end: "2027-05-16", every: "Every May", why: "Food trucks and live music in Westerpark. Free to walk in.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/calendar/festivals/events/rollende-keukens", checked: "2026-12-31" },
+  { id: "gardens", scene: "gardens", tier: "small", season: "summer", name: "Open Garden Days", when: "18 to 20 June 2027, may still change", end: "2027-06-20", every: "Every June", why: "The private gardens behind the canal houses open for one weekend.", tips: [], url: "https://www.iamsterdam.com/en/whats-on/calendar/festivals/events/open-garden-days", checked: "2026-12-31" },
+  { id: "grachten", scene: "grachten", tier: "small", season: "summer", name: "Grachtenfestival", when: "August 2027, dates to be confirmed", end: "2027-08-22", every: "Every August", why: "Classical music and jazz along the canals.", tips: [], url: "https://www.iamsterdam.com/uit/evenementen-in-amsterdam-in-2027", checked: "2026-12-31" },
+  { id: "idfa", scene: "film", tier: "small", season: "autumn", name: "IDFA", when: "November 2027, dates not announced", end: null, every: "Every November", why: "A big documentary film festival.", tips: [], url: "https://www.inyourpocket.com/Amsterdam/idfa-international-documentary-film-festival_31848e", checked: "2026-12-31" },
+  { id: "ice", scene: "ice", tier: "small", season: "winter", name: "The canals freezing over", when: "Nobody knows when", end: null, every: null, why: "It’s rare. If it happens, the city drops everything and skates. Go on the ice only when the locals and the city say it is safe.", tips: [], url: null, checked: "2026-12-31" },
+];
+
+// What a festival card says about when. A date that has passed never shows as upcoming: it turns into `every`
+// (or nothing, for a one-off). `today` is an ISO date, YYYY-MM-DD, in Amsterdam.
+export function festivalWhen(f, today) {
+  if (f.end && f.end < today) return f.every || "Has been; no new date yet";
+  return f.when;
+}
+
 export const SKIP = [
   "The first restaurant next to the thing you came to see. I have written a lot of one-star reviews around the world, and they are mostly this.",
   "Any menu with photographs and a man outside who is pleased to see you.",
   "Doing the museums, the canals and the windmills in one day. Something has to be left for your next visit, or you won’t have one.",
+];
+
+// The guide is one short first page and five pages behind it. [address, name, what is there, picture].
+export const PARTS = [
+  { id: "places", name: "Places I love", line: `${PLACES.length} of them, and I have been to every one.`, scene: "smalle" },
+  { id: "bike", name: "On a bike", line: "Six rules, a bell, and days to ride on the map.", scene: "hands" },
+  { id: "before", name: "Before you land", line: "The train, your bank card, and what a hotel really costs.", scene: "train" },
+  { id: "festivals", name: "Festivals", line: "Pick your dates around one, or around all of them.", scene: "kings" },
+  { id: "out", name: "Boats and day trips", line: "Steer your own boat, or leave town on a bike.", scene: "ferry" },
+];
+
+// Before you land. Each card is [name, line, picture, link]. Facts were checked on 31 December 2026; the date is on the page.
+export const BEFORE_CHECKED = "31 December 2026";
+export const BEFORE = [
+  { id: "arrive", name: "From the airport", cards: [
+    ["Take the train", "From Schiphol to Centraal in about a quarter of an hour. The platforms are under the arrivals hall, so you don’t even go outside.", "train", "https://www.schiphol.nl/en/page/by-train-from-schiphol/"],
+    ["Your bank card is the ticket", "Tap in, tap out, on trains, trams, buses and the metro. Use the same card or phone both times. If you forget to tap out, you pay for a trip you didn’t make.", "tap", "https://www.iamsterdam.com/en/travel-stay/getting-around/public-transport/pay-for-public-transport"],
+    ["Pack a raincoat", "Not an umbrella. An umbrella lasts one bridge.", "raincoat"],
+  ] },
+  { id: "money", name: "Money", cards: [
+    ["Bring a debit card", "Some places don’t take cash, and many supermarkets don’t take credit cards. A debit card and one banknote covers everybody.", "card"],
+    ["The room costs more than it says", "From 1 January 2027 the city adds 16% tourist tax to the price of the room. See if your booking has already counted it.", "bed", "https://nltimes.nl/2026/11/12/amsterdam-approves-sharp-tourist-tax-increase-despite-objections-businesses"],
+    ["Tipping is quiet here", "Round it up if you had a good time. Nobody will follow you down the street if you didn’t.", "coins"],
+  ] },
+  { id: "book", name: "Book before you fly", cards: [
+    ["Van Gogh Museum", "Online only, with a start time. There is nothing to buy at the door except regret.", "gogh", "https://www.vangoghmuseum.nl/en"],
+    ["Anne Frank House", "Only on its own website. Tickets come out on Tuesdays at ten, for six weeks later, and they go quickly.", "anne", "https://www.annefrank.org/en/museum/tickets/"],
+    ["Rijksmuseum", "Easier, but pick a time online a few days ahead anyway. The bike lane through the middle needs no ticket.", "rijks", "https://www.rijksmuseum.nl/en"],
+  ] },
+  { id: "phone", name: "On your phone", cards: [
+    ["Buienradar", "Ignore the day’s forecast and look at the rain for the next two hours. Most showers last about a coffee.", "radar", "https://www.buienradar.nl/"],
+    ["9292", "Door to door by train, tram and bus, delays included.", "route", "https://9292.nl/en"],
+    ["TicketSwap", "Sold out rarely means sold out. Look again on the day itself, when plans change.", "ticket", "https://www.ticketswap.com/"],
+    ["ClassPass", "New members usually start with a free trial, so you can train while you are here. It renews by itself. Cancel in time.", "weights", "https://classpass.com/"],
+  ] },
+  { id: "shop", name: "In the supermarket", cards: [
+    ["Three safe things", "Roze koek, a cake with very pink icing. Vla, custard you pour. Brokkelkaas, old cheese that falls apart.", "pinkcake"],
+    ["Three brave things", "Double-salt liquorice, which means it. Karnemelk, which looks like milk until you drink it. Ontbijtkoek, cake that people here call breakfast.", "drop"],
+    ["Read the carton", "Blue is milk, yellow is vla, red is karnemelk. People have learned this at seven in the morning.", "cartons"],
+    ["Keep the receipt", "At the self-checkout, the gate wants to see it. It does not care that you paid.", "gate"],
+  ] },
+  { id: "manners", name: "So that nobody rings at you", cards: [
+    ["Red is not a pavement", "It is a bike lane. Look both ways, and then look again, because one of them is silent.", "lane"],
+    ["Whisper by the canals", "Those pretty houses have people in them, and at night the water carries everything you say.", "hush"],
+    ["No photos of the windows", "In the Red Light District there are people at work. Keep your phone in your pocket.", "nophoto"],
+    ["Not on the street", "Smoking weed outside is banned in the old centre, and the fine is 100 euros. The coffeeshops have chairs.", "smoke", "https://iamsterdam.com/en/plan-your-trip/practical-info/rules-and-regulations"],
+  ] },
 ];
