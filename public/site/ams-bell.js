@@ -16,7 +16,7 @@ const AMS_BELL = (() => {
         const t = (i - from) / rate; let v = 0;
         for (const [m, a, d] of PARTS) if (BASE * m < rate * 0.4) v += a * Math.exp(-t * d) * Math.sin(TAU * BASE * m * t);
         v *= Math.min(1, t / 0.002); // 2 ms fade-in, so the start does not crackle
-        if (t < 0.004) v += 0.35 * noise() * (1 - t / 0.004); // the short metal click of the hammer
+        if (t < 0.004) v += 0.35 * noise() * (1 - t / 0.004) * Math.min(1, t / 0.0003); // the short metal click of the hammer
         out[i] += v * power;
       }
     }
