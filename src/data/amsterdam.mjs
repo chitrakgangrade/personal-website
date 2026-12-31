@@ -69,11 +69,24 @@ export const SAVED = [
   ["ot301", "OT301", "see", "Overtoom", "An old film academy that was squatted and never quite calmed down.", "dance"],
 ].map(([id, name, kind, where, line, scene]) => ({ id, name, kind, where, line, stars: 0, saved: true, scene }));
 
+// Places I named myself, 31 December 2026. The facts in the lines were checked that day.
+export const NAMED = [
+  ["winkel", "Winkel 43", "eat", "Noordermarkt, Jordaan", "Where I take visitors on their first evening. The apple pie does most of the talking.", "pie"],
+  ["p96", "Café P96", "drink", "Prinsengracht", "One last drink, except that everybody else in Amsterdam had the same plan. The most lively bar I know that is still open late.", "late"],
+  ["elands", "Elandsgracht", "out", "Jordaan", "My favourite canal. They filled it in in 1891, so it is a street. I am not changing my answer.", "street"],
+  ["pazzi", "Pazzi", "eat", "Jordaan", "Pizza, in a small place with few tables. I love it anyway, or possibly because of that.", "pizza"],
+  ["beans", "Screaming Beans", "coffee", "Runstraat, The Nine Streets", "Coffee. In my experience nobody screams, and it is good enough that somebody should.", "beans"],
+  ["stapele", "Van Stapele", "eat", "Rokin", "They make one cookie. Dark chocolate outside, white chocolate inside, and until they run out.", "cookies"],
+  ["selma", "Selma’s", "eat", "Herenstraat", "A Swedish bakery. I have not learned how to say any of it, and I point.", "buns"],
+  ["louf", "Louf", "eat", "De Pijp", "Some of the best bread in town. It closes at three, which is a strong position for a bakery to take.", "loaf"],
+  ["kailash", "Kailash Parbat", "eat", "Weteringschans", "Vegetarian Indian food, and where I go when it isn’t The Madras Diaries.", "curry"],
+].map(([id, name, kind, where, line, scene]) => ({ id, name, kind, where, line, stars: 0, scene }));
+
 // The parts of town, for browsing. Every place is in exactly one.
 const TOWN = [
-  ["jordaan", "Jordaan and the canals", "smalle sense anne heren noordermarkt laurier koeke kafenion company santini bonboon moods"],
-  ["centre", "The centre", "tusch madras magere paradiso begijnhof fockink koffie wildeman sherpa"],
-  ["south", "Museums and De Pijp", "loman vondel gogh rijks cuyp dilet black esh soju azuma omelegg lakhay rasoi"],
+  ["jordaan", "Jordaan and the canals", "smalle sense anne heren noordermarkt laurier koeke kafenion company santini bonboon moods winkel p96 elands pazzi beans selma"],
+  ["centre", "The centre", "tusch madras magere paradiso begijnhof fockink koffie wildeman sherpa stapele"],
+  ["south", "Museums and De Pijp", "loman vondel gogh rijks cuyp dilet black esh soju azuma omelegg lakhay rasoi louf kailash"],
   ["east", "East and the water", "gooyer nemo sham tigris five kriterion"],
   ["west", "West", "otemba westerpark nnea anita fuku ot301 pastai robin cavia morgan"],
   ["noord", "Noord, across the water", "ceuvel sluisje"],
@@ -83,25 +96,25 @@ const TOWN = [
 // Only write what I said myself, or a public fact. "checked" is the date it was last checked, as YYYY-MM-DD, and is required.
 // Example: tusch: { order: "…", when: "…", sit: "…", skip: "…", near: "…", checked: "2027-01-05" }
 export const TIP_LABELS = { order: "What to order", when: "When to go", sit: "Where to sit", skip: "What to skip", near: "Close by" };
-export const TIPS = {};
+export const TIPS = {
+  smalle: { sit: "On the terrace. It is my favourite one when the sun is out.", checked: "2026-12-31" },
+};
 
-// What I told you about each place: my own ticks, 28 December 2026. A place with no entry says nothing about me.
+// What I told you about each place: my own ticks, 28 and 31 December 2026. A place with no entry says nothing about me.
 // love: been, and love it. been: been. send: never been, but I'd send you.
 export const MINE = Object.fromEntries([
-  ["love", "sense smalle laurier heren noordermarkt madras tusch paradiso fockink wildeman black loman vondel rijks gogh cuyp five sham gooyer nemo kriterion otemba morgan westerpark fuku anita ot301 ceuvel sluisje"],
-  ["been", "bonboon kafenion moods koffie"],
+  ["love", "sense smalle laurier heren noordermarkt madras tusch paradiso fockink wildeman black loman vondel rijks gogh cuyp five sham gooyer nemo kriterion otemba morgan westerpark fuku anita ot301 ceuvel sluisje bonboon magere winkel p96 elands pazzi beans stapele selma louf kailash"],
+  ["been", "kafenion moods koffie"],
   ["send", "rasoi"],
 ].flatMap(([k, ids]) => ids.split(" ").map((id) => [id, k])));
 
 // Every place in this file, for the tick list and the drawn city. The guide itself only shows PLACES: the ones I have been to and love.
-export const ALL = [...BEEN, ...SIGHTS, ...SAVED].map((p) => ({ ...p, area: TOWN.find((a) => a.ids.includes(p.id))?.id, tips: tipsFor(p.id) }));
+export const ALL = [...BEEN, ...SIGHTS, ...SAVED, ...NAMED].map((p) => ({ ...p, area: TOWN.find((a) => a.ids.includes(p.id))?.id, tips: tipsFor(p.id) }));
 export const PLACES = ALL.filter((p) => MINE[p.id] === "love").map(({ saved, ...p }) => p);
 export const AREAS = TOWN.map((a) => ({ ...a, ids: a.ids.filter((id) => MINE[id] === "love") }));
 
-// Mine as well, but without a road to it in ams-map.json yet, so it has no spot on the map.
-export const ALSO_MINE = [
-  ["Panificio Palesano", "An Italian bakery, and one of my favourites on the map."],
-];
+// Mine as well, but without a road to it in ams-map.json yet, so it has no spot on the map. [name, line]
+export const ALSO_MINE = [];
 
 // The tips for one place as a list of [label, text] pairs, in a fixed order. Empty when there are none.
 function tipsFor(id) {
@@ -164,7 +177,8 @@ export const OUT = [
   { scene: "tulips", name: "The tulip fields", when: "spring", line: "Near Lisse and Hillegom, southwest of the city. I have one field saved on my map, with the note “Tulip fields”. The fields themselves are free to look at. Stay on the path, because somebody is growing those." },
   { scene: "lakes", name: "Lakes, by bike", when: "summer", line: "My idea of a good weekend: take the bikes, ride from lake to lake, swim, and end up with friends in a house with a big table. Look at the Loosdrechtse Plassen and the river Vecht. Vinkeveen is the same idea a little further south." },
   { scene: "ferry", name: "Waterland", when: "autumn", line: "Put your bike on the free ferry behind Centraal and keep going north. In half an hour there are cows, dikes and very small villages, and no reason to turn round." },
-  { scene: "swim", name: "A swim in town", when: "summer", line: "Sloterparkbad is an actual swimming pool, and I gave it four stars. If you prefer a lake, try the Nieuwe Meer or the Ouderkerkerplas." },
+  { scene: "meer", name: "The Nieuwe Meer", when: "summer", line: "A lake on the edge of the city, and the place where I like to swim. You can get there by bike, which also takes care of drying you." },
+  { scene: "amstel", name: "Along the river to Ouderkerk", when: "spring", line: "My bike ride for when there is an hour. Follow the Amstel south until the city gives up, and you end in Ouderkerk aan de Amstel, a village with a church and terraces on the water. Going back counts separately." },
   { scene: "lights", name: "Lights on the canals", when: "winter", line: "No train needed. The Light Festival hangs works over the water in the centre, and you can walk past all of it for nothing. By boat it costs money, and somebody else is steering." },
 ];
 
@@ -194,6 +208,7 @@ export function festivalWhen(f, today) {
 export const SKIP = [
   "The first restaurant next to the thing you came to see. I have written a lot of one-star reviews around the world, and they are mostly this.",
   "Any menu with photographs and a man outside who is pleased to see you.",
+  "The Zaanse Schans. Everybody recommends it. I don’t.",
   "Doing the museums, the canals and the windmills in one day. Something has to be left for your next visit, or you won’t have one.",
 ];
 
