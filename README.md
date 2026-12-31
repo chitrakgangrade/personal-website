@@ -97,18 +97,10 @@ My review, Detailed review), never the notes inside a page, and never writes rev
 - `npm test` runs the tests. `npm run sync-books` runs it by hand (needs the two settings below).
 - The books shelf (`BOOKS` in `me.js`) is still written by hand.
 
-One-time setup, about 5 minutes:
-
-1. Go to notion.so/profile/integrations, create an internal integration, read content only. Copy its secret.
-2. Open the Books list in Notion, then `...` > Connections, and add the integration. Copy the database id from
-   its address (the 32 characters before `?v=`).
-3. In GitHub, Settings > Secrets and variables > Actions: add the secret `NOTION_TOKEN`, and the variable
-   `BOOKS_DATABASE_ID`.
-4. In Settings > Actions > General, tick "Allow GitHub Actions to create and approve pull requests".
-5. Move `scripts/sync-books.workflow.yml` to `.github/workflows/sync-books.yml`, then run it once from the Actions tab.
-
-If a run goes red, open it: a 401 means the token or sharing needs renewing. If no sync pull request has appeared
-for 8 days while I'm reading, check the Actions tab.
+It runs every morning as part of the stats job on the Mac (`scripts/stats-nightly.sh`, see "The stats page updates
+itself"), with the same Notion token. A changed list is published straight to main, after the tests and the build pass.
+A failed run says "reading lists: failed, old lists kept" in `~/Library/Logs/website-stats.log`.
+`scripts/sync-books.workflow.yml` is the GitHub Actions version. It is not in use.
 
 ## AI usage numbers
 
@@ -159,7 +151,7 @@ What it never touches: the squash ranking, which lifts are shown, their starting
   Garmin counts as failed if its latest day is older than yesterday.
 - **Checks before anything is written:** only known fields and types, no digits in place names, no email-like or
   web-address text, no trip that hasn't ended, no source writing a field it doesn't own. A year total going down holds that
-  source and ends the run red. The run then builds the site, runs the tests and stops if any file besides the two data files changed.
+  source and ends the run red. The run then builds the site, runs the tests and stops if any file besides the two data files and the reading lists changed.
 - **The log** names sources and pass or fail, never numbers. The run logs of this repository are public.
 - **Year switch:** on the first run of a new year, the old year gets one last pass and is marked `frozen`. A frozen year is never
   written again. If a source fails that night, the year stays open and tries again the next night.
