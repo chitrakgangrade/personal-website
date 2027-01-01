@@ -13,7 +13,7 @@ const ME = {
   make: {
     slug: "tinkering", name: "Tinkering", colour: "green", like: "a server that is still up",
     say: "I’m not an engineer, which hasn’t stopped me building things",
-    about: ["These are my side projects: two games, this website, and a few small programs that help run my home.", "I come up with the idea, decide what’s good enough and test it. AI writes most of the code."],
+    about: ["These are my side projects: two games, a colouring app, this website, and a few small programs that help run my home.", "I come up with the idea, decide what’s good enough and test it. AI writes most of the code."],
     position: "A few years ago most of these would have stayed ideas. I still have more ideas than evenings.",
     write: ["If you’re building something with AI too,", "tell me about it"],
     then: "At the weekend I go somewhere",
@@ -209,9 +209,9 @@ const LITE = {
 // go: a button, as [words, address]. post: a blog post about it. card: a picture on the list, for one thing at a time.
 const STATES = {
   build: ["How I build", "The newest project, and the one that helps with the rest.", "Runs at home"],
-  try: ["Games, and this site", "Open to anyone. No account, nothing to install.", "You can try it"],
+  try: ["Games, an app and this site", "Open to anyone. No account, nothing to install.", "You can try it"],
   home: ["Running at home", "Three helpers that work every day. They run on my own data, so what you see here is a copy.", "Runs at home"],
-  desk: ["Not finished yet", "Two I’m still working on.", "Not finished yet"],
+  desk: ["Not finished yet", "One I’m still working on.", "Not finished yet"],
 };
 const THINGS = [
   { slug: "a-team-of-programs", name: "A team of AI agents", state: "build", since: "December 2026", line: "I write an idea in a sentence. They plan it, build it and test it.", show: "team",
@@ -222,6 +222,10 @@ const THINGS = [
     what: "You get one life and eleven rolls. On the way you’re offered shortcuts. Each one moves you ahead, and feeds the snake waiting at square 97.",
     why: "Snakes and Ladders began in India as a game about karma. The version most of us grew up with kept the snakes and dropped the karma. I have put it back.",
     wrong: "If you’re always good, you lose. I’m told that isn’t how karma works." },
+  { slug: "colouring-book", name: "Colour me", state: "try", since: "December 2026", line: "Your own photo, turned into a page to colour in.", card: ["colour-me/card.webp", "A bicycle, half photo and half page to colour in"], show: "picture", go: ["Try it", "colour-me/"],
+    what: "Pick a photo and get a page to print, plain or with numbers. You can also colour it on your phone. Three pages a day are free.",
+    why: "Every colouring book has the same lion in it. I thought it could be your own dog.",
+    wrong: "The pages are drawn by a computer at my home. When it’s asleep, so is the app." },
   { slug: "bingo", name: "Bingo for two", state: "try", since: "November 2026", line: "Send someone the link and play together from two phones.", card: ["play/bingo/card.webp", "A bingo card with one line crossed out"], show: "picture", go: ["Play it", "play/bingo/"],
     what: "One of you starts a game and sends the link. You take turns calling numbers, and nobody needs an account.",
     why: "I wanted to play bingo with my wife, and I was too lazy to get up and find a pen and paper.",
@@ -242,10 +246,6 @@ const THINGS = [
     what: "At six in the morning a program collects what my watch recorded. Twenty minutes later there’s a summary on WhatsApp.",
     why: "I wanted all of it in one message, in a place I look at anyway.",
     wrong: "On some days I feel fine until I read it." },
-  { slug: "colouring-book", name: "Photos into colouring pages", state: "desk", since: "December 2026", line: "Upload a photo and get a page to colour by numbers.", show: "duck",
-    what: "It turns a photo into numbered shapes, so you find out what it is while you colour it. Try it on this duck, which is a drawing standing in for a photo.",
-    why: "Every colouring book has the same lion in it. I thought it could be your own dog.",
-    wrong: "It does well on a toy, and badly on anything with fur." },
   { slug: "triangle-keychain", name: "A keychain from a book", state: "desk", since: "December 2026", line: "A 3D-printed triangle for the moment when something goes wrong.", show: "triangle", post: ["courage-to-be-happy-review", "The Courage to Be Happy, and the Triangle I Want in My Pocket"],
     what: "Two sides say what people usually say when something goes wrong. The third asks the only useful question. Turn it to see all three.",
     why: "The idea is from The Courage to Be Happy. I wanted to carry it around, and the book doesn’t fit on a key ring.",
