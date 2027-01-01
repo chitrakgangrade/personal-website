@@ -2,18 +2,18 @@
  "counted": "30 December 2026",
  "sources": {
   "garmin": "2026-12-30",
-  "workouts": "2026-12-31",
-  "notion-days": "2026-12-31",
-  "books": "2026-12-31",
-  "trips": "2026-12-31",
-  "github": "2026-12-31",
-  "lifts": "2026-12-31"
+  "workouts": "2027-01-01",
+  "notion-days": "2027-01-01",
+  "books": "2027-01-01",
+  "trips": "2027-01-01",
+  "github": "2027-01-01",
+  "lifts": "2027-01-01"
  },
  "years": {
   "2026": {
    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-   "steps": [153210, 153978, 179527, 231423, 197653, 144417, 181315, 157201, 127413, 151608, 129991, 145249],
-   "stepDays": 357,
+   "steps": [153210, 153978, 179527, 231423, 197653, 144417, 181315, 157201, 127413, 151608, 129991, 152013],
+   "stepDays": 358,
    "tenKDays": 38,
    "biggestDay": {
     "steps": 35281,
@@ -62,7 +62,8 @@
     ["Austria", "July", "Salzburg and Mühlbach"],
     ["Spain", "August", "Altea"]
    ],
-   "countriesEver": 34
+   "countriesEver": 34,
+   "frozen": true
   },
   "2027": {
    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
