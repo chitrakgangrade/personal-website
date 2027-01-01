@@ -13,8 +13,7 @@ globalThis.document = { createElement: canvas, body: { dataset: {} } };
 const T = await import("three");
 const { roadOf, life, stepAside, rectGap, HARD, SOFT } = await import("../src/ride/life.js");
 const { makeTile } = await import("../src/ride/tiles.js");
-const { BEDS, EVENTS, mixFor, oddsFor, sounds } = await import("../src/ride/sound.js");
-const { LINES, lineFor, partOfDay } = await import("../src/ride/lines.js");
+const { BEDS, MOMENTS, VOICES, STOPS, onTheWay, nextVoice } = await import("../src/ride/street.js");
 
 const DIR = "public/site/city/", json = (f) => JSON.parse(readFileSync(DIR + f, "utf8")), city = json("city.json");
 const cells = {}; for (const f of city.files) Object.assign(cells, json(`${f}.json`));
@@ -61,35 +60,24 @@ test("no ride passes through anybody, on any day, dry or wet", { timeout: 600000
 });
 
 // ---------- sound ----------
-test("every street sound is made, quiet enough, and nothing clicks where a loop starts again", () => {
-  globalThis.AMS_BELL = { samples: (rate) => new Float32Array(rate / 4).fill(0.3) };
-  for (const k of [...BEDS, ...EVENTS]) { const a = sounds[k](); assert.ok(a.length > 5000, k); let p = 0; for (const v of a) { assert.ok(Number.isFinite(v), k); p = Math.max(p, Math.abs(v)); } assert.ok(p > 0.05 && p <= 0.81, `${k} peak ${p}`); }
-  // where the loop starts again, the step is no bigger than any other step in the sound (noise is jumpy by nature, a click is much worse)
-  for (const k of BEDS) { const a = sounds[k](); let sum = 0, big = 0; for (let i = 1; i < a.length; i++) { const d = Math.abs(a[i] - a[i - 1]); sum += d; big = Math.max(big, d); } const jump = Math.abs(a[0] - a[a.length - 1]); assert.ok(jump <= big * 1.01, `${k} loop jump ${jump} against the biggest step ${big}`); }
-  delete globalThis.AMS_BELL; assert.equal(sounds.bell().length, 0, "no bell without the bell file: it is skipped, not broken");
+test("every sound is there, small enough for a phone, and says who made it", () => {
+  const credits = readFileSync("public/site/ride-sounds/credits.txt", "utf8");
+  for (const k of [...Object.keys(BEDS), ...Object.keys(MOMENTS), ...Object.keys(VOICES)]) { const f = readFileSync(`public/site/ride-sounds/${k}.m4a`); assert.ok(f.length > 9000 && f.length < 260000, `${k}: ${f.length}`); assert.equal(f.subarray(4, 8).toString(), "ftyp", k); assert.ok(credits.includes(`${k}.m4a\n`), k); }
 });
 
-test("the street changes with the place: water by a canal, rain in the rain, gulls not in the rain", () => {
-  assert.ok(mixFor({ water: 3 }).water > 0.7); assert.equal(mixFor({ water: 60 }).water, 0); assert.ok(mixFor({ sky: "rain" }).rain > 0); assert.equal(mixFor({ sky: "sun" }).rain, 0); assert.ok(mixFor({ seats: 3 }).chatter > mixFor({ seats: 0 }).chatter);
-  assert.equal(oddsFor({ sky: "rain", water: 3 }).gull, 0); assert.equal(oddsFor({ sky: "snow", water: 3 }).gull, 0); assert.ok(oddsFor({ sky: "sun", water: 3 }).gull > oddsFor({ sky: "sun", water: 90 }).gull);
-  assert.equal(oddsFor({ rail: 200 }).tram, 0); assert.ok(oddsFor({ rail: 20 }).tram > 0);
+test("the words come in order, inside the recording, in two languages", () => {
+  for (const [k, v] of Object.entries(VOICES)) { assert.ok(v.who && v.says.length, k); let last = -1; for (const [at, nl, en] of v.says) { assert.ok(at > last && at < v.secs, k); last = at; assert.ok(nl.length > 3 && en.length > 3 && nl !== en, k); } }
 });
 
-test("the Dutch lines each come with their English, and the right kind is chosen", () => {
-  for (const [k, list] of Object.entries(LINES)) for (const [nl, en] of list) { assert.ok(nl.length > 2 && en.length > 2, k); assert.notEqual(nl, en); }
-  assert.deepEqual(lineFor({ warn: true }, () => 0), ["Pas op!", "Watch out!"]);
-  for (let i = 0; i < 20; i++) { const r = () => i / 20; assert.ok(LINES.warn.some((l) => l[0] === lineFor({ warn: true }, r)[0])); assert.ok(!LINES.warn.some((l) => l[0] === lineFor({ sky: "sun", label: "Morning" }, r)[0])); }
-  assert.equal(partOfDay("After dark"), "night"); assert.equal(partOfDay("Early evening"), "evening"); assert.equal(partOfDay("Lunch on the grass"), "afternoon"); assert.equal(partOfDay("Morning"), "morning");
-  // a greeting in the morning is never "good evening"
-  for (let i = 0; i < 50; i++) assert.ok(!/avond|middag/.test(lineFor({ label: "Morning", sky: "sun" }, () => i / 50)[0]));
-  // every line the ride can say is listed in the page's sources, and the page says plainly that nobody has checked them
-  assert.ok(readFileSync("src/ride/lines.js", "utf8").includes("Nobody who speaks Dutch has checked"));
+test("every stop sounds like something, every ride has somebody talking, and a stop has something new the second time", () => {
+  for (const d of RIDES) { const ids = d.stops.map((x) => x[1]); for (const id of ids) { const q = STOPS[id]; assert.ok(q && BEDS[q.bed], id); if (q.moment) assert.ok(MOMENTS[q.moment], id); for (const v of q.says ?? []) assert.ok(VOICES[v], id); } assert.ok(ids.filter((id) => STOPS[id].says).length >= 2, d.ride); }
+  const heard = new Set(), first = nextVoice("cuyp", heard); heard.add(first); const second = nextVoice("cuyp", heard); heard.add(second); assert.notEqual(first, second); assert.ok(nextVoice("cuyp", heard)); assert.equal(nextVoice("loman", heard), null);
+  assert.deepEqual(onTheWay({ rail: 200, water: 200 }), []); assert.ok(onTheWay({ rail: 10 }).includes("trambell")); assert.ok(onTheWay({ water: 5 }).includes("gull"));
 });
 
-test("the sound button is on the page, starts off, and the ride asks for a tap before any sound", () => {
+test("the sound button starts off, nothing is fetched before a tap, and it stops when you leave", () => {
   const page = readFileSync("src/pages/amsterdam/ride.astro", "utf8"), ride = readFileSync("src/ride/ride.js", "utf8"), sound = readFileSync("src/ride/sound.js", "utf8");
-  assert.match(page, /id="soundbtn"[^>]*aria-pressed="false"/); assert.match(page, /id="say"/);
-  assert.match(ride, /pagehide", \(\) => sound\.stop\(\)/); assert.match(ride, /document\.hidden\) sound\.stop\(\)/);
-  assert.ok(!/\bfetch\(|new Audio\("http|src="http/.test(sound), "no downloads: every sound is made in the page");
-  assert.match(ride, /if \(!sound\.on\(\) \|\| held\) return/);
+  assert.match(page, /id="soundbtn"[^>]*aria-pressed="false"/); assert.match(page, /id="say"/); assert.match(page, /credits\.txt/);
+  assert.match(ride, /pagehide", \(\) => sound\.stop\(\)/); assert.match(ride, /document\.hidden\) sound\.stop\(\)/); assert.match(ride, /if \(!sound\.on\(\) \|\| held\) return/);
+  assert.ok(!/speechSynthesis/.test(sound), "no computer voices");
 });

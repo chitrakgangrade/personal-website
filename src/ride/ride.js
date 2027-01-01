@@ -5,7 +5,7 @@ import { makeTile, warehouse } from "./tiles.js";
 import { landmarks } from "./landmarks.js";
 import { life as makeLife, roadOf, body, room } from "./life.js";
 import { sound } from "./sound.js";
-import { lineFor } from "./lines.js";
+import { STOPS, nextVoice, onTheWay } from "./street.js";
 
 const $ = (id) => document.getElementById(id), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, TAU = Math.PI * 2, turnTo = (a) => Math.atan2(Math.sin(a), Math.cos(a)), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const base = document.body.dataset.base, GUIDE = JSON.parse($("data").textContent), PLACE = Object.fromEntries(GUIDE.places.map((p) => [p.id, p])), box = $("ride"), cv = $("view"), short = (p) => p.name.replace(/, .*/, "");
@@ -87,15 +87,18 @@ const V = new T.Vector3(), floatPins = (w, h) => { for (const p of flags) { cons
 const open = (id) => { try { sessionStorage.setItem("ams-ride-at", JSON.stringify({ day: now.day.ride, s: now.s, rain: now.sky === "rain" })); } catch { /* then it starts again */ } location.href = `${base}amsterdam/#${id}`; };
 
 // ---------- sound ----------
-// The street sounds follow where the bike is, and now and then somebody says something in Dutch. The words always show as a caption too.
-const say = (warn) => {
-  const [nl, en] = lineFor({ warn, sky: now.sky, label: trip.when[now.stop] }), q = $("say"); sound.speak(nl, ++voice);
-  q.replaceChildren(Object.assign(document.createElement("b"), { textContent: nl }), Object.assign(document.createElement("span"), { textContent: en })); q.hidden = false; clearTimeout(q.timer); q.timer = setTimeout(() => { q.hidden = true; }, 4800);
-};
+// Real recordings (street.js says which belongs where). People talking get their words underneath, in Dutch and in English.
+const heard = new Set(); let called = -1, moment = 0;
+sound.from(`${base}site/ride-sounds/`);
+sound.captions((nl, en, secs, who) => { const q = $("say"), el = (tag, textContent) => Object.assign(document.createElement(tag), { textContent }); q.replaceChildren(...(who ? [el("i", who)] : []), el("b", nl), el("span", en)); q.hidden = false; clearTimeout(q.timer); q.timer = setTimeout(() => { q.hidden = true; }, secs * 1000); });
 const listen = (kind, held) => {
-  if (!sound.on() || held) return; const s = world.seen();
-  if (t - tuned > 0.5) { tuned = t; sound.tune({ ...world.near(), sky: kind }); }
-  if (t - spoke > 14 && (s.talk < 2.6 || s.block < 6)) { spoke = t; say(s.block < 6); }
+  if (!sound.on() || held) return; if (t - tuned < 0.5) return; tuned = t;
+  const i = now.stop, id = trip.ids[i], here = Math.abs(now.s - trip.ends[i]) < 60, next = trip.ids[i + 1], near = next && trip.ends[i + 1] - now.s < 70 ? next : here ? id : null, spot = STOPS[near];
+  sound.under(spot?.bed ?? "city", kind === "rain");
+  // Arriving somewhere: what belongs there, once. In between: now and then something from the street.
+  const key = near ? trip.ids.indexOf(near) : -1;
+  if (near && key !== called && !sound.busy()) { const v = nextVoice(near, heard), name = v ?? spot?.moment; if (!name) called = key; else if (sound.play(name)) { called = key; moment = t; if (v) heard.add(v); } }
+  else if (!near && !sound.busy() && t - moment > 16) { const l = onTheWay(world.near()); if (l.length && sound.play(l[Math.floor(Math.random() * l.length)])) moment = t; }
 };
 const hearing = (on) => { const b = $("soundbtn"); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on ? "Turn the street sounds off" : "Turn the street sounds on"); if (!on) { $("say").hidden = true; } };
 sound.watch(hearing);
