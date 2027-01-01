@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en" data-away="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; connect-src 'self' https://materials-cooper-atlas-applying.trycloudflare.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Colour me: your photos, ready to colour in</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--sun:#ffd338;--ink:#1d2433;--soft:#535c6e;--red:#e0402a;--sea:#0b7a75;--sky:#dff1fb;--white:#fff;--line:#d9dee6;--font:"Avenir Next",ui-rounded,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth;color-scheme:light}
+body{margin:0;background:var(--white);color:var(--ink);font:17px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.in{max-width:1080px;margin:auto;padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+h1,h2{line-height:1.02;letter-spacing:-.03em;font-weight:800;margin:0;text-wrap:balance}h1{font-size:clamp(34px,9.6vw,78px)}h2{font-size:clamp(32px,7.5vw,54px)}p{margin:0}.soft{color:var(--soft)}
+:focus-visible,input:focus-visible+span,.pick:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+button{font:inherit;color:inherit}
+.btn,.pick{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:10px 24px;border-radius:99px;border:0;background:var(--ink);color:#fff;font:700 18px var(--font);cursor:pointer;text-align:center;text-decoration:none;transition:transform .15s}
+.btn:active,.pick:active{transform:scale(.97)}.pick{position:relative;min-height:66px;font-size:20px;background:var(--red);overflow:hidden;width:100%}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;font-size:0}
+.btn.pale{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.btn:disabled{opacity:.6;cursor:default}
+
+.hero{overflow:clip;background:var(--sun);padding:16px 0 48px}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.02em;display:flex;gap:8px;align-items:center;margin-bottom:16px}
+.top{display:grid;gap:22px}.go{display:grid;gap:14px}.more{border:0;background:none;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.cap{display:grid;gap:4px;background:#fff;border-radius:18px;padding:16px 18px}.cap b{font-size:19px}.many{display:grid;gap:16px;max-width:620px;margin:auto}.many .pick.dark{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);min-height:56px;font-size:18px}.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.thumbs:empty{display:none}.thumbs button{position:relative;border:6px solid #fff;padding:0;aspect-ratio:1;background:#fff;box-shadow:0 2px 6px #0002;cursor:pointer}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}.thumbs button:after{content:'×';position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font:700 19px/27px var(--font)}.field{font-weight:700}.field input{display:block;width:100%;margin-top:6px;min-height:54px;border:0;border-radius:16px;padding:0 16px;font:600 19px var(--font)}.top>*{min-width:0}.say{display:grid;gap:10px;align-content:end}.say>p{font-size:18px;max-width:30em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;padding:0;margin:0}legend{font-weight:700;padding:0;margin-bottom:8px}
+.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.three legend{grid-column:1/-1}.three span{padding:12px 10px}.two label{position:relative}.two input{position:absolute;opacity:0}.two span{display:block;height:100%;padding:12px 14px;border-radius:18px;background:#ffe891;cursor:pointer}.two b,.two small{display:block}.two small{font-size:14px;line-height:1.3}
+.two input:checked+span{background:#fff;box-shadow:inset 0 0 0 3px var(--ink)}
+.small{font-size:15px}.small a{color:inherit}
+.sheet{position:relative;background:#fff;padding:12px;margin:0;border-radius:4px;box-shadow:0 2px 3px #0003,0 24px 50px -12px #7a5a0066}
+.sheet img{display:block;width:100%;height:auto}
+.show{rotate:1.6deg;align-self:center}.show:before,.show:after{content:"";position:absolute;top:-13px;width:88px;height:28px;background:#ffffffa8;box-shadow:0 1px 2px #0002;z-index:3}.show:before{left:26px;rotate:-5deg}.show:after{right:26px;rotate:4deg}
+.stack{position:relative;overflow:hidden}.stack canvas,.stack i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.stack i{background:#fff;opacity:0;transition:opacity .7s}.stack .drawn{opacity:1}
+.tool{position:absolute;left:0;top:0;width:84px;z-index:4;pointer-events:none;opacity:0;transition:opacity .25s}
+.replay{position:absolute;right:20px;bottom:20px;z-index:5;border:0;border-radius:99px;min-height:44px;padding:0 16px;background:#ffffffee;font-weight:700;font-size:15px;cursor:pointer}
+
+.band{padding:76px 0}.head{display:grid;gap:12px;margin-bottom:30px;max-width:640px}
+.pics{display:grid;gap:26px 22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.pic{display:grid;gap:4px;align-content:start}.pic .stack{display:block;width:100%;border:0;padding:0;cursor:pointer;aspect-ratio:4/3;border-radius:14px;background:#fff;box-shadow:0 0 0 1.5px var(--line)}
+.pic .stack img,.pic .stack canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pic .stack img+img{opacity:0;transition:opacity .4s}.pic:not([data-at="0"]) .stack img:nth-child(2),.pic[data-at="2"] .stack .num{opacity:1!important}.pic:not([data-at="3"]) canvas{opacity:0}
+.pic .stack .num{object-fit:contain;background:#fff;padding:6px}.pic .tall img,.pic .tall canvas{object-position:50% 22%}.pic>b{margin-top:8px}
+.tabs{display:flex;gap:2px;margin-left:-10px;flex-wrap:wrap}.tabs button{border:0;background:none;min-height:44px;padding:0 10px;font-size:15px;color:var(--soft);cursor:pointer}.tabs [aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:3px;text-underline-offset:7px}
+.nums .sheet{rotate:-1.2deg;box-shadow:0 0 0 1.5px var(--line),0 24px 50px -18px #0004}.nums ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
+
+.how{background:var(--sky)}.steps{display:grid;gap:26px;list-style:none;margin:0;padding:0}.steps li{display:grid;gap:6px;align-content:start}.steps svg{width:92px;height:76px}.steps b{font-size:21px}
+.steps path,.steps rect,.steps circle{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+
+.book{background:var(--sea);color:#fff}.bookgrid{display:grid;gap:44px;align-items:center}.offer{display:grid;gap:18px;justify-items:start}.offer label{font-weight:700;width:100%;max-width:360px}
+.offer input{display:block;width:100%;margin-top:6px;min-height:54px;border:0;border-radius:16px;padding:0 16px;font:600 19px var(--font);color:var(--ink);background:#fff}.book :focus-visible{outline-color:#fff}
+.price{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}.price small{font-size:17px;font-weight:600;letter-spacing:0}
+.book .btn{background:var(--sun);color:var(--ink)}
+.thing{perspective:1300px;display:grid;place-items:center;padding:10px 0}.vol{position:relative;width:min(70vw,310px);aspect-ratio:210/280;transform-style:preserve-3d;transform:rotateY(-24deg) rotateX(6deg);transition:transform .5s}
+.thing:hover .vol{transform:rotateY(-12deg) rotateX(3deg)}
+.vol>*{position:absolute;inset:0;border-radius:3px 9px 9px 3px;background:#fff}.leaf{transform:translate3d(calc(var(--i)*3px),calc(var(--i)*1px),calc(var(--i)*-5px));box-shadow:0 0 0 1px #0001}
+.cover{color:var(--ink);background:var(--sun)!important;padding:20px 18px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;box-shadow:inset 9px 0 0 #0000000f,0 30px 50px -10px #0007}
+.cover b{font-size:25px;line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}.cover span{position:relative;overflow:hidden;border-radius:6px}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}.cover small{font-weight:700}
+dialog{border:0;border-radius:24px;padding:26px;max-width:min(92vw,420px);color:var(--ink);font:inherit}dialog::backdrop{background:#0b2f3dcc}dialog div{display:grid;gap:14px}dialog h2{font-size:30px}
+
+.faq{display:grid;max-width:760px}.faq details{border-top:2px solid var(--line)}.faq details:last-child{border-bottom:2px solid var(--line)}summary{cursor:pointer;font-weight:700;font-size:19px;padding:18px 0;min-height:44px}.faq p{padding-bottom:20px;max-width:60ch}
+.end{background:var(--sun);text-align:center}.end .in{display:grid;gap:20px;justify-items:center}
+footer{padding:26px 0 40px;font-size:14px;color:var(--soft)}footer a{color:inherit}
+
+.busy{display:grid;gap:14px;justify-items:center;text-align:center;padding:50px 0 90px}.busy svg{width:min(72vw,300px);height:auto}.busy path{fill:none;stroke-width:9;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:arc 6s ease-in-out infinite}.busy path:nth-child(2){animation-delay:.7s}.busy path:nth-child(3){animation-delay:1.4s}.busy path:nth-child(4){animation-delay:2.1s}.busy b{font-size:26px}.busy svg{display:none}.mini{padding:8px;rotate:-1.5deg}.mini img{width:auto;max-width:min(70vw,340px);max-height:42vh}.bar{width:min(70vw,340px);height:12px;border-radius:9px;background:#fff;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--red);border-radius:9px;transform:translateX(-100%)}
+@keyframes arc{45%,80%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+#done{display:grid;gap:18px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.seg span{text-align:center;min-height:48px;padding:11px 8px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.art{position:relative;overflow:hidden;cursor:pointer;touch-action:manipulation}.art img{position:absolute;left:0;top:0;width:100%}.art canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply}.crayons{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.crayons button{display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 12px 4px 5px;border:0;border-radius:99px;background:#fff;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 0 0 1.5px var(--line)}.crayons i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-style:normal;font-weight:800;box-shadow:inset 0 0 0 1.5px #0003}.crayons .full{opacity:.55}.crayons .full i{font-size:0}.crayons .full i:after{content:'✓';font-size:18px}.veil{position:absolute;inset:0;z-index:6;display:grid;gap:12px;place-content:center;justify-items:center;text-align:center;background:#ffffffe0;padding:20px}.veil .bar{background:#ececf0}.veil b{font-size:20px}#printed{display:none}#done .sheet{scroll-margin-top:14px;align-self:start}.over{position:absolute;inset:12px;width:calc(100% - 24px)!important;height:calc(100% - 24px)}.acts{display:grid;gap:12px;align-content:start}.slide{display:grid;gap:2px;font-weight:600}.slide input{width:100%;height:40px;accent-color:var(--red)}.tone{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}.tone button{border:0;background:#fff;border-radius:99px;min-height:44px;padding:0 16px;font-weight:700;cursor:pointer}.tone button:disabled{opacity:.5}
+.err{background:#fff;border-radius:16px;padding:14px 18px;font-weight:600;color:#a32015;margin-bottom:20px}
+@media(min-width:860px){.top{grid-template-columns:1fr 1.12fr;gap:22px 54px}.top .show{grid-area:1/2/3/3}.say>p{font-size:19px}.hero{padding-bottom:90px}.steps{grid-template-columns:repeat(3,1fr)}.bookgrid{grid-template-columns:1fr 1fr}#done{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:44px}.band{padding:104px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.busy path{animation:none;stroke-dashoffset:0}}
+@media print{body{background:#fff}body>*{display:none!important}body>#printed{display:block!important;width:100%;height:auto}}
+</style>
+<style id="paper">@page{margin:0}</style>
+</head>
+<body>
+<header class="hero" id="make"><div class="in">
+<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 25l3-9L20 4l6 6-12 12z" fill="#e0402a"/><path d="M5 25l3-9 6 6z" fill="#1d2433"/></svg>Colour me</div>
+<p class="err" id="err" role="alert" hidden></p>
+<section class="top" id="start">
+<div class="say"><h1>Your photos, ready to colour in</h1><p>Pick a photo. Half a minute later it’s a page to print and colour.</p></div>
+<figure class="sheet show" id="show"><div class="stack"><img src="pictures/boat-photo.jpg" width="900" height="506" alt="A child in a straw hat climbing a red and yellow boat on the beach"><i></i><canvas id="drawn"></canvas><canvas id="filled"></canvas></div>
+<svg class="tool" id="tool" viewBox="0 0 84 84" aria-hidden="true"><path d="M4 80l9-25L55 13l16 16-42 42z" fill="var(--c,#1d2433)"/><path d="M4 80l9-25 16 16z" fill="#f6d7a8"/><path d="M4 80l4-11 7 7z" fill="var(--c,#1d2433)"/><path d="M55 13l8-8 16 16-8 8z" fill="#fff" stroke="#1d2433" stroke-width="2"/></svg>
+<button class="replay" id="replay" hidden>Draw it again</button></figure>
+<div class="go">
+<fieldset class="two three"><legend>What kind of page?</legend>
+<label><input type="radio" name="kind" value="page" checked><span><b>Detailed</b><small>Everything in it</small></span></label>
+<label><input type="radio" name="kind" value="easy"><span><b>Simple</b><small>Big shapes</small></span></label>
+<label><input type="radio" name="kind" value="numbers"><span><b>Numbers</b><small>With crayon list</small></span></label></fieldset>
+<label class="pick" id="pick"><span>Choose a photo</span><input id="file" type="file" accept="image/jpeg,image/png"></label>
+<div class="cap" id="cap" hidden><b>That’s your free pages for today</b><span>Come back tomorrow for more, or make up to 10 at once.</span></div>
+<button class="more" id="several">Several photos at once</button>
+<p class="small" id="free">Free, no sign-up. <a href="privacy/">Drawn on our own computer, then deleted.</a></p></div>
+</section>
+<section class="many" id="many" hidden><h2 id="many-h" tabindex="-1">Up to 10 photos at once</h2>
+<fieldset class="two"><legend>What shall we make?</legend>
+<label><input type="radio" name="make" value="pages" checked><span><b>Separate pages</b><small>Print the ones you like</small></span></label>
+<label><input type="radio" name="make" value="book"><span><b>A book</b><small>With a name on the cover</small></span></label></fieldset>
+<label class="field" id="who" hidden>Whose book is it?<input id="name2" maxlength="18" autocomplete="off" placeholder="A name for the cover"></label>
+<div class="thumbs" id="thumbs"></div>
+<label class="pick dark"><span id="add">Add photos</span><input id="files" type="file" accept="image/jpeg,image/png" multiple></label>
+<p class="small" id="count" role="status"></p>
+<button class="btn" id="pay" disabled>Make them for €5</button><button class="more" id="back">Back to one photo</button>
+<p class="small">Your photos stay on this phone until you’ve paid.</p></section>
+<section class="busy" id="busy" hidden><figure class="sheet mini"><img id="given" alt="Your photo"></figure><div class="bar" aria-hidden="true"><i id="bar"></i></div><p role="status"><b>Drawing your page</b></p><p id="clock"></p></section>
+<section id="done" hidden>
+<figure class="sheet"><img id="lines" alt="Your page to colour"><div class="art" id="art" hidden><img id="numbered" alt=""><canvas></canvas></div><canvas id="colours" class="over" hidden></canvas><svg class="tool" id="tool2" viewBox="0 0 84 84" aria-hidden="true"></svg><div class="veil" id="veil" hidden><p role="status"><b id="veil-t"></b></p><div class="bar" aria-hidden="true"><i id="bar2"></i></div></div></figure>
+<div class="acts"><h2 id="yours" tabindex="-1" class="sr">Your page</h2>
+<fieldset class="two seg" id="view"><legend class="sr">How do you want it?</legend>
+<label><input type="radio" name="view" value="plain" checked><span><b>Plain</b></span></label>
+<label><input type="radio" name="view" value="numbers"><span><b>By number</b></span></label></fieldset>
+<div id="board" hidden><p class="small" id="tip" role="status">Tap a shape, or a crayon, to try the colours.</p><div class="crayons"></div></div>
+<div class="slide" id="slide" hidden><label for="at">Slide to colour it bit by bit</label><input id="at" type="range" min="0" max="1000" value="0"></div>
+<div class="tone" id="tone" hidden>Skin not right? <button data-by="1">Lighter</button><button data-by="-1">Darker</button></div>
+<button class="btn pale" id="tint">Watch it being coloured</button>
+<fieldset class="two seg" id="with"><legend>On paper</legend>
+<label><input type="radio" name="with" value="no" checked><span><b>Just the page</b></span></label>
+<label><input type="radio" name="with" value="yes"><span><b>With the photo</b></span></label></fieldset>
+<div class="pair"><button class="btn" id="print">Print</button><a class="btn" id="pdf" download="colour-me.pdf">Save PDF</a></div>
+<p class="small" id="left"></p>
+<button class="btn pale" id="again">Another photo</button></div>
+</section>
+</div></header>
+<img id="printed" alt="">
+<main>
+<section class="band"><div class="in"><div class="head"><h2>From the camera roll to the kitchen table</h2><p class="soft">These are real results. See each one as a photo, a page, by number, or coloured in.</p></div><div class="pics" id="pics"></div></div></section>
+<section class="band nums" id="numbers"><div class="in bookgrid"><figure class="sheet"><div class="art" id="demo"><img loading="lazy" src="pictures/boat-numbers.jpg" alt="The boat as a colour-by-number page"><canvas></canvas></div></figure><div class="offer"><h2>Or let the numbers decide</h2><p id="demo-tip" role="status">Try it: tap a shape, or a crayon.</p><div class="crayons" id="demo-c"></div><p class="soft">At most 12 crayons, matched to your photo. Bits too small to colour are already done.</p><button class="btn" id="try">Make one by number</button></div></div></section>
+<section class="band how"><div class="in"><div class="head"><h2>Three steps, then peace and quiet</h2></div><ol class="steps">
+<li><svg viewBox="0 0 92 76" aria-hidden="true"><rect x="6" y="8" width="70" height="58" rx="8"/><circle cx="26" cy="28" r="7"/><path d="M8 58l22-18 14 12 14-16 16 16"/></svg><b>Choose a photo</b><span>People, pets, toys, places. A clear, well-lit photo works best.</span></li>
+<li><svg viewBox="0 0 92 76" aria-hidden="true"><path d="M8 68l5-18L52 10l14 14-40 40zM44 18l14 14M40 68h42"/></svg><b>We draw it</b><span>It takes about half a minute. Try the colours on your screen first.</span></li>
+<li><svg viewBox="0 0 92 76" aria-hidden="true"><path d="M22 28V8h44v20M22 54H8V28h74v26H66"/><rect x="22" y="44" width="44" height="26"/><path d="M30 54h28M30 62h18"/></svg><b>Print and colour</b><span>It fits one A4 page. You bring the pencils.</span></li></ol></div></section>
+<section class="band book" id="book"><div class="in bookgrid">
+<div class="thing"><div class="vol" aria-hidden="true"><i class="leaf" style="--i:4"></i><i class="leaf" style="--i:3"></i><i class="leaf" style="--i:2"></i><i class="leaf" style="--i:1"></i><div class="cover"><b id="title">Our family colouring book</b><span><img src="pictures/walk-page.jpg" alt=""></span><small>10 pages to colour</small></div></div></div>
+<div class="offer"><h2>Make it a whole book</h2><p>Up to ten of your photos, a page for each, and a name on the cover. For a birthday, for grandparents, or for a very long flight.</p>
+<label>Whose book is it?<input id="name" maxlength="18" autocomplete="off" placeholder="A name for the cover"></label>
+<p class="price">€5 <small>once, as a PDF to print</small></p><button class="btn" id="buy">Make our book</button></div></div></section>
+<section class="band"><div class="in"><div class="head"><h2>Good to know</h2></div><div class="faq">
+<details><summary>What happens to my photo?</summary><p>It goes to our own computer, gets drawn, and is deleted straight after. We don’t keep it, look at it or train anything with it. The drawing only stays on your screen.</p></details>
+<details><summary>Will it look like us?</summary><p>Usually, yes: glasses, beards and wild hair included. Sometimes an expression or a small detail changes. Another photo often fixes it.</p></details>
+<details><summary>Which photos work best?</summary><p>Clear faces, good light and not too many people. Dark photos and big crowds are harder.</p></details>
+<details><summary>What does it cost?</summary><p>Three pages a day are free. Up to ten photos at once, as pages or as a book, will be €5. You can’t buy that yet.</p></details>
+<details><summary>Is it right for small children?</summary><p>Choose “Simple” for bigger shapes and fewer details, or “Numbers” if they like to know which crayon comes next.</p></details></div></div></section>
+<section class="band end"><div class="in"><h2>What’s on your phone right now?</h2><a class="btn" href="#make">Turn it into a page</a></div></section>
+</main>
+<footer><div class="in"><p><a href="privacy/">What happens to your photo</a></p>Example pictures: Vermeer’s <a href="https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg">Girl with a Pearl Earring</a>, and free photos from StockSnap and rawpixel.</div></footer>
+<dialog id="soon" aria-labelledby="soon-h"><div><h2 id="soon-h">Not for sale yet</h2><p>You can’t pay for this yet, so nothing was charged and your photos didn’t go anywhere. One photo at a time is free, up to 3 a day.</p><button class="btn" id="ok">Make a free page</button><button class="btn pale" id="shut">Close</button></div></dialog>
+<script>
+let API='';const $=(id)=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// How somebody would colour a picture: one section at a time, crayon by crayon, back and forth, the background last.
+// Sections are the closed areas of the page that got one colour. Every spot gets a moment (0 to 1) at which the crayon reaches it.
+const small=(img,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);return x};
+// Crayon strokes become one even colour: the average of the spots around each spot, twice in each direction.
+function even(d,w,h){let a=Float32Array.from(d);const R=4;for(const[len,rows,step,jump]of[[w,h,4,w*4],[h,w,w*4,4],[w,h,4,w*4],[h,w,w*4,4]]){const b=new Float32Array(a.length);for(let r=0;r<rows;r++)for(let c=0;c<3;c++){let sum=0,k=0;const at=(i)=>r*jump+i*step+c;for(let i=0;i<Math.min(R,len);i++){sum+=a[at(i)];k++}for(let i=0;i<len;i++){if(i+R<len){sum+=a[at(i+R)];k++}if(i-R-1>=0){sum-=a[at(i-R-1)];k--}b[at(i)]=sum/k}}a=b}return a}
+function plan(page,colour){
+  const k=420/Math.max(page.naturalWidth,page.naturalHeight),w=Math.round(page.naturalWidth*k),h=Math.round(page.naturalHeight*k),n=w*h,line=small(page,w,h).getImageData(0,0,w,h).data;
+  const big=even(small(colour,w,h).getImageData(0,0,w,h).data,w,h);
+  const id=new Int32Array(n).fill(-1),parts=[],near=(p)=>{const x=p%w;return[x?p-1:-1,x<w-1?p+1:-1,p-w,p+w<n?p+w:-1]},dark=(p)=>line[p*4]<150;
+  for(let s=0;s<n;s++){if(id[s]!==-1||dark(s))continue;const px=[s],m=[0,0,0];id[s]=parts.length;for(let i=0;i<px.length;i++){const p=px[i],o=p*4;for(let c=0;c<3;c++)m[c]+=big[o+c];for(const q of near(p))if(q>=0&&id[q]===-1&&!dark(q)){let d=0;for(let c=0;c<3;c++)d+=Math.abs(big[q*4+c]-m[c]/(i+1));if(d<95){id[q]=parts.length;px.push(q)}}}parts.push({px,rgb:m.map((v)=>v/px.length)})}
+  // specks and the lines themselves go with the nearest real section
+  const keep=parts.map((p)=>p.px.length>n*.0012),queue=[];for(let p=0;p<n;p++){if(id[p]>=0&&!keep[id[p]])id[p]=-1;if(id[p]>=0)queue.push(p)}if(!queue.length){id.fill(0);keep[0]=true;if(!parts.length)parts.push({px:[],rgb:[0,0,0]})}
+  for(let i=0;i<queue.length;i++)for(const q of near(queue[i]))if(q>=0&&id[q]===-1){id[q]=id[queue[i]];queue.push(q)}
+  const all=parts.map((p,i)=>({i,rgb:p.rgb,n:0,x:0,y:0,edge:0}));for(let p=0;p<n;p++){const a=all[id[p]],x=p%w,y=(p-x)/w;a.n++;a.x+=x;a.y+=y;if(!x||!y||x===w-1||y===h-1)a.edge++}
+  const real=all.filter((a)=>a.n);for(const a of real){a.x/=a.n;a.y/=a.n;a.paper=Math.min(...a.rgb)>232;a.back=a.n>n*.09&&a.edge>(w+h)*.18}
+  // one crayon does all its sections before the next one is picked up
+  const boxes=[],far=(a,b)=>a.reduce((t,v,c)=>t+Math.abs(v-b[c]),0);for(const a of real.filter((a)=>!a.paper).sort((a,b)=>b.n-a.n)){let b=boxes.find((b)=>b.back===a.back&&far(b.rgb,a.rgb)<80);if(!b)boxes.push(b={rgb:a.rgb,back:a.back,list:[],off:0});b.list.push(a);b.off=Math.max(b.off,0)+Math.hypot(a.x-w/2,a.y-h/2)}
+  boxes.sort((a,b)=>a.back-b.back||a.off/a.list.length-b.off/b.list.length);const order=[];for(const b of boxes){let at=order[order.length-1]??{x:w/2,y:0};const left=[...b.list];while(left.length){left.sort((p,q)=>Math.hypot(p.x-at.x,p.y-at.y)-Math.hypot(q.x-at.x,q.y-at.y));at=left.shift();order.push(at)}}
+  const when=new Float32Array(n).fill(1),total=order.reduce((t,a)=>t+Math.sqrt(a.n)+6,0)||1;let from=0;for(const a of order){a.from=from/total*.97;from+=Math.sqrt(a.n)+6;a.long=from/total*.97-a.from;a.wide=Math.min(15,Math.max(4,Math.sqrt(a.n)/8));a.rows=new Map()}
+  const slant=.8,cs=Math.cos(slant),sn=Math.sin(slant),row=(p,a)=>{const x=p%w,y=(p-x)/w;return[Math.floor((x*cs+y*sn)/a.wide),y*cs-x*sn]};
+  for(let p=0;p<n;p++){const a=all[id[p]];if(!a.rows)continue;const[r,v]=row(p,a),z=a.rows.get(r);if(!z)a.rows.set(r,{lo:v,hi:v});else{z.lo=Math.min(z.lo,v);z.hi=Math.max(z.hi,v)}}
+  for(const a of order){let t=0;[...a.rows.keys()].sort((p,q)=>p-q).forEach((r,i)=>{const z=a.rows.get(r);z.t=t;z.back=i%2;t+=z.hi-z.lo+a.wide});a.t=t}
+  const N=1500,path=Array.from({length:N+1},()=>[0,0,0,null]);
+  for(let p=0;p<n;p++){const a=all[id[p]];if(!a.rows)continue;const[r,v]=row(p,a),z=a.rows.get(r),t=a.from+a.long*Math.min(1,(z.t+(z.back?z.hi-v:v-z.lo))/a.t);when[p]=t;const b=path[Math.round(t*N)],x=p%w;b[0]+=x;b[1]+=(p-x)/w;b[2]++;b[3]=a.rgb}
+  const seq=new Uint32Array(n),K=4096,count=new Uint32Array(K+2),at=(p)=>Math.min(K,Math.floor(when[p]*K));for(let p=0;p<n;p++)count[at(p)+1]++;for(let i=1;i<K+2;i++)count[i]+=count[i-1];for(let p=0;p<n;p++)seq[count[at(p)]++]=p; // the spots in the order the crayon reaches them
+  return{w,h,when,seq,tip(t){for(let i=Math.round(t*N);i>=0;i--){const b=path[i];if(b[2])return{x:b[0]/b[2]/w,y:b[1]/b[2]/h,rgb:b[3]}}return null}}}
+// Shows `img` as far as the plan has got at moment t. Going forward it only adds what is new, so it stays smooth on a phone.
+function layer(canvas,img,p){const k=Math.min(1,960/Math.max(img.naturalWidth,img.naturalHeight)),W=canvas.width=Math.round(img.naturalWidth*k),H=canvas.height=Math.round(img.naturalHeight*k),x=canvas.getContext('2d'),all=small(img,W,H).canvas,make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}),m=make(p.w,p.h),mx=m.getContext('2d'),c=make(W,H),cx=c.getContext('2d'),n=p.seq.length;let pos=0,last=0;
+  return(t)=>{if(t<last||!t){x.clearRect(0,0,W,H);pos=0}last=t;if(t>=1){x.drawImage(all,0,0);pos=n;return}
+    const from=pos;let x0=p.w,y0=p.h,x1=0,y1=0;for(;pos<n&&p.when[p.seq[pos]]<=t;pos++){const i=p.seq[pos],a=i%p.w,b=(i-a)/p.w;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}if(pos===from)return;
+    x0=Math.max(0,x0-1);y0=Math.max(0,y0-1);const w=Math.min(p.w,x1+2)-x0,h=Math.min(p.h,y1+2)-y0,d=mx.createImageData(w,h);
+    for(let i=from;i<pos;i++){const q=p.seq[i],a=q%p.w-x0,b=(q-q%p.w)/p.w-y0;for(let v=Math.max(0,b-1);v<=b+1&&v<h;v++)for(let u=Math.max(0,a-1);u<=a+1&&u<w;u++)d.data[(v*w+u)*4+3]=255}
+    mx.putImageData(d,0,0);const f=W/p.w,g=H/p.h,X=Math.floor(x0*f),Y=Math.floor(y0*g),A=Math.min(W-X,Math.ceil(w*f)),B=Math.min(H-Y,Math.ceil(h*g));if(A<1||B<1)return;
+    cx.save();cx.beginPath();cx.rect(0,0,A,B);cx.clip();cx.clearRect(0,0,A,B);cx.drawImage(m,0,0,w,h,0,0,A,B);cx.globalCompositeOperation='source-in';cx.drawImage(all,X,Y,A,B,0,0,A,B);cx.restore();x.drawImage(c,0,0,A,B,X,Y,A,B)}}
+const load=async(src)=>{const i=new Image();i.src=src;await i.decode();return i};
+const TOOL=$('tool').innerHTML;$('tool2').innerHTML=TOOL;
+function hold(tool,box,p,t,rgb){const s=t>0&&t<.97?p.tip(t):null;tool.style.opacity=s?1:0;if(!s)return;tool.style.setProperty('--c',rgb??`rgb(${s.rgb.map(Math.round)})`);tool.style.transform=`translate(${12+s.x*box.clientWidth-4}px,${12+s.y*box.clientHeight-80}px)`}
+// Runs step(0..1) for `ms`, as long as alive() says so. It waits while you are in another tab or have scrolled `el` away.
+const near=new WeakSet(),watcher=new IntersectionObserver((es)=>es.forEach((e)=>e.isIntersecting?near.add(e.target):near.delete(e.target)));
+const run=(ms,alive,step,el)=>new Promise((done)=>{let gone=0,last=performance.now();if(el){near.add(el);watcher.observe(el)}requestAnimationFrame(function f(now){if(!alive())return done(false);if(!el||near.has(el)){gone+=Math.min(60,Math.max(0,now-last));step(Math.min(1,gone/ms))}last=now;gone<ms?requestAnimationFrame(f):done(true)})});
+const wait=(ms)=>new Promise((r)=>setTimeout(r,ms));
+// The show in the hero: a pencil draws the page, then the crayons come out. It shows the kind of page you picked.
+let play=0;const HERO={page:['page','colour'],easy:['simple','fill'],numbers:['nums','fill']},heroes={};
+const kind=()=>document.querySelector('[name=kind]:checked').value;
+const hero=(k)=>heroes[k]??=Promise.all(HERO[k].map((v)=>load(`pictures/boat-${v}.jpg`))).then(([a,b])=>({a,b,p:plan(a,b)}));
+async function show(again){const mine=++play,alive=()=>mine===play,box=$('show').querySelector('.stack'),paper=box.querySelector('i');$('replay').hidden=true;$('tool').style.opacity=0;
+  if(again)paper.className='drawn';const{a,b,p}=await hero(kind());if(!alive())return;const lines=layer($('drawn'),a,p),fill=layer($('filled'),b,p);if(!again)paper.className='';
+  if(still){paper.className='drawn';lines(1);fill(.6);return}
+  if(!again){await wait(1000);if(!alive())return;paper.className='drawn'}
+  if(!await run(again?1300:2600,alive,(t)=>{lines(t);hold($('tool'),box,p,t,'#1d2433')},box))return;await wait(350);
+  if(!await run(8000,alive,(t)=>{fill(t);hold($('tool'),box,p,t)},box))return;$('replay').hidden=false}
+$('replay').onclick=()=>show();for(const x of document.querySelectorAll('[name=kind]'))x.onchange=()=>show(true);
+show();setTimeout(()=>{hero('easy');hero('numbers')},2500); // the other two are fetched while you watch the first
+// A numbered picture you can colour with your finger. A tap on a shape fills it, a tap on a crayon fills all of its shapes.
+function board(art,crayons,tip,d){const c=art.querySelector('canvas'),{w,h}=d,ids=new Uint16Array(w*h),cells=[[]],on=new Set(),x=c.getContext('2d'),of=(n)=>d.areas.flatMap((v,i)=>v===n?[i+1]:[]),key=Object.fromEntries(d.key.map((k)=>[k.n,k])),told=tip.textContent;let life=0;
+  for(let i=0,p=0;i<d.map.length;i+=2)for(let q=0;q<d.map[i+1];q++,p++){ids[p]=d.map[i];(cells[d.map[i]]??=[]).push(p)}
+  c.width=w;c.height=h;art.style.aspectRatio=`${w}/${h}`;const px=x.createImageData(w,h),dot=(p,rgb)=>{const a=p%w,b=(p-a)/w,t=.2*(.5+.5*Math.sin((a+b)*1.7+Math.sin(a*.5-b*.3)*1.5));for(let z=0;z<3;z++)px.data[p*4+z]=rgb?rgb[z]+(255-rgb[z])*t:255;px.data[p*4+3]=rgb?255:0};
+  const mark=()=>crayons.querySelectorAll('button[data-n]').forEach((b)=>{const all=of(+b.dataset.n),full=all.every((i)=>on.has(i));b.classList.toggle('full',full);b.setAttribute('aria-pressed',full)});
+  // from the finger outwards, so it feels like colouring
+  function fill(id,yes,from){yes?on.add(id):on.delete(id);const k=key[d.areas[id-1]],rgb=yes?[1,3,5].map((i)=>parseInt(k.hex.slice(i,i+2),16)):null,list=cells[id]??[],mine=life;from??=list[list.length>>1];const fx=from%w,fy=(from-fx)/w,far=(p)=>Math.hypot(p%w-fx,(p-p%w)/w-fy),far_=list.map(far),most=Math.max(1,...far_.length<6e4?far_:[w]);
+    return run(still||!yes?1:260+most*1.2,()=>mine===life&&on.has(id)===yes,(t)=>{const R=t*most;for(let i=0;i<list.length;i++)if(far_[i]<=R||t===1)dot(list[i],rgb);x.putImageData(px,0,0)}).then(mark)}
+  art.onclick=(e)=>{const b=art.getBoundingClientRect(),X=Math.floor((e.clientX-b.left)/b.width*w),Y=Math.floor((e.clientY-b.top)/b.height*h);let hit=0,at=0;
+    for(let R=0;R<=7&&!hit;R++)for(let v=-R;v<=R&&!hit;v++)for(let u=-R;u<=R&&!hit;u++)if(Math.max(Math.abs(u),Math.abs(v))===R){const a=X+u,g=Y+v;if(a>=0&&g>=0&&a<w&&g<h&&ids[g*w+a]){at=g*w+a;hit=ids[at]}}
+    if(!hit)return;const n=d.areas[hit-1];if(!n){tip.textContent='0 stays white. That one’s done.';return}const yes=!on.has(hit);tip.textContent=yes?`${n} is ${key[n].name}.`:`${n} is white again.`;fill(hit,yes,at)};
+  crayons.innerHTML=d.key.map((k)=>{const v=[1,3,5].map((i)=>parseInt(k.hex.slice(i,i+2),16)),dark=v[0]*.3+v[1]*.59+v[2]*.11<140;return k.n?`<button data-n="${k.n}"><i style="background:${k.hex};color:${dark?'#fff':'#1d2433'}">${k.n}</i>${k.name}</button>`:''}).join('')+'<button data-clear>Start again</button>';
+  crayons.onclick=(e)=>{const b=e.target.closest('button');if(!b)return;if('clear' in b.dataset){me.clear();return}const n=+b.dataset.n,all=of(n),yes=!all.every((i)=>on.has(i));tip.textContent=yes?`${n} is ${key[n].name}: all ${all.length===1?'done':all.length+' done'}.`:`${n} is white again.`;for(const i of all)if(on.has(i)!==yes)fill(i,yes)};
+  const me={clear(){life++;on.clear();px.data.fill(0);x.putImageData(px,0,0);tip.textContent=told;mark()},
+    async all(alive){for(const k of d.key)if(k.n)for(const i of of(k.n))if(!on.has(i)){if(!alive())return;const f=fill(i,true);await Promise.race([f,wait(170)])}}};me.clear();return me}
+// The one on the page itself, fetched when you get near it.
+new IntersectionObserver((es,o)=>es.forEach(async(e)=>{if(!e.isIntersecting)return;o.disconnect();const d=await(await fetch('pictures/boat-board.json')).json();board($('demo'),$('demo-c'),$('demo-tip'),d)}),{rootMargin:'600px'}).observe($('numbers'));
+const plans={};
+async function colourIn(b){const k=b.dataset.pic,mine=b.dataset.run=+(b.dataset.run??0)+1,alive=()=>+b.dataset.run===mine&&b.dataset.at==='3';plans[k]??=Promise.all(['page','colour'].map((v)=>load(`pictures/${k}-${v}.jpg`))).then(([p,c])=>layer(b.querySelector('canvas'),c,plan(p,c)));const fill=await plans[k];if(!alive())return;if(still)return fill(1);fill(0);run(4200,alive,fill,b)}
+// The examples: four tabs each, and a tap on the picture goes to the next one. Each leaves its photo once, when you scroll to it.
+const PICS=[['pearl','Girl with a Pearl Earring, 1665','tall'],['cat','The cat, not amused',''],['walk','A walk with grandpa',''],['dog','A very good dog','tall'],['bike','A date by the sea',''],['boat','Captain for a day','']];
+const set=(b,n)=>{b.dataset.at=n;if(n)b.querySelectorAll('img').forEach((i)=>i.loading='eager');if(n===3)colourIn(b);b.querySelectorAll('.tabs button').forEach((x,i)=>x.setAttribute('aria-pressed',i===n));b.querySelector('.stack').setAttribute('aria-label',`${b.dataset.name}: ${['the photo','the page to colour','by number','coloured in'][n]}. Show the next one.`)};
+$('pics').innerHTML=PICS.map(([k,name,c])=>`<div class="pic" data-pic="${k}" data-name="${name}"><button class="stack ${c}"><img loading="lazy" src="pictures/${k}-photo.jpg" alt=""><img loading="lazy" src="pictures/${k}-page.jpg" alt=""><img class="num" loading="lazy" src="pictures/${k}-numbers.jpg" alt=""><canvas></canvas></button><b>${name}</b><div class="tabs" role="group" aria-label="${name}">${['Photo','Page','By number','Coloured'].map((x)=>`<button>${x}</button>`).join('')}</div></div>`).join('');
+const seen=new IntersectionObserver((es)=>es.forEach((e)=>{if(e.isIntersecting){seen.unobserve(e.target);const b=e.target,i=[...$('pics').children].indexOf(b);setTimeout(()=>{if(!b.dataset.used)set(b,[3,2,1][i%3])},700+i%3*350)}}),{threshold:.7});
+for(const b of $('pics').children){set(b,0);const go=(n)=>{b.dataset.used=1;set(b,n)};b.querySelector('.stack').onclick=()=>go((+b.dataset.at+1)%4);b.querySelectorAll('.tabs button').forEach((x,i)=>x.onclick=()=>go(i));seen.observe(b)}
+// Several photos, or a book. Nothing can be bought yet, and the photos never leave the phone.
+const MOST=10;let picked=[];
+const pressed=(name)=>document.querySelector(`[name=${name}]:checked`).value,choose=(name,v)=>{document.querySelector(`[name=${name}][value=${v}]`).checked=true};
+const book=(n)=>n.trim()?`${n.trim()}’s colouring book`:'Our family colouring book';
+$('name').oninput=()=>{$('title').textContent=book($('name').value);$('name2').value=$('name').value};
+function many(){const b=pressed('make')==='book',n=picked.length;$('who').hidden=!b;$('add').textContent=n?'Add more photos':'Add photos';$('count').textContent=n?`${n} of ${MOST} photos. Tap one to take it out.`:'';$('pay').disabled=!n;$('pay').textContent=b?'Make our book for €5':'Make them for €5';$('files').disabled=n>=MOST;
+  $('thumbs').innerHTML='';picked.forEach((p,i)=>{const t=document.createElement('button'),m=new Image();m.src=p.url;m.alt='';t.append(m);t.setAttribute('aria-label',`Take out photo ${i+1}`);t.onclick=()=>{URL.revokeObjectURL(p.url);picked.splice(i,1);many()};$('thumbs').append(t)})}
+function openMany(what){choose('make',what);fail('');play++;many();view('many');$('make').scrollIntoView();$('many-h').focus({preventScroll:true})}
+$('several').onclick=()=>openMany('pages');$('buy').onclick=()=>openMany('book');$('back').onclick=()=>{view('start');show()};
+for(const x of document.querySelectorAll('[name=make]'))x.onchange=many;
+$('files').onchange=(e)=>{const room=MOST-picked.length,all=[...e.target.files];picked.push(...all.slice(0,room).map((f)=>({url:URL.createObjectURL(f)})));e.target.value='';many();if(all.length>room)$('count').textContent=`10 is the most, so I kept the first ${room}.`};
+$('pay').onclick=()=>$('soon').showModal();$('shut').onclick=()=>$('soon').close();$('ok').onclick=()=>{$('soon').close();view('start');$('make').scrollIntoView();show()};
+$('try').onclick=()=>{choose('kind','numbers');view('start');$('make').scrollIntoView();show(true)};
+// How many free pages are left today. The computer keeps count.
+let site='';function left(n,most=3){if(n==null)return;const none=n<=0;$('cap').hidden=!none;$('pick').hidden=none;$('left').textContent=none?'That was your last free page for today. Come back tomorrow for more.':`${n} free page${n===1?'':'s'} left today.`;$('free').innerHTML=none?'':`${n<most?`${n} free page${n===1?'':'s'} left today.`:'Free, no sign-up.'} <a href="privacy/">Drawn on our own computer, then deleted.</a>`;$('again').textContent=none?'Back to the start':'Another photo'}
+// Where the drawing happens: this address, or the one in api.json when the page lives on a website of its own.
+const today=()=>fetch(API+'/today').then((r)=>r.ok?r.json():Promise.reject()).then((d)=>{site=d.site;left(d.left,d.most)});
+const ready=(document.documentElement.dataset.away?fetch('api.json',{cache:'no-store'}).then((r)=>r.json()).then((d)=>{API=d.api}):Promise.resolve()).then(today).catch(()=>{$('cap').hidden=false;$('pick').hidden=true;$('cap').innerHTML='<b>Our drawing computer is asleep</b><span>Have a look around, and try again a bit later.</span>';$('free').textContent=''});
+$('file').onclick=()=>{fetch(API+'/wake',{method:'POST',headers:{'X-Colour-Me':'1'}}).catch(()=>{})}; // the drawing model gets ready while you choose
+
+// Your own photo
+let photo=null,ticking=0,links=[],turn=0,nudge=0;
+const view=(id)=>{for(const s of ['start','busy','done','many'])$(s).hidden=s!==id};
+const bytes=(b64,type)=>{const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(b64),(c)=>c.charCodeAt(0))],{type}));links.push(url);return url};
+const fail=(text)=>{$('err').textContent=text;$('err').hidden=!text};
+// A bar that keeps moving. It is a guess from how long it usually takes, and it never claims to be finished.
+let slow=0;function progress(el,secs,from=0){const t0=Date.now();clearInterval(slow);const tick=()=>{el.style.transform=`translateX(${-100*Math.exp(-(from+(Date.now()-t0)/1000)/(secs*.55))}%)`};tick();slow=setInterval(tick,250)}
+function clock(){const t0=Date.now(),tick=()=>{const s=Math.round((Date.now()-t0)/1000);$('clock').textContent=s<14?'About 20 seconds.':s<30?'Nearly there.':'Taking a bit longer than usual. Still drawing.'};tick();progress($('bar'),20);clearInterval(ticking);ticking=setInterval(tick,1000)}
+const veil=(text)=>{$('veil').hidden=!text;if(text){$('veil-t').textContent=text;progress($('bar2'),18,(Date.now()-(st.since??Date.now()))/1000)}};
+// A phone drops the connection when you switch to another app or tab. If that happened, ask again once you are back.
+async function send(path,body){let left=document.hidden;const mark=()=>{left||=document.hidden};document.addEventListener('visibilitychange',mark);let r;
+  try{r=await fetch(API+path,{method:'POST',headers:{'X-Colour-Me':'1','Content-Type':'application/octet-stream'},body})}
+  catch{if(left){while(document.hidden)await wait(300);return send(path,body)}throw new Error('I can’t reach our drawing computer. Check your connection and try again in a minute.')}
+  finally{document.removeEventListener('visibilitychange',mark)}
+  if(!r.ok)throw new Error(await r.text());return r.json()}
+const draw=(what)=>send('/draw/'+what,photo);
+// A phone photo is far bigger than we need: make it smaller here, so it doesn't have to travel.
+async function shrink(file){try{const i=$('given');await i.decode();const k=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight)),c=small(i,Math.round(i.naturalWidth*k),Math.round(i.naturalHeight*k)).canvas;return await new Promise((r)=>c.toBlob((b)=>r(b??file),'image/jpeg',.93))}catch{return file}}
+let st={},mine=null,busy=0; // st: the page on screen, its coloured picture (or the promise of one) and its numbered version // mine: your own coloured picture, once it is there
+const at=(t,tool)=>{$('at').value=t*1000;if(!mine)return;mine.fill(t);if(tool)hold($('tool2'),$('lines'),mine.p,t);else $('tool2').style.opacity=0};
+const label=(text,off=false)=>{$('tint').textContent=text;$('tint').disabled=off};
+async function watch(){const go=++play,box=$('lines').parentNode;box.scrollIntoView({block:'start'});
+  if(numbers()){if(!st.play)return;st.play.clear();label('Colouring…',true);await st.play.all(()=>go===play);if(go===play)label('Watch it again');return}
+  $('colours').hidden=$('slide').hidden=$('tone').hidden=false;if(still)at(1);else{label('Colouring…',true);await run(9500,()=>go===play&&!!mine,(t)=>at(t,true),$('colours').parentNode)}if(go===play)label('Watch it again')}
+$('file').onchange=async(e)=>{photo=e.target.files[0];e.target.value='';if(!photo)return;fail('');play++;const t=++turn;nudge=0;mine=null;st={};if($('given').src)URL.revokeObjectURL($('given').src);$('given').src=URL.createObjectURL(photo);view('busy');$('make').scrollIntoView();clock();
+  try{photo=await shrink(photo);const k=kind(),a=await draw(k==='numbers'?'easy':k);if(t!==turn)return;$('lines').src=bytes(a.picture,'image/png');await $('lines').decode();st={lines:a.picture,since:Date.now()};left(a.left);choose('with','no');$('colours').hidden=$('slide').hidden=$('tone').hidden=true;$('tool2').style.opacity=0;view('done');$('yours').focus({preventScroll:true});tint(false);choose('view',k==='numbers'?'numbers':'plain');switched()}
+  catch(x){view('start');fail(x.message);today().catch(()=>{});show()}clearInterval(ticking);clearInterval(slow);if(!$('veil').hidden)veil($('veil-t').textContent)};
+// The coloured version is started right away, so it is ready, or nearly, when you ask for it.
+async function tint(now){const t=turn,b=++busy,tones=[...$('tone').querySelectorAll('button')],over=()=>t!==turn||b!==busy;let want=now;fail('');play++;tones.forEach((x)=>x.disabled=true);
+  const waiting=()=>{want=true;label('Watch it being coloured',true);veil('Sharpening the crayons');$('lines').parentNode.scrollIntoView({block:'start'})};if(now){st.since=Date.now();waiting()}else label('Watch it being coloured');
+  $('tint').onclick=()=>{if(numbers())return;waiting()};
+  const s=st;s.colour=draw('colour?skin='+nudge);s.nums=s.ready=s.play=null;s.colour.then(()=>prepare(s)).catch(()=>{});
+  try{const a=await s.colour;if(over())return;const img=await load(bytes(a.picture,'image/png')),p=plan($('lines'),img);if(over())return;mine={p,fill:layer($('colours'),img,p)};at(0);$('tint').onclick=watch;tones.forEach((x)=>x.disabled=Math.abs(nudge+ +x.dataset.by)>2);if(!numbers())veil('');if(want&&!numbers())watch();else label('Watch it being coloured')}
+  catch(x){if(over())return;veil('');if(want)fail(x.message);tones.forEach((x)=>x.disabled=false);label('Watch it being coloured');$('tint').onclick=()=>tint(true)}}
+for(const b of $('tone').querySelectorAll('button'))b.onclick=()=>{nudge+= +b.dataset.by;tint(true)};
+$('at').oninput=()=>{const t=$('at').value/1000;play++;label('Watch it again');at(t,true)};$('at').onchange=()=>{$('tool2').style.opacity=0};
+// Plain or by number. The numbers need the coloured picture, to know which crayon goes where.
+const numbers=()=>pressed('view')==='numbers';
+// Made once for each coloured picture, and in advance, so switching is instant.
+const prepare=(s)=>s.nums??=(async()=>{const c=await(s.colour??=draw('colour?skin='+nudge)),n=await send('/number',JSON.stringify({lines:s.lines,colours:c.picture})),img=await load(bytes(n.picture,'image/png'));return s.ready={img,...n,alt:'Your page with numbers. '+n.key.map((k)=>`${k.n} is ${k.name}`).join(', ')}})();
+async function switched(){const t=turn,s=st;play++;fail('');$('colours').hidden=$('slide').hidden=$('tone').hidden=true;$('tool2').style.opacity=0;label('Watch it being coloured');
+  if(!numbers()){veil('');$('art').hidden=$('board').hidden=true;$('lines').hidden=false;paper();return}
+  if(!s.ready){veil('Adding the numbers');label('Watch it being coloured',true)}
+  try{const n=await prepare(s);if(t!==turn||s!==st||!numbers())return;$('numbered').src=n.img.src;$('numbered').alt=n.alt;s.play??=board($('art'),$('board').querySelector('.crayons'),$('tip'),n);veil('');$('art').hidden=$('board').hidden=false;$('lines').hidden=true;$('tint').onclick=watch;label('Watch it being coloured');paper()}
+  catch(x){s.colour=s.nums=null;if(t!==turn||s!==st)return;choose('view','plain');switched();fail(x.message)}}
+for(const x of document.querySelectorAll('[name=view]'))x.onchange=switched;for(const x of document.querySelectorAll('[name=with]'))x.onchange=()=>paper();
+// The sheet of paper: the page, with or without the photo to look at, and where it came from. Made here, so nothing travels.
+const DOTS=240,PENCIL=new Path2D('M5 25l3-9L20 4l6 6-12 12z');let making=0;
+async function paper(){const mine=++making,busyNow=()=>mine!==making,p=pressed('with')==='yes',img=numbers()&&st.ready?st.ready.img:$('lines');for(const b of ['print','pdf'])$(b).setAttribute('aria-disabled','true');await wait(30);if(busyNow())return;
+  const wide=!p&&img.naturalWidth>img.naturalHeight,I=(v)=>v*DOTS,W=Math.round(I(wide?11.69:8.27)),H=Math.round(I(wide?8.27:11.69)),M=I(.45),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),font=(size,weight=700)=>{x.font=`${weight} ${I(size)}px "Avenir Next","Segoe UI",system-ui,sans-serif`};x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';let top=M;
+  if(p){const g=$('given'),k=Math.min(I(2.7)/g.naturalWidth,I(2.1)/g.naturalHeight),a=g.naturalWidth*k,b=g.naturalHeight*k;x.drawImage(g,W-M-a,M,a,b);x.strokeStyle='#1d2433';x.lineWidth=I(.012);x.strokeRect(W-M-a,M,a,b);x.fillStyle='#1d2433';font(.42,800);x.fillText('Colour me in!',M,M+I(.5));font(.17,500);x.fillText('Coloured by',M,M+I(1.15));x.fillRect(M+I(1.05),M+I(1.17),I(2.3),I(.012));x.fillText('Date',M,M+I(1.6));x.fillRect(M+I(1.05),M+I(1.62),I(2.3),I(.012));top+=Math.max(b,I(1.7))+I(.25)}
+  const foot=I(.42),room=H-M-foot-top,k=Math.min((W-2*M)/img.naturalWidth,room/img.naturalHeight),a=img.naturalWidth*k,b=img.naturalHeight*k;x.imageSmoothingQuality='high';x.drawImage(img,(W-a)/2,top+(p?0:(room-b)/2),a,b);
+  const y=H-M;x.save();x.translate(M,y-I(.2));x.scale(I(.26)/30,I(.26)/30);x.fillStyle='#e0402a';x.fill(PENCIL);x.restore();x.fillStyle='#1d2433';font(.17,800);x.fillText('Made with Colour me',M+I(.33),y);font(.15,500);x.textAlign='right';const line=site?`Turn your own photo into a page: ${site.replace(/^https?:\/\//,'')}`:'Turn your own photos into colouring pages';x.fillText(line,W-M,y);const lw=x.measureText(line).width;x.textAlign='left';
+  const jpg=await new Promise((r)=>c.toBlob(r,'image/jpeg',.92));if(busyNow())return;const u=URL.createObjectURL(jpg),file=pdf(new Uint8Array(await jpg.arrayBuffer()),W,H,site&&[W-M-lw,y-I(.2),W-M,y+I(.08)]);if(busyNow())return;
+  for(const old of [$('printed').src,$('pdf').href])if(old.startsWith('blob:'))URL.revokeObjectURL(old);$('printed').src=u;$('paper').textContent=`@page{margin:0;size:A4 ${wide?'landscape':'portrait'}}`;$('pdf').href=URL.createObjectURL(file);for(const b of ['print','pdf'])$(b).removeAttribute('aria-disabled')}
+// One picture on one page, and the address as a link you can click.
+function pdf(jpg,W,H,link){const s=72/DOTS,w=(W*s).toFixed(2),h=(H*s).toFixed(2),parts=[],at=[];let size=0;const enc=new TextEncoder(),put=(v)=>{const b=typeof v==='string'?enc.encode(v):v;parts.push(b);size+=b.length},obj=(n,v,data)=>{at[n]=size;put(`${n} 0 obj\n${v}\n`);if(data){put('stream\n');put(data);put('\nendstream\n')}put('endobj\n')},draw=enc.encode(`q ${w} 0 0 ${h} 0 0 cm /I Do Q`);
+  put('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I 5 0 R>>>>/Contents 4 0 R${link?`/Annots[<</Type/Annot/Subtype/Link/Border[0 0 0]/Rect[${[link[0]*s,(H-link[3])*s,link[2]*s,(H-link[1])*s].map((v)=>v.toFixed(1)).join(' ')}]/A<</S/URI/URI(${site.replace(/[()\\]/g,'')})>>>>]`:''}>>`);
+  obj(4,`<</Length ${draw.length}>>`,draw);obj(5,`<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>`,jpg);const x=size;put(`xref\n0 6\n0000000000 65535 f \n${at.slice(1).map((o)=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+for(const b of ['print','pdf'])$(b).addEventListener('click',(e)=>{if($(b).getAttribute('aria-disabled')){e.preventDefault();return}if(b==='print')window.print()});
+$('again').onclick=()=>{turn++;play++;making++;mine=null;st={};veil('');links.splice(0).forEach((u)=>URL.revokeObjectURL(u));photo=null;fail('');view('start');$('make').scrollIntoView();show()};
+</script>
+</body>
+</html>
