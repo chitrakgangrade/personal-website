@@ -33,4 +33,7 @@ const play = (name) => {
   });
   return true;
 };
-export const sound = { on: () => on, busy: () => !!talking, start, stop, under, play, toggle: () => (on ? (stop(), false) : start()), watch: (f) => listeners.push(f), from: (path) => { folder = path; }, captions: (f) => { caption = f; } };
+// A short sound right now, over everything else: a shout, a camera.
+const shout = (name, loud = 1, pan = 0) => { if (!on) return; file(name).then((buf) => { if (!on || !buf) return; const g = ctx.createGain(); g.gain.value = loud; if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(master); } else g.connect(master); once(buf, g, ctx.currentTime + 0.02, 0.01); }); };
+const ready = (names) => { if (on) names.forEach(file); };
+export const sound = { shout, ready, on: () => on, busy: () => !!talking, start, stop, under, play, toggle: () => (on ? (stop(), false) : start()), watch: (f) => listeners.push(f), from: (path) => { folder = path; }, captions: (f) => { caption = f; } };

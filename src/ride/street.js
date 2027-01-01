@@ -24,6 +24,11 @@ export const VOICES = {
   icecream: { secs: 18, who: "An Amsterdam tram driver and a passenger, arguing about an ice cream", says: [[4.5, "De mensen gaan klagen over mijn optreden.", "People are going to complain about the way I behave."]] },
 };
 
+// The tourists in the bike lane. The shouts were made with Chatterbox, an open speech model: no real person says these.
+export const SHOUTS = { opzij: { secs: 2.5, nl: "Opzij, opzij, opzij!", en: "Out of the way, out of the way, out of the way!" }, fietspad: { secs: 2.1, nl: "Hé! Dit is een fietspad!", en: "Hey! This is a bike path!" }, doppen: { secs: 3.8, nl: "Hé! Kijk uit je doppen!", en: "Hey! Use your eyes!" }, kant: { secs: 2.1, nl: "Aan de kant! Aan de kant!", en: "Move over! Move over!" }, midden: { secs: 3.5, nl: "Ja hoor, midden op het fietspad!", en: "Oh sure, in the middle of the bike path!" } };
+export const TOURISTS = { cheese: { secs: 2.1, says: "One more! Everybody say cheese!" }, omg: { secs: 2.1, says: "Oh my God! Sorry! Sorry!" }, road: { secs: 3, says: "Wait, this is a road?" } };
+export const CLICK = "click";
+
 // What belongs to each stop: what runs under it, one moment, and who is talking there.
 export const STOPS = {
   sense: { bed: "cafe" }, black: { bed: "cafe" }, five: { bed: "cafe" }, kriterion: { bed: "cafe" },

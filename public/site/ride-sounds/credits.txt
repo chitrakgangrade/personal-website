@@ -102,3 +102,21 @@ icecream.m4a
   Discussie tussen de bestuurder en een passagier van een tram
   By Beeld en Geluid, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
   https://commons.wikimedia.org/wiki/File:Discussie_tussen_de_bestuurder_en_een_passagier_van_een_tram_-_SoundCloud_-_Beeld_en_Geluid.ogg
+
+click.m4a
+  Sluiterklik met flitslicht van een spiegelreflexcamera
+  By Beeld en Geluid, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  https://commons.wikimedia.org/wiki/File:Sluiterklik_met_flitslicht_van_een_spiegelreflexcamera_-_SoundCloud_-_Beeld_en_Geluid.ogg
+
+Made with a computer voice
+
+The people shouting at the tourists, and the tourists, are not recordings. They were made with Chatterbox, an open speech model by Resemble AI (MIT licence).
+
+opzij.m4a
+fietspad.m4a
+doppen.m4a
+kant.m4a
+midden.m4a
+cheese.m4a
+omg.m4a
+road.m4a

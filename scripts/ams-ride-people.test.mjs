@@ -13,7 +13,7 @@ globalThis.document = { createElement: canvas, body: { dataset: {} } };
 const T = await import("three");
 const { roadOf, life, stepAside, rectGap, HARD, SOFT } = await import("../src/ride/life.js");
 const { makeTile } = await import("../src/ride/tiles.js");
-const { BEDS, MOMENTS, VOICES, STOPS, onTheWay, nextVoice } = await import("../src/ride/street.js");
+const { SHOUTS, TOURISTS, BEDS, MOMENTS, VOICES, STOPS, onTheWay, nextVoice } = await import("../src/ride/street.js");
 
 const DIR = "public/site/city/", json = (f) => JSON.parse(readFileSync(DIR + f, "utf8")), city = json("city.json");
 const cells = {}; for (const f of city.files) Object.assign(cells, json(`${f}.json`));
@@ -39,8 +39,8 @@ test("a tram carriage is a rectangle", () => {
 // The real squares around the route, built the way the page builds them, so café tables, queues and doorsteps are all there.
 const near = (road) => (x, z) => road.near(x, z);
 const ride = (d, wet) => {
-  const trip = json(`${d.ride}${wet ? "-rain" : ""}.json`), road = roadOf(trip), scene = new T.Scene(), world = life(city, scene), done = new Set(), tiles = [];
-  world.ride(road); const me = { s: 2, x: 0, z: 0, a: 0, draw: null }, cam = { position: { x: 0, z: 0 } };
+  const news = {}, trip = json(`${d.ride}${wet ? "-rain" : ""}.json`), road = roadOf(trip), scene = new T.Scene(), world = life(city, scene), done = new Set(), tiles = [];
+  world.ride(road); const tour = world.tour(trip.ends.slice(1).map((e) => e - 118), (w) => { news[w] = (news[w] ?? 0) + 1; }); const me = { s: 2, x: 0, z: 0, a: 0, draw: null }, cam = { position: { x: 0, z: 0 } };
   const tilesNear = (x, z) => { for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const a = Math.floor(x / city.cell) + i, b = Math.floor(z / city.cell) + j, k = `${a}_${b}`; if (!done.has(k) && cells[k]) { done.add(k); tiles.push(makeTile(cells[k], a, b, city.cell, near(road))); } } return tiles.filter((q) => Math.hypot(q.x - x, q.z - z) < 140); };
   world.seed(2); const dt = 0.2; let t = 0, min = 99, at = 0, worst = "", passed = 0, blocked = 0, steps = 0;
   for (let s = 2; s < road.all - 3; s += 5.4 * dt) {
@@ -48,13 +48,14 @@ const ride = (d, wet) => {
     t += dt; world.step(dt, t, cam, me, wet ? "rain" : "sun", tilesNear(p.x, p.z)); const g = world.seen(); steps++;
     if (g.gap < min) { min = g.gap; at = s; } if (g.talk < 3) passed++; if (g.block < 8) blocked++;
   }
-  return { min, at, steps, passed, blocked, name: `${d.ride}${wet ? " in the rain" : ""}`, km: road.all / 1000 };
+  return { min, at, steps, passed, blocked, name: `${d.ride}${wet ? " in the rain" : ""}`, km: road.all / 1000, news, tour: tour.length };
 };
 
 test("no ride passes through anybody, on any day, dry or wet", { timeout: 600000 }, () => {
   for (const d of RIDES) for (const wet of [false, true]) {
     const r = ride(d, wet);
     console.log(`${r.name}: ${r.km.toFixed(1)} km, ${r.steps} steps, closest gap ${r.min.toFixed(2)} m (at ${r.at.toFixed(0)}), ${r.passed} steps with somebody close, ${r.blocked} with somebody in the lane`);
+    assert.ok(r.tour >= 2, `${r.name}: ${r.tour} groups of tourists`); assert.deepEqual([r.news.pose, r.news.shout, r.news.fright], [r.tour, r.tour, r.tour], `${r.name}: every group poses, is shouted at, and runs`);
     assert.ok(r.steps > 100, r.name); assert.ok(r.min >= HARD - 0.01, `${r.name}: ${r.min.toFixed(2)} m at ${r.at.toFixed(0)}`);
   }
 });
@@ -62,7 +63,7 @@ test("no ride passes through anybody, on any day, dry or wet", { timeout: 600000
 // ---------- sound ----------
 test("every sound is there, small enough for a phone, and says who made it", () => {
   const credits = readFileSync("public/site/ride-sounds/credits.txt", "utf8");
-  for (const k of [...Object.keys(BEDS), ...Object.keys(MOMENTS), ...Object.keys(VOICES)]) { const f = readFileSync(`public/site/ride-sounds/${k}.m4a`); assert.ok(f.length > 9000 && f.length < 260000, `${k}: ${f.length}`); assert.equal(f.subarray(4, 8).toString(), "ftyp", k); assert.ok(credits.includes(`${k}.m4a\n`), k); }
+  for (const k of [...Object.keys(BEDS), ...Object.keys(MOMENTS), ...Object.keys(VOICES), ...Object.keys(SHOUTS), ...Object.keys(TOURISTS), "click"]) { const f = readFileSync(`public/site/ride-sounds/${k}.m4a`); assert.ok(f.length > 5000 && f.length < 260000, `${k}: ${f.length}`); assert.equal(f.subarray(4, 8).toString(), "ftyp", k); assert.ok(credits.includes(`${k}.m4a\n`), k); }
 });
 
 test("the words come in order, inside the recording, in two languages", () => {

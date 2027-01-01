@@ -5,7 +5,7 @@ import { makeTile, warehouse } from "./tiles.js";
 import { landmarks } from "./landmarks.js";
 import { life as makeLife, roadOf, body, room } from "./life.js";
 import { sound } from "./sound.js";
-import { STOPS, nextVoice, onTheWay } from "./street.js";
+import { CLICK, SHOUTS, STOPS, TOURISTS, nextVoice, onTheWay } from "./street.js";
 
 const $ = (id) => document.getElementById(id), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, TAU = Math.PI * 2, turnTo = (a) => Math.atan2(Math.sin(a), Math.cos(a)), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const base = document.body.dataset.base, GUIDE = JSON.parse($("data").textContent), PLACE = Object.fromEntries(GUIDE.places.map((p) => [p.id, p])), box = $("ride"), cv = $("view"), short = (p) => p.name.replace(/, .*/, "");
@@ -55,7 +55,7 @@ const dayOf = (k) => GUIDE.days.find((d) => d.ride === k) ?? GUIDE.days[0], stop
 const minutes = (i) => Math.max(1, Math.round((trip.ends[i] - trip.ends[i - 1]) / 250)), many = (n) => `${n} ${n === 1 ? "minute" : "minutes"}`;
 const go = async (key, { s = null, play = true } = {}) => {
   const d = dayOf(key), rain = now.sky === "rain"; $("menu").hidden = $("end").hidden = true; bare(false); $("wait").hidden = false; $("wait").textContent = "Building Amsterdam, house by house"; fade = 1; setPlay(false); trip = await (await fetch(`${base}site/city/${d.ride}${rain ? "-rain" : ""}.json`)).json(); road = roadOf(trip); trip.ends[trip.ends.length - 1] = Math.min(road.all - 3, trip.ends[trip.ends.length - 1]); trip.ends = trip.ends.map((e, i) => (EARLY[trip.ids[i]] ? e - EARLY[trip.ids[i]] : e)); trip.when = stopsOf(d, rain).map((q) => q[0]); { const stay = trip.ids.map((id) => !!PLACE[id]); for (const k of ["ids", "ends", "when"]) trip[k] = trip[k].filter((_, i) => stay[i]); } /* a stop that is not one I love is only a street now */ now.day = d; for (const q of live.values()) q.free(); live.clear(); queue.length = 0; waterOf = "";
-  world.ride(road); sights.face(road); trip.signs = trip.signs.filter((q) => PLACE[q[0]]); pins(); marks(); $("track").max = road.all - 2; now.stop = 0; now.rest = 0; now.s = s ?? 2; if (s !== null) now.stop = Math.max(0, trip.ends.findIndex((e, i) => e <= s && (trip.ends[i + 1] ?? 1e9) > s)); now.v = 0; eye = null; now.turn = 0; world.seed(now.s); history.replaceState(null, "", `?day=${d.ride}`); setPlay(play && !calm); tipKey = "";
+  world.ride(road); world.tour(trip.ends.flatMap((e, i) => (i % 2 ? [e - 118] : [])), tourist); sights.face(road); trip.signs = trip.signs.filter((q) => PLACE[q[0]]); pins(); marks(); $("track").max = road.all - 2; now.stop = 0; now.rest = 0; now.s = s ?? 2; if (s !== null) now.stop = Math.max(0, trip.ends.findIndex((e, i) => e <= s && (trip.ends[i + 1] ?? 1e9) > s)); now.v = 0; eye = null; now.turn = 0; world.seed(now.s); history.replaceState(null, "", `?day=${d.ride}`); setPlay(play && !calm); tipKey = "";
 };
 const jump = (s) => { const far = Math.abs(s - now.s) > 60; now.s = clamp(s, 2, road.all - 3); now.v = 0; if (far) { now.turn = now.tilt = 0; now.auto = true; eye = null; fade = 1; world.seed(now.s); shadowed = -9; } now.stop = Math.max(0, trip.ends.findLastIndex((e) => e <= now.s + 1)); now.rest = 0; tipKey = ""; };
 const toStop = (i) => { i = clamp(i, 0, trip.ends.length - 1); jump(trip.ends[i]); now.stop = i; now.arrived = i; now.rest = 0; };
@@ -91,6 +91,13 @@ const open = (id) => { try { sessionStorage.setItem("ams-ride-at", JSON.stringif
 const heard = new Set(); let called = -1, moment = 0;
 sound.from(`${base}site/ride-sounds/`);
 sound.captions((nl, en, secs, who) => { const q = $("say"), el = (tag, textContent) => Object.assign(document.createElement(tag), { textContent }); q.replaceChildren(...(who ? [el("i", who)] : []), el("b", nl), el("span", en)); q.hidden = false; clearTimeout(q.timer); q.timer = setTimeout(() => { q.hidden = true; }, secs * 1000); });
+// Tourists in the lane: the words show without sound as well.
+let shouts = 0; const words = (nl, en, secs, who) => { const q = $("say"), el = (tag, textContent) => Object.assign(document.createElement(tag), { textContent }); q.replaceChildren(el("i", who), el("b", nl), ...(en ? [el("span", en)] : [])); q.hidden = false; clearTimeout(q.timer); q.timer = setTimeout(() => { q.hidden = true; }, secs * 1000); };
+const tourist = (what) => {
+  if (what === "pose") { sound.ready(["click", "omg", ...Object.keys(SHOUTS)]); sound.shout("cheese", 0.7); words(TOURISTS.cheese.says, "", 2.4, "Tourists, in the bike lane"); for (const at of [1900, 2700, 3400]) setTimeout(() => sound.shout(CLICK, 0.5), at); }
+  if (what === "shout") { const k = Object.keys(SHOUTS)[shouts++ % 5], v = SHOUTS[k]; sound.shout(k, 1, -0.35); words(v.nl, v.en, 2.6, "Somebody on a bike, behind you"); }
+  if (what === "fright") setTimeout(() => { sound.shout("omg", 0.95, 0.3); words(TOURISTS.omg.says, "", 2.4, "Tourists, no longer in the bike lane"); if (shouts % 2) setTimeout(() => { sound.shout("road", 0.8, 0.4); words(TOURISTS.road.says, "", 2.6, "A tourist"); }, 3000); }, 900);
+};
 const listen = (kind, held) => {
   if (!sound.on() || held) return; if (t - tuned < 0.5) return; tuned = t;
   const i = now.stop, id = trip.ids[i], here = Math.abs(now.s - trip.ends[i]) < 60, next = trip.ids[i + 1], near = next && trip.ends[i + 1] - now.s < 70 ? next : here ? id : null, spot = STOPS[near];
