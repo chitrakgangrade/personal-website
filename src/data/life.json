@@ -1,13 +1,13 @@
 {
- "counted": "30 December 2026",
+ "counted": "1 January 2027",
  "sources": {
-  "garmin": "2026-12-30",
-  "workouts": "2027-01-01",
-  "notion-days": "2027-01-01",
-  "books": "2027-01-01",
-  "trips": "2027-01-01",
-  "github": "2027-01-01",
-  "lifts": "2027-01-01"
+  "garmin": "2027-01-01",
+  "workouts": "2027-01-02",
+  "notion-days": "2027-01-02",
+  "books": "2027-01-02",
+  "trips": "2027-01-02",
+  "github": "2027-01-02",
+  "lifts": "2027-01-02"
  },
  "years": {
   "2026": {
@@ -67,12 +67,12 @@
   },
   "2027": {
    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-   "steps": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-   "stepDays": 0,
-   "tenKDays": 0,
+   "steps": [10549, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+   "stepDays": 1,
+   "tenKDays": 1,
    "biggestDay": {
-    "steps": 0,
-    "month": ""
+    "steps": 10549,
+    "month": "January"
    },
    "workouts": {
     "strength": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -84,7 +84,7 @@
     "avg": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     "days": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
-   "weighIns": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+   "weighIns": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
    "books": [],
    "trips": [],
    "goals": [
@@ -95,7 +95,12 @@
     ["posts, one every two weeks", 26, "posts"]
    ],
    "squashTarget": 120,
-   "newSkills": ["Skiing", "Surfing", "Sailing or kitesurfing", "A long hike"]
+   "newSkills": ["Skiing", "Surfing", "Sailing or kitesurfing", "A long hike"],
+   "sleep": {
+    "avg": [5.08, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nights": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "sevenPlus": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   }
   }
  }
 }
